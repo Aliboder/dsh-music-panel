@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { readJsonWithBackup, writeJsonAtomic } from './json-store.js'
 
-const fields = ['title', 'artist', 'album', 'albumGroup']
+const fields = ['title', 'artist', 'album', 'albumGroup', 'aliases']
 const empty = { version: '', values: {}, undo: [] }
 export function createLibraryLabels(dir) {
   const file = dir && join(dir, 'library-labels.json')

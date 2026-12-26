@@ -90,7 +90,7 @@ export async function scanLibraryRoot({ root, settings, previous, rebuild, signa
   const songs = (previous?.tracks || []).map(row => ({
     id: row.track.path,
     filePath: 'root/' + relative(root, row.track.path).split(sep).join('/'),
-    embeddedMetadataVersion: rebuild ? -1 : row.version,
+    embeddedMetadataVersion: rebuild || !row.track.positionIndexed ? -1 : row.version,
     row,
   }))
   const plan = await planImport(handle, songs, previous?.snapshot)

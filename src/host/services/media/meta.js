@@ -92,6 +92,8 @@ export async function readTrackMeta(file, retry) {
       artist: tag(common.artist),
       album: tag(common.album),
       year: finite(common.year),
+      trackNumber: finite(common.track?.no) || undefined,
+      discNumber: finite(common.disk?.no) || undefined,
       durationSec: finite(format.duration),
       sampleRate: finite(format.sampleRate),
       bitrate: finite(format.bitrate),

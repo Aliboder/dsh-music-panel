@@ -91,9 +91,10 @@ function P3LibraryOrganizer(props) {
         h(KitSelect, { label: t('library.rule'), value: mode, disabled: busy, options: [
           { value: 'auto', label: t('library.normalize') }, { value: 'artist', label: t('library.setArtist') },
           { value: 'album', label: t('library.setAlbum') }, { value: 'online', label: t('library.onlineFill') },
+          { value: 'alias', label: t('library.alias') }, { value: 'splitAlbum', label: t('library.splitAlbum') },
           { value: 'restore', label: t('library.restoreTags') },
         ], onChange: function (value) { reset(); setMode(value); setName('') } }),
-        mode === 'artist' || mode === 'album' ? h(KitInput, { value: name, disabled: saving,
+        ['artist', 'album', 'alias', 'splitAlbum'].includes(mode) ? h(KitInput, { value: name, disabled: saving,
           label: t('library.named'), placeholder: t('library.named'), onChange: function (value) { reset(); setName(value) } }) : null,
         mode === 'online' && sources.length ? h(KitSelect, { value: source, options: sources, disabled: busy, label: t('library.source'),
           onChange: function (value) { reset(); setSource(value) } }) : null,
@@ -134,7 +135,7 @@ function P3LibraryOrganizer(props) {
           h('div', { style: { minWidth: 0, overflowWrap: 'anywhere' } },
             h('strong', null, row.track.title), h('div', { style: muted }, path),
             row.differences.map(function (diff) {
-              return h('div', { key: diff.key }, labels[diff.key] + ' · ' + (diff.before || t('library.missing')) + ' → ' + (diff.after || t('library.missing')))
+              return h('div', { key: diff.key }, (diff.key === 'aliases' ? t('library.alias') : labels[diff.key]) + ' · ' + (diff.before || t('library.missing')) + ' → ' + (diff.after || t('library.missing')))
             }),
             row.change.albumGroup ? h('div', null, t('library.setAlbum') + ' · ' + name) :
               row.change.reset && !row.differences.length ? t('library.restoreTags') : null,

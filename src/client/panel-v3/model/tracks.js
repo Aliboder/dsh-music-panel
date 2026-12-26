@@ -38,6 +38,7 @@ function p3SortLocal(list, prefs) {
 
 function p3LocalAlbumKey(track) {
   if (track.albumGroup) return 'compilation:' + track.albumGroup
+  if (track.albumEntity) return track.albumEntity
   return (track.artist || t('page.unknownArtist')) + '|' + (track.album || t('page.unknownAlbum'))
 }
 
@@ -56,7 +57,7 @@ function p3LocalAlbums(library, prefs, query, matches) {
     return {
       key: group.key,
       name: first.album || t('page.unknownAlbum'),
-      artist: first.albumGroup && group.tracks.some(function (item) { return item.artist !== first.artist }) ? t('library.compilation') : first.artist || t('page.unknownArtist'),
+      artist: group.tracks.some(function (item) { return item.artist !== first.artist }) ? t('library.compilation') : first.artist || t('page.unknownArtist'),
       year: first.year || 0,
       coverTrack: cover,
       tracks: group.tracks,
@@ -186,6 +187,12 @@ function p3LocalTracksFor(route, library, prefs) {
     if (route.filter && route.filter.kind === 'folder') {
       songs = songs.filter(function (track) { return trackDirOf(track) === route.filter.value })
     }
+    if (route.filter && route.filter.kind === 'artist') {
+      songs = songs.filter(function (track) {
+        var names = trackArtistNames(track)
+        return names.length ? names.includes(route.filter.value) : route.filter.value === t('page.unknownArtist')
+      })
+    }
     value = p3SortLocal(songs, prefs)
   } else if (page === 'favorites') {
     var favorites = p3FavoriteSet(library.favorites)
@@ -194,7 +201,11 @@ function p3LocalTracksFor(route, library, prefs) {
     value = p3PlaylistTracks(route.param)
   } else if (page === 'album') {
     var album = p3LocalAlbums(library, prefs).filter(function (item) { return item.key === route.param })[0]
-    value = album ? p3SortLocal(album.tracks, prefs) : []
+    value = album ? album.tracks.slice().sort(function (a, b) {
+      return mpLibraryTools().compareLocalAlbumSongs(
+        { title: a.title, fileName: a.name, filePath: a.path, discNumber: a.discNumber, trackNumber: a.trackNumber },
+        { title: b.title, fileName: b.name, filePath: b.path, discNumber: b.discNumber, trackNumber: b.trackNumber })
+    }) : []
   } else if (page === 'artist') {
     var artist = p3LocalArtists(library, prefs).filter(function (item) { return item.name === route.param })[0]
     value = artist ? p3SortLocal(artist.tracks, prefs) : []

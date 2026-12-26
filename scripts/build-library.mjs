@@ -11,6 +11,8 @@ const result = await build({
   plugins: [{
     name: 'unused-desktop-imports',
     setup(build) {
+      build.onResolve({ filter: /^\.\/db$/ }, ({ path, importer }) =>
+        importer.endsWith('localLibraryDirectoryTree.ts') ? { path, external: true, sideEffects: false } : undefined)
       // 复用原版记录算法，沿用 DSH 的存储键和清理范围。
       build.onLoad({ filter: /recentPlays\.ts$/ }, async ({ path }) => ({
         loader: 'ts', contents: (await readFile(path, 'utf8')).replace("'folia_recent_plays'", "'dsh-music:recent-plays'"),

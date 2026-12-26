@@ -18,3 +18,5 @@ export { addArtistTopSongsToQueue } from '../../folia/src/utils/artistTopSongsQu
 export { resolveFoliaEntryAvailability } from '../../folia/src/library/core/foliaPlaylist/foliaPlaylistAvailability'
 export { recentPlayRecordsOf, replayedSongsOf, forgetPlays, resetRecentPlays, noteSongPlayed, noteSongListened, watchRecentPlays } from '../../folia/src/components/app/home/explore/recentPlays'
 export { getPlaybackSongKey } from '../../folia/src/utils/appPlaybackGuards'
+export { compareLocalAlbumSongs, compareLocalFolderSongs, formatLocalAlbumTrackLabel } from '../../folia/src/utils/localSongSorting'
+export { buildLocalLibraryDirectoryTrees } from '../../folia/src/services/localLibraryDirectoryTree'

@@ -50,6 +50,8 @@ var MP_I18N_ZH_SHELL = {
     'editor.cancel': '取消',
     'editor.done': '完成',
     'editor.close': '关闭',
+    'library.alias': "搜索别名（用顿号分隔）",
+    'library.splitAlbum': "拆分为独立专辑",
     'stats.rangeWeek': '近一周',
     'stats.rangeMonth': '近一月',
     'stats.rangeYear': '近一年',

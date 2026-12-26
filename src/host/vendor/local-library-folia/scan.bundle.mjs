@@ -1487,6 +1487,191 @@ var scopeOf = (providerId, accountId) => `${providerId}:${accountId}`;
 var keyOfScope = (scope) => scope.kind === "online" ? scopeOf(scope.providerId, scope.accountId) : scope.kind === "local" ? "#local:" : `#navidrome:${scope.accountId}`;
 var navidromePlayAccount = (config) => config?.serverUrl && config.username ? `${config.username}@${config.serverUrl.replace(/\/+$/, "")}` : "";
 
+// folia/src/utils/localLibraryNames.ts
+var normalizeLocalLibraryName = (value) => value.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase();
+var cleanLocalLibraryName = (value) => {
+  const cleaned = value?.normalize("NFKC").trim().replace(/\s+/gu, " ");
+  return cleaned || void 0;
+};
+var splitLocalLibraryArtistNames = (value) => {
+  const cleaned = cleanLocalLibraryName(value);
+  if (!cleaned) return [];
+  const seen = /* @__PURE__ */ new Set();
+  return cleaned.split(/[;；/／]/u).map((part) => cleanLocalLibraryName(part)).filter((part) => {
+    if (!part) return false;
+    const normalized = normalizeLocalLibraryName(part);
+    if (seen.has(normalized)) return false;
+    seen.add(normalized);
+    return true;
+  });
+};
+var getImportedArtistNames = (song) => song.importedMetadata.artistNames.flatMap(splitLocalLibraryArtistNames);
+var getImportedAlbumName = (song) => cleanLocalLibraryName(song.importedMetadata.albumName);
+var getRelativeParentFolder = (song) => {
+  const normalizedPath = song.filePath.replace(/\\/gu, "/");
+  const lastSlash = normalizedPath.lastIndexOf("/");
+  const parent = lastSlash > 0 ? normalizedPath.slice(0, lastSlash) : "";
+  const root = cleanLocalLibraryName(song.folderName) || "";
+  if (!root) return parent;
+  const rootIndex = parent.indexOf(root);
+  return rootIndex >= 0 ? parent.slice(rootIndex + root.length).replace(/^\/+|\/+$/gu, "") : parent;
+};
+var getAlbumImportContextKey = (song, albumName) => [
+  normalizeLocalLibraryName(song.folderName || ""),
+  normalizeLocalLibraryName(getRelativeParentFolder(song)),
+  normalizeLocalLibraryName(albumName)
+].join("\0");
+
+// folia/src/utils/localLibraryIndex.ts
+var buildLocalLibraryIndex = (entities, assignments = []) => {
+  const entityIdsByAlias = /* @__PURE__ */ new Map();
+  entities.forEach((entity) => {
+    entity.normalizedAliases.forEach((alias) => {
+      const key = `${entity.kind}:${alias}`;
+      entityIdsByAlias.set(key, [...entityIdsByAlias.get(key) || [], entity.id]);
+    });
+  });
+  return {
+    entitiesById: new Map(entities.map((entity) => [entity.id, entity])),
+    entityIdsByAlias,
+    assignmentsBySongId: new Map(assignments.map((assignment) => [assignment.songId, assignment]))
+  };
+};
+var followEntityRedirect = (entityId, entitiesById) => {
+  let current = entitiesById.get(entityId);
+  const visited = /* @__PURE__ */ new Set();
+  while (current?.mergedInto && !visited.has(current.id)) {
+    visited.add(current.id);
+    current = entitiesById.get(current.mergedInto);
+  }
+  return current?.id;
+};
+
+// folia/src/utils/localLibraryResolver.ts
+var defaultCreateId = () => typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `local-entity-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+var resolveLocalLibraryEntity = ({
+  entities,
+  index: preparedIndex,
+  kind,
+  name,
+  currentEntityId,
+  preferredEntityIds = [],
+  now = Date.now(),
+  createId = defaultCreateId
+}) => {
+  const displayName = cleanLocalLibraryName(name);
+  if (!displayName) return null;
+  const normalizedName = normalizeLocalLibraryName(displayName);
+  const index = preparedIndex ?? buildLocalLibraryIndex(entities);
+  const candidateIds = (index.entityIdsByAlias.get(`${kind}:${normalizedName}`) || []).map((id) => followEntityRedirect(id, index.entitiesById)).filter((id) => Boolean(id));
+  const uniqueCandidateIds = Array.from(new Set(candidateIds));
+  const contextualIds = [currentEntityId, ...preferredEntityIds].map((id) => id && followEntityRedirect(id, index.entitiesById)).filter((id) => Boolean(id));
+  const contextualMatch = contextualIds.find((id) => uniqueCandidateIds.includes(id));
+  const resolvedId = uniqueCandidateIds.length === 1 ? uniqueCandidateIds[0] : contextualMatch;
+  const resolved = resolvedId ? index.entitiesById.get(resolvedId) : void 0;
+  if (resolved) return { entity: resolved, created: false };
+  const entity = {
+    id: createId(),
+    kind,
+    displayName,
+    aliases: [displayName],
+    normalizedAliases: [normalizedName],
+    needsReview: uniqueCandidateIds.length > 1 || void 0,
+    createdAt: now,
+    updatedAt: now
+  };
+  return { entity, created: true };
+};
+
+// folia/src/utils/localLibraryImportAssignment.ts
+var cloneIndex = (index) => ({
+  entitiesById: new Map(index.entitiesById),
+  entityIdsByAlias: new Map(Array.from(index.entityIdsByAlias, ([key, ids]) => [key, [...ids]])),
+  assignmentsBySongId: index.assignmentsBySongId
+});
+var resolveNames = (resolution, kind, names, preferredEntityIds) => {
+  const ids = [];
+  names.forEach((name) => {
+    const resolved = resolveLocalLibraryEntity({
+      entities: [],
+      index: resolution.index,
+      kind,
+      name,
+      preferredEntityIds,
+      createId: resolution.createId
+    });
+    if (!resolved) return;
+    if (resolved.created) {
+      const { entity } = resolved;
+      resolution.created.push(entity);
+      resolution.index.entitiesById.set(entity.id, entity);
+      entity.normalizedAliases.forEach((alias) => {
+        const key = `${entity.kind}:${alias}`;
+        resolution.index.entityIdsByAlias.set(key, [...resolution.index.entityIdsByAlias.get(key) || [], entity.id]);
+      });
+    }
+    ids.push(resolved.entity.id);
+  });
+  return Array.from(new Set(ids));
+};
+var getProtection = (song, lookup, preserveNonImportAssignments) => {
+  const current = lookup.currentAssignments.get(song.id);
+  return {
+    current,
+    preserveArtist: Boolean(preserveNonImportAssignments && current && current.artistOrigin !== "import"),
+    preserveAlbum: Boolean(preserveNonImportAssignments && current && current.albumOrigin !== "import")
+  };
+};
+var getArtistOverlapAlbumId = (song, lookup) => {
+  const albumIds = /* @__PURE__ */ new Set();
+  new Set(getImportedArtistNames(song).map(normalizeLocalLibraryName)).forEach((name) => {
+    lookup.artistAliasEntityIds.get(name)?.forEach((entityId) => {
+      lookup.albumIdsByArtistEntity.get(entityId)?.forEach((albumId) => albumIds.add(albumId));
+    });
+  });
+  return albumIds.size === 1 ? Array.from(albumIds)[0] : void 0;
+};
+var resolveAlbum = (song, lookup, preserveNonImportAssignments, resolution, batchContext) => {
+  const { current, preserveAlbum } = getProtection(song, lookup, preserveNonImportAssignments);
+  if (preserveAlbum) return current?.albumEntityId;
+  const albumName = getImportedAlbumName(song);
+  if (!albumName) return void 0;
+  const contextKey = getAlbumImportContextKey(song, albumName);
+  const contextAlbumId = batchContext.has(contextKey) ? batchContext.get(contextKey) : lookup.contextAlbumIds.get(contextKey);
+  const preferredId = contextAlbumId || current?.albumEntityId || getArtistOverlapAlbumId(song, lookup);
+  const albumId = resolveNames(resolution, "album", [albumName], preferredId ? [preferredId] : [])[0];
+  if (albumId) batchContext.set(contextKey, albumId);
+  return albumId;
+};
+var computeImportedAssignments = (songs, lookup, preserveNonImportAssignments, createId) => {
+  const resolution = { index: cloneIndex(lookup.index), created: [], createId };
+  const batchContext = /* @__PURE__ */ new Map();
+  const assignments = [];
+  songs.forEach((song) => {
+    const { current, preserveArtist, preserveAlbum } = getProtection(song, lookup, preserveNonImportAssignments);
+    const albumId = resolveAlbum(song, lookup, preserveNonImportAssignments, resolution, batchContext);
+    let artistEntityIds;
+    if (preserveArtist) {
+      artistEntityIds = current?.artistEntityIds || [];
+    } else {
+      const preferred = current?.artistEntityIds.length ? current.artistEntityIds : albumId ? [...lookup.albumMembers.get(albumId) || [], ...assignments].filter((assignment) => assignment.albumEntityId === albumId).flatMap((assignment) => assignment.artistEntityIds) : [];
+      artistEntityIds = resolveNames(resolution, "artist", getImportedArtistNames(song), preferred);
+    }
+    assignments.push({
+      songId: song.id,
+      artistEntityIds,
+      artistOrigin: preserveArtist ? current?.artistOrigin || "import" : "import",
+      albumEntityId: albumId,
+      albumOrigin: preserveAlbum ? current?.albumOrigin || "import" : "import",
+      updatedAt: Date.now()
+    });
+  });
+  return { assignments, created: resolution.created };
+};
+
+// folia/src/services/localLibraryFolderIgnore.ts
+var isLocalFolderIgnored = (path, ignoredPaths) => ignoredPaths.some((ignored) => path === ignored || path.startsWith(`${ignored}/`));
+
 // src/folia-build/local-library.ts
 async function planImport(handle, songs, previous) {
   try {
@@ -1499,21 +1684,26 @@ export {
   EMBEDDED_METADATA_VERSION,
   IMPORT_CONCURRENCY,
   NowPlayingProvider,
+  buildLocalLibraryIndex,
+  computeImportedAssignments,
   createFoliaIgnoreMatcher,
   createLyricFallbackGate,
   createLyricPrematchStore,
   createWatchTimers,
+  getAlbumImportContextKey,
   getFolderCoverPriority,
   getNavidromeScrobbleThresholdSeconds,
   hasLegacyId3Tags,
   holdPlayLength,
   isIgnoredByFoliaMatchers,
+  isLocalFolderIgnored,
   isLyricSearchStoppedFor,
   isRelevantLocalLibraryChange,
   keyOfScope,
   mapWithConcurrency,
   navidromePlayAccount,
   nextLyricSearchMisses,
+  normalizeLocalLibraryName,
   planImport,
   repairLatin1DecodedGbkText
 };

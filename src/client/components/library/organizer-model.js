@@ -8,6 +8,7 @@ function p3OrganizePreview(tracks, mode, name, suggestions, tools) {
     if (!aliases[key].has(id)) aliases[key].set(id, text)
     return aliases[key].get(id)
   }
+  var splitId = mode === 'splitAlbum' ? Date.now().toString(36) : ''
   var rows = []
   var target = tools.cleanLocalLibraryName(name)
   tracks.forEach(function (track) {
@@ -16,6 +17,13 @@ function p3OrganizePreview(tracks, mode, name, suggestions, tools) {
     if (mode === 'restore') {
       if (!track.originalTags) return
       values = track.originalTags
+    } else if (mode === 'alias') {
+      if (!target) return
+      values.aliases = target
+    } else if (mode === 'splitAlbum') {
+      if (!target) return
+      values.album = target
+      values.albumGroup = 'split:' + tools.normalizeLocalLibraryName(target) + ':' + splitId
     } else if (mode === 'artist' || mode === 'album') {
       if (!target) return
       values[mode] = target
@@ -39,14 +47,16 @@ function p3OrganizePreview(tracks, mode, name, suggestions, tools) {
     }
     var change = { path: path, mtime: track.mtime }
     var differences = []
-    ;['title', 'artist', 'album', 'albumGroup'].forEach(function (key) {
+    ;['title', 'artist', 'album', 'albumGroup', 'aliases'].forEach(function (key) {
       var next = values[key] || ''
       if (!next && mode !== 'restore') return
-      if (next === (track[key] || '')) return
+      var previous = key === 'aliases' ? (track.aliases || []).join('、') : track[key] || ''
+      if (next === previous) return
       if (mode === 'restore') change.reset = true
       else change[key] = next
-      if (key !== 'albumGroup') differences.push({ key: key, before: track[key] || '', after: next })
+      if (key !== 'albumGroup') differences.push({ key: key, before: previous, after: next })
     })
+    if (mode === 'restore') change.reset = true
     if (differences.length || change.albumGroup || change.reset) rows.push({ track: track, change: change, differences: differences })
   })
   return rows

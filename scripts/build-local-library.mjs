@@ -46,6 +46,9 @@ const result = await build({
     name: 'folia-local-scan',
     setup(builder) {
       // Host 自行读媒体时长并保存歌词状态，抽取上游无浏览器依赖的判定。
+      builder.onLoad({ filter: /localLibraryFolderIgnore\.ts$/ }, ({ path }) => ({
+        loader: 'ts', contents: declarations('export const isLocalFolderIgnored', 'export async function setLocalFolderIgnored', readFileSync(path, 'utf8')),
+      }))
       // 原样取出 Folia 的 PlayScope 与身份规则，保留 DSH 自己的长期统计存储。
       builder.onLoad({ filter: /recentPlays\.ts$/ }, ({ path }) => ({
         loader: 'ts', contents: declarations('const scopeOf =', 'const isSong =', readFileSync(path, 'utf8'))

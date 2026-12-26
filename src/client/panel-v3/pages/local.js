@@ -204,11 +204,12 @@ function P3ArtistPage(props) {
     ))
   }
   var items = p3CurrentTracks(props.route, props.library, props.online, props.prefs)
-  var hot = items.slice(0, 8)
+  var previewLimit = 10
+  var hot = items.slice(0, previewLimit)
   var albums = p3LocalAlbums(props.library, props.prefs).filter(function (item) {
     return item.tracks.some(function (track) {
       var names = trackArtistNames(track)
-      return (names.length > 0 ? names[0] : t('page.unknownArtist')) === artist.name
+      return names.length ? names.includes(artist.name) : artist.name === t('page.unknownArtist')
     })
   })
   return h('div', { className: 'mpv3-scroll' },
@@ -227,7 +228,7 @@ function P3ArtistPage(props) {
       h('div', { className: 'mpv3-section' },
         h('div', { className: 'mpv3-section-head' },
           h('strong', null, t('p3.hotSongs')),
-          h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () { p3SelectBrowseTab('songs') } }, t('p3.allSongs')),
+          h('button', { type: 'button', className: 'mpv3-text-link', onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'artist', value: artist.name } }) } }, t('p3.allSongs')),
         ),
         h('div', { className: 'mpv3-plain-list' }, hot.map(function (track, index) {
           return h(P3Row, {

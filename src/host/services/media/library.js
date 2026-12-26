@@ -5,6 +5,7 @@ import { extensionOf } from '../../stores/config.js'
 import { createLibraryLabels } from '../../stores/library-labels.js'
 import { createLibraryIndex } from '../../stores/library-index.js'
 import { scanLibraryRoot } from './library-scan.js'
+import { assignLibraryGroups } from './library-groups.js'
 import { readTrackMeta } from './meta.js'
 
 const CACHE_TTL_MS = 30_000
@@ -83,6 +84,8 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       path: file.path, name: file.name, folder: relative(root, resolve(file.path, '..')),
       ext: extensionOf(file.path), size: file.size, mtime: file.lastModified,
       title, artist: meta.artist || '', album: meta.album || '', year: meta.year || 0, durationSec: meta.durationSec || 0,
+      positionIndexed: true, ...(meta.trackNumber ? { trackNumber: meta.trackNumber } : {}),
+      ...(meta.discNumber ? { discNumber: meta.discNumber } : {}),
       sampleRate: meta.sampleRate || 0, bitrate: meta.bitrate || 0, codec: meta.codec || '', hasCover: !!meta.hasCover,
       py: keys.py, pyf: keys.pyf,
     }
@@ -235,17 +238,18 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
           const artist = names.artist || track.artist
           const album = names.album || track.album
           organized = { title, artist, album, albumGroup: names.albumGroup, ...searchKeysOf([title, artist, album].filter(Boolean).join(' ')),
+            aliases: names.aliases ? names.aliases.split('、') : [],
             originalTags: { title: track.title, artist: track.artist, album: track.album } }
         }
         rows.push({
-          ...track, ...organized, addedAt: entry?.addedAt ?? track.mtime, plays: entry?.plays || 0,
+          ...track, ...organized, libraryRoot: root, addedAt: entry?.addedAt ?? track.mtime, plays: entry?.plays || 0,
           ...(missing ? { unavailable: true } : {}),
         })
       }
     }
     return {
       labelVersion: overlay.version, undoCount: overlay.undo.length,
-      tracks: uniqueTracks(rows), roots: view.roots, warnings, truncated: false,
+      tracks: assignLibraryGroups(uniqueTracks(rows)), roots: view.roots, warnings, truncated: false,
       empty: view.roots.length === 0, cached, unavailable, offlineRoots, ...status(),
     }
   }

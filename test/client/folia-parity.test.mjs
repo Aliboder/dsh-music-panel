@@ -105,3 +105,26 @@ test('最近播放满五秒才计入，分账号、服务器、平台，删除�
   assert.equal(history().length, 0)
   stop()
 })
+
+import { assignLibraryGroups } from '../../src/host/services/media/library-groups.js'
+function libraryHarness(...files) {
+  const ctx = harness('components/library/tools.bundle',...files)
+  const tools = ctx.createLibraryTools()
+  ctx.mpLibraryTools = () => tools
+  return ctx
+}
+
+test('本地同目录合辑按碟号和曲序播放，保留手工拆分与不同目录的同名专辑', () => {
+  const ctx = libraryHarness()
+  const tracks = assignLibraryGroups(['A','Z','M','B','C'].map((title,i) => ({
+    name: title+'.flac', title, album: 'Test', artist: i ? 'Artist' : 'AC/DC',
+    discNumber: i===0 ? 2 : 1, trackNumber: i===1 ? 1 : 2, albumGroup: i===4 ? 'manual' : '',
+    path: (i===3 ? '/other/' : '/album/') + title + '.flac',
+  })))
+  assert.equal(tracks[0].artist,'AC/DC')
+  const lib = { tracks }
+  const albums = ctx.p3LocalAlbums(lib,{})
+  assert.equal(albums.length,3)
+  const key = ctx.p3LocalAlbumKey(tracks[0])
+  assert.equal(ctx.p3LocalTracksFor({page:'album',param:key},lib,{}).map(x=>x.title).join(''),'ZMA')
+})

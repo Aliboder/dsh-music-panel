@@ -50,6 +50,8 @@ var MP_I18N_EN_SHELL = {
     'editor.cancel': 'Cancel',
     'editor.done': 'Done',
     'editor.close': 'Close',
+    'library.alias': "Search aliases (separate with 、)",
+    'library.splitAlbum': "Split into a separate album",
     'stats.rangeWeek': '7 days',
     'stats.rangeMonth': '30 days',
     'stats.rangeYear': '1 year',
