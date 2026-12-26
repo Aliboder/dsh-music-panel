@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "2695a8f8dcae"
+    var CLIENT_BUILD = "964bb3d401d6"
 
     // ── src/client/app/runtime.js
     /**
@@ -27094,134 +27094,76 @@ window.__ModuleLoader__.load({
     }
 
     // ── src/client/stores/recent-plays.js
-    /**
-     * 探索页自己的两个分区：最近播放 / 再听一次。
-     *
-     * 规则照搬 Folia 的 recentPlays.ts + ownSections.ts：每首歌只记一条；7 天内算「最近播放」；
-     * 听过不止一次的歌按权重进「再听一次」（30 天保留、凌晨 4 点换天、按天记次数、
-     * 7 天半衰期、同一天多次按 log2(1+n) 计权）；给平台页面的 listened 最多 30 首。
-     * 记录按「平台:账号」隔离，存在本机 localStorage；播放器侧由 recent-plays-recorder.js 上报。
-     */
-
-    var MP_PLAYS_STORAGE_KEY = 'dsh-music:recent-plays'
-    var MP_PLAYS_KEPT_MS = 30 * 24 * 60 * 60 * 1000
-    var MP_PLAYS_RECENT_MS = 7 * 24 * 60 * 60 * 1000
-    var MP_PLAYS_MAX = 300
-    var MP_REPLAYED_MAX = 30
-    var MP_PLAYS_DAY_BEGINS_HOUR = 4
-    var MP_PLAYS_HALF_LIFE_DAYS = 7
-    var MP_PLAYS_LISTENING_KEEP_DAYS = MP_PLAYS_KEPT_MS / (24 * 60 * 60 * 1000)
-    var MP_LISTENED_MAX = 30
-
-    var recentPlaysStore = createStore({ plays: {} })
-    var mpPlaysWatchers = []
-
-    function mpPlaysStorage() {
-      try { return typeof localStorage !== 'undefined' ? localStorage : null } catch (error) { return null }
+    /** Folia 的最近播放、再听一次和移除共用同一份记录。 */
+    function mpRecentScope(provider, accountId) {
+      return provider === 'navidrome' ? { kind: 'navidrome', accountId: accountId }
+        : { kind: 'online', providerId: provider, accountId: accountId }
     }
 
-    function mpPlaysDayOf(at) {
-      var offset = new Date(at).getTimezoneOffset() * 60 * 1000
-      return Math.floor((at - offset - MP_PLAYS_DAY_BEGINS_HOUR * 60 * 60 * 1000) / (24 * 60 * 60 * 1000))
-    }
-
-    function mpPlaysCountedOn(days, day) {
-      return (Array.isArray(days) ? days : []).filter(function (entry) {
-        return Array.isArray(entry) && day - entry[0] < MP_PLAYS_LISTENING_KEEP_DAYS
-      })
-    }
-
-    function mpPlaysListeningsIn(days) {
-      return (Array.isArray(days) ? days : []).reduce(function (sum, entry) { return sum + (Number(entry[1]) || 0) }, 0)
-    }
-
-    function mpPlaysWithListening(days, day) {
-      var counted = mpPlaysCountedOn(days, day)
-      var before = 0
-      counted.forEach(function (entry) { if (entry[0] === day) before = Number(entry[1]) || 0 })
-      return [[day, before + 1]].concat(counted.filter(function (entry) { return entry[0] !== day }))
-    }
-
-    function mpPlaysWeightOf(days, day) {
-      return (Array.isArray(days) ? days : []).reduce(function (sum, entry) {
-        return sum + Math.log2(1 + (Number(entry[1]) || 0)) * Math.pow(0.5, Math.max(0, day - entry[0]) / MP_PLAYS_HALF_LIFE_DAYS)
-      }, 0)
-    }
-
-    function mpPlaysRead() {
-      var now = Date.now()
-      var plays = {}
-      try {
-        var stored = JSON.parse((mpPlaysStorage() && mpPlaysStorage().getItem(MP_PLAYS_STORAGE_KEY)) || 'null')
-        if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
-          Object.keys(stored).forEach(function (scope) {
-            var entries = stored[scope]
-            if (!Array.isArray(entries)) return
-            plays[scope] = entries.filter(function (entry) {
-              return entry && typeof entry === 'object' && entry.song && Number.isFinite(entry.at) && now - entry.at <= MP_PLAYS_KEPT_MS
-            }).slice(0, MP_PLAYS_MAX)
-          })
+    function mpUpgradeRecentPlays() {
+      var key = 'dsh-music:recent-plays'
+      var plays = storageGet(key, {})
+      if (!plays || typeof plays !== 'object' || Array.isArray(plays)) return
+      var changed = false
+      Object.keys(plays).forEach(function (scope) {
+        if (!Array.isArray(plays[scope])) return
+        plays[scope].forEach(function (entry) {
+          if (entry && entry.song && entry.song.onlineProvider && !entry.song.sourceRef) {
+            entry.song = mpHistorySong(entry.song)
+            changed = true
+          }
+        })
+        if (scope.indexOf('navidrome:') === 0 && !plays['#' + scope]) {
+          plays['#' + scope] = plays[scope]
+          delete plays[scope]
+          changed = true
         }
-      } catch (error) { plays = {} }
-      recentPlaysStore.set({ plays: plays })
-      return plays
-    }
-
-    function mpPlaysWrite(plays) {
-      recentPlaysStore.set({ plays: plays })
-      try {
-        var storage = mpPlaysStorage()
-        if (storage) storage.setItem(MP_PLAYS_STORAGE_KEY, JSON.stringify(plays))
-      } catch (error) {}
-    }
-
-    function mpPlaysScope(provider, accountId) {
-      return String(provider || '') + ':' + String(accountId || '')
-    }
-
-    function mpPlaysOf(provider, accountId) {
-      var plays = mpPlaysRead()
-      return plays[mpPlaysScope(provider, accountId)] || []
-    }
-
-    function mpPlaysKeyOf(track) {
-      if (!track) return ''
-      return String(track.onlineProvider || track.provider || '') + ':' + String(track.onlineId || track.id || '')
-    }
-
-    /** 7 天内听过、最新在前。 */
-    function mpRecentPlaysOf(provider, accountId) {
-      var now = Date.now()
-      return mpPlaysOf(provider, accountId).filter(function (play) {
-        return now - play.at <= MP_PLAYS_RECENT_MS
-      }).map(function (play) { return play.song })
-    }
-
-    /** 听过不止一次的歌，按权重（近期多听优先）排；同权重听的时间靠后在前。 */
-    function mpReplayedSongsOf(provider, accountId) {
-      var now = Date.now()
-      var today = mpPlaysDayOf(now)
-      return mpPlaysOf(provider, accountId).map(function (play) {
-        var days = mpPlaysCountedOn(play.days, today)
-        return { play: play, days: days, listenings: mpPlaysListeningsIn(days), weight: mpPlaysWeightOf(days, today) }
-      }).filter(function (entry) { return entry.listenings > 1 })
-        .sort(function (one, other) { return other.weight - one.weight || other.play.at - one.play.at })
-        .slice(0, MP_REPLAYED_MAX)
-        .map(function (entry) { return entry.play.song })
-    }
-
-    /** 交给平台页面的 listened：去重、最多 30 首，取 Folia 音源的歌形状（id/title/artists/variant）。 */
-    function mpListenedSongsOf(provider, accountId) {
-      var seen = {}
-      var songs = []
-      var source = mpReplayedSongsOf(provider, accountId).concat(mpRecentPlaysOf(provider, accountId))
-      source.forEach(function (track) {
-        var key = mpPlaysKeyOf(track)
-        if (key === '' || seen[key]) return
-        seen[key] = true
-        songs.push(mpFoliaSongOf(track))
       })
-      return songs.slice(0, MP_LISTENED_MAX)
+      // 旧 NAS 记录有服务器和用户摘要，可安全归并。其余旧点击记录保留原状。
+      var legacy = storageGet(ONLINE_HISTORY_KEY, [])
+      if (!Array.isArray(legacy)) legacy = []
+      var kept = legacy.filter(function (row) {
+        if (!row || !row.id || !row.scope || row.scope === 'signed-out' ||
+            (row.provider !== 'navidrome' && row.provider !== 'fnmusic')) return true
+        var scope = (row.provider === 'navidrome' ? '#' : '') + row.provider + ':' + row.scope
+        var entries = plays[scope] || []
+        if (!entries.some(function (p) { return p && p.song && String(p.song.id) === String(row.id) })) {
+          entries.push({ at: row.playedAt, song: mpHistorySong(row), heardAt: 0, days: [] })
+          plays[scope] = entries.sort(function (a, b) { return b.at - a.at })
+        }
+        changed = true
+        return false
+      })
+      if (changed) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(plays))
+          if (kept.length !== legacy.length) storageSet(ONLINE_HISTORY_KEY, kept)
+          mpLibraryTools().resetRecentPlays()
+        } catch (error) { /* 配额不足时不丢弃旧文件 */ }
+      }
+    }
+
+    function mpRecentPlaysOf(provider, accountId) {
+      if (accountId == null) return []
+      return mpLibraryTools().recentPlayRecordsOf(mpRecentScope(provider, accountId)).map(function (entry) {
+        return Object.assign({}, entry.song, { playedAt: entry.at })
+      })
+    }
+
+    function mpReplayedSongsOf(provider, accountId) {
+      return accountId == null ? [] : mpLibraryTools().replayedSongsOf(provider === 'navidrome' ? '#navidrome' : provider, accountId)
+    }
+
+    function mpWatchRecentPlays(watcher) { return mpLibraryTools().watchRecentPlays(watcher) }
+
+    function mpListenedSongsOf(provider, accountId) {
+      var seen = new Set()
+      var songs = mpReplayedSongsOf(provider, accountId).concat(mpRecentPlaysOf(provider, accountId))
+      return songs.filter(function (track) {
+        if (seen.has(track.id)) return false
+        seen.add(track.id)
+        return true
+      }).slice(0, 30).map(mpFoliaSongOf)
     }
 
     function mpFoliaSongOf(track) {
@@ -27242,128 +27184,44 @@ window.__ModuleLoader__.load({
       return song
     }
 
-    function mpPlaysNote(track, provider, accountId, listening) {
-      if (!track) return
-      var key = mpPlaysKeyOf(track)
-      if (key === '' || key.indexOf(':') === 0) return
-      var scope = mpPlaysScope(provider, accountId)
-      var now = Date.now()
-      var plays = mpPlaysRead()
-      var list = (plays[scope] || []).filter(function (play) { return now - play.at <= MP_PLAYS_KEPT_MS })
-      var again = null
-      list.forEach(function (play) { if (play.key === key) again = play })
-      var counted = listening !== undefined && listening !== null
-      if (counted && again && now >= (Number(again.heardAt) || 0) && now - (Number(again.heardAt) || 0) < Number(listening.lengthMs || 0) && listening.wentStraightOn !== true) counted = false
-      var play = {
-        key: key,
-        song: track,
-        at: now,
-        heardAt: counted ? now : (again ? Number(again.heardAt) || 0 : 0),
-        days: counted ? mpPlaysWithListening(again ? again.days : [], mpPlaysDayOf(now)) : (again ? again.days : []),
-      }
-      var next = [play].concat(list.filter(function (other) { return other !== again })).slice(0, MP_PLAYS_MAX)
-      plays[scope] = next
-      mpPlaysWrite(plays)
-      mpPlaysWatchers.slice().forEach(function (watcher) { try { watcher() } catch (error) {} })
-    }
-
-    function mpNoteSongPlayed(track, provider, accountId) {
-      mpPlaysNote(track, provider, accountId, null)
-    }
-
-    function mpNoteSongListened(track, provider, accountId, lengthMs, wentStraightOn) {
-      mpPlaysNote(track, provider, accountId, { lengthMs: Number(lengthMs) || 0, wentStraightOn: wentStraightOn === true })
-    }
-
-    function mpWatchRecentPlays(watcher) {
-      mpPlaysWatchers.push(watcher)
-      return function () {
-        var at = mpPlaysWatchers.indexOf(watcher)
-        if (at >= 0) mpPlaysWatchers.splice(at, 1)
-      }
+    function mpResetRecentPlays() {
+      mpLibraryTools().resetRecentPlays()
     }
 
     // ── src/client/services/explore/recent-plays-recorder.js
-    /**
-     * 播放器侧的「最近播放 / 再听一次」上报：Folia useRecentPlaysRecorder.ts 的移植。
-     * 听到 5 秒算播放过；听到 min(半首, 4 分钟) 算一次听过，之后每多听整首再算一次；
-     * 暂停时间与 seek 不计。只在客户端记录，面板折叠也一直在跑（跟着插件生命周期启动）。
-     */
-
-    var MP_PLAYS_PLAY_SECONDS = 5
-    var MP_PLAYS_LISTEN_SHARE = 0.5
-    var MP_PLAYS_LISTEN_AT_MOST_SECONDS = 4 * 60
-    var MP_PLAYS_USUAL_SECONDS = 4 * 60
-    var MP_PLAYS_MAX_STEP_SECONDS = 2
-
+    // 同一条播放会话驱动普通播放和 HiFi，时间来自播放器的实际收听增量。
     function mpPlaysAccountOf(provider) {
-      try {
-        var info = (onlineStore.get().providers || {})[provider] || {}
-        return String(info.libraryScope || info.accountId || (info.user && info.user.id) || info.nickname || '')
-      } catch (error) { return '' }
+      var info = (onlineStore.get().providers || {})[provider]
+      if (!info) return null
+      if (provider === 'navidrome' || provider === 'fnmusic') return info.loggedIn && info.libraryScope || null
+      if (!info.loggedIn) return info.status === 'unknown' ? null : ''
+      var id = info.accountId || (info.user && info.user.id)
+      return id ? String(id) : null
     }
 
     function startRecentPlaysRecorder() {
-      if (typeof player === 'undefined' || player === null || typeof player.subscribeTime !== 'function') {
-        return function () {}
-      }
-      var state = { key: '', heard: 0, reports: 0, last: 0, lengthSeconds: MP_PLAYS_USUAL_SECONDS }
+      mpUpgradeRecentPlays()
+      return mpWatchRecentPlays(function () {
+        onlineStore.set({ historyRevision: onlineStore.get().historyRevision + 1 })
+      })
+    }
 
-      function currentTrack() {
-        try {
-          var snap = player.getSnapshot()
-          var track = snap && Array.isArray(snap.queue) ? snap.queue[snap.index] : null
-          if (!track || !track.onlineProvider || track.onlineProvider === 'local') return null
-          return track
-        } catch (error) { return null }
+    function mpRecordHeard(session, item, duration) {
+      if (!item.onlineProvider || !item.onlineId || item.kind === 'podcast' || session.preview || session.seconds < 5) return
+      var owner = mpPlaysAccountOf(item.onlineProvider)
+      if (owner == null || (session.historyOwner != null && session.historyOwner !== owner)) return
+      var tools = mpLibraryTools()
+      if (!session.noted) {
+        session.historyOwner = owner
+        session.noted = true
+        tools.noteSongPlayed(mpHistorySong(item), owner)
       }
-
-      function playbackTime() {
-        try {
-          if (typeof player.getPlaybackTime === 'function') {
-            var playback = player.getPlaybackTime()
-            if (playback && isFinite(playback.currentTime)) return Number(playback.currentTime)
-          }
-          var time = player.getTime()
-          return time && isFinite(time.currentTime) ? Number(time.currentTime) : null
-        } catch (error) { return null }
+      var length = Math.max(10, duration || Number(item.durationSec) || 240)
+      var count = session.heardCount || 0
+      if (session.seconds >= Math.min(length / 2, 240) + count * length) {
+        session.heardCount = count + 1
+        tools.noteSongListened(mpHistorySong(item), owner, length * 1000, count > 0)
       }
-
-      function dueAt(reports) {
-        var length = state.lengthSeconds
-        if (reports === 0) return MP_PLAYS_PLAY_SECONDS
-        return Math.min(length * MP_PLAYS_LISTEN_SHARE, MP_PLAYS_LISTEN_AT_MOST_SECONDS) + (reports - 1) * length
-      }
-
-      function tick() {
-        var track = currentTrack()
-        if (!track) { state.key = ''; return }
-        var key = mpPlaysAccountOf(track.onlineProvider) + ':' + String(track.onlineProvider) + ':' + String(track.onlineId || track.id || '')
-        if (state.key !== key) {
-          state.key = key
-          state.heard = 0
-          state.reports = 0
-          state.last = 0
-          var length = Number(track.durationMs) ? Number(track.durationMs) / 1000 : Number(track.durationSec) || 0
-          state.lengthSeconds = Math.max(length > 0 ? length : MP_PLAYS_USUAL_SECONDS, 2 * MP_PLAYS_PLAY_SECONDS)
-        }
-        var time = playbackTime()
-        if (time === null) return
-        var step = time - state.last
-        state.last = time
-        if (step <= 0 || step > MP_PLAYS_MAX_STEP_SECONDS) return
-        state.heard += step
-        var provider = String(track.onlineProvider)
-        while (state.heard >= dueAt(state.reports)) {
-          var reports = state.reports
-          state.reports += 1
-          var account = mpPlaysAccountOf(provider)
-          if (reports === 0) mpNoteSongPlayed(track, provider, account)
-          else mpNoteSongListened(track, provider, account, state.lengthSeconds * 1000, reports > 1)
-        }
-      }
-
-      return player.subscribeTime(tick)
     }
 
     // ── src/client/components/library/filter.js
@@ -32601,6 +32459,7 @@ window.__ModuleLoader__.load({
           id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
           item: item,
           statsScope: sessionScope(item),
+          historyOwner: item && item.onlineProvider && typeof mpPlaysAccountOf === 'function' ? mpPlaysAccountOf(item.onlineProvider) : null,
           path: item ? item.path : '',
           seconds: 0,
           pending: 0,
@@ -32776,6 +32635,7 @@ window.__ModuleLoader__.load({
             && session.seconds >= playThresholdOf(duration)
           if (count) session.counted = true
           flushListening(count)
+          if (typeof mpRecordHeard === 'function') mpRecordHeard(session, item, duration)
         }
 
         var now = Date.now()
@@ -38894,10 +38754,10 @@ window.__ModuleLoader__.load({
     // ── src/client/components/library/tools.bundle.js
     // Generated by scripts/build-library.mjs
     function createLibraryTools() {
-    var tools=(()=>{var le=Object.defineProperty;var Nt=Object.getOwnPropertyDescriptor;var Ot=Object.getOwnPropertyNames;var Qt=Object.prototype.hasOwnProperty;var Dt=(e,t)=>{for(var n in t)le(e,n,{get:t[n],enumerable:!0})},Kt=(e,t,n,r)=>{if(t&&typeof t=="object"||typeof t=="function")for(let o of Ot(t))!Qt.call(e,o)&&o!==n&&le(e,o,{get:()=>t[o],enumerable:!(r=Nt(t,o))||r.enumerable});return e};var $t=e=>Kt(le({},"__esModule",{value:!0}),e);var ur={};Dt(ur,{NavidromeScrobbleSessionTracker:()=>ne,addArtistTopSongsToQueue:()=>vt,applyQueueBatchOperation:()=>He,askCollectionSaved:()=>sr,buildFoliaLocalMatchIndex:()=>ht,buildQueueSearchIndex:()=>ye,canSaveQueueAsPlaylist:()=>Ft,cleanLocalLibraryName:()=>te,collectionSaveKey:()=>nr,collectionSaveMark:()=>Fe,collectionSaveReadIsCurrent:()=>or,collectionSaveUnderWay:()=>rr,createLocalMetadataFillQueue:()=>ze,evaluateQueueSearch:()=>nt,matchFoliaLocalSong:()=>bt,matchM3uPathsToLocalSongs:()=>Qe,matchTrackIndexes:()=>At,moveQueueItemToNext:()=>xt,normalizeLocalLibraryName:()=>fe,normalizeLyricRenderOverride:()=>Ve,normalizeLyricRenderQuality:()=>We,parseFoliaPlaylistFile:()=>yt,parseM3uPlaylist:()=>Oe,resolveLyricPixelRatio:()=>je,resolveLyricRenderQuality:()=>Ye,resolveParticipants:()=>kt,sanitizeDownloadFileName:()=>ce,serializeFoliaPlaylistFile:()=>gt,serializeFoliaPlaylistToM3u8:()=>De,splitLocalLibraryArtistNames:()=>Ke,syncRemainingCollectionPages:()=>Lt,watchCollectionSaves:()=>ar});var zt=/[<>:"/\\|?*\u0000-\u001F]/g,Bt=/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i,ce=(e,t="download")=>{let n=e.replace(zt,"_").replace(/\s+/g," ").trim().replace(/[. ]+$/,"");return n?Bt.test(n)?`_${n}`:n:t};var Ce=e=>!!(e&&e.isNavidrome===!0),Ut=e=>{if(!e)return null;let t=e;return t.navidromeData&&t.navidromeData.isNavidrome===!0?t.navidromeData:t.isNavidrome===!0&&t.navidromeData?t:null},Wt=e=>!!(e&&!Ce(e)&&(e.isLocal===!0||e.localRef?.songId)),q=e=>!!(e&&(e.sourceRef?.kind==="stage"||e.isStage===!0)),N=e=>{if(e.sourceRef)return e.sourceRef;if(q(e))return{kind:"stage",mediaId:String(e.id)};if(Wt(e))return{kind:"local",mediaId:e.localRef.songId};if(Ce(e)){let r=Ut(e);return{kind:"navidrome",mediaId:String(r?.navidromeData.id||e.id)}}let t=e.sourceType==="cloud"||e.t===1||e.t===2;return{kind:"online",providerId:e.providerId||"netease",mediaId:String(e.id),...t?{variant:"cloud"}:{}}},we=e=>e.sourceRef?e:{...e,sourceRef:N(e)};var _=e=>{let t=N(e);return t.kind==="online"?`online:${t.providerId}:${t.mediaId}`:`${t.kind}:${t.mediaId}`};var ee=e=>{let{foliaOriginalKey:t,...n}=we(e),r=n.localRef?.songId||n.localData?.id;if(!r)return n;let{localData:o,...a}=n;return{...a,isLocal:!0,localRef:{songId:r}}};var ue="local:",Te=e=>`${ue}${e}`,Y=e=>e.key.startsWith(ue)?e.key.slice(ue.length):null;var Vt="#",_e="#PLAYLIST:",Ne=e=>e.replace(/[\r\n]+/g," ").trim(),Yt=e=>{let t=e.trim();return t.length>=2&&(t.startsWith('"')&&t.endsWith('"')||t.startsWith("'")&&t.endsWith("'"))?t.slice(1,-1).trim():t},jt=e=>{try{return decodeURIComponent(e)}catch{return e}},O=e=>{let t=Yt(e).replace(/^\uFEFF/,"");if(!t)return null;if(/^file:\/\//i.test(t))try{t=new URL(t).pathname}catch{t=t.replace(/^file:\/\/+?/i,"")}else if(/^[a-z][a-z\d+.-]*:\/\//i.test(t))return null;t=jt(t).replace(/\\/g,"/").replace(/^\/[a-z]:\//i,"").replace(/^[a-z]:\//i,"");let n=[];return t.split("/").forEach(r=>{let o=r.trim();if(!(!o||o===".")){if(o===".."){n.pop();return}n.push(o)}}),n.length>0?n.join("/"):null},Oe=e=>{let t,n=[];return e.replace(/^\uFEFF/,"").split(/\r?\n/).forEach(r=>{let o=r.trim();if(o){if(o.toUpperCase().startsWith(_e)){let a=o.slice(_e.length).trim();a&&(t=a);return}o.startsWith(Vt)||n.push(o)}}),{name:t,paths:n}},Xt=e=>{let t=e.indexOf("/");return t>=0?e.slice(t+1):e},de=(e,t,n)=>{let r=t.toLocaleLowerCase(),o=e.get(r)||[];o.some(a=>a.id===n.id)||e.set(r,[...o,n])},Qe=(e,t)=>{let n=new Map,r=t.flatMap(s=>{let u=O(s.filePath);if(!u)return[];let d=Xt(u);return de(n,u,s),de(n,d,s),de(n,u.split("/").pop()||u,s),[{song:s,fullPath:u,relativePath:d}]}),o=[],a=new Set,i=[],l=[];return e.forEach(s=>{let u=O(s);if(!u){i.push(s);return}let d=n.get(u.toLocaleLowerCase())||[];if(d.length===0&&u.includes("/")){let x=u.toLocaleLowerCase();d=r.filter(({fullPath:y,relativePath:k})=>{let P=y.toLocaleLowerCase(),w=k.toLocaleLowerCase();return P.endsWith(`/${x}`)||x.endsWith(`/${P}`)||x.endsWith(`/${w}`)}).map(({song:y})=>y)}let f=Array.from(new Map(d.map(x=>[x.id,x])).values());if(f.length===0){i.push(s);return}if(f.length>1){l.push(s);return}let p=f[0].id;a.has(p)||(a.add(p),o.push(p))}),{matchedSongIds:o,unmatchedPaths:i,ambiguousPaths:l}};var Ht=(e,t)=>{let n=O(e.filePath)||e.filePath.replace(/\\/g,"/");return t&&n.startsWith(`${t}/`)?n.slice(t.length+1):n},De=(e,t)=>{let n=new Map(t.map(l=>[l.id,l])),r=e.entries.map(l=>{let s=Y(l);return s===null?void 0:n.get(s)}).filter(l=>!!l),o=new Set(r.map(l=>O(l.filePath)?.split("/")[0]).filter(Boolean)),a=o.size===1&&Array.from(o)[0]||null,i=["#EXTM3U",`#PLAYLIST:${Ne(e.name)}`];return r.forEach(l=>{let s=l.onlineMetadata?.artists.map(f=>f.name).filter(Boolean)||[],u=s.length>0?s:l.importedMetadata.artistNames,d=Ne([u.join(", "),l.title].filter(Boolean).join(" - "));i.push(`#EXTINF:${Math.max(0,Math.round(l.duration/1e3))},${d}`),i.push(Ht(l,a))}),{content:`${i.join(`\r
+    var tools=(()=>{var ge=Object.defineProperty;var mn=Object.getOwnPropertyDescriptor;var pn=Object.getOwnPropertyNames;var gn=Object.prototype.hasOwnProperty;var yn=(e,t)=>{for(var n in t)ge(e,n,{get:t[n],enumerable:!0})},Sn=(e,t,n,o)=>{if(t&&typeof t=="object"||typeof t=="function")for(let r of pn(t))!gn.call(e,r)&&r!==n&&ge(e,r,{get:()=>t[r],enumerable:!(o=mn(t,r))||o.enumerable});return e};var hn=e=>Sn(ge({},"__esModule",{value:!0}),e);var nr={};yn(nr,{NavidromeScrobbleSessionTracker:()=>re,addArtistTopSongsToQueue:()=>Qt,applyQueueBatchOperation:()=>at,askCollectionSaved:()=>Ko,buildFoliaLocalMatchIndex:()=>vt,buildQueueSearchIndex:()=>Le,canSaveQueueAsPlaylist:()=>Ct,cleanLocalLibraryName:()=>oe,collectionSaveKey:()=>_o,collectionSaveMark:()=>Me,collectionSaveReadIsCurrent:()=>No,collectionSaveUnderWay:()=>Oo,createLocalMetadataFillQueue:()=>Ge,evaluateQueueSearch:()=>ft,forgetPlays:()=>en,getPlaybackSongKey:()=>F,matchFoliaLocalSong:()=>Mt,matchM3uPathsToLocalSongs:()=>je,matchTrackIndexes:()=>_t,moveQueueItemToNext:()=>Et,normalizeLocalLibraryName:()=>be,normalizeLyricRenderOverride:()=>tt,normalizeLyricRenderQuality:()=>et,noteSongListened:()=>an,noteSongPlayed:()=>rn,parseFoliaPlaylistFile:()=>kt,parseM3uPlaylist:()=>Ve,recentPlayRecordsOf:()=>qt,replayedSongsOf:()=>tn,resetRecentPlays:()=>Gt,resolveFoliaEntryAvailability:()=>Re,resolveLyricPixelRatio:()=>ot,resolveLyricRenderQuality:()=>nt,resolveParticipants:()=>Nt,sanitizeDownloadFileName:()=>ye,serializeFoliaPlaylistFile:()=>At,serializeFoliaPlaylistToM3u8:()=>Xe,splitLocalLibraryArtistNames:()=>He,syncRemainingCollectionPages:()=>Tt,watchCollectionSaves:()=>Do,watchRecentPlays:()=>Zt});var bn=/[<>:"/\\|?*\u0000-\u001F]/g,xn=/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i,ye=(e,t="download")=>{let n=e.replace(bn,"_").replace(/\s+/g," ").trim().replace(/[. ]+$/,"");return n?xn.test(n)?`_${n}`:n:t};var Ue=e=>!!(e&&e.isNavidrome===!0),Pn=e=>{if(!e)return null;let t=e;return t.navidromeData&&t.navidromeData.isNavidrome===!0?t.navidromeData:t.isNavidrome===!0&&t.navidromeData?t:null},Fn=e=>!!(e&&!Ue(e)&&(e.isLocal===!0||e.localRef?.songId)),ee=e=>!!(e&&(e.sourceRef?.kind==="stage"||e.isStage===!0)),C=e=>{if(e.sourceRef)return e.sourceRef;if(ee(e))return{kind:"stage",mediaId:String(e.id)};if(Fn(e))return{kind:"local",mediaId:e.localRef.songId};if(Ue(e)){let o=Pn(e);return{kind:"navidrome",mediaId:String(o?.navidromeData.id||e.id)}}let t=e.sourceType==="cloud"||e.t===1||e.t===2;return{kind:"online",providerId:e.providerId||"netease",mediaId:String(e.id),...t?{variant:"cloud"}:{}}},te=e=>e.sourceRef?e:{...e,sourceRef:C(e)};var F=e=>{let t=C(e);return t.kind==="online"?`online:${t.providerId}:${t.mediaId}`:`${t.kind}:${t.mediaId}`};var ne=e=>{let{foliaOriginalKey:t,...n}=te(e),o=n.localRef?.songId||n.localData?.id;if(!o)return n;let{localData:r,...a}=n;return{...a,isLocal:!0,localRef:{songId:o}}};var Se="local:",Be=e=>`${Se}${e}`,j=e=>e.key.startsWith(Se)?e.key.slice(Se.length):null;var Ln="#",We="#PLAYLIST:",Ye=e=>e.replace(/[\r\n]+/g," ").trim(),Rn=e=>{let t=e.trim();return t.length>=2&&(t.startsWith('"')&&t.endsWith('"')||t.startsWith("'")&&t.endsWith("'"))?t.slice(1,-1).trim():t},An=e=>{try{return decodeURIComponent(e)}catch{return e}},N=e=>{let t=Rn(e).replace(/^\uFEFF/,"");if(!t)return null;if(/^file:\/\//i.test(t))try{t=new URL(t).pathname}catch{t=t.replace(/^file:\/\/+?/i,"")}else if(/^[a-z][a-z\d+.-]*:\/\//i.test(t))return null;t=An(t).replace(/\\/g,"/").replace(/^\/[a-z]:\//i,"").replace(/^[a-z]:\//i,"");let n=[];return t.split("/").forEach(o=>{let r=o.trim();if(!(!r||r===".")){if(r===".."){n.pop();return}n.push(r)}}),n.length>0?n.join("/"):null},Ve=e=>{let t,n=[];return e.replace(/^\uFEFF/,"").split(/\r?\n/).forEach(o=>{let r=o.trim();if(r){if(r.toUpperCase().startsWith(We)){let a=r.slice(We.length).trim();a&&(t=a);return}r.startsWith(Ln)||n.push(r)}}),{name:t,paths:n}},kn=e=>{let t=e.indexOf("/");return t>=0?e.slice(t+1):e},he=(e,t,n)=>{let o=t.toLocaleLowerCase(),r=e.get(o)||[];r.some(a=>a.id===n.id)||e.set(o,[...r,n])},je=(e,t)=>{let n=new Map,o=t.flatMap(l=>{let u=N(l.filePath);if(!u)return[];let d=kn(u);return he(n,u,l),he(n,d,l),he(n,u.split("/").pop()||u,l),[{song:l,fullPath:u,relativePath:d}]}),r=[],a=new Set,i=[],s=[];return e.forEach(l=>{let u=N(l);if(!u){i.push(l);return}let d=n.get(u.toLocaleLowerCase())||[];if(d.length===0&&u.includes("/")){let S=u.toLocaleLowerCase();d=o.filter(({fullPath:y,relativePath:I})=>{let L=y.toLocaleLowerCase(),_=I.toLocaleLowerCase();return L.endsWith(`/${S}`)||S.endsWith(`/${L}`)||S.endsWith(`/${_}`)}).map(({song:y})=>y)}let f=Array.from(new Map(d.map(S=>[S.id,S])).values());if(f.length===0){i.push(l);return}if(f.length>1){s.push(l);return}let p=f[0].id;a.has(p)||(a.add(p),r.push(p))}),{matchedSongIds:r,unmatchedPaths:i,ambiguousPaths:s}};var In=(e,t)=>{let n=N(e.filePath)||e.filePath.replace(/\\/g,"/");return t&&n.startsWith(`${t}/`)?n.slice(t.length+1):n},Xe=(e,t)=>{let n=new Map(t.map(s=>[s.id,s])),o=e.entries.map(s=>{let l=j(s);return l===null?void 0:n.get(l)}).filter(s=>!!s),r=new Set(o.map(s=>N(s.filePath)?.split("/")[0]).filter(Boolean)),a=r.size===1&&Array.from(r)[0]||null,i=["#EXTM3U",`#PLAYLIST:${Ye(e.name)}`];return o.forEach(s=>{let l=s.onlineMetadata?.artists.map(f=>f.name).filter(Boolean)||[],u=l.length>0?l:s.importedMetadata.artistNames,d=Ye([u.join(", "),s.title].filter(Boolean).join(" - "));i.push(`#EXTINF:${Math.max(0,Math.round(s.duration/1e3))},${d}`),i.push(In(s,a))}),{content:`${i.join(`\r
     `)}\r
-    `,exportedCount:r.length,skippedCount:e.entries.length-r.length}};var fe=e=>e.normalize("NFKC").trim().replace(/\s+/gu," ").toLocaleLowerCase(),te=e=>e?.normalize("NFKC").trim().replace(/\s+/gu," ")||void 0,Ke=e=>{let t=te(e);if(!t)return[];let n=new Set;return t.split(/[;；/／]/u).map(r=>te(r)).filter(r=>{if(!r)return!1;let o=fe(r);return n.has(o)?!1:(n.add(o),!0)})};var $e=()=>{let e=null,t=0,n=[],r=o=>{let a=o-6e4,i=0;for(;i<n.length&&n[i]<=a;)i+=1;i>0&&(n=n.slice(i))};return{start:o=>{e=o,t=0,n=[]},record:o=>{e??=o,t+=1,n.push(o),r(o)},perMinute:o=>{if(e===null)return null;let a=Math.min(6e4,o-e);return a<1e4||t<3?null:(r(o),n.length*6e4/a)}}};var Jt=4,Gt=3,Zt=3e4,qt=5,en=5*6e4,tn=60*6e4,nn=2,ze=e=>{let t=Math.max(1,e.concurrency??Jt),n=Math.max(1,e.maxFailures??Gt),r=e.retryBaseMs??Zt,o=Math.max(1,e.breakerThreshold??qt),a=e.breakerPauseMs??en,i=Math.max(a,e.breakerMaxPauseMs??tn),l=Math.max(1,e.breakerPausesAtMax??nn),s=new Set,u=new Set,d=new Set,f=new Map,p=new Map,x=new Set,y=new Map,k=new Set,P=!0,w=0,h=0,I=null,E="finished",v=0,C=new Map,D=new Set,T=null,J=null,z=$e(),Pe={active:!1,pending:0,running:0,waitingRetry:0,completed:0,total:0,lastFinishedAt:null,lastEnd:"finished",pausedUntil:null},G=c=>Math.min(a*2**c,i),Mt=c=>{let g=0;for(let m=0;m<c;m+=1)G(m)>=i&&(g+=1);return g},B=()=>s.size>0||f.size>0||p.size>0,M=()=>{Pe={active:B(),pending:s.size,running:f.size,waitingRetry:p.size,completed:w,total:h,lastFinishedAt:I,lastEnd:E,pausedUntil:T},k.forEach(c=>{try{c()}catch(g){console.error("[LocalMetadataFill] A progress listener threw:",g)}})},Le=()=>{B()||(w=0,h=0,C=new Map,v=0,z.start(e.now()))},Ae=c=>{if(c.length!==0)try{e.onFailuresForgiven?.(c)}catch(g){console.error("[LocalMetadataFill] A forgiven failures listener threw:",g)}},Re=c=>{p.get(c)?.(),p.delete(c),x.delete(c),!(s.has(c)||f.has(c))&&s.add(c)},ke=c=>{if(c.length===0)return;let g=[...s].filter(m=>!c.includes(m));s.clear(),c.forEach(m=>{s.add(m),u.add(m)}),g.forEach(m=>s.add(m))},Ie=c=>{ke(c.filter(g=>d.has(g)&&s.has(g)))},ve=c=>{let g=!1;for(let m of c)!u.delete(m)||!s.has(m)||(s.delete(m),s.add(m),g=!0);return g},ie=()=>{J?.(),J=null,T=null},se=()=>{B()||(T!==null&&ie(),E==="finished"&&(I=e.now(),v>0&&(E="unreachable")))},Z=c=>{(B()||c==="unreachable")&&(I=e.now(),E=c),Tt()},Et=()=>{if(J=null,Mt(v)>=l){Z("unreachable"),M();return}Me()},Me=()=>{ie(),z.start(e.now()),V(),se(),M()},Ct=()=>{let c=C;C=new Map;let g=[],m=[];if(c.forEach((L,F)=>{if(D.has(F))return;m.push(F),D.add(F);let b=L.length,K=(y.get(F)??0)-b;K>0?y.set(F,K):y.delete(F),w-=b,h-=b,!s.has(F)&&!f.has(F)&&(h+=1),Re(F),L.forEach(_t=>g.push({songId:F,stored:_t}))}),Ie(m),g.length===0&&(!B()||v>0&&G(v-1)>=i)){Z("unreachable");return}let S=G(v);v+=1,T=e.now()+S,J=e.schedule(Et,S),Ae(g)},Ee=(c,g,m)=>{f.get(c)===g&&f.delete(c);let S=typeof m=="string"?m:m.outcome,L=typeof m!="string"&&m.stored;if(!g.signal.aborted&&S==="failed"&&T!==null&&!D.has(c))D.add(c),(s.has(c)||f.has(c))&&(h-=1),P&&(Re(c),Ie([c])),Ae([{songId:c,stored:L}]);else if(!g.signal.aborted)if(w+=1,z.record(e.now()),S!=="failed"&&d.delete(c),S==="failed"){let F=(y.get(c)??0)+1;if(y.set(c,F),F<n&&P&&!s.has(c)){let b=e.schedule(()=>{p.delete(c);let K=x.delete(c);P&&(s.has(c)||(s.add(c),K||(h+=1)),V(),M())},r*2**(F-1));p.set(c,b)}T===null&&(C.set(c,[...C.get(c)??[],L]),C.size>=o&&Ct())}else y.delete(c),C=new Map,S!=="skipped"&&(v=0);V(),se(),M()},wt=c=>{let g=new AbortController;f.set(c,g),u.delete(c)?d.add(c):d.delete(c);let m;try{m=e.process(c,g.signal)}catch(S){m=Promise.reject(S instanceof Error?S:new Error(String(S)))}m.then(S=>Ee(c,g,S),S=>{!g.signal.aborted&&!(S instanceof Error&&S.name==="AbortError")&&console.warn("[LocalMetadataFill] A metadata fill run failed:",S),Ee(c,g,"failed")})};function V(){if(!(!P||T!==null))for(let c of s){if(f.size>=t)break;f.has(c)||(s.delete(c),wt(c))}}let Tt=()=>{f.forEach(c=>c.abort()),s.clear(),u.clear(),d.clear(),p.forEach(c=>c()),p.clear(),x.clear(),y.clear(),D.clear(),C=new Map,v=0,ie(),w=0,h=0,z.start(e.now())};return{enqueue:(c,g={})=>{if(!P||c.length===0)return;Le(),E="finished";let m=g.restart===!0&&f.size===0&&B();m&&(w=0,h=s.size,C=new Map,z.start(e.now()));for(let S of c){y.delete(S),D.delete(S);let L=p.get(S);L&&(L(),p.delete(S));let F=x.delete(S);s.has(S)||(s.add(S),F||(h+=1))}m&&(x.clear(),p.forEach((S,L)=>x.add(L)),h+=p.size),V(),M()},prioritize:c=>{if(!P)return;let g=new Set(c),m=ve([...u].filter(b=>!g.has(b)));if([...d].filter(b=>!g.has(b)).forEach(b=>d.delete(b)),!(s.size>0||p.size>0||[...f.values()].some(b=>!b.signal.aborted))&&E!=="finished"){m&&M();return}let L=[];for(let b of c){if(L.includes(b)||p.has(b))continue;let K=f.get(b);K&&!K.signal.aborted||L.push(b)}if(L.length===0){m&&M();return}let F=L.filter(b=>!s.has(b));F.length>0&&(Le(),E="finished",h+=F.length),ke(L),V(),M()},unprioritize:c=>{c.forEach(g=>d.delete(g)),ve(c)&&M()},setEnabled:c=>{c!==P&&(P=c,c||Z("stopped"),M())},cancel:()=>{Z("stopped"),M()},lift:()=>{T!==null&&Me()},drop:c=>{if(c.length===0)return;let g=new Set(c);g.forEach(m=>{f.get(m)?.abort(),p.get(m)?.(),p.delete(m),x.delete(m),y.delete(m),D.delete(m),C.delete(m)}),g.forEach(m=>{s.delete(m),u.delete(m),d.delete(m)}),se(),M()},getProgress:()=>Pe,getRatePerMinute:()=>(s.size>0||f.size>0)&&T===null?z.perMinute(e.now()):null,getState:()=>({enabled:P,paused:T!==null,streak:[...C.keys()],backoffMs:G(v),pendingSongIds:[...s],runningSongIds:[...f.keys()],retrySongIds:[...p.keys()]}),subscribe:c=>(k.add(c),()=>{k.delete(c)})}};var rn=[.5,.75,1,1.5,2],on=["auto","on","off"];var Be={scale:1,antialias:"auto"};var an=3,Ue=e=>rn.includes(e),We=e=>{let t=e&&typeof e=="object"?e:{};return{scale:Ue(t.scale)?t.scale:Be.scale,antialias:on.includes(t.antialias)?t.antialias:Be.antialias}},Ve=e=>{let t=e&&typeof e=="object"?e:{};return{scale:Ue(t.scale)?t.scale:"global",antialias:t.antialias==="on"||t.antialias==="off"?t.antialias:"global"}},Ye=(e,t)=>({scale:t&&t.scale!=="global"?t.scale:e.scale,antialias:t&&t.antialias!=="global"?t.antialias:e.antialias}),je=(e,t,n=an)=>{let r=Number.isFinite(e)&&e>0?e:1,o=r*t;return t>1?Math.max(r,Math.min(o,n)):o};var sn=e=>!Number.isFinite(e)||e<=0?60:Math.min(60,e/1e3*.5),ne=class{constructor(t){this.report=t}report;nextSessionId=1;session=null;startSession(t,n){this.session={durationMs:n,nowPlayingSent:!1,sessionId:this.nextSessionId,songId:t,submissionSent:!1},this.nextSessionId+=1}clearSession(){this.session=null}getCurrentSongId(){return this.session?.songId??null}handlePlaybackStart(t){let n=this.session;n&&(n.nowPlayingSent||(n.nowPlayingSent=!0,this.report({kind:"now-playing",songId:n.songId,sessionId:n.sessionId})),this.handleProgress(t))}handleProgress(t){let n=this.session;if(!n||n.submissionSent)return;let r=sn(n.durationMs);t<r||(n.submissionSent=!0,this.report({kind:"submission",songId:n.songId,sessionId:n.sessionId}))}};var Xe=(e,t)=>t?ln(e,_(t)):-1,ln=(e,t)=>t===null?-1:e.findIndex(n=>_(n)===t);var cn=(e,t)=>{if(!t)return-1;let n=e.findIndex(r=>r===t);return n>=0?n:Xe(e,t)},He=({queue:e,targetIndices:t,currentSong:n,action:r})=>{let o=cn(e,n),a=new Set(t.filter(d=>d>=0&&d<e.length)),i=o>=0&&a.delete(o)?1:0,l=e.map((d,f)=>({song:d,index:f})).filter(d=>a.has(d.index));if(l.length===0)return{nextQueue:e,affectedCount:0,skippedCurrentCount:i,changed:!1};let s=e.filter((d,f)=>!a.has(f)),u;if(r==="remove")u=s;else if(r==="end")u=[...s,...l.map(d=>d.song)];else{let d=o>=0?e[o]:null,f=d?s.indexOf(d):-1,p=f>=0?f+1:0;u=[...s.slice(0,p),...l.map(x=>x.song),...s.slice(p)]}return{nextQueue:u,affectedCount:l.length,skippedCurrentCount:i,changed:u.length!==e.length||u.some((d,f)=>d!==e[f])}};var Je=e=>e.trim().replace(/\s+/g," "),un=e=>e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),dn=e=>{let t=new Map;return e.flags.forEach(n=>{t.set(n.name.toLowerCase(),n.name),n.aliases?.forEach(r=>t.set(r.toLowerCase(),n.name))}),t},fn=e=>{if(!e.startsWith('"'))return e;try{return JSON.parse(e)}catch{return e.slice(1).replace(/\\"/g,'"').replace(/\\\\/g,"\\")}},mn=(e,t)=>{let n=e.match(/^\s*--([a-z-]*)(?:\s+|$)/i);if(n){let o=n[1].toLowerCase();return{flag:t.get(o)??null,flagDraft:t.get(o)?null:o,filterInput:e.slice(n[0].length)}}let r=e.match(/(?:^|\s)--([a-z-]*)\s*$/i);if(r&&r.index!==void 0){let o=r[1].toLowerCase();return{flag:t.get(o)??null,flagDraft:t.get(o)?null:o,filterInput:e.slice(0,r.index)}}return{flag:null,flagDraft:null,filterInput:e}},me=(e,t)=>{let n=mn(t,dn(e)),r=Je(n.filterInput),o=e.facets.map(p=>un(p.name)).join("|"),a=o?r.match(new RegExp(`(^|\\s)@(${o}):("(?:\\\\.|[^"\\\\])*"|[^\\s]*)`,"i")):null,i=a?null:r.match(/(^|\s)@([^\s]*)/),l=null,s="",u=null,d=!1,f=r;if(a&&a.index!==void 0){l=a[2].toLowerCase(),s=fn(a[3]),u=s;let p=a.index+a[1].length;f=`${r.slice(0,p)} ${r.slice(p+a[0].length-a[1].length)}`}else if(i&&i.index!==void 0){u=i[2],d=u.length===0;let p=i.index+i[1].length;f=`${r.slice(0,p)} ${r.slice(p+i[0].length-i[1].length)}`}return{flag:n.flag,flagDraft:n.flagDraft,facetKind:l,facetValue:s,facetDraft:u,isBareFacet:d,text:Je(f).replace(/\\([@-])/g,"$1"),filterInput:r}};var pn=e=>e.trim().replace(/\s+/g," "),gn=e=>/\s|"/.test(e)?JSON.stringify(e):e,pe=({flag:e,facetKind:t,facetValue:n,text:r})=>[e?`--${e}`:"",t&&n?`@${t}:${gn(n)}`:"",pn(r??"")].filter(Boolean).join(" ");var yn={flags:[{name:"remove",aliases:["rm","delete"],descriptionKey:"commandPalette.syntax.queue.remove",descriptionFallback:"Remove every matching song from the queue"},{name:"next",descriptionKey:"commandPalette.syntax.queue.next",descriptionFallback:"Move every matching song to play next"},{name:"end",descriptionKey:"commandPalette.syntax.queue.end",descriptionFallback:"Move every matching song to the end of the queue"}],facets:[{name:"artist"},{name:"album"}]},Ge=e=>{let t=me(yn,e);return{action:t.flag,actionDraft:t.flagDraft,facetKind:t.facetKind,facetValue:t.facetValue,facetDraft:t.facetDraft,isBareFacet:t.isBareFacet,text:t.text,filterInput:t.filterInput}};var U=e=>e.trim().toLowerCase().replace(/\s+/g," ");var Ze=(e,t,n=6)=>{if(e.facetDraft===null)return[];let r=U(e.facetDraft),o=t.filter(a=>!e.facetKind||a.kind===e.facetKind);return e.facetKind&&e.facetValue&&o.some(a=>U(a.label)===r)?[]:o.filter(a=>e.isBareFacet?a.isPreferred:U(a.label).includes(r)).sort((a,i)=>{if(a.isPreferred!==i.isPreferred)return a.isPreferred?-1:1;let l=U(a.label).startsWith(r),s=U(i.label).startsWith(r);return l!==s?l?-1:1:i.weight-a.weight||a.label.localeCompare(i.label)}).slice(0,n).map(a=>({id:`facet:${a.kind}:${U(a.label)}`,type:"facet",facetKind:a.kind,label:a.label,count:a.weight,isPreferred:a.isPreferred,replacement:pe({flag:e.flag,facetKind:a.kind,facetValue:a.label,text:e.text})}))};var ge=e=>({artists:e.artist?[{name:e.artist}]:[],album:e.album?{name:e.album}:void 0,aliases:[],translatedNames:[]});var qe=e=>e.trim().toLowerCase().replace(/\s+/g," ");var Q=qe,Sn=e=>{let t=N(e);return t.kind==="online"?`online:${t.providerId}`:t.kind},et=(e,t,n,r,o)=>`${t}:${r||`${Sn(e)}:${String(n??Q(o))}`}`,re=(e,t)=>{let n=t??ge(e),r=n.artists.filter(i=>!!i.name).map(i=>({kind:"artist",key:et(e,"artist",i.id,i.entityId,i.name),label:i.name,normalizedLabel:Q(i.name)})),o=n.album,a=o?.name?[{kind:"album",key:et(e,"album",o.id,o.entityId,o.name),label:o.name,normalizedLabel:Q(o.name)}]:[];return[...r,...a]},ye=e=>e.map((t,n)=>{let r=ge(t);return{song:t,queueIndex:n,facets:re(t,r),searchText:Q([String(n+1),t.name,...r.artists.map(o=>o.name),r.album?.name,...r.aliases,...r.translatedNames].filter(Boolean).join(" "))}}),tt=(e,t)=>{if(!t)return-1;let n=e.findIndex(o=>o.song===t);if(n>=0)return e[n].queueIndex;let r=_(t);return e.find(o=>_(o.song)===r)?.queueIndex??-1};var hn=e=>({flag:e.action,flagDraft:e.actionDraft,facetKind:e.facetKind,facetValue:e.facetValue,facetDraft:e.facetDraft,isBareFacet:e.isBareFacet,text:e.text,filterInput:e.filterInput}),bn=e=>({id:e.type==="flag"?`action:${e.flag}`:e.id,type:e.type==="flag"?"action":"facet",replacement:e.replacement,action:e.flag,facetKind:e.facetKind,label:e.label,count:e.count,isCurrent:e.isPreferred}),xn=(e,t)=>{let n=new Set(t?re(t).map(o=>o.key):[]),r=new Map;for(let o of e)for(let a of o.facets){let i=`${a.kind}:${a.normalizedLabel}`,l=r.get(i)??{kind:a.kind,label:a.label,indices:new Set,isPreferred:!1};l.indices.add(o.queueIndex),l.isPreferred||=n.has(a.key),r.set(i,l)}return[...r.values()].map(o=>({kind:o.kind,label:o.label,weight:o.indices.size,isPreferred:o.isPreferred}))},nt=(e,t,n)=>{let r=Ge(n),o=hn(r),a=Ze(o,xn(e,t)).map(bn),i=t?re(t):[],l=new Set(i.map(y=>y.key)),s=Q(r.facetValue||r.facetDraft||""),u=Q(r.text),d=e.flatMap(y=>{let k=[],P=!0;if(r.isBareFacet)k=y.facets.filter(h=>l.has(h.key)).map(h=>h.kind).filter((h,I,E)=>E.indexOf(h)===I),P=k.length>0;else if(r.facetDraft!==null){let h=y.facets.filter(I=>(!r.facetKind||I.kind===r.facetKind)&&I.normalizedLabel.includes(s));k=h.map(I=>I.kind).filter((I,E,v)=>v.indexOf(I)===E),P=h.length>0}if(!P||u&&!y.searchText.includes(u))return[];let w=u?Q(y.song.name).startsWith(u)||String(y.queueIndex+1).startsWith(u):!1;return[{entry:y,reasons:k,score:(w?120:100)-y.queueIndex}]}).sort((y,k)=>k.score-y.score),f=tt(e,t),p=d.map(y=>y.entry.queueIndex),x=p.filter(y=>y!==f);return{parsed:r,matches:d,suggestions:a,eligibleTargetIndices:x,skippedCurrentCount:p.length-x.length,hasMeaningfulFilter:!!(u||r.facetDraft!==null)}};var Fn=e=>{let t=e.importedMetadata.artistNames,n=e.importedMetadata.albumName??"",r={id:e.id,name:e.title||e.fileName||"",artists:t.filter(Boolean).map(o=>({id:0,name:o})),album:{id:0,name:n},durationMs:typeof e.duration=="number"?e.duration:0,isLocal:!0,localRef:{songId:e.id},sourceRef:{kind:"local",mediaId:e.id}};return ee(r)},rt=e=>{try{return Fn(e)}catch(t){console.warn("[FoliaPlaylist] A local song record is malformed; keeping the reference only",e.id,t);let n={id:e.id,name:e.title||e.fileName||"",artists:[],album:{id:0,name:""},durationMs:0,isLocal:!0,localRef:{songId:e.id},sourceRef:{kind:"local",mediaId:e.id}};return ee(n)}},ot=(e,t)=>({key:Te(e.id),song:rt(e),addedAt:t});var lt="folia-playlist",ct=1;var Pn=32*1024*1024,Ln=2e4,An=16384,A=e=>!!e&&typeof e=="object"&&!Array.isArray(e),Rn=/[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu,ut=/[\p{Cc}‪-‮⁦-⁩]/u,R=(e,t)=>typeof e=="string"?e.replace(Rn,"").slice(0,t):"",W=e=>typeof e=="number"&&Number.isFinite(e)?e:void 0,$=e=>{let t=W(e);return t!==void 0&&t>0&&t<=864e13?Math.floor(t):0},kn=168*3600*1e3,j=e=>typeof e=="string"?e.length>0&&e.length<=256&&!ut.test(e)?e:void 0:typeof e=="number"&&Number.isSafeInteger(e)&&e>=0?e:void 0,In=new Set(["password","passwd","pwd","passphrase","passcode","credential","credentials","auth","authkey","authorization","authorisation","bearer","jwt","apikey","apikeys","csrf","xsrf","fsig","signature"]),vn=["token","cookie","secret","sessionid","sessid","password","passwd","credential","apikey","authorization","authorisation","signature"],Mn=[["pass",new Set(["word","phrase","code"])],["api",new Set(["key","keys"])],["private",new Set(["key","keys"])],["access",new Set(["key","keys"])],["secret",new Set(["key","keys"])]],En=new Set(["obsession","possession"]),Cn=new Set(["sign","sig"]),wn=e=>e.replace(/OAuth/g,"Oauth").replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g,"$1 $2").split(/[^A-Za-z0-9]+/).filter(Boolean).map(t=>t.toLowerCase()),dt=e=>{let t=wn(e);return t.some((n,r)=>In.has(n)||vn.some(o=>n.includes(o))||(n.startsWith("session")||n.endsWith("session"))&&!En.has(n)||Cn.has(n)&&r===t.length-1||Mn.some(([o,a])=>n===o&&a.has(t[r+1]??"")))},Tn=/^(localhost|.*\.(local|lan|internal|home\.arpa)|127\..*|10\..*|192\.168\..*|172\.(1[6-9]|2\d|3[01])\..*|169\.254\..*|0\.0\.0\.0|\[.*\])$/i,_n=e=>{let t=typeof e=="string"&&e.length<=2048?e:"";if(/^https?:\/\/[^\s"'<>]+$/i.test(t))try{let n=new URL(t);if(n.username||n.password||Tn.test(n.hostname))return;let r=[...n.searchParams.keys()];return r.some(dt)||r.includes("u")&&(r.includes("t")||r.includes("p"))?void 0:t}catch{return}},he=/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/,Nn=/^[A-Za-z0-9._-]{1,64}$/,ft=/^(online|navidrome|local):.{1,640}$/s,On=new Set(["album","artist","playlist"]),Qn=new Set(["__proto__","constructor","prototype"]),Dn=e=>/^(blob|data|file|filesystem):/i.test(e)||/^[a-z][a-z0-9+.-]*:\/\//i.test(e)&&/[?#]/.test(e)||/\?[^\s?]*=/.test(e),be=(e,t=0)=>{if(e===null||typeof e=="boolean")return e;if(typeof e=="number")return Number.isFinite(e)?e:void 0;if(typeof e=="string")return Dn(e)?void 0:e;if(t>=6)return;if(Array.isArray(e))return e.slice(0,256).flatMap(r=>{let o=be(r,t+1);return o===void 0?[]:[o]});if(!A(e))return;let n={};for(let[r,o]of Object.entries(e)){if(Qn.has(r)||r.length>128||dt(r))continue;let a=be(o,t+1);a!==void 0&&(n[r]=a)}return n},Kn=e=>{let t=be(e);if(!(!A(t)||Object.keys(t).length===0))return JSON.stringify(t).length<=An?t:void 0},at=(e,t)=>{if(!A(e)||e.providerId!==t||typeof e.kind!="string"||!On.has(e.kind))return;let n=j(e.id);return n===void 0?void 0:{providerId:t,kind:e.kind,id:n}},it=e=>{if(!Array.isArray(e))return;let t=e.map(n=>R(n,300)).filter(Boolean).slice(0,16);return t.length>0?t:void 0},ae=(e,t,n)=>{let r=A(e.album)?e.album:{},o=n?_n(r.coverUrl):void 0,a=t?at(r.catalogRef,t):void 0,i=(Array.isArray(e.artists)?e.artists:[]).slice(0,64).flatMap(d=>{if(!A(d))return[];let f=R(d.name,300);if(!f)return[];let p=t?at(d.catalogRef,t):void 0;return[{id:j(d.id)??0,name:f,...p?{catalogRef:p}:{}}]}),l=it(e.aliases),s=it(e.translatedNames),u=W(e.durationMs);return{name:R(e.name,500),artists:i,album:{id:j(r.id)??0,name:R(r.name,500),...o?{coverUrl:o}:{},...a?{catalogRef:a}:{}},durationMs:u!==void 0&&u>0&&u<=kn?Math.round(u):0,...l?{aliases:l}:{},...s?{translatedNames:s}:{},...e.isPureMusic===!0?{isPureMusic:!0}:{},...e.isVideo===!0?{isVideo:!0}:{},...typeof e.itemKind=="string"&&Nn.test(e.itemKind)?{itemKind:e.itemKind}:{}}},mt=e=>{let t=A(e.sourceRef)?e.sourceRef:null;if(!t||t.kind!=="online"||typeof t.providerId!="string"||!he.test(t.providerId))return null;let n=typeof t.mediaId=="string"?t.mediaId:"";if(!n||n.length>512||ut.test(n))return null;let r=ae(e,t.providerId,!0);if(!r.name)return null;let o=R(t.variant,64),a=Kn(t.providerData);return{id:j(e.id)??n,...r,sourceRef:{kind:"online",providerId:t.providerId,mediaId:n,...o?{variant:o}:{},...a?{providerData:a}:{}}}},$n=(e,t)=>{let n=j(e),r=t.sourceRef;return n===void 0||r.kind!=="online"||String(n)===r.mediaId?!0:Object.values(r.providerData??{}).some(o=>(typeof o=="string"||typeof o=="number")&&String(o)===String(n))},st=e=>{if(typeof e=="string")try{return R(new URL(e).searchParams.get("id"),256)||void 0}catch{return}},pt=(e,t,n)=>{let r=(i,l=256)=>R(e[i],l)||void 0,o=i=>{let l=W(e[i]);return l!==void 0&&l>=0?l:void 0},a={id:t,albumId:r("albumId"),artistId:r("artistId"),path:r("path",1024),suffix:r("suffix",16),contentType:r("contentType",64),bitRate:o("bitRate"),bitDepth:o("bitDepth"),samplingRate:o("samplingRate"),channelCount:o("channelCount"),coverArtId:n};return Object.fromEntries(Object.entries(a).filter(i=>i[1]!==void 0))},zn=e=>{let t=O(e.filePath)??void 0;return{...t?{path:t.slice(0,1024)}:{},...e.fileName?{fileName:e.fileName.slice(0,512)}:{},...Number.isFinite(e.fileSize)&&e.fileSize>0?{fileSize:e.fileSize}:{},...Number.isFinite(e.duration)&&e.duration>0?{durationMs:Math.round(e.duration)}:{}}},Bn=({key:e,song:t},n)=>{let r=t,o=Y({key:e});if(o!==null){let l=n.get(o);return l?{source:"local",song:ae(ot(l,0).song,null,!1),local:zn(l)}:null}let a=N(t);if(a.kind==="navidrome"&&a.mediaId){let l=A(r.navidromeData)?r.navidromeData:{},s=A(r.album)?r.album:{},u=st(l.coverArtUrl)??st(s.coverUrl);return{source:"navidrome",song:ae(r,null,!1),navidrome:pt(l,a.mediaId,u)}}let i=a.kind==="online"?mt({...r,sourceRef:a}):null;return i?{source:"online",song:i}:null},gt=(e,t,n={})=>{let r=new Map(t.map(s=>[s.id,s])),o=0,a=e.entries.flatMap(s=>{let u={addedAt:$(s.addedAt),...typeof s.originalKey=="string"&&ft.test(s.originalKey)?{originalKey:s.originalKey}:{},...s.fromOrigin===!0?{fromOrigin:!0}:{}},d=Bn(s,r);if(!d)return o+=1,[];let{source:f,...p}=d;return[{source:f,...u,...p}]}),i=e.origin,l={format:lt,version:ct,exportedAt:n.now??Date.now(),playlist:{name:(n.name??e.name).slice(0,200),...e.isFavorite?{favorite:!0}:{},createdAt:$(e.createdAt),...i?{origin:{sourceId:i.sourceId,collectionId:i.collectionId,name:i.name,savedAt:$(i.savedAt),...i.playVia?{playVia:i.playVia}:{},...i.refreshedAt?{refreshedAt:$(i.refreshedAt)}:{},...i.collectionType==="album"?{collectionType:"album"}:{}}}:{},entries:a}};return{content:`${JSON.stringify(l,null,1)}
-    `,exportedCount:a.length,skippedCount:o}},Un=e=>{if(!A(e)||typeof e.sourceId!="string"||!he.test(e.sourceId)||e.sourceId==="local")return;let t=R(e.collectionId,512);if(!t||t!==e.collectionId)return;let n=typeof e.playVia=="string"&&he.test(e.playVia)?e.playVia:void 0,r=$(e.refreshedAt);return{sourceId:e.sourceId,collectionId:t,name:R(e.name,200),savedAt:$(e.savedAt),...n?{playVia:n}:{},...r?{refreshedAt:r}:{},...e.collectionType==="album"?{collectionType:"album"}:{},fromFile:!0}},Wn=e=>{if(!A(e))return null;let t=typeof e.path=="string"?O(e.path.slice(0,1024)):null,n=R(e.fileName,512),r=W(e.fileSize),o=W(e.durationMs);return!t&&!n?null:{...t?{path:t}:{},...n?{fileName:n}:{},...r!==void 0&&r>0?{fileSize:r}:{},...o!==void 0&&o>0?{durationMs:o}:{}}},Vn=e=>{if(!A(e)||!A(e.song))return null;if(e.source==="online"){let t=mt(e.song);return t?$n(e.song.id,t)?{source:"online",song:t}:"mismatched-id":null}if(e.source==="navidrome"){let t=A(e.navidrome)?e.navidrome:null,n=t?R(t.id,256):"";if(!t||!n||n!==t.id)return null;let r=ae(e.song,null,!1);if(!r.name)return null;let o=R(t.coverArtId,256)||void 0;return{source:"navidrome",song:{id:n,...r},navidrome:pt(t,n,o)}}if(e.source==="local"){let t=Wn(e.local);return t?{source:"local",title:R(e.song.name,500),local:t}:null}return null},Yn=e=>{let t=Vn(e);if(!t||t==="mismatched-id")return t;let n=e,r={addedAt:$(n.addedAt),...n.fromOrigin===!0?{fromOrigin:!0}:{}};if(t.source==="local")return{...t,...r};let o=typeof n.originalKey=="string"&&ft.test(n.originalKey)?n.originalKey:void 0;return{...t,...r,...o?{originalKey:o}:{}}},yt=e=>{if(e.length>Pn)return{ok:!1,error:"too-large"};let t;try{t=JSON.parse(e.replace(/^\uFEFF/,""))}catch{return{ok:!1,error:"not-json"}}if(!A(t)||t.format!==lt)return{ok:!1,error:"not-folia-playlist"};let n=W(t.version);if(n===void 0||n<1||!Number.isInteger(n))return{ok:!1,error:"damaged"};if(n>ct)return{ok:!1,error:"newer-version"};let r=t.playlist;if(!A(r)||!Array.isArray(r.entries))return{ok:!1,error:"damaged"};if(r.entries.length>Ln)return{ok:!1,error:"too-large"};let o=[],a=0,i=0;for(let s of r.entries){let u=Yn(s);u==="mismatched-id"?i+=1:u?o.push(u):a+=1}let l=Un(r.origin);return{ok:!0,file:{name:R(typeof r.name=="string"?r.name.trim():"",200),favorite:r.favorite===!0,...l?{origin:l}:{},entries:o,invalidCount:a,mismatchedIdCount:i}}};var Se=(e,t,n)=>{let r=e.get(t);r?r.push(n):e.set(t,[n])},St=e=>{let t=e.indexOf("/");return t>=0?e.slice(t+1):e},ht=e=>{let t={byPath:new Map,byRelativePath:new Map,byFileName:new Map};for(let n of e){let r=O(n.filePath)?.toLocaleLowerCase();r&&(Se(t.byPath,r,n),Se(t.byRelativePath,St(r),n));let o=(n.fileName||r?.split("/").pop()||"").toLocaleLowerCase();o&&Se(t.byFileName,o,n)}return t},jn=1500,oe=(e,t,n)=>{if(!e||e.length===0)return null;let r=l=>t.fileSize!==void 0&&l.fileSize===t.fileSize,o=l=>t.durationMs!==void 0&&Math.abs(l.duration-t.durationMs)<=jn;if(e.length===1&&!n)return t.fileSize!==void 0&&t.durationMs!==void 0&&!r(e[0])&&!o(e[0])?null:e[0];let a=e.filter(l=>r(l)&&o(l));if(a.length>0)return a.length===1?a[0]:null;let i=e.filter(l=>r(l)||o(l));return i.length===1?i[0]:null},bt=(e,t)=>{let n=e.path?.toLocaleLowerCase();if(n){let o=oe(t.byPath.get(n),e,!1);if(o)return o;let a=St(n),i=oe(t.byRelativePath.get(a),e,!a.includes("/"))??oe(t.byRelativePath.get(n),e,!n.includes("/"));if(i)return i}let r=(e.fileName||n?.split("/").pop()||"").toLocaleLowerCase();return r?oe(t.byFileName.get(r),e,!0):null};var Xn=(e,t,n)=>{let r=e.length,o=l=>Number.isInteger(l)&&l>=0&&l<r;if(t===n||!o(t)||!o(n))return e;let a=[...e],[i]=a.splice(t,1);return a.splice(n,0,i),a},xt=(e,t,n)=>{let r=n+1;return!Number.isInteger(t)||t<0||t>=e.length||t===n||t===r?e:Xn(e,t,t<r?r-1:r)},Ft=(e,t)=>!!e&&t.some(n=>!q(n));var Pt=(e,t,n)=>{let r=new Set(e.map((a,i)=>n(a,i))),o=[...e];return t.forEach((a,i)=>{let l=n(a,e.length+i);r.has(l)||(r.add(l),o.push(a))}),o};var Hn=100,Jn=[500,1500,4e3],Gn=1e3,Zn=e=>new Promise(t=>setTimeout(t,e)),X=class extends Error{},qn=async(e,t,n)=>{let r=t.retryDelaysMs??Jn;for(let o=0;;o++)try{return await t.fetchPage(e)}catch(a){if(t.isCancelled())throw new X;if(o>=r.length)throw a;if(console.warn(`Collection sync page at offset ${e} failed, retrying (${o+1}/${r.length})`,a),await n(r[o]),t.isCancelled())throw new X}},Lt=async e=>{let t=e.wait??Zn,{total:n}=e,r=typeof e.upstreamTotal=="number"&&Number.isFinite(e.upstreamTotal)&&e.upstreamTotal>0?e.upstreamTotal:void 0,o=e.initialItems,a=e.startOffset,i=!1;for(let l=0;l<Gn&&!(r!==void 0&&a>=r);l++){if(await t(Hn),e.isCancelled())return{status:"cancelled",items:o,offset:a};let s;try{s=await qn(a,e,t)}catch(f){return f instanceof X||e.isCancelled()?{status:"cancelled",items:o,offset:a}:{status:"failed",items:o,offset:a,error:f}}if(e.isCancelled())return{status:"cancelled",items:o,offset:a};if(i=!s.hasMore,s.items.length===0)break;let u=o.length,d=a;if(o=Pt(o,s.items,e.getKey),a=Math.max(a,s.nextOffset),e.onPage(o,a,s.hasMore),!s.hasMore||a<=d||(n===void 0||a>=n)&&o.length===u)break}return{status:"complete",items:o,offset:a,whole:i}};var er=e=>{let t=[e.name,e.aliases?.join(" "),e.translatedNames?.join(" ")].filter(Boolean).join(" "),n=e.artists?.map(r=>r.name);return[t,n?.join(", "),e.album?.name,n?.join(" ")].filter(r=>r!=null).join(" ").toLowerCase()},tr=e=>e.trim().toLowerCase(),At=(e,t)=>{let n=tr(t);if(!n)return null;let r=[];return e.forEach((o,a)=>{er(o).includes(n)&&r.push(a)}),r};var H=new Map,Rt=new Map,xe=new Set,nr=e=>`${e.providerId}:${e.type}:${e.id}`,rr=e=>H.get(e)?.wanted,Fe=e=>Rt.get(e)??0,or=(e,t)=>!H.has(e)&&Fe(e)===t,ar=e=>(xe.add(e),()=>{xe.delete(e)}),ir=async(e,t,n)=>{let r=n;try{for(;t.wanted!==r;){let o=t.wanted;try{await t.send(o)}catch(a){return console.warn(`[CollectionSave] ${r?"Not taken out":"Not saved"}; the star is put back`,a),t.wanted!==r?{failed:!0,saved:r}:{failed:!1}}r=o,t.onChanged(o)}return{failed:!1}}finally{H.delete(e),Rt.set(e,Fe(e)+1);for(let o of xe)o(e,r)}},sr=(e,t,n)=>{let r=H.get(e);if(r)return r.wanted=t,r.send=n.send,r.onChanged=n.onChanged,Promise.resolve({failed:!1});let o={wanted:t,send:n.send,onChanged:n.onChanged};return H.set(e,o),ir(e,o,!t)};var lr={enabled:!0,availability:{configured:!0},signedIn:!0},kt=(e,t,n="lyrics")=>{let r=[],o=[],a=new Set;for(let i of e){if(a.has(i.sourceId))continue;a.add(i.sourceId);let l=i.hostOwned?lr:t(i),s=!l.enabled&&!!l.matchingOnly,u=null;!l.enabled&&!s?u="not-enabled":s&&(n==="search"||i.access==="account")?u="matching-only":i.checksAvailability&&!l.availability.configured?u=l.availability.reason??"not-configured":i.access==="account"&&!l.signedIn&&(u="needs-account"),u?o.push({sourceId:i.sourceId,reason:u}):r.push(i.sourceId)}return{ready:r,skipped:o}};var It=e=>!e||!!e.unavailable;var cr=e=>{let t=new Set,n=[];for(let r of e){if(It(r))continue;let o=_(r);t.has(o)||(t.add(o),n.push(r))}return n},vt=e=>{let{songs:t,addAllToQueue:n,setStatus:r,t:o}=e;if(!n)return 0;let a=cr(t),i=a.length>0?n(a,{suppressToast:!0})??a.length:0;return r(i>0?{type:"success",text:o("artistGrid.topSongsAddedToQueue",{count:i}),nonce:Date.now(),durationMs:1500}:{type:"info",text:o("artistGrid.noTopSongsToQueue"),nonce:Date.now(),durationMs:1500}),i};return $t(ur);})();
+    `,exportedCount:o.length,skippedCount:e.entries.length-o.length}};var be=e=>e.normalize("NFKC").trim().replace(/\s+/gu," ").toLocaleLowerCase(),oe=e=>e?.normalize("NFKC").trim().replace(/\s+/gu," ")||void 0,He=e=>{let t=oe(e);if(!t)return[];let n=new Set;return t.split(/[;；/／]/u).map(o=>oe(o)).filter(o=>{if(!o)return!1;let r=be(o);return n.has(r)?!1:(n.add(r),!0)})};var Je=()=>{let e=null,t=0,n=[],o=r=>{let a=r-6e4,i=0;for(;i<n.length&&n[i]<=a;)i+=1;i>0&&(n=n.slice(i))};return{start:r=>{e=r,t=0,n=[]},record:r=>{e??=r,t+=1,n.push(r),o(r)},perMinute:r=>{if(e===null)return null;let a=Math.min(6e4,r-e);return a<1e4||t<3?null:(o(r),n.length*6e4/a)}}};var vn=4,Mn=3,En=3e4,Cn=5,wn=5*6e4,Tn=60*6e4,_n=2,Ge=e=>{let t=Math.max(1,e.concurrency??vn),n=Math.max(1,e.maxFailures??Mn),o=e.retryBaseMs??En,r=Math.max(1,e.breakerThreshold??Cn),a=e.breakerPauseMs??wn,i=Math.max(a,e.breakerMaxPauseMs??Tn),s=Math.max(1,e.breakerPausesAtMax??_n),l=new Set,u=new Set,d=new Set,f=new Map,p=new Map,S=new Set,y=new Map,I=new Set,L=!0,_=0,b=0,v=null,w="finished",M=0,T=new Map,K=new Set,O=null,G=null,U=Je(),Te={active:!1,pending:0,running:0,waitingRetry:0,completed:0,total:0,lastFinishedAt:null,lastEnd:"finished",pausedUntil:null},Z=c=>Math.min(a*2**c,i),sn=c=>{let g=0;for(let m=0;m<c;m+=1)Z(m)>=i&&(g+=1);return g},B=()=>l.size>0||f.size>0||p.size>0,E=()=>{Te={active:B(),pending:l.size,running:f.size,waitingRetry:p.size,completed:_,total:b,lastFinishedAt:v,lastEnd:w,pausedUntil:O},I.forEach(c=>{try{c()}catch(g){console.error("[LocalMetadataFill] A progress listener threw:",g)}})},_e=()=>{B()||(_=0,b=0,T=new Map,M=0,U.start(e.now()))},Oe=c=>{if(c.length!==0)try{e.onFailuresForgiven?.(c)}catch(g){console.error("[LocalMetadataFill] A forgiven failures listener threw:",g)}},Ne=c=>{p.get(c)?.(),p.delete(c),S.delete(c),!(l.has(c)||f.has(c))&&l.add(c)},De=c=>{if(c.length===0)return;let g=[...l].filter(m=>!c.includes(m));l.clear(),c.forEach(m=>{l.add(m),u.add(m)}),g.forEach(m=>l.add(m))},Qe=c=>{De(c.filter(g=>d.has(g)&&l.has(g)))},Ke=c=>{let g=!1;for(let m of c)!u.delete(m)||!l.has(m)||(l.delete(m),l.add(m),g=!0);return g},me=()=>{G?.(),G=null,O=null},pe=()=>{B()||(O!==null&&me(),w==="finished"&&(v=e.now(),M>0&&(w="unreachable")))},q=c=>{(B()||c==="unreachable")&&(v=e.now(),w=c),dn()},ln=()=>{if(G=null,sn(M)>=s){q("unreachable"),E();return}$e()},$e=()=>{me(),U.start(e.now()),V(),pe(),E()},cn=()=>{let c=T;T=new Map;let g=[],m=[];if(c.forEach((R,P)=>{if(K.has(P))return;m.push(P),K.add(P);let x=R.length,$=(y.get(P)??0)-x;$>0?y.set(P,$):y.delete(P),_-=x,b-=x,!l.has(P)&&!f.has(P)&&(b+=1),Ne(P),R.forEach(fn=>g.push({songId:P,stored:fn}))}),Qe(m),g.length===0&&(!B()||M>0&&Z(M-1)>=i)){q("unreachable");return}let h=Z(M);M+=1,O=e.now()+h,G=e.schedule(ln,h),Oe(g)},ze=(c,g,m)=>{f.get(c)===g&&f.delete(c);let h=typeof m=="string"?m:m.outcome,R=typeof m!="string"&&m.stored;if(!g.signal.aborted&&h==="failed"&&O!==null&&!K.has(c))K.add(c),(l.has(c)||f.has(c))&&(b-=1),L&&(Ne(c),Qe([c])),Oe([{songId:c,stored:R}]);else if(!g.signal.aborted)if(_+=1,U.record(e.now()),h!=="failed"&&d.delete(c),h==="failed"){let P=(y.get(c)??0)+1;if(y.set(c,P),P<n&&L&&!l.has(c)){let x=e.schedule(()=>{p.delete(c);let $=S.delete(c);L&&(l.has(c)||(l.add(c),$||(b+=1)),V(),E())},o*2**(P-1));p.set(c,x)}O===null&&(T.set(c,[...T.get(c)??[],R]),T.size>=r&&cn())}else y.delete(c),T=new Map,h!=="skipped"&&(M=0);V(),pe(),E()},un=c=>{let g=new AbortController;f.set(c,g),u.delete(c)?d.add(c):d.delete(c);let m;try{m=e.process(c,g.signal)}catch(h){m=Promise.reject(h instanceof Error?h:new Error(String(h)))}m.then(h=>ze(c,g,h),h=>{!g.signal.aborted&&!(h instanceof Error&&h.name==="AbortError")&&console.warn("[LocalMetadataFill] A metadata fill run failed:",h),ze(c,g,"failed")})};function V(){if(!(!L||O!==null))for(let c of l){if(f.size>=t)break;f.has(c)||(l.delete(c),un(c))}}let dn=()=>{f.forEach(c=>c.abort()),l.clear(),u.clear(),d.clear(),p.forEach(c=>c()),p.clear(),S.clear(),y.clear(),K.clear(),T=new Map,M=0,me(),_=0,b=0,U.start(e.now())};return{enqueue:(c,g={})=>{if(!L||c.length===0)return;_e(),w="finished";let m=g.restart===!0&&f.size===0&&B();m&&(_=0,b=l.size,T=new Map,U.start(e.now()));for(let h of c){y.delete(h),K.delete(h);let R=p.get(h);R&&(R(),p.delete(h));let P=S.delete(h);l.has(h)||(l.add(h),P||(b+=1))}m&&(S.clear(),p.forEach((h,R)=>S.add(R)),b+=p.size),V(),E()},prioritize:c=>{if(!L)return;let g=new Set(c),m=Ke([...u].filter(x=>!g.has(x)));if([...d].filter(x=>!g.has(x)).forEach(x=>d.delete(x)),!(l.size>0||p.size>0||[...f.values()].some(x=>!x.signal.aborted))&&w!=="finished"){m&&E();return}let R=[];for(let x of c){if(R.includes(x)||p.has(x))continue;let $=f.get(x);$&&!$.signal.aborted||R.push(x)}if(R.length===0){m&&E();return}let P=R.filter(x=>!l.has(x));P.length>0&&(_e(),w="finished",b+=P.length),De(R),V(),E()},unprioritize:c=>{c.forEach(g=>d.delete(g)),Ke(c)&&E()},setEnabled:c=>{c!==L&&(L=c,c||q("stopped"),E())},cancel:()=>{q("stopped"),E()},lift:()=>{O!==null&&$e()},drop:c=>{if(c.length===0)return;let g=new Set(c);g.forEach(m=>{f.get(m)?.abort(),p.get(m)?.(),p.delete(m),S.delete(m),y.delete(m),K.delete(m),T.delete(m)}),g.forEach(m=>{l.delete(m),u.delete(m),d.delete(m)}),pe(),E()},getProgress:()=>Te,getRatePerMinute:()=>(l.size>0||f.size>0)&&O===null?U.perMinute(e.now()):null,getState:()=>({enabled:L,paused:O!==null,streak:[...T.keys()],backoffMs:Z(M),pendingSongIds:[...l],runningSongIds:[...f.keys()],retrySongIds:[...p.keys()]}),subscribe:c=>(I.add(c),()=>{I.delete(c)})}};var On=[.5,.75,1,1.5,2],Nn=["auto","on","off"];var Ze={scale:1,antialias:"auto"};var Dn=3,qe=e=>On.includes(e),et=e=>{let t=e&&typeof e=="object"?e:{};return{scale:qe(t.scale)?t.scale:Ze.scale,antialias:Nn.includes(t.antialias)?t.antialias:Ze.antialias}},tt=e=>{let t=e&&typeof e=="object"?e:{};return{scale:qe(t.scale)?t.scale:"global",antialias:t.antialias==="on"||t.antialias==="off"?t.antialias:"global"}},nt=(e,t)=>({scale:t&&t.scale!=="global"?t.scale:e.scale,antialias:t&&t.antialias!=="global"?t.antialias:e.antialias}),ot=(e,t,n=Dn)=>{let o=Number.isFinite(e)&&e>0?e:1,r=o*t;return t>1?Math.max(o,Math.min(r,n)):r};var Qn=e=>!Number.isFinite(e)||e<=0?60:Math.min(60,e/1e3*.5),re=class{constructor(t){this.report=t}report;nextSessionId=1;session=null;startSession(t,n){this.session={durationMs:n,nowPlayingSent:!1,sessionId:this.nextSessionId,songId:t,submissionSent:!1},this.nextSessionId+=1}clearSession(){this.session=null}getCurrentSongId(){return this.session?.songId??null}handlePlaybackStart(t){let n=this.session;n&&(n.nowPlayingSent||(n.nowPlayingSent=!0,this.report({kind:"now-playing",songId:n.songId,sessionId:n.sessionId})),this.handleProgress(t))}handleProgress(t){let n=this.session;if(!n||n.submissionSent)return;let o=Qn(n.durationMs);t<o||(n.submissionSent=!0,this.report({kind:"submission",songId:n.songId,sessionId:n.sessionId}))}};var rt=(e,t)=>t?Kn(e,F(t)):-1,Kn=(e,t)=>t===null?-1:e.findIndex(n=>F(n)===t);var $n=(e,t)=>{if(!t)return-1;let n=e.findIndex(o=>o===t);return n>=0?n:rt(e,t)},at=({queue:e,targetIndices:t,currentSong:n,action:o})=>{let r=$n(e,n),a=new Set(t.filter(d=>d>=0&&d<e.length)),i=r>=0&&a.delete(r)?1:0,s=e.map((d,f)=>({song:d,index:f})).filter(d=>a.has(d.index));if(s.length===0)return{nextQueue:e,affectedCount:0,skippedCurrentCount:i,changed:!1};let l=e.filter((d,f)=>!a.has(f)),u;if(o==="remove")u=l;else if(o==="end")u=[...l,...s.map(d=>d.song)];else{let d=r>=0?e[r]:null,f=d?l.indexOf(d):-1,p=f>=0?f+1:0;u=[...l.slice(0,p),...s.map(S=>S.song),...l.slice(p)]}return{nextQueue:u,affectedCount:s.length,skippedCurrentCount:i,changed:u.length!==e.length||u.some((d,f)=>d!==e[f])}};var it=e=>e.trim().replace(/\s+/g," "),zn=e=>e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),Un=e=>{let t=new Map;return e.flags.forEach(n=>{t.set(n.name.toLowerCase(),n.name),n.aliases?.forEach(o=>t.set(o.toLowerCase(),n.name))}),t},Bn=e=>{if(!e.startsWith('"'))return e;try{return JSON.parse(e)}catch{return e.slice(1).replace(/\\"/g,'"').replace(/\\\\/g,"\\")}},Wn=(e,t)=>{let n=e.match(/^\s*--([a-z-]*)(?:\s+|$)/i);if(n){let r=n[1].toLowerCase();return{flag:t.get(r)??null,flagDraft:t.get(r)?null:r,filterInput:e.slice(n[0].length)}}let o=e.match(/(?:^|\s)--([a-z-]*)\s*$/i);if(o&&o.index!==void 0){let r=o[1].toLowerCase();return{flag:t.get(r)??null,flagDraft:t.get(r)?null:r,filterInput:e.slice(0,o.index)}}return{flag:null,flagDraft:null,filterInput:e}},xe=(e,t)=>{let n=Wn(t,Un(e)),o=it(n.filterInput),r=e.facets.map(p=>zn(p.name)).join("|"),a=r?o.match(new RegExp(`(^|\\s)@(${r}):("(?:\\\\.|[^"\\\\])*"|[^\\s]*)`,"i")):null,i=a?null:o.match(/(^|\s)@([^\s]*)/),s=null,l="",u=null,d=!1,f=o;if(a&&a.index!==void 0){s=a[2].toLowerCase(),l=Bn(a[3]),u=l;let p=a.index+a[1].length;f=`${o.slice(0,p)} ${o.slice(p+a[0].length-a[1].length)}`}else if(i&&i.index!==void 0){u=i[2],d=u.length===0;let p=i.index+i[1].length;f=`${o.slice(0,p)} ${o.slice(p+i[0].length-i[1].length)}`}return{flag:n.flag,flagDraft:n.flagDraft,facetKind:s,facetValue:l,facetDraft:u,isBareFacet:d,text:it(f).replace(/\\([@-])/g,"$1"),filterInput:o}};var Yn=e=>e.trim().replace(/\s+/g," "),Vn=e=>/\s|"/.test(e)?JSON.stringify(e):e,Pe=({flag:e,facetKind:t,facetValue:n,text:o})=>[e?`--${e}`:"",t&&n?`@${t}:${Vn(n)}`:"",Yn(o??"")].filter(Boolean).join(" ");var jn={flags:[{name:"remove",aliases:["rm","delete"],descriptionKey:"commandPalette.syntax.queue.remove",descriptionFallback:"Remove every matching song from the queue"},{name:"next",descriptionKey:"commandPalette.syntax.queue.next",descriptionFallback:"Move every matching song to play next"},{name:"end",descriptionKey:"commandPalette.syntax.queue.end",descriptionFallback:"Move every matching song to the end of the queue"}],facets:[{name:"artist"},{name:"album"}]},st=e=>{let t=xe(jn,e);return{action:t.flag,actionDraft:t.flagDraft,facetKind:t.facetKind,facetValue:t.facetValue,facetDraft:t.facetDraft,isBareFacet:t.isBareFacet,text:t.text,filterInput:t.filterInput}};var W=e=>e.trim().toLowerCase().replace(/\s+/g," ");var lt=(e,t,n=6)=>{if(e.facetDraft===null)return[];let o=W(e.facetDraft),r=t.filter(a=>!e.facetKind||a.kind===e.facetKind);return e.facetKind&&e.facetValue&&r.some(a=>W(a.label)===o)?[]:r.filter(a=>e.isBareFacet?a.isPreferred:W(a.label).includes(o)).sort((a,i)=>{if(a.isPreferred!==i.isPreferred)return a.isPreferred?-1:1;let s=W(a.label).startsWith(o),l=W(i.label).startsWith(o);return s!==l?s?-1:1:i.weight-a.weight||a.label.localeCompare(i.label)}).slice(0,n).map(a=>({id:`facet:${a.kind}:${W(a.label)}`,type:"facet",facetKind:a.kind,label:a.label,count:a.weight,isPreferred:a.isPreferred,replacement:Pe({flag:e.flag,facetKind:a.kind,facetValue:a.label,text:e.text})}))};var Fe=e=>({artists:e.artist?[{name:e.artist}]:[],album:e.album?{name:e.album}:void 0,aliases:[],translatedNames:[]});var ct=e=>e.trim().toLowerCase().replace(/\s+/g," ");var D=ct,Xn=e=>{let t=C(e);return t.kind==="online"?`online:${t.providerId}`:t.kind},ut=(e,t,n,o,r)=>`${t}:${o||`${Xn(e)}:${String(n??D(r))}`}`,ae=(e,t)=>{let n=t??Fe(e),o=n.artists.filter(i=>!!i.name).map(i=>({kind:"artist",key:ut(e,"artist",i.id,i.entityId,i.name),label:i.name,normalizedLabel:D(i.name)})),r=n.album,a=r?.name?[{kind:"album",key:ut(e,"album",r.id,r.entityId,r.name),label:r.name,normalizedLabel:D(r.name)}]:[];return[...o,...a]},Le=e=>e.map((t,n)=>{let o=Fe(t);return{song:t,queueIndex:n,facets:ae(t,o),searchText:D([String(n+1),t.name,...o.artists.map(r=>r.name),o.album?.name,...o.aliases,...o.translatedNames].filter(Boolean).join(" "))}}),dt=(e,t)=>{if(!t)return-1;let n=e.findIndex(r=>r.song===t);if(n>=0)return e[n].queueIndex;let o=F(t);return e.find(r=>F(r.song)===o)?.queueIndex??-1};var Hn=e=>({flag:e.action,flagDraft:e.actionDraft,facetKind:e.facetKind,facetValue:e.facetValue,facetDraft:e.facetDraft,isBareFacet:e.isBareFacet,text:e.text,filterInput:e.filterInput}),Jn=e=>({id:e.type==="flag"?`action:${e.flag}`:e.id,type:e.type==="flag"?"action":"facet",replacement:e.replacement,action:e.flag,facetKind:e.facetKind,label:e.label,count:e.count,isCurrent:e.isPreferred}),Gn=(e,t)=>{let n=new Set(t?ae(t).map(r=>r.key):[]),o=new Map;for(let r of e)for(let a of r.facets){let i=`${a.kind}:${a.normalizedLabel}`,s=o.get(i)??{kind:a.kind,label:a.label,indices:new Set,isPreferred:!1};s.indices.add(r.queueIndex),s.isPreferred||=n.has(a.key),o.set(i,s)}return[...o.values()].map(r=>({kind:r.kind,label:r.label,weight:r.indices.size,isPreferred:r.isPreferred}))},ft=(e,t,n)=>{let o=st(n),r=Hn(o),a=lt(r,Gn(e,t)).map(Jn),i=t?ae(t):[],s=new Set(i.map(y=>y.key)),l=D(o.facetValue||o.facetDraft||""),u=D(o.text),d=e.flatMap(y=>{let I=[],L=!0;if(o.isBareFacet)I=y.facets.filter(b=>s.has(b.key)).map(b=>b.kind).filter((b,v,w)=>w.indexOf(b)===v),L=I.length>0;else if(o.facetDraft!==null){let b=y.facets.filter(v=>(!o.facetKind||v.kind===o.facetKind)&&v.normalizedLabel.includes(l));I=b.map(v=>v.kind).filter((v,w,M)=>M.indexOf(v)===w),L=b.length>0}if(!L||u&&!y.searchText.includes(u))return[];let _=u?D(y.song.name).startsWith(u)||String(y.queueIndex+1).startsWith(u):!1;return[{entry:y,reasons:I,score:(_?120:100)-y.queueIndex}]}).sort((y,I)=>I.score-y.score),f=dt(e,t),p=d.map(y=>y.entry.queueIndex),S=p.filter(y=>y!==f);return{parsed:o,matches:d,suggestions:a,eligibleTargetIndices:S,skippedCurrentCount:p.length-S.length,hasMeaningfulFilter:!!(u||o.facetDraft!==null)}};var Re=(e,t)=>{let n=C(e.song);if(n.kind==="local")return t.hasLocalSong(n.mediaId)?{state:"available"}:{state:"local-missing"};if(n.kind==="navidrome")return t.isNavidromeConfigured()?{state:"available"}:{state:"navidrome-unconfigured"};if(n.kind==="online"){let o=n.providerId;if(!t.isSourceSwitchedOn(o))return{state:"source-off",sourceId:o};if(!t.isSourceRegistered(o))return{state:"source-missing",sourceId:o}}return{state:"available"}};var Zn=e=>{let t=e.importedMetadata.artistNames,n=e.importedMetadata.albumName??"",o={id:e.id,name:e.title||e.fileName||"",artists:t.filter(Boolean).map(r=>({id:0,name:r})),album:{id:0,name:n},durationMs:typeof e.duration=="number"?e.duration:0,isLocal:!0,localRef:{songId:e.id},sourceRef:{kind:"local",mediaId:e.id}};return ne(o)},mt=e=>{try{return Zn(e)}catch(t){console.warn("[FoliaPlaylist] A local song record is malformed; keeping the reference only",e.id,t);let n={id:e.id,name:e.title||e.fileName||"",artists:[],album:{id:0,name:""},durationMs:0,isLocal:!0,localRef:{songId:e.id},sourceRef:{kind:"local",mediaId:e.id}};return ne(n)}},pt=(e,t)=>({key:Be(e.id),song:mt(e),addedAt:t});var ht="folia-playlist",bt=1;var qn=32*1024*1024,eo=2e4,to=16384,A=e=>!!e&&typeof e=="object"&&!Array.isArray(e),no=/[\p{Cc}\u202A-\u202E\u2066-\u2069]/gu,xt=/[\p{Cc}‪-‮⁦-⁩]/u,k=(e,t)=>typeof e=="string"?e.replace(no,"").slice(0,t):"",Y=e=>typeof e=="number"&&Number.isFinite(e)?e:void 0,z=e=>{let t=Y(e);return t!==void 0&&t>0&&t<=864e13?Math.floor(t):0},oo=168*3600*1e3,X=e=>typeof e=="string"?e.length>0&&e.length<=256&&!xt.test(e)?e:void 0:typeof e=="number"&&Number.isSafeInteger(e)&&e>=0?e:void 0,ro=new Set(["password","passwd","pwd","passphrase","passcode","credential","credentials","auth","authkey","authorization","authorisation","bearer","jwt","apikey","apikeys","csrf","xsrf","fsig","signature"]),ao=["token","cookie","secret","sessionid","sessid","password","passwd","credential","apikey","authorization","authorisation","signature"],io=[["pass",new Set(["word","phrase","code"])],["api",new Set(["key","keys"])],["private",new Set(["key","keys"])],["access",new Set(["key","keys"])],["secret",new Set(["key","keys"])]],so=new Set(["obsession","possession"]),lo=new Set(["sign","sig"]),co=e=>e.replace(/OAuth/g,"Oauth").replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g,"$1 $2").split(/[^A-Za-z0-9]+/).filter(Boolean).map(t=>t.toLowerCase()),Pt=e=>{let t=co(e);return t.some((n,o)=>ro.has(n)||ao.some(r=>n.includes(r))||(n.startsWith("session")||n.endsWith("session"))&&!so.has(n)||lo.has(n)&&o===t.length-1||io.some(([r,a])=>n===r&&a.has(t[o+1]??"")))},uo=/^(localhost|.*\.(local|lan|internal|home\.arpa)|127\..*|10\..*|192\.168\..*|172\.(1[6-9]|2\d|3[01])\..*|169\.254\..*|0\.0\.0\.0|\[.*\])$/i,fo=e=>{let t=typeof e=="string"&&e.length<=2048?e:"";if(/^https?:\/\/[^\s"'<>]+$/i.test(t))try{let n=new URL(t);if(n.username||n.password||uo.test(n.hostname))return;let o=[...n.searchParams.keys()];return o.some(Pt)||o.includes("u")&&(o.includes("t")||o.includes("p"))?void 0:t}catch{return}},ke=/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/,mo=/^[A-Za-z0-9._-]{1,64}$/,Ft=/^(online|navidrome|local):.{1,640}$/s,po=new Set(["album","artist","playlist"]),go=new Set(["__proto__","constructor","prototype"]),yo=e=>/^(blob|data|file|filesystem):/i.test(e)||/^[a-z][a-z0-9+.-]*:\/\//i.test(e)&&/[?#]/.test(e)||/\?[^\s?]*=/.test(e),Ie=(e,t=0)=>{if(e===null||typeof e=="boolean")return e;if(typeof e=="number")return Number.isFinite(e)?e:void 0;if(typeof e=="string")return yo(e)?void 0:e;if(t>=6)return;if(Array.isArray(e))return e.slice(0,256).flatMap(o=>{let r=Ie(o,t+1);return r===void 0?[]:[r]});if(!A(e))return;let n={};for(let[o,r]of Object.entries(e)){if(go.has(o)||o.length>128||Pt(o))continue;let a=Ie(r,t+1);a!==void 0&&(n[o]=a)}return n},So=e=>{let t=Ie(e);if(!(!A(t)||Object.keys(t).length===0))return JSON.stringify(t).length<=to?t:void 0},gt=(e,t)=>{if(!A(e)||e.providerId!==t||typeof e.kind!="string"||!po.has(e.kind))return;let n=X(e.id);return n===void 0?void 0:{providerId:t,kind:e.kind,id:n}},yt=e=>{if(!Array.isArray(e))return;let t=e.map(n=>k(n,300)).filter(Boolean).slice(0,16);return t.length>0?t:void 0},se=(e,t,n)=>{let o=A(e.album)?e.album:{},r=n?fo(o.coverUrl):void 0,a=t?gt(o.catalogRef,t):void 0,i=(Array.isArray(e.artists)?e.artists:[]).slice(0,64).flatMap(d=>{if(!A(d))return[];let f=k(d.name,300);if(!f)return[];let p=t?gt(d.catalogRef,t):void 0;return[{id:X(d.id)??0,name:f,...p?{catalogRef:p}:{}}]}),s=yt(e.aliases),l=yt(e.translatedNames),u=Y(e.durationMs);return{name:k(e.name,500),artists:i,album:{id:X(o.id)??0,name:k(o.name,500),...r?{coverUrl:r}:{},...a?{catalogRef:a}:{}},durationMs:u!==void 0&&u>0&&u<=oo?Math.round(u):0,...s?{aliases:s}:{},...l?{translatedNames:l}:{},...e.isPureMusic===!0?{isPureMusic:!0}:{},...e.isVideo===!0?{isVideo:!0}:{},...typeof e.itemKind=="string"&&mo.test(e.itemKind)?{itemKind:e.itemKind}:{}}},Lt=e=>{let t=A(e.sourceRef)?e.sourceRef:null;if(!t||t.kind!=="online"||typeof t.providerId!="string"||!ke.test(t.providerId))return null;let n=typeof t.mediaId=="string"?t.mediaId:"";if(!n||n.length>512||xt.test(n))return null;let o=se(e,t.providerId,!0);if(!o.name)return null;let r=k(t.variant,64),a=So(t.providerData);return{id:X(e.id)??n,...o,sourceRef:{kind:"online",providerId:t.providerId,mediaId:n,...r?{variant:r}:{},...a?{providerData:a}:{}}}},ho=(e,t)=>{let n=X(e),o=t.sourceRef;return n===void 0||o.kind!=="online"||String(n)===o.mediaId?!0:Object.values(o.providerData??{}).some(r=>(typeof r=="string"||typeof r=="number")&&String(r)===String(n))},St=e=>{if(typeof e=="string")try{return k(new URL(e).searchParams.get("id"),256)||void 0}catch{return}},Rt=(e,t,n)=>{let o=(i,s=256)=>k(e[i],s)||void 0,r=i=>{let s=Y(e[i]);return s!==void 0&&s>=0?s:void 0},a={id:t,albumId:o("albumId"),artistId:o("artistId"),path:o("path",1024),suffix:o("suffix",16),contentType:o("contentType",64),bitRate:r("bitRate"),bitDepth:r("bitDepth"),samplingRate:r("samplingRate"),channelCount:r("channelCount"),coverArtId:n};return Object.fromEntries(Object.entries(a).filter(i=>i[1]!==void 0))},bo=e=>{let t=N(e.filePath)??void 0;return{...t?{path:t.slice(0,1024)}:{},...e.fileName?{fileName:e.fileName.slice(0,512)}:{},...Number.isFinite(e.fileSize)&&e.fileSize>0?{fileSize:e.fileSize}:{},...Number.isFinite(e.duration)&&e.duration>0?{durationMs:Math.round(e.duration)}:{}}},xo=({key:e,song:t},n)=>{let o=t,r=j({key:e});if(r!==null){let s=n.get(r);return s?{source:"local",song:se(pt(s,0).song,null,!1),local:bo(s)}:null}let a=C(t);if(a.kind==="navidrome"&&a.mediaId){let s=A(o.navidromeData)?o.navidromeData:{},l=A(o.album)?o.album:{},u=St(s.coverArtUrl)??St(l.coverUrl);return{source:"navidrome",song:se(o,null,!1),navidrome:Rt(s,a.mediaId,u)}}let i=a.kind==="online"?Lt({...o,sourceRef:a}):null;return i?{source:"online",song:i}:null},At=(e,t,n={})=>{let o=new Map(t.map(l=>[l.id,l])),r=0,a=e.entries.flatMap(l=>{let u={addedAt:z(l.addedAt),...typeof l.originalKey=="string"&&Ft.test(l.originalKey)?{originalKey:l.originalKey}:{},...l.fromOrigin===!0?{fromOrigin:!0}:{}},d=xo(l,o);if(!d)return r+=1,[];let{source:f,...p}=d;return[{source:f,...u,...p}]}),i=e.origin,s={format:ht,version:bt,exportedAt:n.now??Date.now(),playlist:{name:(n.name??e.name).slice(0,200),...e.isFavorite?{favorite:!0}:{},createdAt:z(e.createdAt),...i?{origin:{sourceId:i.sourceId,collectionId:i.collectionId,name:i.name,savedAt:z(i.savedAt),...i.playVia?{playVia:i.playVia}:{},...i.refreshedAt?{refreshedAt:z(i.refreshedAt)}:{},...i.collectionType==="album"?{collectionType:"album"}:{}}}:{},entries:a}};return{content:`${JSON.stringify(s,null,1)}
+    `,exportedCount:a.length,skippedCount:r}},Po=e=>{if(!A(e)||typeof e.sourceId!="string"||!ke.test(e.sourceId)||e.sourceId==="local")return;let t=k(e.collectionId,512);if(!t||t!==e.collectionId)return;let n=typeof e.playVia=="string"&&ke.test(e.playVia)?e.playVia:void 0,o=z(e.refreshedAt);return{sourceId:e.sourceId,collectionId:t,name:k(e.name,200),savedAt:z(e.savedAt),...n?{playVia:n}:{},...o?{refreshedAt:o}:{},...e.collectionType==="album"?{collectionType:"album"}:{},fromFile:!0}},Fo=e=>{if(!A(e))return null;let t=typeof e.path=="string"?N(e.path.slice(0,1024)):null,n=k(e.fileName,512),o=Y(e.fileSize),r=Y(e.durationMs);return!t&&!n?null:{...t?{path:t}:{},...n?{fileName:n}:{},...o!==void 0&&o>0?{fileSize:o}:{},...r!==void 0&&r>0?{durationMs:r}:{}}},Lo=e=>{if(!A(e)||!A(e.song))return null;if(e.source==="online"){let t=Lt(e.song);return t?ho(e.song.id,t)?{source:"online",song:t}:"mismatched-id":null}if(e.source==="navidrome"){let t=A(e.navidrome)?e.navidrome:null,n=t?k(t.id,256):"";if(!t||!n||n!==t.id)return null;let o=se(e.song,null,!1);if(!o.name)return null;let r=k(t.coverArtId,256)||void 0;return{source:"navidrome",song:{id:n,...o},navidrome:Rt(t,n,r)}}if(e.source==="local"){let t=Fo(e.local);return t?{source:"local",title:k(e.song.name,500),local:t}:null}return null},Ro=e=>{let t=Lo(e);if(!t||t==="mismatched-id")return t;let n=e,o={addedAt:z(n.addedAt),...n.fromOrigin===!0?{fromOrigin:!0}:{}};if(t.source==="local")return{...t,...o};let r=typeof n.originalKey=="string"&&Ft.test(n.originalKey)?n.originalKey:void 0;return{...t,...o,...r?{originalKey:r}:{}}},kt=e=>{if(e.length>qn)return{ok:!1,error:"too-large"};let t;try{t=JSON.parse(e.replace(/^\uFEFF/,""))}catch{return{ok:!1,error:"not-json"}}if(!A(t)||t.format!==ht)return{ok:!1,error:"not-folia-playlist"};let n=Y(t.version);if(n===void 0||n<1||!Number.isInteger(n))return{ok:!1,error:"damaged"};if(n>bt)return{ok:!1,error:"newer-version"};let o=t.playlist;if(!A(o)||!Array.isArray(o.entries))return{ok:!1,error:"damaged"};if(o.entries.length>eo)return{ok:!1,error:"too-large"};let r=[],a=0,i=0;for(let l of o.entries){let u=Ro(l);u==="mismatched-id"?i+=1:u?r.push(u):a+=1}let s=Po(o.origin);return{ok:!0,file:{name:k(typeof o.name=="string"?o.name.trim():"",200),favorite:o.favorite===!0,...s?{origin:s}:{},entries:r,invalidCount:a,mismatchedIdCount:i}}};var Ae=(e,t,n)=>{let o=e.get(t);o?o.push(n):e.set(t,[n])},It=e=>{let t=e.indexOf("/");return t>=0?e.slice(t+1):e},vt=e=>{let t={byPath:new Map,byRelativePath:new Map,byFileName:new Map};for(let n of e){let o=N(n.filePath)?.toLocaleLowerCase();o&&(Ae(t.byPath,o,n),Ae(t.byRelativePath,It(o),n));let r=(n.fileName||o?.split("/").pop()||"").toLocaleLowerCase();r&&Ae(t.byFileName,r,n)}return t},Ao=1500,ie=(e,t,n)=>{if(!e||e.length===0)return null;let o=s=>t.fileSize!==void 0&&s.fileSize===t.fileSize,r=s=>t.durationMs!==void 0&&Math.abs(s.duration-t.durationMs)<=Ao;if(e.length===1&&!n)return t.fileSize!==void 0&&t.durationMs!==void 0&&!o(e[0])&&!r(e[0])?null:e[0];let a=e.filter(s=>o(s)&&r(s));if(a.length>0)return a.length===1?a[0]:null;let i=e.filter(s=>o(s)||r(s));return i.length===1?i[0]:null},Mt=(e,t)=>{let n=e.path?.toLocaleLowerCase();if(n){let r=ie(t.byPath.get(n),e,!1);if(r)return r;let a=It(n),i=ie(t.byRelativePath.get(a),e,!a.includes("/"))??ie(t.byRelativePath.get(n),e,!n.includes("/"));if(i)return i}let o=(e.fileName||n?.split("/").pop()||"").toLocaleLowerCase();return o?ie(t.byFileName.get(o),e,!0):null};var ko=(e,t,n)=>{let o=e.length,r=s=>Number.isInteger(s)&&s>=0&&s<o;if(t===n||!r(t)||!r(n))return e;let a=[...e],[i]=a.splice(t,1);return a.splice(n,0,i),a},Et=(e,t,n)=>{let o=n+1;return!Number.isInteger(t)||t<0||t>=e.length||t===n||t===o?e:ko(e,t,t<o?o-1:o)},Ct=(e,t)=>!!e&&t.some(n=>!ee(n));var wt=(e,t,n)=>{let o=new Set(e.map((a,i)=>n(a,i))),r=[...e];return t.forEach((a,i)=>{let s=n(a,e.length+i);o.has(s)||(o.add(s),r.push(a))}),r};var Io=100,vo=[500,1500,4e3],Mo=1e3,Eo=e=>new Promise(t=>setTimeout(t,e)),H=class extends Error{},Co=async(e,t,n)=>{let o=t.retryDelaysMs??vo;for(let r=0;;r++)try{return await t.fetchPage(e)}catch(a){if(t.isCancelled())throw new H;if(r>=o.length)throw a;if(console.warn(`Collection sync page at offset ${e} failed, retrying (${r+1}/${o.length})`,a),await n(o[r]),t.isCancelled())throw new H}},Tt=async e=>{let t=e.wait??Eo,{total:n}=e,o=typeof e.upstreamTotal=="number"&&Number.isFinite(e.upstreamTotal)&&e.upstreamTotal>0?e.upstreamTotal:void 0,r=e.initialItems,a=e.startOffset,i=!1;for(let s=0;s<Mo&&!(o!==void 0&&a>=o);s++){if(await t(Io),e.isCancelled())return{status:"cancelled",items:r,offset:a};let l;try{l=await Co(a,e,t)}catch(f){return f instanceof H||e.isCancelled()?{status:"cancelled",items:r,offset:a}:{status:"failed",items:r,offset:a,error:f}}if(e.isCancelled())return{status:"cancelled",items:r,offset:a};if(i=!l.hasMore,l.items.length===0)break;let u=r.length,d=a;if(r=wt(r,l.items,e.getKey),a=Math.max(a,l.nextOffset),e.onPage(r,a,l.hasMore),!l.hasMore||a<=d||(n===void 0||a>=n)&&r.length===u)break}return{status:"complete",items:r,offset:a,whole:i}};var wo=e=>{let t=[e.name,e.aliases?.join(" "),e.translatedNames?.join(" ")].filter(Boolean).join(" "),n=e.artists?.map(o=>o.name);return[t,n?.join(", "),e.album?.name,n?.join(" ")].filter(o=>o!=null).join(" ").toLowerCase()},To=e=>e.trim().toLowerCase(),_t=(e,t)=>{let n=To(t);if(!n)return null;let o=[];return e.forEach((r,a)=>{wo(r).includes(n)&&o.push(a)}),o};var J=new Map,Ot=new Map,ve=new Set,_o=e=>`${e.providerId}:${e.type}:${e.id}`,Oo=e=>J.get(e)?.wanted,Me=e=>Ot.get(e)??0,No=(e,t)=>!J.has(e)&&Me(e)===t,Do=e=>(ve.add(e),()=>{ve.delete(e)}),Qo=async(e,t,n)=>{let o=n;try{for(;t.wanted!==o;){let r=t.wanted;try{await t.send(r)}catch(a){return console.warn(`[CollectionSave] ${o?"Not taken out":"Not saved"}; the star is put back`,a),t.wanted!==o?{failed:!0,saved:o}:{failed:!1}}o=r,t.onChanged(r)}return{failed:!1}}finally{J.delete(e),Ot.set(e,Me(e)+1);for(let r of ve)r(e,o)}},Ko=(e,t,n)=>{let o=J.get(e);if(o)return o.wanted=t,o.send=n.send,o.onChanged=n.onChanged,Promise.resolve({failed:!1});let r={wanted:t,send:n.send,onChanged:n.onChanged};return J.set(e,r),Qo(e,r,!t)};var $o={enabled:!0,availability:{configured:!0},signedIn:!0},Nt=(e,t,n="lyrics")=>{let o=[],r=[],a=new Set;for(let i of e){if(a.has(i.sourceId))continue;a.add(i.sourceId);let s=i.hostOwned?$o:t(i),l=!s.enabled&&!!s.matchingOnly,u=null;!s.enabled&&!l?u="not-enabled":l&&(n==="search"||i.access==="account")?u="matching-only":i.checksAvailability&&!s.availability.configured?u=s.availability.reason??"not-configured":i.access==="account"&&!s.signedIn&&(u="needs-account"),u?r.push({sourceId:i.sourceId,reason:u}):o.push(i.sourceId)}return{ready:o,skipped:r}};var Dt=e=>!e||!!e.unavailable;var zo=e=>{let t=new Set,n=[];for(let o of e){if(Dt(o))continue;let r=F(o);t.has(r)||(t.add(r),n.push(o))}return n},Qt=e=>{let{songs:t,addAllToQueue:n,setStatus:o,t:r}=e;if(!n)return 0;let a=zo(t),i=a.length>0?n(a,{suppressToast:!0})??a.length:0;return o(i>0?{type:"success",text:r("artistGrid.topSongsAddedToQueue",{count:i}),nonce:Date.now(),durationMs:1500}:{type:"info",text:r("artistGrid.noTopSongsToQueue"),nonce:Date.now(),durationMs:1500}),i};var $t="dsh-music:recent-plays",zt=3600*1e3,fe=24*zt,Ut=30*fe,Uo=7*fe,Bt=300,Bo=30,Wo=7,Yo=4,Vo=Ut/fe,Wt=()=>typeof localStorage>"u"?null:localStorage,Yt=(e,t)=>`${e}:${t}`,we=e=>e.kind==="online"?Yt(e.providerId,e.accountId):e.kind==="local"?"#local:":`#navidrome:${e.accountId}`;var Ee=e=>typeof e=="object"&&e!==null&&"id"in e&&"name"in e,Kt=e=>typeof e=="object"&&e!==null&&Ee(e.song)&&Number.isFinite(e.at),jo=e=>Array.isArray(e)&&e.length===2&&Number.isSafeInteger(e[0])&&Number.isSafeInteger(e[1])&&e[1]>0,le=(e,t)=>t-e.at<=Ut,Vt=(e,t)=>t-e.at<=Uo,jt=e=>Math.floor((e-new Date(e).getTimezoneOffset()*60*1e3-Yo*zt)/fe),Xt=(e,t)=>e.filter(([n])=>t-n<Vo),Xo=e=>e.reduce((t,[,n])=>t+n,0),Ho=(e,t)=>{let n=Xt(e,t),o=n.find(([r])=>r===t)?.[1]??0;return[[t,o+1],...n.filter(([r])=>r!==t)]},Jo=(e,t)=>e.reduce((n,[o,r])=>n+Math.log2(1+r)*.5**(Math.max(0,t-o)/Wo),0),Go=(e,t,n)=>t>=e.heardAt&&t-e.heardAt<n,ce=e=>{try{Wt()?.setItem($t,JSON.stringify(e))}catch{}},Zo=(e,t)=>({song:e.song,at:Math.min(e.at,t),heardAt:Number.isFinite(e.heardAt)?Math.min(e.heardAt,t):0,days:Array.isArray(e.days)?e.days.filter(jo):[],...e.checked===!0?{checked:!0}:{}}),qo=()=>{let e=Date.now(),t={},n=!1;try{let o=JSON.parse(Wt()?.getItem($t)??"null");if(typeof o!="object"||o===null||Array.isArray(o))return t;for(let[r,a]of Object.entries(o))Array.isArray(a)&&(n||=a.some(i=>Ee(i)||Kt(i)&&i.at>e),t[r]=a.flatMap(i=>Ee(i)?[{song:i,at:e,heardAt:0,days:[]}]:Kt(i)?[Zo(i,e)]:[]).filter(i=>le(i,e)).slice(0,Bt))}catch{}return n&&ce(t),t},Ht=null,Q=()=>Ht??=qo(),ue=new Set,Ce=[],de=new WeakMap;var Jt=(e,t)=>{let n=Q()[e];return n?(n.some(o=>!le(o,t))&&(Q()[e]=n.filter(o=>le(o,t))),Q()[e]):null},er=({onlineLyricsState:e,playbackSourceRevision:t,...n})=>{if(C(n).kind!=="local")return n;let{localData:o,...r}=te(n),a=r.localRef?.songId||o?.id,i=r.album?.coverUrl?.startsWith("blob:")?{...r.album,coverUrl:void 0}:r.album,s={...r,album:i};return a?{...s,isLocal:!0,localRef:{songId:a}}:s},Gt=()=>{Ht=null,nn.clear()},Zt=e=>(ue.add(e),()=>{ue.delete(e)});var tr=[],qt=e=>{let t=Date.now(),n=Jt(we(e),t);if(!n)return tr;let o=n.filter(a=>Vt(a,t)),r=de.get(n)??{recentCount:-1,recent:Ce};return r.records?.length===o.length?r.records:(de.set(n,{...r,records:o}),o)},en=(e,t)=>{let n=new Set(t),o=Q(),r=0;for(let a of new Set(e.map(we))){let i=o[a];if(!i)continue;let s=i.filter(l=>!n.has(F(l.song)));s.length!==i.length&&(r+=i.length-s.length,o[a]=s)}if(r>0){ce(o);for(let a of ue)a()}return r},tn=(e,t)=>{let n=Date.now(),o=Jt(Yt(e,t),n);if(!o)return Ce;let r=de.get(o)??{recentCount:-1,recent:Ce},a=jt(n);return(!r.replayed||r.replayedOn!==a)&&(r.replayedOn=a,r.replayed=o.map(i=>({play:i,days:Xt(i.days,a)})).filter(({days:i})=>Xo(i)>1).map(({play:i,days:s})=>({play:i,weight:Jo(s,a)})).sort((i,s)=>s.weight-i.weight||s.play.at-i.play.at).slice(0,Bo).map(({play:i})=>i.song),de.set(o,r)),r.replayed},nn=new Map,on=(e,t,n)=>{let o=C(e);if(o.kind==="stage")return;let r=we(o.kind==="online"?{kind:"online",providerId:o.providerId,accountId:t}:o.kind==="local"?{kind:"local"}:{kind:"navidrome",accountId:t}),a=nn.get(F(e))??e,i=F(a),s=Date.now(),l=Q()[r]??[],u=l.filter(S=>le(S,s)),d=u.find(S=>F(S.song)===i),f=n!==void 0&&(n.wentStraightOn||!(d!==void 0&&Go(d,s,n.lengthMs)));if(!f&&d!==void 0&&d===l[0]&&Vt(d,s)&&u.length===l.length){d.at=s,ce(Q());return}let p={song:er(a),at:s,heardAt:f?s:d?.heardAt??0,days:f?Ho(d?.days??[],jt(s)):d?.days??[],...d?.checked?{checked:!0}:{}};Q()[r]=[p,...u.filter(S=>S!==d)].slice(0,Bt),ce(Q());for(let S of ue)S()};var rn=(e,t)=>on(e,t),an=(e,t,n,o)=>on(e,t,{lengthMs:n,wentStraightOn:o});return hn(nr);})();
     return tools
     }
 
@@ -39356,28 +39216,10 @@ window.__ModuleLoader__.load({
      * Only the client half lives here: the Host performs every provider request.
      */
 
+    // 旧版未区分账号的历史不能自动分给登录用户。
     var ONLINE_HISTORY_KEY = 'mu.onlineHistory'
-    var ONLINE_HISTORY_MAX = 50
-
-    function readOnlineHistory() {
-      var list = storageGet(ONLINE_HISTORY_KEY, [])
-      return Array.isArray(list) ? list : []
-    }
-
-    function writeOnlineHistory(list) {
-      storageSet(ONLINE_HISTORY_KEY, list.slice(0, ONLINE_HISTORY_MAX))
-    }
-
-    function mpHistoryScope(provider) {
-      var info = onlineStore.get().providers[provider]
-      return info && info.libraryScope || (provider === 'navidrome' || provider === 'fnmusic' ? 'signed-out' : '')
-    }
-
     function onlineHistoryOfProvider(provider) {
-      var scope = mpHistoryScope(provider)
-      return onlineStore.get().history.filter(function (item) {
-        return item.provider === provider && (item.scope || '') === scope
-      })
+      return mpRecentPlaysOf(provider, mpPlaysAccountOf(provider))
     }
 
     var onlineStore = createStore({
@@ -39434,7 +39276,7 @@ window.__ModuleLoader__.load({
       artistAllError: '',
       artistPhase: 'idle',
       artistError: '',
-      history: readOnlineHistory(),
+      historyRevision: 0,
       liked: {},
       providers: {},
       providersPhase: 'idle',
@@ -39596,46 +39438,28 @@ window.__ModuleLoader__.load({
     /**
      * 在线播放历史：记录、删除、来源标签与历史条目起播。
      */
-    function rememberOnline(track) {
-      var entry = {
-        provider: track.onlineProvider,
-        scope: mpHistoryScope(track.onlineProvider),
-        id: track.onlineId || '',
-        title: track.title || '',
-        artist: track.artist || '',
-        album: track.album || '',
-        albumId: track.albumId || '',
-        durationSec: track.durationSec || 0,
-        coverUrl: track.coverUrl || '',
-        // Without this the recent list loses artwork for self-hosted tracks once
-        // the entry round-trips through storage.
-        coverArtId: track.coverArtId || '',
-        qualityHint: track.qualityHint || '',
-        // The song carries its own catalog refs (Folia's catalogRef). Dropping them here made
-        // every artist page opened from 最近播放 lose the artist id and fall back to a name
-        // search — the "417 songs but only one page" report started on that path.
+    function mpHistorySong(track) {
+      var provider = track.onlineProvider || track.provider
+      var id = String(track.onlineId || track.id || '')
+      var song = {
+        provider: provider, onlineProvider: provider, onlineId: id, id: id,
+        sourceRef: { kind: 'online', providerId: provider, mediaId: id },
+        name: track.title || track.name || '', title: track.title || track.name || '',
+        artist: track.artist || '', album: track.album || '', albumId: track.albumId || '',
+        durationSec: track.durationSec || 0, coverUrl: track.coverUrl || '',
+        coverArtId: track.coverArtId || '', qualityHint: track.qualityHint || '',
         artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail : [],
-        albumDetail: track.albumDetail && typeof track.albumDetail === 'object' ? track.albumDetail : null,
-        playedAt: Date.now(),
+        albumDetail: track.albumDetail || null,
       }
-      if (!entry.provider || entry.id === '') return
-      var state = onlineStore.get()
-      var next = [entry].concat(
-        state.history.filter(function (item) {
-          return !(item.provider === entry.provider && item.id === entry.id && (item.scope || '') === entry.scope)
-        }),
-      )
-      onlineStore.set({ history: next.slice(0, ONLINE_HISTORY_MAX) })
-      writeOnlineHistory(next)
+      if (provider === 'navidrome') song.sourceRef = { kind: 'navidrome', mediaId: id }
+      return song
     }
 
-    function removeHistory(entry) {
-      var state = onlineStore.get()
-      var next = state.history.filter(function (item) {
-        return !(item.provider === entry.provider && item.id === entry.id && (item.scope || '') === (entry.scope || ''))
-      })
-      onlineStore.set({ history: next })
-      writeOnlineHistory(next)
+    function removeHistory(track, owner) {
+      var provider = track.onlineProvider
+      if (owner == null || owner !== mpPlaysAccountOf(provider)) return false
+      var tools = mpLibraryTools()
+      return tools.forgetPlays([mpRecentScope(provider, owner)], [tools.getPlaybackSongKey(mpHistorySong(track))]) > 0
     }
 
     function playOnlineResults(results, index) {
@@ -39658,13 +39482,11 @@ window.__ModuleLoader__.load({
       }
       var tracks = playable.map(onlineTrackOf)
       player.playList(tracks, at)
-      rememberOnline(tracks[at])
     }
 
     function playHistoryEntry(entry) {
       var track = onlineTrackOf(entry)
       player.playList([track], 0)
-      rememberOnline(track)
     }
 
     // ── src/client/components/online/search.js
@@ -53906,6 +53728,7 @@ window.__ModuleLoader__.load({
       if (props.open !== true) return null
 
       function clearPluginLocalStorage() {
+        if (typeof mpResetRecentPlays === 'function') mpResetRecentPlays()
         if (typeof mpClearVisualThemes === 'function') mpClearVisualThemes()
         try {
           var prefixes = ['music.', 'dsh-music', 'mu.', 'lyric_', 'visualizer_', 'url_background_', 'folia.dev.']
@@ -57844,7 +57667,6 @@ window.__ModuleLoader__.load({
             return item && typeof item === 'object' ? Object.assign({}, item, { sourcePlaylist: context }) : item
           })
       var append = player.playList(queue, at)
-      if (queue[at] && queue[at].onlineProvider) rememberOnline(queue[at])
       if (typeof append === 'function') return function (more) {
         return append(more.filter(function (song) { return !song.unavailable }).map(function (song) {
           return context ? Object.assign({}, song, { sourcePlaylist: context }) : song
@@ -58082,7 +57904,6 @@ window.__ModuleLoader__.load({
         function () { return p3RadioContinue(session) },
         function (reason) { p3RadioHandleExit(session, reason) },
       )
-      if (queue[0] && queue[0].onlineProvider && typeof rememberOnline === 'function') rememberOnline(queue[0])
       return true
     }
 
@@ -59884,11 +59705,11 @@ window.__ModuleLoader__.load({
     function P3RecentPage(props) {
       var items = p3OnlineHistory(props.route.source)
 
+      var owner = mpPlaysAccountOf(props.route.source)
       removeRecent.label = t('online.removeFromHistory')
       function removeRecent(track) {
         if (!track || !track.onlineProvider || !track.onlineId) return
-        removeHistory({ provider: track.onlineProvider, id: track.onlineId })
-        showToast(t('online.removedFromHistory'))
+        if (removeHistory(track, owner)) showToast(t('online.removedFromHistory'))
       }
 
       return h(P3List, {
@@ -70830,6 +70651,7 @@ window.__ModuleLoader__.load({
           foliaPendoloLines: typeof foliaPendoloLines === 'function' ? foliaPendoloLines : null,
           foliaAudioBands: typeof foliaAudioBands === 'function' ? foliaAudioBands : null,
           // Local theme generation (folia-local-theme.js): pure build + store.
+          mpRecordHeard,
           P3OnlineArtistPage,
           mpChangeImages, mpBackupImagePrefs, mpRestoreImagePrefs, mpClearImages, mpImageBytes,
           mpClearVisualThemes, mpEnsureLocalTheme,

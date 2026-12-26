@@ -14,3 +14,7 @@ export { matchTrackIndexes } from '../../folia/src/library/core/collection/colle
 export * from '../../folia/src/library/core/collection/mutations/collectionSaves.service'
 export { resolveParticipants } from '../../folia/src/services/onlineMusic/crossSource'
 export { addArtistTopSongsToQueue } from '../../folia/src/utils/artistTopSongsQueue'
+
+export { resolveFoliaEntryAvailability } from '../../folia/src/library/core/foliaPlaylist/foliaPlaylistAvailability'
+export { recentPlayRecordsOf, replayedSongsOf, forgetPlays, resetRecentPlays, noteSongPlayed, noteSongListened, watchRecentPlays } from '../../folia/src/components/app/home/explore/recentPlays'
+export { getPlaybackSongKey } from '../../folia/src/utils/appPlaybackGuards'

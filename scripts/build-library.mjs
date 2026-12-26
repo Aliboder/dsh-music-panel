@@ -11,6 +11,10 @@ const result = await build({
   plugins: [{
     name: 'unused-desktop-imports',
     setup(build) {
+      // 复用原版记录算法，沿用 DSH 的存储键和清理范围。
+      build.onLoad({ filter: /recentPlays\.ts$/ }, async ({ path }) => ({
+        loader: 'ts', contents: (await readFile(path, 'utf8')).replace("'folia_recent_plays'", "'dsh-music:recent-plays'"),
+      }))
       build.onResolve({ filter: /onlineMusic\/songMetadata$/ }, () => ({
         path: resolve(fileURLToPath(new URL('../src/folia-adapters/services/onlineMusic/songMetadata.ts', import.meta.url))),
       }))

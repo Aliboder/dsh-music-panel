@@ -70,3 +70,38 @@ test('切换平台不复用同 ID 专辑或同名歌手，退出账号使迟到�
   await Promise.all([a,b])
   assert.equal(ctx.onlineStore.get().albumSongs.length + ctx.onlineStore.get().artistAllSongs.length, 0)
 })
+
+test('最近播放满五秒才计入，分账号、服务器、平台，删除和清空同时更新探索页', () => {
+  const ctx = harness('components/library/tools.bundle','stores/recent-plays','services/explore/recent-plays-recorder','panel-v3/pages/library')
+  const tools = ctx.createLibraryTools()
+  ctx.mpLibraryTools = () => tools
+  const account = id => ctx.onlineStore.set({ providers: {
+    qq: { loggedIn: true, accountId: id }, navidrome: { loggedIn: true, libraryScope: id },
+  } })
+  account('A')
+  ctx.storageSet('mu.onlineHistory', [{ provider: 'navidrome', scope: 'A', id: '1', title: 'legacy', playedAt: Date.now() }])
+  const stop = ctx.startRecentPlaysRecorder()
+  const history = () => ctx.p3OnlineHistory('qq')
+  const item = { onlineProvider: 'qq', onlineId: '1', title: 'Song', coverArtId: 'art' }
+  ctx.mpRecordHeard({ seconds: 4 }, item, 60)
+  ctx.mpRecordHeard({ seconds: 5, preview: true }, item, 60)
+  assert.equal(history().length, 0)
+  for (let i = 1; i <= 55; i++) ctx.mpRecordHeard({ seconds: 5 }, { ...item, onlineId: String(i) }, 60)
+  assert.equal(history().length, 55)
+  assert.equal(history()[0].coverArtId, 'art')
+  const view = ctx.P3RecentPage({ route: { source: 'navidrome' } }).props
+  assert.equal(view.items.length, 1)
+  account('B')
+  assert.equal(history().length, 0)
+  assert.equal(ctx.p3OnlineHistory('navidrome').length, 0)
+  view.onRemove(view.items[0])
+  account('A')
+  assert.equal(ctx.p3OnlineHistory('navidrome').length, 1)
+  view.onRemove(view.items[0])
+  assert.equal(ctx.p3OnlineHistory('navidrome').length, 0)
+  assert.equal(ctx.mpRecentPlaysOf('qq', 'A').length, 55)
+  ctx.localStorage.setItem('dsh-music:recent-plays', '{}')
+  ctx.mpResetRecentPlays()
+  assert.equal(history().length, 0)
+  stop()
+})

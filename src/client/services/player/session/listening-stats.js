@@ -27,6 +27,7 @@ function createListeningSession(deps) {
       id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
       item: item,
       statsScope: sessionScope(item),
+      historyOwner: item && item.onlineProvider && typeof mpPlaysAccountOf === 'function' ? mpPlaysAccountOf(item.onlineProvider) : null,
       path: item ? item.path : '',
       seconds: 0,
       pending: 0,
@@ -202,6 +203,7 @@ function createListeningSession(deps) {
         && session.seconds >= playThresholdOf(duration)
       if (count) session.counted = true
       flushListening(count)
+      if (typeof mpRecordHeard === 'function') mpRecordHeard(session, item, duration)
     }
 
     var now = Date.now()

@@ -191,6 +191,5 @@ function p3RadioStartSession(options) {
     function () { return p3RadioContinue(session) },
     function (reason) { p3RadioHandleExit(session, reason) },
   )
-  if (queue[0] && queue[0].onlineProvider && typeof rememberOnline === 'function') rememberOnline(queue[0])
   return true
 }

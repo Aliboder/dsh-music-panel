@@ -1,46 +1,28 @@
 /**
  * 在线播放历史：记录、删除、来源标签与历史条目起播。
  */
-function rememberOnline(track) {
-  var entry = {
-    provider: track.onlineProvider,
-    scope: mpHistoryScope(track.onlineProvider),
-    id: track.onlineId || '',
-    title: track.title || '',
-    artist: track.artist || '',
-    album: track.album || '',
-    albumId: track.albumId || '',
-    durationSec: track.durationSec || 0,
-    coverUrl: track.coverUrl || '',
-    // Without this the recent list loses artwork for self-hosted tracks once
-    // the entry round-trips through storage.
-    coverArtId: track.coverArtId || '',
-    qualityHint: track.qualityHint || '',
-    // The song carries its own catalog refs (Folia's catalogRef). Dropping them here made
-    // every artist page opened from 最近播放 lose the artist id and fall back to a name
-    // search — the "417 songs but only one page" report started on that path.
+function mpHistorySong(track) {
+  var provider = track.onlineProvider || track.provider
+  var id = String(track.onlineId || track.id || '')
+  var song = {
+    provider: provider, onlineProvider: provider, onlineId: id, id: id,
+    sourceRef: { kind: 'online', providerId: provider, mediaId: id },
+    name: track.title || track.name || '', title: track.title || track.name || '',
+    artist: track.artist || '', album: track.album || '', albumId: track.albumId || '',
+    durationSec: track.durationSec || 0, coverUrl: track.coverUrl || '',
+    coverArtId: track.coverArtId || '', qualityHint: track.qualityHint || '',
     artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail : [],
-    albumDetail: track.albumDetail && typeof track.albumDetail === 'object' ? track.albumDetail : null,
-    playedAt: Date.now(),
+    albumDetail: track.albumDetail || null,
   }
-  if (!entry.provider || entry.id === '') return
-  var state = onlineStore.get()
-  var next = [entry].concat(
-    state.history.filter(function (item) {
-      return !(item.provider === entry.provider && item.id === entry.id && (item.scope || '') === entry.scope)
-    }),
-  )
-  onlineStore.set({ history: next.slice(0, ONLINE_HISTORY_MAX) })
-  writeOnlineHistory(next)
+  if (provider === 'navidrome') song.sourceRef = { kind: 'navidrome', mediaId: id }
+  return song
 }
 
-function removeHistory(entry) {
-  var state = onlineStore.get()
-  var next = state.history.filter(function (item) {
-    return !(item.provider === entry.provider && item.id === entry.id && (item.scope || '') === (entry.scope || ''))
-  })
-  onlineStore.set({ history: next })
-  writeOnlineHistory(next)
+function removeHistory(track, owner) {
+  var provider = track.onlineProvider
+  if (owner == null || owner !== mpPlaysAccountOf(provider)) return false
+  var tools = mpLibraryTools()
+  return tools.forgetPlays([mpRecentScope(provider, owner)], [tools.getPlaybackSongKey(mpHistorySong(track))]) > 0
 }
 
 function playOnlineResults(results, index) {
@@ -63,11 +45,9 @@ function playOnlineResults(results, index) {
   }
   var tracks = playable.map(onlineTrackOf)
   player.playList(tracks, at)
-  rememberOnline(tracks[at])
 }
 
 function playHistoryEntry(entry) {
   var track = onlineTrackOf(entry)
   player.playList([track], 0)
-  rememberOnline(track)
 }

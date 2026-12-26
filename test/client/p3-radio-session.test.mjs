@@ -97,8 +97,7 @@ function harness(options = {}) {
   assert.equal(h.calls.start[0].at, 0)
   assert.equal(typeof h.calls.start[0].onContinue, 'function')
   assert.equal(typeof h.calls.start[0].onExit, 'function')
-  assert.equal(h.calls.remember.length, 1)
-  assert.equal(h.calls.remember[0].onlineId, 'a')
+  assert.equal(h.calls.remember.length, 0, 'starting a queue is not five seconds of listening')
 }
 
 // 首批也去重，等待续批时用户手动加入的歌不会被追加第二次。

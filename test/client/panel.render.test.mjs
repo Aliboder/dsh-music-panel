@@ -594,9 +594,9 @@ assert.ok(internals.p3Tabs('navidrome').indexOf('artists') >= 0, 'Navidrome expo
 
 internals.p3RouteStore.set({ source: 'netease', page: 'recent', param: null, filter: null, query: '', history: [], scroll: {} })
 internals.onlineStore.set({
-  provider: 'netease', phase: 'ready', providers: { netease: { loggedIn: true, nickname: 'Tester', vip: true, vipExpiresAt: '2027-01-01', capabilities: { recent: true, userPlaylists: true, searchAlbums: true, search: true, recommendations: true, userCloud: true, listeningRank: true } } },
-  history: [{ provider: 'netease', id: '42', title: 'Online Song', artist: 'Online Artist', album: 'Online Album', durationSec: 210, coverUrl: '', qualityHint: '', playedAt: Date.now() }],
+  provider: 'netease', phase: 'ready', providers: { netease: { loggedIn: true, accountId: 'Tester', nickname: 'Tester', vip: true, vipExpiresAt: '2027-01-01', capabilities: { recent: true, userPlaylists: true, searchAlbums: true, search: true, recommendations: true, userCloud: true, listeningRank: true } } },
 })
+internals.mpRecordHeard({ seconds: 6 }, { onlineProvider: 'netease', onlineId: '42', title: 'Online Song', artist: 'Online Artist', album: 'Online Album' }, 210)
 const onlineTree = panel()
 assert.equal(nodesWithClass(onlineTree, 'mpv3-lx-platforms').length, 0)
 const onlineText = textOf(onlineTree)
@@ -899,7 +899,7 @@ const pagesSource = p3PagesSrc()
 const coreSource = p3CoreSrc()
 const stylesSource = readFileSync(new URL('../../src/client/panel-v3/p3-styles.js', import.meta.url), 'utf8')
 assert.match(pagesSource, /onRemove: removeRecent/, 'recent page passes its remove handler to P3List')
-assert.match(pagesSource, /removeHistory\(\{ provider: track\.onlineProvider, id: track\.onlineId \}\)/, 'recent remove uses the shared history store')
+assert.match(pagesSource, /removeHistory\(track, owner\)/, 'recent remove uses the shared history store')
 assert.match(coreSource, /p3OpenTrackMenu\(track, event, props\.list, props\.onRemove\)/, 'row context menu carries the remove action')
 assert.match(coreSource, /onRemove: function \(\) \{ onRemove\(track\) \}/, 'menu action is bound to the row track')
 // The virtualizer and the CSS must carry the same 76px row height (90% of 84,

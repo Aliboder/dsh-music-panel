@@ -7,28 +7,10 @@
  * Only the client half lives here: the Host performs every provider request.
  */
 
+// 旧版未区分账号的历史不能自动分给登录用户。
 var ONLINE_HISTORY_KEY = 'mu.onlineHistory'
-var ONLINE_HISTORY_MAX = 50
-
-function readOnlineHistory() {
-  var list = storageGet(ONLINE_HISTORY_KEY, [])
-  return Array.isArray(list) ? list : []
-}
-
-function writeOnlineHistory(list) {
-  storageSet(ONLINE_HISTORY_KEY, list.slice(0, ONLINE_HISTORY_MAX))
-}
-
-function mpHistoryScope(provider) {
-  var info = onlineStore.get().providers[provider]
-  return info && info.libraryScope || (provider === 'navidrome' || provider === 'fnmusic' ? 'signed-out' : '')
-}
-
 function onlineHistoryOfProvider(provider) {
-  var scope = mpHistoryScope(provider)
-  return onlineStore.get().history.filter(function (item) {
-    return item.provider === provider && (item.scope || '') === scope
-  })
+  return mpRecentPlaysOf(provider, mpPlaysAccountOf(provider))
 }
 
 var onlineStore = createStore({
@@ -85,7 +67,7 @@ var onlineStore = createStore({
   artistAllError: '',
   artistPhase: 'idle',
   artistError: '',
-  history: readOnlineHistory(),
+  historyRevision: 0,
   liked: {},
   providers: {},
   providersPhase: 'idle',

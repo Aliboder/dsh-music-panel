@@ -263,11 +263,11 @@ function P3FoldersPage(props) {
 function P3RecentPage(props) {
   var items = p3OnlineHistory(props.route.source)
 
+  var owner = mpPlaysAccountOf(props.route.source)
   removeRecent.label = t('online.removeFromHistory')
   function removeRecent(track) {
     if (!track || !track.onlineProvider || !track.onlineId) return
-    removeHistory({ provider: track.onlineProvider, id: track.onlineId })
-    showToast(t('online.removedFromHistory'))
+    if (removeHistory(track, owner)) showToast(t('online.removedFromHistory'))
   }
 
   return h(P3List, {

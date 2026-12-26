@@ -26,7 +26,6 @@ function p3PlayList(list, index, skipUnavailable) {
         return item && typeof item === 'object' ? Object.assign({}, item, { sourcePlaylist: context }) : item
       })
   var append = player.playList(queue, at)
-  if (queue[at] && queue[at].onlineProvider) rememberOnline(queue[at])
   if (typeof append === 'function') return function (more) {
     return append(more.filter(function (song) { return !song.unavailable }).map(function (song) {
       return context ? Object.assign({}, song, { sourcePlaylist: context }) : song
