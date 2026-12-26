@@ -95,6 +95,8 @@ pnpm add dsh-music-panel
 
 **整理多年积累的音乐文件。** 智能整理可以统一歌手和专辑名，先预览再应用，改动可撤销。需要把标签、封面或歌词写回文件时，使用 MP3 / FLAC 标签编辑器。「从曲库移除」会保留磁盘原件。
 
+**给曲库补上封面（开发版）。** 智能整理可以一次查找多首歌的封面，逐首核对后再保存。专辑、歌单和文件夹也可以单独选图，原音频文件保持不变。
+
 **找回上周听过的歌。** 打开当前音源的「统计」，选「近一周」。本地音乐只列本地文件，在线平台按账号分开。记不清在哪听的？切到「全部音乐」，从歌曲榜或播放日志里点一下就能重播。
 
 [队列搜索与批量整理](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#搜索和整理队列) · [标签与嵌入歌词](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#编辑标签和写入歌词) · [收听统计](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#查看收听统计)
