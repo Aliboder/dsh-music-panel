@@ -28,11 +28,12 @@ export function sanitizeFavorites(raw) {
     ? raw.favorites !== undefined && typeof raw.favorites === 'object' ? raw.favorites : raw
     : {}
   const out = {}
+  let size = 0
   for (const [path, value] of Object.entries(source ?? {})) {
     if (typeof path !== 'string' || path === '') continue
     const addedAt = finiteOr(value, 0)
     out[path] = addedAt > 0 ? addedAt : Date.now()
-    if (Object.keys(out).length >= MAX_FAVORITES) break
+    if (++size >= MAX_FAVORITES) break
   }
   return out
 }
@@ -47,12 +48,35 @@ export function createFavorites({ dir }) {
 
   async function load() {
     if (cache !== undefined) return cache
-    cache = sanitizeFavorites(await readJsonWithBackup(file))
+    const data = await readJsonWithBackup(file)
+    if (cache === undefined) cache = sanitizeFavorites(data)
     return cache
   }
 
-  async function save() {
-    await writeJsonAtomic(file, { version: 1, favorites: cache })
+  // 与歌单一样，串行执行整个读改写过程。保存失败时不能污染内存。
+  let tail = Promise.resolve()
+  function change(paths, target) {
+    const result = tail.then(async () => {
+      const previous = await load()
+      const next = { ...previous }
+      const favorite = target ?? !Object.hasOwn(previous, paths[0])
+      const now = Date.now()
+      let changed = 0
+      for (const path of paths) {
+        if (Object.hasOwn(next, path) === favorite) continue
+        if (favorite) next[path] = now
+        else delete next[path]
+        changed++
+      }
+      if (changed) {
+        if (Object.keys(next).length > MAX_FAVORITES) throw new RangeError('FAVORITES_LIMIT')
+        await writeJsonAtomic(file, { version: 1, favorites: next })
+        if (cache === previous) cache = next
+      }
+      return { favorite, changed, favorites: list() }
+    })
+    tail = result.catch(() => {})
+    return result
   }
 
   function list() {
@@ -73,18 +97,12 @@ export function createFavorites({ dir }) {
       return cache[path] !== undefined
     },
     /** Toggle one track; returns the new state and the full list. */
-    async toggle(path) {
-      await load()
-      let favorite
-      if (cache[path] === undefined) {
-        cache[path] = Date.now()
-        favorite = true
-      } else {
-        delete cache[path]
-        favorite = false
-      }
-      await save()
-      return { favorite, favorites: list() }
+    toggle(path) {
+      return change([path])
+    },
+    setMany(paths, favorite) {
+      if (typeof favorite !== 'boolean') throw new TypeError('favorite must be a boolean')
+      return change(paths, favorite)
     },
     async snapshot() {
       await load()

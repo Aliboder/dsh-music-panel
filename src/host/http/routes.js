@@ -242,7 +242,7 @@ async function validateRoots(list) {
  *     remove: (id: string) => Promise<boolean>,
  *   },
  *   stats: { recordPlay: (path: string) => Promise<{ plays: number }> },
- *   favorites: { list: () => Promise<Array<{path:string,addedAt:number}>>, toggle: (path: string) => Promise<{ favorite: boolean, favorites: Array<object> }> },
+ *   favorites: { list: () => Promise<Array<{path:string,addedAt:number}>>, toggle: (path: string) => Promise<{ favorite: boolean, favorites: Array<object> }>, setMany: (paths: string[], favorite: boolean) => Promise<object> },
  *   playback: { read: () => Promise<object | null>, write: (state: unknown) => Promise<object | null> },
  * }} deps
  */
