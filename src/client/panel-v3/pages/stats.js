@@ -1,4 +1,22 @@
 /** 收听统计。总数使用曲目汇总，时段和逐次日志仅使用实际采集的记录。 */
+function p3StatsSourceName(source) {
+  if (source === 'all') return t('stats.allSources')
+  if (source.startsWith('legacy:')) return t('stats.legacySource', { source: p3SourceLabel(source.slice(7)) })
+  return p3SourceLabel(source)
+}
+
+function P3StatsSourceSelect(props) {
+  var sources = ['all']
+  p3SourceList().forEach(function (row) { if (!row.pending) sources.push(row.id) })
+  ;(props.legacy || []).forEach(function (id) { sources.push('legacy:' + id) })
+  // 平台正在加载时，触发器仍应显示当前来源。
+  if (sources.indexOf(props.value) < 0) sources.push(props.value)
+  return h(KitSelect, {
+    label: t('stats.source'), value: props.value, onChange: props.onChange,
+    options: sources.map(function (id) { return { value: id, label: p3StatsSourceName(id) } }),
+  })
+}
+
 function P3StatsHours(props) {
   var hours = props.hours || []
   var max = Math.max.apply(Math, [0].concat(hours))
@@ -13,7 +31,8 @@ function P3StatsHours(props) {
     return hourLabel(i) + ' · ' + p3Duration(hours[i])
   }
 
-  if (!max) return h('div', { className: 'mpv3-stats-note' }, t('stats.noHours'))
+  var partial = props.source !== 'all' && props.seconds > hours.reduce(function (sum, n) { return sum + n }, 0) + 1
+  if (!max) return h('div', { className: 'mpv3-stats-note' }, t(partial ? 'stats.partialHours' : 'stats.noHours'))
   return h('section', { className: 'mpv3-stats-hours', 'aria-label': t('stats.hours') },
     h('div', { className: 'mpv3-stats-line' },
       h('strong', { className: 'mpv3-stats-caption' }, icon('chart', 16), t('stats.hours')),
@@ -36,6 +55,7 @@ function P3StatsHours(props) {
         )
       }),
     ),
+    partial ? h('div', { className: 'mpv3-stats-note' }, t('stats.partialHours')) : null,
   )
 }
 
@@ -60,11 +80,13 @@ function P3StatsSummary(props) {
   }
   return h('section', { className: 'mpv3-stats-overview' },
     h('div', { className: 'mpv3-stats-metrics' },
-      metric('clock', t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint')),
+      metric('clock', t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint', { source: p3StatsSourceName(props.source) })),
       metric('play', t('p3.totalPlays'), String(plays), p3StatsSongCount(rows.length)),
       metric('user', t('p3.topArtist'), first ? first.name : '—', first ? p3Duration(first.seconds) : '—'),
     ),
-    rows.length ? h(P3StatsHours, { hours: props.hours }) : null,
+    props.source === 'all' || props.source.startsWith('legacy:')
+      ? h('div', { className: 'mpv3-stats-note' }, t(props.source === 'all' ? 'stats.allHint' : 'stats.legacyHint')) : null,
+    rows.length ? h(P3StatsHours, { key: props.source, source: props.source, seconds: seconds, hours: props.hours }) : null,
   )
 }
 
@@ -79,8 +101,8 @@ function P3StatsRow(props) {
   var title = track ? trackTitleOf(track) : row.name
   var date = log ? p3StatsDate(log.startedAt) : ''
   var subtitle = track ? trackArtistOf(track) : p3StatsSongCount(row.songs)
+  if (track && (log || props.showSource)) subtitle += ' · ' + p3StatsSourceName(row.source)
   if (track && !row.available) subtitle += ' · ' + t('stats.unavailable')
-  else if (log) subtitle += ' · ' + p3SourceLabel(track.onlineProvider || 'local')
   var duration = p3Duration(log ? log.seconds : row.seconds)
   var plays = row.plays === 1 ? t('stats.onePlay') : t('stats.plays', { n: row.plays })
   var recent = sort === 'lastPlayedAt'
@@ -135,7 +157,7 @@ function P3StatsRanking(props) {
   return h('div', null,
     h('ol', { className: 'mpv3-stats-list' }, rows.slice(0, limit[0]).map(function (row, index) {
       return h(P3StatsRow, {
-        key: row.track ? row.path : row.name, row: row, rank: index + 1, sort: sort,
+        key: row.track ? row.path : row.name, row: row, rank: index + 1, sort: sort, showSource: props.source === 'all',
         max: showBar ? rows[0][sort] : 0, current: snap.queue[snap.index], playing: snap.playing,
         onPlay: function (entry) { p3PlayStats(rows, entry) },
       })
@@ -182,11 +204,27 @@ function P3StatsHistory(props) {
 function P3StatsPage(props) {
   var library = props.library
   var range = library.statsRange || 'all'
-  var activity = library.statsActivity || {}
+  var filter = useState(props.route.source || 'local')
+  var source = filter[0]
+  var owner = statsOwnerOf(source)
+  var matches = library.statsSource === source && library.statsOwner === owner
+  var activity = matches ? library.statsActivity || {} : {}
   var mode = useState('songs')
   var sort = useState('seconds')
-  var busy = library.statsPhase === 'loading' || library.statsPhase === 'idle'
-  var entries = useMemo(function () { return p3LocalStats(library) }, [library.tracks, library.stats])
+  useEffect(function () {
+    void loadStats(libraryStore.get().statsRange, 0, false, source)
+    function refresh() {
+      var state = libraryStore.get()
+      if (state.statsSource !== source || owner !== statsOwnerOf(source)) return
+      void loadStats(state.statsRange, state.statsActivity.offset, true, source)
+    }
+    window.addEventListener('dsh-music:stats', refresh)
+    return function () { window.removeEventListener('dsh-music:stats', refresh) }
+  }, [source, owner])
+  var busy = !matches || library.statsPhase === 'loading' || library.statsPhase === 'idle'
+  var entries = useMemo(function () {
+    return matches ? p3LocalStats(library) : []
+  }, [matches, library.tracks, library.stats, source])
   var artists = useMemo(function () { return p3ArtistStats(entries) }, [entries])
   var ranked = useMemo(function () {
     var rows = mode[0] === 'artists' ? artists : entries
@@ -199,18 +237,18 @@ function P3StatsPage(props) {
       { value: 'week', label: t('stats.rangeWeek') }, { value: 'month', label: t('stats.rangeMonth') },
       { value: 'year', label: t('stats.rangeYear') }, { value: 'all', label: t('stats.rangeAll') },
     ],
-    onChange: function (next) { void loadStats(next) },
+    onChange: function (next) { void loadStats(next, 0, false, source) },
   })
 
   function content() {
-    if (library.statsPhase === 'error') return h(P3Empty, {
+    if (matches && library.statsPhase === 'error') return h(P3Empty, {
       icon: 'chart', title: t('stats.loadFailed'),
-      actions: h(Button, { onClick: function () { void loadStats(range) } }, t('stats.retry')),
+      actions: h(Button, { onClick: function () { void loadStats(range, 0, false, source) } }, t('stats.retry')),
     })
     if (busy && !entries.length) return h('div', { role: 'status', className: 'mpv3-stats-pages' },
       h(Spinner), t('stats.loading'),
     )
-    var summary = h(P3StatsSummary, { entries: entries, artists: artists, hours: activity.hours })
+    var summary = h(P3StatsSummary, { source: source, entries: entries, artists: artists, hours: activity.hours })
     if (!entries.length) return h('div', null, summary, h(P3Empty, {
       icon: 'chart', title: range === 'all' ? t('p3.noStats') : t('stats.noRange'), hint: t('stats.noHours'),
     }))
@@ -243,12 +281,16 @@ function P3StatsPage(props) {
       ),
       history
         ? h(P3StatsHistory, { entries: entries, activity: activity, busy: busy, range: range })
-        : h(P3StatsRanking, { key: range + mode[0] + sort[0], rows: ranked, sort: sort[0] }),
+        : h(P3StatsRanking, { source: source, key: source + range + mode[0] + sort[0], rows: ranked, sort: sort[0] }),
     )
   }
   return h(P3GridPage, {
     route: props.route, library: library, online: props.online, prefs: props.prefs,
-    actions: ranges, className: 'mpv3-listening',
+    actions: h('div', { className: 'mpv3-stats-controls' },
+      h(P3StatsSourceSelect, { value: source, onChange: filter[1], legacy: library.statsLegacySources }),
+      ranges,
+    ),
+    className: 'mpv3-listening',
   }, h('div', {
     role: 'tabpanel', id: 'mp-stats-range-' + range + '-panel',
     'aria-labelledby': 'mp-stats-range-' + range, 'aria-busy': busy,

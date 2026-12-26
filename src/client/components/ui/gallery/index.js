@@ -24,6 +24,7 @@ function ComponentGallery(props) {
   var inputValue = inputPair[0]
   var setInputValue = inputPair[1]
 
+  var [statsSource, setStatsSource] = useState('local')
   var selectPair = useState('a')
   var selectValue = selectPair[0]
   var setSelectValue = selectPair[1]
@@ -210,6 +211,12 @@ function ComponentGallery(props) {
             ],
             onChange: setSelectValue,
           }),
+        ),
+        h(GalleryCase, {
+            title: t('stats.source'), adapter: 'P3StatsSourceSelect',
+            code: "h(P3StatsSourceSelect, { value, onChange, legacy })",
+          },
+          h(P3StatsSourceSelect, { value: statsSource, onChange: setStatsSource, legacy: ['qq'] }),
         ),
         h(GalleryCase, {
             title: t('data.backupTitle'), adapter: 'BackupPreview',

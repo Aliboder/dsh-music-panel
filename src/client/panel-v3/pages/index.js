@@ -15,7 +15,7 @@ function P3PageSwitch(props) {
   if (route.page === 'artists') return h(P3ArtistsPage, props)
   if (route.page === 'folders') return h(P3FoldersPage, props)
   if (route.page === 'playlists') return h(P3PlaylistsPage, props)
-  if (route.page === 'stats') return h(P3StatsPage, props)
+  if (route.page === 'stats') return h(P3StatsPage, Object.assign({}, props, { key: route.source + ':' + (props.key || '') }))
   if (route.page === 'recent') return h(P3RecentPage, props)
     if (route.page === 'discover') return h(P3DiscoverPage, props)
     if (route.page === 'explore') return h(P3ExplorePage, props)

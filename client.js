@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "59c5f9adb980"
+    var CLIENT_BUILD = "7d134838d0eb"
 
     // ── src/client/app/runtime.js
     /**
@@ -4060,7 +4060,13 @@ window.__ModuleLoader__.load({
         'stats.onePlay': '1 次',
         'stats.oneSession': '1 条记录',
         'stats.noRange': '此时段还没有收听记录',
-        'stats.sourceHint': '本地与在线歌曲',
+        'stats.source': '统计来源',
+        'stats.allSources': '全部音乐',
+        'stats.legacySource': '{source} · 旧记录',
+        'stats.sourceHint': '本机收听统计 · {source}',
+        'stats.allHint': '汇总本地音乐、各平台当前账号或游客的收听情况，以及未区分账号的旧记录。',
+        'stats.legacyHint': '这些旧记录没有账号信息，单独保留，不计入当前账号。',
+        'stats.partialHours': '早期的收听时段没有区分来源，仅在「全部音乐」中显示。',
         'stats.modeRanking': '收听排行',
         'stats.modeRecent': '最近播放',
         'stats.sortTime': '按时长',
@@ -6653,7 +6659,13 @@ window.__ModuleLoader__.load({
         'stats.onePlay': '1 play',
         'stats.oneSession': '1 session',
         'stats.noRange': 'No listening in this period',
-        'stats.sourceHint': 'Local and online music',
+        'stats.source': 'Listening source',
+        'stats.allSources': 'All music',
+        'stats.legacySource': '{source} · Older records',
+        'stats.sourceHint': 'On this device · {source}',
+        'stats.allHint': 'Includes local music, the current account or guest on each service, and older records without account information.',
+        'stats.legacyHint': 'These older records have no account information and are kept separate from the current account.',
+        'stats.partialHours': 'Early hourly totals have no source information and appear only in All music.',
         'stats.modeRanking': 'Ranking',
         'stats.modeRecent': 'Recently played',
         'stats.sortTime': 'By time',
@@ -45271,6 +45283,7 @@ window.__ModuleLoader__.load({
       var inputValue = inputPair[0]
       var setInputValue = inputPair[1]
 
+      var [statsSource, setStatsSource] = useState('local')
       var selectPair = useState('a')
       var selectValue = selectPair[0]
       var setSelectValue = selectPair[1]
@@ -45457,6 +45470,12 @@ window.__ModuleLoader__.load({
                 ],
                 onChange: setSelectValue,
               }),
+            ),
+            h(GalleryCase, {
+                title: t('stats.source'), adapter: 'P3StatsSourceSelect',
+                code: "h(P3StatsSourceSelect, { value, onChange, legacy })",
+              },
+              h(P3StatsSourceSelect, { value: statsSource, onChange: setStatsSource, legacy: ['qq'] }),
             ),
             h(GalleryCase, {
                 title: t('data.backupTitle'), adapter: 'BackupPreview',
@@ -57141,7 +57160,7 @@ window.__ModuleLoader__.load({
       if ((source === 'navidrome' || source === 'fnmusic')) tabs.push('songs')
       if (caps.browseAlbums === true) tabs.push('albums')
       if (caps.browseArtists === true) tabs.push('artists')
-      if (caps.favorites === true && source === 'local') tabs.push('favorites')
+      tabs.push('stats')
       return tabs
     }
 
@@ -59871,6 +59890,24 @@ window.__ModuleLoader__.load({
 
     // ── src/client/panel-v3/pages/stats.js
     /** 收听统计。总数使用曲目汇总，时段和逐次日志仅使用实际采集的记录。 */
+    function p3StatsSourceName(source) {
+      if (source === 'all') return t('stats.allSources')
+      if (source.startsWith('legacy:')) return t('stats.legacySource', { source: p3SourceLabel(source.slice(7)) })
+      return p3SourceLabel(source)
+    }
+
+    function P3StatsSourceSelect(props) {
+      var sources = ['all']
+      p3SourceList().forEach(function (row) { if (!row.pending) sources.push(row.id) })
+      ;(props.legacy || []).forEach(function (id) { sources.push('legacy:' + id) })
+      // 平台正在加载时，触发器仍应显示当前来源。
+      if (sources.indexOf(props.value) < 0) sources.push(props.value)
+      return h(KitSelect, {
+        label: t('stats.source'), value: props.value, onChange: props.onChange,
+        options: sources.map(function (id) { return { value: id, label: p3StatsSourceName(id) } }),
+      })
+    }
+
     function P3StatsHours(props) {
       var hours = props.hours || []
       var max = Math.max.apply(Math, [0].concat(hours))
@@ -59885,7 +59922,8 @@ window.__ModuleLoader__.load({
         return hourLabel(i) + ' · ' + p3Duration(hours[i])
       }
 
-      if (!max) return h('div', { className: 'mpv3-stats-note' }, t('stats.noHours'))
+      var partial = props.source !== 'all' && props.seconds > hours.reduce(function (sum, n) { return sum + n }, 0) + 1
+      if (!max) return h('div', { className: 'mpv3-stats-note' }, t(partial ? 'stats.partialHours' : 'stats.noHours'))
       return h('section', { className: 'mpv3-stats-hours', 'aria-label': t('stats.hours') },
         h('div', { className: 'mpv3-stats-line' },
           h('strong', { className: 'mpv3-stats-caption' }, icon('chart', 16), t('stats.hours')),
@@ -59908,6 +59946,7 @@ window.__ModuleLoader__.load({
             )
           }),
         ),
+        partial ? h('div', { className: 'mpv3-stats-note' }, t('stats.partialHours')) : null,
       )
     }
 
@@ -59932,11 +59971,13 @@ window.__ModuleLoader__.load({
       }
       return h('section', { className: 'mpv3-stats-overview' },
         h('div', { className: 'mpv3-stats-metrics' },
-          metric('clock', t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint')),
+          metric('clock', t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint', { source: p3StatsSourceName(props.source) })),
           metric('play', t('p3.totalPlays'), String(plays), p3StatsSongCount(rows.length)),
           metric('user', t('p3.topArtist'), first ? first.name : '—', first ? p3Duration(first.seconds) : '—'),
         ),
-        rows.length ? h(P3StatsHours, { hours: props.hours }) : null,
+        props.source === 'all' || props.source.startsWith('legacy:')
+          ? h('div', { className: 'mpv3-stats-note' }, t(props.source === 'all' ? 'stats.allHint' : 'stats.legacyHint')) : null,
+        rows.length ? h(P3StatsHours, { key: props.source, source: props.source, seconds: seconds, hours: props.hours }) : null,
       )
     }
 
@@ -59951,8 +59992,8 @@ window.__ModuleLoader__.load({
       var title = track ? trackTitleOf(track) : row.name
       var date = log ? p3StatsDate(log.startedAt) : ''
       var subtitle = track ? trackArtistOf(track) : p3StatsSongCount(row.songs)
+      if (track && (log || props.showSource)) subtitle += ' · ' + p3StatsSourceName(row.source)
       if (track && !row.available) subtitle += ' · ' + t('stats.unavailable')
-      else if (log) subtitle += ' · ' + p3SourceLabel(track.onlineProvider || 'local')
       var duration = p3Duration(log ? log.seconds : row.seconds)
       var plays = row.plays === 1 ? t('stats.onePlay') : t('stats.plays', { n: row.plays })
       var recent = sort === 'lastPlayedAt'
@@ -60007,7 +60048,7 @@ window.__ModuleLoader__.load({
       return h('div', null,
         h('ol', { className: 'mpv3-stats-list' }, rows.slice(0, limit[0]).map(function (row, index) {
           return h(P3StatsRow, {
-            key: row.track ? row.path : row.name, row: row, rank: index + 1, sort: sort,
+            key: row.track ? row.path : row.name, row: row, rank: index + 1, sort: sort, showSource: props.source === 'all',
             max: showBar ? rows[0][sort] : 0, current: snap.queue[snap.index], playing: snap.playing,
             onPlay: function (entry) { p3PlayStats(rows, entry) },
           })
@@ -60054,11 +60095,27 @@ window.__ModuleLoader__.load({
     function P3StatsPage(props) {
       var library = props.library
       var range = library.statsRange || 'all'
-      var activity = library.statsActivity || {}
+      var filter = useState(props.route.source || 'local')
+      var source = filter[0]
+      var owner = statsOwnerOf(source)
+      var matches = library.statsSource === source && library.statsOwner === owner
+      var activity = matches ? library.statsActivity || {} : {}
       var mode = useState('songs')
       var sort = useState('seconds')
-      var busy = library.statsPhase === 'loading' || library.statsPhase === 'idle'
-      var entries = useMemo(function () { return p3LocalStats(library) }, [library.tracks, library.stats])
+      useEffect(function () {
+        void loadStats(libraryStore.get().statsRange, 0, false, source)
+        function refresh() {
+          var state = libraryStore.get()
+          if (state.statsSource !== source || owner !== statsOwnerOf(source)) return
+          void loadStats(state.statsRange, state.statsActivity.offset, true, source)
+        }
+        window.addEventListener('dsh-music:stats', refresh)
+        return function () { window.removeEventListener('dsh-music:stats', refresh) }
+      }, [source, owner])
+      var busy = !matches || library.statsPhase === 'loading' || library.statsPhase === 'idle'
+      var entries = useMemo(function () {
+        return matches ? p3LocalStats(library) : []
+      }, [matches, library.tracks, library.stats, source])
       var artists = useMemo(function () { return p3ArtistStats(entries) }, [entries])
       var ranked = useMemo(function () {
         var rows = mode[0] === 'artists' ? artists : entries
@@ -60071,18 +60128,18 @@ window.__ModuleLoader__.load({
           { value: 'week', label: t('stats.rangeWeek') }, { value: 'month', label: t('stats.rangeMonth') },
           { value: 'year', label: t('stats.rangeYear') }, { value: 'all', label: t('stats.rangeAll') },
         ],
-        onChange: function (next) { void loadStats(next) },
+        onChange: function (next) { void loadStats(next, 0, false, source) },
       })
 
       function content() {
-        if (library.statsPhase === 'error') return h(P3Empty, {
+        if (matches && library.statsPhase === 'error') return h(P3Empty, {
           icon: 'chart', title: t('stats.loadFailed'),
-          actions: h(Button, { onClick: function () { void loadStats(range) } }, t('stats.retry')),
+          actions: h(Button, { onClick: function () { void loadStats(range, 0, false, source) } }, t('stats.retry')),
         })
         if (busy && !entries.length) return h('div', { role: 'status', className: 'mpv3-stats-pages' },
           h(Spinner), t('stats.loading'),
         )
-        var summary = h(P3StatsSummary, { entries: entries, artists: artists, hours: activity.hours })
+        var summary = h(P3StatsSummary, { source: source, entries: entries, artists: artists, hours: activity.hours })
         if (!entries.length) return h('div', null, summary, h(P3Empty, {
           icon: 'chart', title: range === 'all' ? t('p3.noStats') : t('stats.noRange'), hint: t('stats.noHours'),
         }))
@@ -60115,12 +60172,16 @@ window.__ModuleLoader__.load({
           ),
           history
             ? h(P3StatsHistory, { entries: entries, activity: activity, busy: busy, range: range })
-            : h(P3StatsRanking, { key: range + mode[0] + sort[0], rows: ranked, sort: sort[0] }),
+            : h(P3StatsRanking, { source: source, key: source + range + mode[0] + sort[0], rows: ranked, sort: sort[0] }),
         )
       }
       return h(P3GridPage, {
         route: props.route, library: library, online: props.online, prefs: props.prefs,
-        actions: ranges, className: 'mpv3-listening',
+        actions: h('div', { className: 'mpv3-stats-controls' },
+          h(P3StatsSourceSelect, { value: source, onChange: filter[1], legacy: library.statsLegacySources }),
+          ranges,
+        ),
+        className: 'mpv3-listening',
       }, h('div', {
         role: 'tabpanel', id: 'mp-stats-range-' + range + '-panel',
         'aria-labelledby': 'mp-stats-range-' + range, 'aria-busy': busy,
@@ -61831,7 +61892,7 @@ window.__ModuleLoader__.load({
       if (route.page === 'artists') return h(P3ArtistsPage, props)
       if (route.page === 'folders') return h(P3FoldersPage, props)
       if (route.page === 'playlists') return h(P3PlaylistsPage, props)
-      if (route.page === 'stats') return h(P3StatsPage, props)
+      if (route.page === 'stats') return h(P3StatsPage, Object.assign({}, props, { key: route.source + ':' + (props.key || '') }))
       if (route.page === 'recent') return h(P3RecentPage, props)
         if (route.page === 'discover') return h(P3DiscoverPage, props)
         if (route.page === 'explore') return h(P3ExplorePage, props)
@@ -62659,17 +62720,7 @@ window.__ModuleLoader__.load({
       var collection = useStore(p3CollectionNavStore)
       var selection = useStore(selectionStore)
       var snap = usePlayerSnapshot()
-      var statsPage = route.source === 'local' && route.page === 'stats'
-      useEffect(function () {
-        if (!statsPage) return undefined
-        void loadStats(props.library.statsRange || 'all')
-        function refresh() {
-          var library = libraryStore.get()
-          void loadStats(library.statsRange, library.statsActivity.offset, true)
-        }
-        window.addEventListener('dsh-music:stats', refresh)
-        return function () { window.removeEventListener('dsh-music:stats', refresh) }
-      }, [statsPage])
+      var statsPage = route.page === 'stats'
       // Folia warms the covers for the rows below the fold while the page is idle.
       useEffect(function () {
         if (typeof mpWhenIdle !== 'function') return undefined

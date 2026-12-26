@@ -134,7 +134,7 @@ function p3Tabs(source) {
   if ((source === 'navidrome' || source === 'fnmusic')) tabs.push('songs')
   if (caps.browseAlbums === true) tabs.push('albums')
   if (caps.browseArtists === true) tabs.push('artists')
-  if (caps.favorites === true && source === 'local') tabs.push('favorites')
+  tabs.push('stats')
   return tabs
 }
 

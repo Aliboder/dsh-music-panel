@@ -299,6 +299,10 @@ internals.libraryStore.set({
 const statsView = panel()
 assert.ok(classesOf(statsView).has('mpv3-stats-plot'))
 assert.doesNotMatch(textOf(statsView), /Online track|Guest/)
+assert.match(textOf(statsView), /本机收听统计 · 本地音乐|On this device · Local/)
+for (const id of ['local', 'netease', 'qq', 'navidrome', 'fnmusic', 'lxmusic']) {
+  assert.equal(internals.p3Tabs(id).filter(page => page === 'stats').length, 1)
+}
 assert.match(textOf(statsView), /16:00–17:00/)
 assert.match(textOf(statsView).replace(/\s+/g, ' '), /1 (小时|hr) 59/)
 const statsButtons = nodesWithClass(statsView, 'mpv3-stats-action')

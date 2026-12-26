@@ -7,17 +7,7 @@ function P3Content(props) {
   var collection = useStore(p3CollectionNavStore)
   var selection = useStore(selectionStore)
   var snap = usePlayerSnapshot()
-  var statsPage = route.source === 'local' && route.page === 'stats'
-  useEffect(function () {
-    if (!statsPage) return undefined
-    void loadStats(props.library.statsRange || 'all')
-    function refresh() {
-      var library = libraryStore.get()
-      void loadStats(library.statsRange, library.statsActivity.offset, true)
-    }
-    window.addEventListener('dsh-music:stats', refresh)
-    return function () { window.removeEventListener('dsh-music:stats', refresh) }
-  }, [statsPage])
+  var statsPage = route.page === 'stats'
   // Folia warms the covers for the rows below the fold while the page is idle.
   useEffect(function () {
     if (typeof mpWhenIdle !== 'function') return undefined
