@@ -122,9 +122,26 @@ function P3OnlinePlaylistPage(props) {
   var owner = onlineAccountSession(props.route.source)
   var pending = useRef(new Set()).current
   var redraw = useState(0)[1]
+  useStore(selectionStore)
+  var selected = selectedPathSet()
+  var batch = shownItems.filter(function (item) { return selected[item.path] })
+  function confirmBatch() {
+    pushLayer('confirm', { title: removeTrack.label, text: t('library.cloudRemove', {
+      action: removeTrack.label, n: batch.length, name: props.online.playlistName || collection.name,
+    }), onConfirm: async function () {
+      var done = 0
+      for (var row of batch) {
+        if (!await removeTrack(row, true)) break
+        done++
+      }
+      if (!onlineSessionCurrent(owner)) return
+      if (done && !ownLiked && onlineStore.get().playlistsProvider === owner.provider) void loadMyPlaylists(owner.provider)
+      showToast(t('library.removeResult', { n: done, total: batch.length }))
+    } })
+  }
   removeTrack.label = t(ownLiked ? 'page.unfavorite' : 'p3.removeFromPlaylist')
   removeTrack.pending = function (track) { return pending.has(track.path) }
-  async function removeTrack(track) {
+  async function removeTrack(track, group) {
     if (!canRemove || !collection || !onlineSessionCurrent(owner) || pending.has(track.path)) return
     var state = onlineStore.get()
     if (track.onlineProvider !== owner.provider || state.provider !== owner.provider ||
@@ -133,15 +150,19 @@ function P3OnlinePlaylistPage(props) {
     pending.add(track.path)
     redraw(function (n) { return n + 1 })
     try {
-      if (ownLiked) return await toggleLikeTrack(track, false)
+      if (ownLiked) {
+        var outcome = await toggleLikeTrack(track, false)
+        return outcome && outcome.ok && !outcome.liked
+      }
       await postJson(API + 'online/playlist-remove', {
         provider: owner.provider, playlistId: collection.id,
         song: { id: track.onlineId, songid: track.onlineId, title: track.title, artist: track.artist,
           album: track.album, fileId: track.fileId },
       })
       if (!onlineSessionCurrent(owner)) return
-      showToast(t('p3.removedFromPlaylist'))
-      await refreshChangedOnlinePlaylist(owner, collection)
+      if (!group) showToast(t('p3.removedFromPlaylist'))
+      await refreshChangedOnlinePlaylist(owner, collection, track, group)
+      return true
     } catch (error) {
       if (onlineSessionCurrent(owner)) showToast(errorText(error))
     } finally {
@@ -187,6 +208,8 @@ function P3OnlinePlaylistPage(props) {
           h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
           h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
           h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true, props.route.source) } }, t('p3.reload')),
+          canRemove && batch.length ? h(Button, { variant: 'ghost', disabled: pending.size > 0, onClick: confirmBatch },
+            removeTrack.label + ' · ' + batch.length) : null,
           props.online.playlistPageError ? h(Button, { variant: 'ghost', disabled: !!props.online.playlistLoadingMore,
             onClick: function () { void loadMoreOnlinePlaylist() } }, t('p3.retry')) : null,
           collection && !ownLiked && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
@@ -197,7 +220,7 @@ function P3OnlinePlaylistPage(props) {
     currentPath: props.currentPath,
     playing: props.playing,
     favoriteSet: props.favoriteSet,
-    selectedSet: {},
+    selectedSet: selected,
     onRemove: canRemove ? removeTrack : undefined,
     // 同一个入口处理鼠标和回车。
     playTrack: function (list, track) { playWholePlaylist(false, track) },

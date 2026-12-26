@@ -56,6 +56,8 @@ var MP_I18N_ZH_SHELL = {
     'library.ignoreFolder': "忽略目录",
     'library.refreshRoot': "刷新此目录",
     'library.retryAlbums': "已加载 {n} 张专辑，点击继续加载",
+    'library.cloudRemove': "将在当前账号的「{name}」中对选中的 {n} 首歌执行「{action}」。此操作会同步到在线平台。",
+    'library.removeResult': "已完成 {n} / {total} 首",
     'stats.rangeWeek': '近一周',
     'stats.rangeMonth': '近一月',
     'stats.rangeYear': '近一年',

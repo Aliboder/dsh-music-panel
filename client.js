@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "1eb53908837e"
+    var CLIENT_BUILD = "ddda0505cb44"
 
     // ── src/client/app/runtime.js
     /**
@@ -4039,6 +4039,8 @@ window.__ModuleLoader__.load({
         'library.ignoreFolder': "忽略目录",
         'library.refreshRoot': "刷新此目录",
         'library.retryAlbums': "已加载 {n} 张专辑，点击继续加载",
+        'library.cloudRemove': "将在当前账号的「{name}」中对选中的 {n} 首歌执行「{action}」。此操作会同步到在线平台。",
+        'library.removeResult': "已完成 {n} / {total} 首",
         'stats.rangeWeek': '近一周',
         'stats.rangeMonth': '近一月',
         'stats.rangeYear': '近一年',
@@ -6644,6 +6646,8 @@ window.__ModuleLoader__.load({
         'library.ignoreFolder': "Ignore folder",
         'library.refreshRoot': "Refresh folder",
         'library.retryAlbums': "{n} albums loaded · Retry loading more",
+        'library.cloudRemove': "Apply “{action}” to {n} selected tracks in “{name}” on the current online account?",
+        'library.removeResult': "Completed {n} of {total} tracks",
         'stats.rangeWeek': '7 days',
         'stats.rangeMonth': '30 days',
         'stats.rangeYear': '1 year',
@@ -39703,13 +39707,26 @@ window.__ModuleLoader__.load({
     }
 
     // 写入可能晚于切页、关页或换号。只更新原账号的目标，不能把用户带回原来的页面。
-    function refreshChangedOnlinePlaylist(owner, playlist) {
+    function refreshChangedOnlinePlaylist(owner, playlist, removed, deferSummary) {
       if (!onlineSessionCurrent(owner)) return
       var provider = owner.provider
       invalidatePlaylistPages(provider, playlist.id)
       var current = onlineStore.get()
       if (current.provider !== provider) return
-      if (current.playlistsProvider === provider) void loadMyPlaylists(provider)
+      if (!deferSummary && current.playlistsProvider === provider) void loadMyPlaylists(provider)
+      if (removed && String(current.playlistId) === String(playlist.id) && current.playlistPhase === 'ready') {
+        // 云端确认后，已读列表原地更新。作废旧分页请求，按实际删除行数回退游标。
+        playlistViewVersion += 1
+        playlistResume = null
+        var songs = current.playlistSongs.filter(function (row) { return onlineSongKey(row, provider) !== removed.path })
+        var count = current.playlistSongs.length - songs.length
+        onlineStore.set({
+          playlistSongs: songs, playlistTrackCount: Math.max(songs.length, (current.playlistTrackCount || 0) - count),
+          playlistNextOffset: Math.max(0, (current.playlistNextOffset || 0) - count),
+          playlistLoadingMore: false, playlistRefreshing: false, playlistPageError: '',
+        })
+        return
+      }
       if (String(current.playlistId) === String(playlist.id)) return openOnlinePlaylist(playlist, true, provider)
     }
 
@@ -61007,9 +61024,26 @@ window.__ModuleLoader__.load({
       var owner = onlineAccountSession(props.route.source)
       var pending = useRef(new Set()).current
       var redraw = useState(0)[1]
+      useStore(selectionStore)
+      var selected = selectedPathSet()
+      var batch = shownItems.filter(function (item) { return selected[item.path] })
+      function confirmBatch() {
+        pushLayer('confirm', { title: removeTrack.label, text: t('library.cloudRemove', {
+          action: removeTrack.label, n: batch.length, name: props.online.playlistName || collection.name,
+        }), onConfirm: async function () {
+          var done = 0
+          for (var row of batch) {
+            if (!await removeTrack(row, true)) break
+            done++
+          }
+          if (!onlineSessionCurrent(owner)) return
+          if (done && !ownLiked && onlineStore.get().playlistsProvider === owner.provider) void loadMyPlaylists(owner.provider)
+          showToast(t('library.removeResult', { n: done, total: batch.length }))
+        } })
+      }
       removeTrack.label = t(ownLiked ? 'page.unfavorite' : 'p3.removeFromPlaylist')
       removeTrack.pending = function (track) { return pending.has(track.path) }
-      async function removeTrack(track) {
+      async function removeTrack(track, group) {
         if (!canRemove || !collection || !onlineSessionCurrent(owner) || pending.has(track.path)) return
         var state = onlineStore.get()
         if (track.onlineProvider !== owner.provider || state.provider !== owner.provider ||
@@ -61018,15 +61052,19 @@ window.__ModuleLoader__.load({
         pending.add(track.path)
         redraw(function (n) { return n + 1 })
         try {
-          if (ownLiked) return await toggleLikeTrack(track, false)
+          if (ownLiked) {
+            var outcome = await toggleLikeTrack(track, false)
+            return outcome && outcome.ok && !outcome.liked
+          }
           await postJson(API + 'online/playlist-remove', {
             provider: owner.provider, playlistId: collection.id,
             song: { id: track.onlineId, songid: track.onlineId, title: track.title, artist: track.artist,
               album: track.album, fileId: track.fileId },
           })
           if (!onlineSessionCurrent(owner)) return
-          showToast(t('p3.removedFromPlaylist'))
-          await refreshChangedOnlinePlaylist(owner, collection)
+          if (!group) showToast(t('p3.removedFromPlaylist'))
+          await refreshChangedOnlinePlaylist(owner, collection, track, group)
+          return true
         } catch (error) {
           if (onlineSessionCurrent(owner)) showToast(errorText(error))
         } finally {
@@ -61072,6 +61110,8 @@ window.__ModuleLoader__.load({
               h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
               h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
               h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true, props.route.source) } }, t('p3.reload')),
+              canRemove && batch.length ? h(Button, { variant: 'ghost', disabled: pending.size > 0, onClick: confirmBatch },
+                removeTrack.label + ' · ' + batch.length) : null,
               props.online.playlistPageError ? h(Button, { variant: 'ghost', disabled: !!props.online.playlistLoadingMore,
                 onClick: function () { void loadMoreOnlinePlaylist() } }, t('p3.retry')) : null,
               collection && !ownLiked && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
@@ -61082,7 +61122,7 @@ window.__ModuleLoader__.load({
         currentPath: props.currentPath,
         playing: props.playing,
         favoriteSet: props.favoriteSet,
-        selectedSet: {},
+        selectedSet: selected,
         onRemove: canRemove ? removeTrack : undefined,
         // 同一个入口处理鼠标和回车。
         playTrack: function (list, track) { playWholePlaylist(false, track) },

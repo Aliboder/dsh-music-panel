@@ -92,13 +92,26 @@ function invalidatePlaylistPages(provider, id) {
 }
 
 // 写入可能晚于切页、关页或换号。只更新原账号的目标，不能把用户带回原来的页面。
-function refreshChangedOnlinePlaylist(owner, playlist) {
+function refreshChangedOnlinePlaylist(owner, playlist, removed, deferSummary) {
   if (!onlineSessionCurrent(owner)) return
   var provider = owner.provider
   invalidatePlaylistPages(provider, playlist.id)
   var current = onlineStore.get()
   if (current.provider !== provider) return
-  if (current.playlistsProvider === provider) void loadMyPlaylists(provider)
+  if (!deferSummary && current.playlistsProvider === provider) void loadMyPlaylists(provider)
+  if (removed && String(current.playlistId) === String(playlist.id) && current.playlistPhase === 'ready') {
+    // 云端确认后，已读列表原地更新。作废旧分页请求，按实际删除行数回退游标。
+    playlistViewVersion += 1
+    playlistResume = null
+    var songs = current.playlistSongs.filter(function (row) { return onlineSongKey(row, provider) !== removed.path })
+    var count = current.playlistSongs.length - songs.length
+    onlineStore.set({
+      playlistSongs: songs, playlistTrackCount: Math.max(songs.length, (current.playlistTrackCount || 0) - count),
+      playlistNextOffset: Math.max(0, (current.playlistNextOffset || 0) - count),
+      playlistLoadingMore: false, playlistRefreshing: false, playlistPageError: '',
+    })
+    return
+  }
   if (String(current.playlistId) === String(playlist.id)) return openOnlinePlaylist(playlist, true, provider)
 }
 

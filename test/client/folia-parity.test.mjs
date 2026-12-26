@@ -161,3 +161,17 @@ test('歌手专辑断页保留已读数据，重试只读断点并去重', async
   assert.equal(resource.getSnapshot().albums.length,2)
   resource.dispose()
 })
+
+test('普通云歌单删除不重置已加载列表，页游标跟随已确认的删除，旧页失效', () => {
+  const ctx = harness('components/online/playlist')
+  ctx.onlineStore.set({provider:'qq',providers:{qq:{accountId:'1'}},playlistId:'2',playlistPhase:'ready',
+    playlistSongs:[{id:'3'},{id:'4'}],playlistTrackCount:20,playlistNextOffset:2,playlistHasMore:true})
+  const owner = ctx.onlineAccountSession('qq')
+  const version = ctx.playlistViewVersion
+  ctx.refreshChangedOnlinePlaylist(owner,{id:'2'},{path:'online:qq:3'})
+  const state = ctx.onlineStore.get()
+  assert.equal(ctx.playlistViewVersion,version+1)
+  assert.equal(state.playlistSongs[0].id,'4')
+  assert.equal(state.playlistNextOffset,1)
+  assert.equal(state.playlistTrackCount,19)
+})

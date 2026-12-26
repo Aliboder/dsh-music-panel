@@ -56,6 +56,8 @@ var MP_I18N_EN_SHELL = {
     'library.ignoreFolder': "Ignore folder",
     'library.refreshRoot': "Refresh folder",
     'library.retryAlbums': "{n} albums loaded · Retry loading more",
+    'library.cloudRemove': "Apply “{action}” to {n} selected tracks in “{name}” on the current online account?",
+    'library.removeResult': "Completed {n} of {total} tracks",
     'stats.rangeWeek': '7 days',
     'stats.rangeMonth': '30 days',
     'stats.rangeYear': '1 year',
