@@ -157,7 +157,7 @@ export function createFoliaSource(options) {
   // ── 推荐 / 云盘 / 排行 / 探索页 ──────────────────────────────────────
   applyDiscoveryFamily(source, familyCtx)
   // ── 播放与歌词 ─────────────────────────────────────────────────────────
-  applyPlaybackFamily(source, { declared, playback, lyrics, sourceId, fullSongOf })
+  applyPlaybackFamily(source, { declared, playback, lyrics, sourceId, fullSongOf, currentAccountId })
 
   // ── 登录与账号 ─────────────────────────────────────────────────────────
   applyAuthFamily(source, familyCtx)

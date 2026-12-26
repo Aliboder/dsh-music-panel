@@ -164,12 +164,12 @@ export async function artists(config) {
 }
 
 /** Albums by name. Subsonic paginates this view; 500 is its documented ceiling. */
-export async function albums(config, size = 200) {
+export async function albums(config, size = 200, offset = 0, type = 'alphabeticalByName') {
   const count = Math.min(Math.max(Number(size) || 200, 1), 500)
   const body = await requestJson(config, 'getAlbumList2.view', {
-    type: 'alphabeticalByName',
+    type: ['recent', 'newest'].includes(type) ? type : 'alphabeticalByName',
     size: String(count),
-    offset: '0',
+    offset: String(offset),
   })
   const wrap = body.albumList2 || {}
   const list = Array.isArray(wrap.album) ? wrap.album : []

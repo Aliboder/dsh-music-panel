@@ -1,3 +1,4 @@
+import { cloudOwnerOf } from '../state.js'
 /**
  * 播放与歌词：取流、歌词、副歌区间、歌手别名。
  *
@@ -36,10 +37,25 @@ export function applyPlaybackFamily(source, ctx) {
   if (declared.lyrics) {
     // 上游 lyrics@1 交回的是 { main: { format, text }, wordByWord: { format, text } }（原始文本 + 格式）。
     // 解析走移植的 Folia 宿主步骤（mods/folium/lyricsSource.ts），这里只换成插件源对象的形状。
-    source.lyric = async (id) => {
+    source.lyric = async (id, options = {}) => {
       try {
-        const answered = await lyrics.getLyrics(fullSongOf({ id }))
-        const resolved = await resolveSourceLyrics(answered, sourceId)
+        const song = fullSongOf({ id })
+        let resolved
+        // 侧车可由同 ID 的普通歌曲刷新，云盘归属仅认本次队列记录和当前 Host 账号。
+        if (sourceId === 'netease' && options.variant === 'cloud' && options.cloudOwner) {
+          const userId = await ctx.currentAccountId()
+          if (userId && cloudOwnerOf(userId) === options.cloudOwner) {
+            try {
+              const cloud = await lyrics.getLyrics({ ...song, variant: 'cloud' }, { userId })
+              resolved = await resolveSourceLyrics(cloud, sourceId)
+            } catch { /* 云盘未提供歌词时再取公共版本 */ }
+            if (userId !== await ctx.currentAccountId()) throw Error('云盘账号已变更')
+          }
+        }
+        if (!resolved?.lrc && !resolved?.lines?.length && !resolved?.pureMusic) {
+          const normal = song.variant === 'cloud' ? { ...song, variant: undefined } : song
+          resolved = await resolveSourceLyrics(await lyrics.getLyrics(normal), sourceId)
+        }
         return {
           lrc: resolved.lrc,
           lines: resolved.lines,

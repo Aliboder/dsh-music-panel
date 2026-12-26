@@ -98,6 +98,7 @@ function sanitizeQueueEntry(value) {
     coverArtId: mediaId(value.coverArtId),
     onlineProvider: textField(value.onlineProvider, 32),
     onlineId: mediaId(value.onlineId),
+    ...(value.variant === 'cloud' ? { variant: 'cloud', cloudOwner: /^[a-f0-9]{64}$/.test(value.cloudOwner) ? value.cloudOwner : '' } : {}),
     ...(value.unavailable === true ? { unavailable: true, unavailableReason: value.unavailableReason === 'taken-down' ? 'taken-down' : 'unavailable' } : {}),
     ...(/^[a-f0-9]{64}$/.test(value.libraryScope) ? { libraryScope: value.libraryScope } : {}),
     qualityHint: textField(value.qualityHint, 32),

@@ -97,8 +97,8 @@ export async function artists(provider, cookie = '', session = {}) {
   return ND.artists(navidromeConfig(session))
 }
 
-export async function albums(provider, cookie = '', session = {}, size = 200) {
-  return ND.albums(navidromeConfig(session), size)
+export async function albums(provider, cookie = '', session = {}, size = 200, offset, type) {
+  return ND.albums(navidromeConfig(session), size, offset, type)
 }
 
 export async function artistAlbums(provider, id, cookie = '', session = {}) {

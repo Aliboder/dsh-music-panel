@@ -34,3 +34,5 @@ export { isSongSourceMissing } from '../../folia/src/services/onlineMusic/songAv
 export { builtinSourcesSettled, setBuiltinSourcesSettled } from '../../folia/src/services/onlineMusic/sourceReadiness'
 export { nextPlayableQueueIndex } from '../../folia/src/utils/playbackNeighbors'
 export { toStoredSongSnapshot } from '../../folia/src/utils/songSnapshot'
+
+export { loadAllNavidromeAlbums, NAVIDROME_RECENT_ALBUM_LIMIT } from '../../folia/src/library/core/home/navidrome/navidromeHomeLibrary.service'

@@ -23,6 +23,7 @@
 export async function resolveOnlineLyric(deps, target) {
   const { lyricRecords, providerStore, omni, fetchLyricSource, payloadHasWords, onlineLyricKey } = deps
   const { provider, id } = target
+  const cloud = provider === 'netease' && target.variant === 'cloud'
   /** 路由负责写响应；这里只回答「该交回哪份歌词」。 */
   const answer = (payload) => payload
 
@@ -109,17 +110,17 @@ export async function resolveOnlineLyric(deps, target) {
     // Existing records written before lyric was kept can still have the payload on
     // disk. Payload presence is the cache truth: the old record.lyric flag was
     // dropped by the initial patch and would force a network refetch every play.
-    if (payload !== null) {
+    if (!cloud && payload !== null) {
       return lyricAnswer('online', { cached: true })
     }
     const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
     // Same trap as search: Navidrome keeps its server + token in the
     // session, so the lyric lookup needs it or it resolves nowhere.
     const session = providerStore === undefined ? {} : await providerStore.session(provider)
-    const lyric = await omni.lyric(provider, id, { cookie, session })
+    const lyric = await omni.lyric(provider, id, { cookie, session, ...(cloud ? { variant: 'cloud', cloudOwner: target.cloudOwner } : {}) })
     // Cache the platform lyric with the song record (Folia's `lyric_<key>`). The
     // optional cross-source upgrade is a separate request, after this is on screen.
-    if (lyric.lrc !== '' && await unchanged()) {
+    if (!cloud && lyric.lrc !== '' && await unchanged()) {
       await lyricRecords.writePayload(lyricKey, {
         text: lyric.lrc,
         formatHint: lyric.formatHint || '',

@@ -93,3 +93,8 @@ export function createBridgeState(options) {
 
   return { rememberCollection, collectionOf, foliaSongOf, fullSongOf, rememberAccount, getAccountId, forgetAccount, allPages }
 }
+
+import { createHash } from 'node:crypto'
+export function cloudOwnerOf(account) {
+  return createHash('sha256').update('netease:cloud:' + account).digest('hex')
+}

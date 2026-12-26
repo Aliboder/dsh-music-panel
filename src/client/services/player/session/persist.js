@@ -62,6 +62,7 @@ function createPlaybackPersistence(deps) {
       coverArtId: track.coverArtId || '',
       onlineProvider: track.onlineProvider || '',
       onlineId: track.onlineId || '',
+      ...(track.variant === 'cloud' ? { variant: 'cloud', cloudOwner: /^[a-f0-9]{64}$/.test(track.cloudOwner) ? track.cloudOwner : '' } : {}),
       ...(track.unavailable && track.onlineProvider && !['account','source-off','source-missing','matching-only','navidrome-unconfigured'].includes(track.unavailableReason)
         ? { unavailable: true, unavailableReason: track.unavailableReason } : {}),
       ...(track.libraryScope ? { libraryScope: track.libraryScope } : {}),
@@ -207,6 +208,7 @@ function createPlaybackPersistence(deps) {
         onlineUrl: onlineStreamUrl(entry.onlineProvider, entry.onlineId),
         onlineProvider: entry.onlineProvider,
         onlineId: entry.onlineId, restored: true,
+        ...(entry.variant === 'cloud' ? { variant: 'cloud', cloudOwner: /^[a-f0-9]{64}$/.test(entry.cloudOwner) ? entry.cloudOwner : '' } : {}),
         ...(entry.unavailable ? { unavailable: true, unavailableReason: entry.unavailableReason } : {}),
         ...((entry.onlineProvider === 'navidrome' || entry.onlineProvider === 'fnmusic')
           ? { libraryScope: entry.libraryScope || '' } : {}),

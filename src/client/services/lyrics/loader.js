@@ -48,7 +48,7 @@ var MPLyricLoader = (function () {
     if (track === null || typeof track !== 'object') return ''
     if (isPodcastTrack(track)) return 'podcast:' + String(track.podcastProgramId || track.path || '')
     if (track.onlineProvider) {
-      return 'online:' + String(track.onlineProvider) + ':' + String(track.onlineId || '')
+      return 'online:' + String(track.onlineProvider) + ':' + String(track.onlineId || '') + (track.variant === 'cloud' ? ':cloud:' + (track.cloudOwner || '') : '')
     }
     return String(track.path || '')
   }

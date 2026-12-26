@@ -1,3 +1,4 @@
+import { cloudOwnerOf } from '../state.js'
 /**
  * 推荐 / 云盘 / 排行与探索页（Folia 的 recommendations@1、catalog@1、explore@1）。
  *
@@ -176,11 +177,17 @@ export function applyDiscoveryFamily(source, ctx) {
     }
   }
   if (declared.userCloud) {
-    source.cloudSongs = async (ctx, page = 1) => {
+    source.cloudSongs = async (ctx, page = 1, cursor) => {
       const pageNumber = Math.max(1, Number(page) || 1)
       try {
-        const answered = await catalog.getCloudTracks(PAGE_SIZE, (pageNumber - 1) * PAGE_SIZE)
-        return songsOf(answered?.items, sourceId, texts).map((song) => ({ ...song, variant: 'cloud' }))
+        const offset = cursor ?? (pageNumber - 1) * PAGE_SIZE
+        const owner = sourceId === 'netease' ? await currentAccountId() : ''
+        const answered = await catalog.getCloudTracks(PAGE_SIZE, offset)
+        if (owner && owner !== await currentAccountId()) throw Error('云盘账号已变更')
+        const cloudOwner = owner ? cloudOwnerOf(owner) : ''
+        const songs = songsOf(answered?.items, sourceId, texts).map(song => ({ ...song, variant: 'cloud', cloudOwner }))
+        return { songs, hasMore: answered?.hasMore, total: answered?.total,
+          nextOffset: answered?.nextOffset ?? offset + (answered?.items?.length || 0) }
       } catch (error) { throw foliaError(error, sourceId) }
     }
   }

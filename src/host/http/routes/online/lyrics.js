@@ -80,7 +80,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
           { lyricRecords, providerStore, omni, fetchLyricSource, payloadHasWords,
             active: () => !req.aborted && !res.destroyed && epoch === ctx.localLyricMatcher?.generation,
             onlineLyricKey: async (source, key) => onlineLyricKey(source, await ctx.storageId(source, key)) },
-          { provider, id },
+          { provider, id, variant: params.get('variant'), cloudOwner: params.get('cloudOwner') },
         ))
       } catch (error) {
         return err(

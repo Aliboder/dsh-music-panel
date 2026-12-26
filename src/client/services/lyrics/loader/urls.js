@@ -16,6 +16,7 @@ var MPLyricUrls = (function () {
       API +
       'online/lyric?provider=' + enc(track.onlineProvider) +
       '&id=' + enc(track.onlineId) +
+      (track.variant === 'cloud' ? '&variant=cloud&cloudOwner=' + enc(track.cloudOwner) : '') +
       '&title=' + enc(track.title) +
       '&artist=' + enc(track.artist) +
       '&album=' + enc(track.album) +

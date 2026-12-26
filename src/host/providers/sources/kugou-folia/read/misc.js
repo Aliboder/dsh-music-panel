@@ -89,17 +89,18 @@ export async function personalFm(provider, cookie = '', session = {}) {
  * 云盘是账号的集合（上游 library@1.getCloudCollection 只在有账号时给出它）：未登录就没有这个集合，
  * 直接答空表，不去问 user_cloud——那一路只会带着 auth-required 回来。
  */
-export async function cloudSongs(provider, cookie = '', session = {}, page = 1) {
+export async function cloudSongs(provider, cookie = '', session = {}, page = 1, cursor) {
   if (accountIdOf(session) === 0) return []
   const target = Math.max(1, Number(page) || 1)
-  const offset = (target - 1) * CLOUD_PAGE_SIZE
+  const offset = cursor ?? (target - 1) * CLOUD_PAGE_SIZE
   let answer = null
   try {
     answer = await capabilities('catalog@1').getCloudTracks(CLOUD_PAGE_SIZE, offset)
   } catch (error) {
     throw kugouError(error)
   }
-  return songsOf(answer?.items)
+  return { songs: songsOf(answer?.items), total: answer?.total, hasMore: answer?.hasMore,
+    nextOffset: answer?.nextOffset ?? offset + (answer?.items?.length || 0) }
 }
 
 /** 听歌排行：上游一次给全表（data.lists），这里整表取出，每行带上 listen_count。 */

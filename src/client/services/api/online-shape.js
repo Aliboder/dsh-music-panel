@@ -74,6 +74,7 @@ function onlineTrackOf(result) {
     onlineUrl: onlineStreamUrl(provider, id),
     onlineProvider: provider,
     onlineId: id,
+    ...(result.variant === 'cloud' ? { variant: 'cloud', cloudOwner: /^[a-f0-9]{64}$/.test(result.cloudOwner) ? result.cloudOwner : '' } : {}),
     fileId: result.fileId || 0,
     qualityHint: result.qualityHint || '',
     aliases: Array.isArray(result.aliases) ? result.aliases : [],

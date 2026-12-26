@@ -54,9 +54,14 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const page = Math.max(1, Number(params.get('page')) || 1)
-        const songs = await omni.cloudSongs(provider, { cookie, session }, page)
-        const pageSize = provider === 'netease' ? 200 : 100
-        return ok(res, 200, { ok: true, provider, page, songs, hasMore: songs.length >= pageSize })
+        const cursor = Number(params.get('offset'))
+        const offset = params.has('offset') && Number.isSafeInteger(cursor) && cursor >= 0 ? cursor : (page - 1) * 100
+        const result = await omni.cloudSongs(provider, { cookie, session }, page, offset)
+        const songs = Array.isArray(result) ? result : result.songs
+        const nextOffset = Number.isSafeInteger(result.nextOffset) ? result.nextOffset : offset + songs.length
+        const total = Number.isSafeInteger(result.total) ? result.total : undefined
+        const more = result.hasMore ?? (total == null ? songs.length >= 100 : nextOffset < total)
+        return ok(res, 200, { ok: true, provider, page, songs, total, nextOffset, hasMore: !!more && nextOffset > offset })
       } catch (error) {
         return err(res, 502, 'CLOUD_FAILED', error instanceof Error ? error.message : '云盘获取失败')
       }
@@ -122,7 +127,8 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
         const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
         const session = providerStore === undefined ? {} : await providerStore.session(provider)
         const size = Number(params.get('size')) || 200
-        const albums = await omni.albums(provider, { cookie, session }, size)
+        const offset = Math.max(0, Math.trunc(Number(params.get('offset')) || 0))
+        const albums = await omni.albums(provider, { cookie, session }, size, offset, params.get('type'))
         return ok(res, 200, { ok: true, provider, albums })
       } catch (error) {
         return err(res, 502, 'ALBUMS_FAILED', error instanceof Error ? error.message : '专辑列表获取失败')

@@ -90,9 +90,9 @@ export function createOnlineAdapter(spec) {
       const { cookie, session } = parts(ctx)
       return call('artists', cookie, session)
     },
-    albums(ctx, size) {
+    albums(ctx, size, offset, type) {
       const { cookie, session } = parts(ctx)
-      return call('albums', cookie, session, size)
+      return call('albums', cookie, session, size, offset, type)
     },
     artistAlbums(id, ctx) {
       const { cookie, session } = parts(ctx)
@@ -120,9 +120,9 @@ export function createOnlineAdapter(spec) {
       const { cookie, session } = parts(ctx)
       return call('personalFm', cookie, session)
     },
-    cloudSongs(ctx, page) {
+    cloudSongs(ctx, page, offset) {
       const { cookie, session } = parts(ctx)
-      return call('cloudSongs', cookie, session, page)
+      return call('cloudSongs', cookie, session, page, offset)
     },
     historyDates(ctx) {
       const { cookie } = parts(ctx)

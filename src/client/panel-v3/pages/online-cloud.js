@@ -1,69 +1,62 @@
-/**
- * 云盘页。
- */
-
+/** 云盘和自建库共用 Folia 的重试、去重和原始游标。中断时保留最后一次成功的页。 */
 function P3CloudPage(props) {
-  var source = props.route.source
-  var [state, setState] = useState({ phase: 'loading', items: [], page: 1, loadingMore: false, error: '' })
-  var [page, setPage] = useState(1)
-  var [reload, setReload] = useState(0)
-
-  useEffect(function () {
-    var cancelled = false
-    if (page === 1) setState({ phase: 'loading', items: [], page: 1, loadingMore: false, error: '' })
-    else setState(function (current) { return Object.assign({}, current, { loadingMore: true, error: '' }) })
-    getJson(API + 'online/cloud?provider=' + encodeURIComponent(source) + '&page=' + String(page))
-      .then(function (body) {
-        if (cancelled) return
-        var incoming = p3OnlineTrackList(Array.isArray(body.songs) ? body.songs : [])
-        setState(function (current) {
-          var merged = page === 1 ? incoming : current.items.concat(incoming)
-          return { phase: 'ready', items: merged, page: page, loadingMore: false, error: '', hasMore: body.hasMore === true }
-        })
-      })
-      .catch(function (error) {
-        if (cancelled) return
-        if (page === 1) setState({ phase: 'error', items: [], page: 1, loadingMore: false, error: errorText(error) })
-        else {
-          setState(function (current) { return Object.assign({}, current, { loadingMore: false, error: errorText(error) }) })
-          showToast(errorText(error))
-        }
-      })
-    return function () { cancelled = true }
-  }, [source, page, reload])
-
-  useEffect(function () { setPage(1) }, [source])
-  if (state.phase === 'loading') {
-    return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
-      h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
-      h(P3Skeleton, { count: 8 }),
-    ))
-  }
-  if (state.phase === 'error') {
-    return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-      p3FailureEmpty({ source: source, error: state.error, retry: function () { setPage(1); setReload(reload + 1) } }),
-    )
-  }
-  if (state.items.length === 0) {
-    return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-      h(P3Empty, { icon: 'download', title: t('p3.cloudEmpty'), hint: p3SourceLoggedIn(source) ? t('p3.cloudEmptyHintSignedIn') : t('p3.cloudEmptyHint') }),
-    )
-  }
-  var more = state.hasMore === true
-  return h(P3List, {
-    items: state.items,
-    header: h('div', null,
-      h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
-      more ? h('div', { className: 'mpv3-more' },
-        h(Button, { variant: 'ghost', disabled: state.loadingMore === true, onClick: function () { if (!state.loadingMore) setPage(page + 1) } },
-          state.loadingMore === true ? t('p3.loadingMore') : t('p3.loadMore')),
-      ) : null,
-    ),
-    currentPath: props.currentPath,
-    playing: props.playing,
-    favoriteSet: props.favoriteSet,
-    selectedSet: {},
-    resetKey: 'online-cloud:' + source + ':' + reload,
-  })
+  return h(P3PagedSongs, Object.assign({}, props, { cloud: true }))
 }
 
+function P3PagedSongs(props) {
+  var source = props.route.source
+  var cloud = props.cloud
+  var owner = onlineAccountSession(source)
+  var order = cloud ? '' : '&sort=' + encodeURIComponent(props.prefs.sortBy || '') + '&order=' + encodeURIComponent(props.prefs.sortDir || 'asc')
+  var key = JSON.stringify([source, owner.serial, cloud, order])
+  var [page, setPage] = useState(null)
+  var [attempt, setAttempt] = useState(0)
+  var current = page && page.key === key ? page : null
+  useEffect(function () {
+    var controller = new AbortController()
+    var cancelled = function () { return controller.signal.aborted || !onlineSessionCurrent(owner) }
+    var items = current ? current.items : []
+    var offset = current ? current.offset : 0
+    var total = current && current.total
+    function publish(error) {
+      if (cancelled()) return
+      setPage({ key: key, items: items, offset: offset, total: total, error: error })
+      if (!cloud) onlineStore.set({ songsTotal: total || items.length, songs: items })
+    }
+    if (items.length) publish('')
+    mpLibraryTools().syncRemainingCollectionPages({
+      initialItems: items, startOffset: offset, total: total || undefined,
+      isCancelled: cancelled, getKey: function (row) { return String(row.id) },
+      wait: function (ms) {
+        if (ms === 100 && !items.length) return Promise.resolve()
+        return new Promise(function (resolve) { setTimeout(resolve, ms) })
+      },
+      fetchPage: async function (from) {
+        var url = API + (cloud ? 'online/cloud?' : 'online/songs?') + 'provider=' + encodeURIComponent(source) +
+          '&offset=' + from + (cloud ? '' : '&size=' + P3_ONLINE_SONG_PAGE + order)
+        var body = await getJson(url, { signal: controller.signal })
+        if (body.error) throw Error(body.error)
+        var rows = Array.isArray(body.songs) ? body.songs : []
+        var next = Number.isSafeInteger(body.nextOffset) ? body.nextOffset : from + rows.length
+        if (Number.isFinite(body.total)) total = body.total
+        return { items: rows, nextOffset: next, hasMore: cloud ? body.hasMore === true : next < total }
+      },
+      onPage: function (rows, next) { items = rows; offset = next; publish('') },
+    }).then(function (result) {
+      if (!cancelled()) publish(result.status === 'failed' ? errorText(result.error) : '')
+    }).catch(function (error) { publish(errorText(error)) })
+    return function () { controller.abort() }
+  }, [key, attempt])
+  var retry = function () { setAttempt(function (n) { return n + 1 }) }
+  var head = h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs })
+  if (!current) return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, head, h(P3Skeleton, { count: 8 })))
+  if (!current.items.length) return h(P3GridPage, props, current.error
+    ? p3FailureEmpty({ source: source, error: current.error, retry: retry })
+    : cloud ? h(P3Empty, { icon: 'download', title: t('p3.cloudEmpty'), hint: p3SourceLoggedIn(source) ? t('p3.cloudEmptyHintSignedIn') : t('p3.cloudEmptyHint') })
+    : h(P3Empty, { icon: 'music', title: t('page.noResults') }))
+  return h(P3List, {
+    items: p3OnlineTrackList(current.items),
+    header: h('div', null, head, current.error ? h(Button, { variant: 'ghost', onClick: retry }, t('p3.loadMore')) : null),
+    currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selectedSet: {}, resetKey: key,
+  })
+}

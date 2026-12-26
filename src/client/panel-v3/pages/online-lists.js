@@ -3,78 +3,36 @@
  */
 
 function P3OnlineSongsPage(props) {
-  var [state, setState] = useState({ phase: 'loading', items: [], total: 0, loadingMore: false, error: '' })
-  var [page, setPage] = useState(1)
-  var [reload, setReload] = useState(0)
-  useEffect(function () {
-    var cancelled = false
-    if (page === 1) setState({ phase: 'loading', items: [], total: 0, loadingMore: false, error: '' })
-    else setState(function (current) { return Object.assign({}, current, { loadingMore: true, error: '' }) })
-    var offset = (page - 1) * P3_ONLINE_SONG_PAGE
-    getJson(API + 'online/songs?provider=' + encodeURIComponent(props.route.source) + '&size=' + String(P3_ONLINE_SONG_PAGE) + '&offset=' + String(offset) + '&sort=' + encodeURIComponent(props.prefs.sortBy || 'title') + '&order=' + (props.prefs.sortDir === 'desc' ? 'desc' : 'asc'))
-      .then(function (body) {
-        if (cancelled) return
-        var rawIncoming = Array.isArray(body.songs) ? body.songs : []
-        var total = Number(body.total) || rawIncoming.length
-        var rawMerged = page === 1 ? rawIncoming : (onlineStore.get().songs || []).slice()
-        if (page > 1) {
-          var seen = {}
-          rawMerged.forEach(function (item) { seen[String(item.id)] = true })
-          rawIncoming.forEach(function (item) { if (seen[String(item.id)] !== true) rawMerged.push(item) })
-        }
-        onlineStore.set({ songsTotal: total, songs: rawMerged })
-        setState({ phase: 'ready', items: p3OnlineTrackList(rawMerged), total: total, loadingMore: false, error: '' })
-      })
-      .catch(function (error) {
-        if (cancelled) return
-        if (page === 1) setState({ phase: 'error', items: [], total: 0, loadingMore: false, error: errorText(error) })
-        else {
-          setState(function (current) { return Object.assign({}, current, { loadingMore: false, error: errorText(error) }) })
-          showToast(errorText(error))
-        }
-      })
-    return function () { cancelled = true }
-  }, [props.route.source, props.prefs.sortBy, props.prefs.sortDir, page, reload])
-  useEffect(function () { setPage(1) }, [props.route.source, props.prefs.sortBy, props.prefs.sortDir])
-  if (state.phase === 'loading') return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }), h(P3Skeleton, { count: 8 })))
-  if (state.phase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: state.error, retry: function () { setState({ phase: 'loading', items: [], total: 0, loadingMore: false, error: '' }); setPage(1); setReload(reload + 1) } }))
-  if (state.items.length === 0) return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Empty, { icon: 'music', title: t('page.noResults') }))
-  var more = state.items.length < state.total
-  return h(P3List, {
-    items: state.items,
-    header: h('div', null,
-      h(P3PageHeadFor, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }),
-      more ? h('div', { className: 'mpv3-more' },
-        h(Button, { variant: 'ghost', disabled: state.loadingMore === true, onClick: function () { if (!state.loadingMore) setPage(page + 1) } },
-          state.loadingMore === true ? t('p3.loadingMore') : t('p3.loadMore')),
-      ) : null,
-    ),
-    currentPath: props.currentPath,
-    playing: props.playing,
-    favoriteSet: props.favoriteSet,
-    selectedSet: {},
-    resetKey: 'online-songs:' + props.route.source + ':' + props.prefs.sortBy + ':' + props.prefs.sortDir,
-  })
+  return h(P3PagedSongs, props)
 }
 
 function P3OnlineAlbumsPage(props) {
   var [state, setState] = useState({ phase: 'loading', items: [] })
   var [reload, setReload] = useState(0)
+  var source = props.route.source
+  var owner = onlineAccountSession(source)
   useEffect(function () {
-    var cancelled = false
-    getJson(API + 'online/albums?provider=' + encodeURIComponent(props.route.source) + '&size=200')
-      .then(function (body) {
-        if (cancelled) return
-        var items = Array.isArray(body.albums) ? body.albums : []
-        onlineStore.set({ browseAlbumsTotal: items.length })
-        setState({ phase: 'ready', items: items })
-      })
-      .catch(function (error) {
-        if (cancelled) return
-        setState({ phase: 'error', items: [], error: errorText(error) })
-      })
-    return function () { cancelled = true }
-  }, [props.route.source, reload])
+    var controller = new AbortController()
+    function current() { return !controller.signal.aborted && onlineSessionCurrent(owner) }
+    async function read(config, type, size, offset) {
+      var body = await getJson(API + 'online/albums?provider=' + encodeURIComponent(source) + '&size=' + size +
+        '&type=' + type + '&offset=' + (offset || 0), { signal: controller.signal })
+      if (body.error) throw Error(body.error)
+      return Array.isArray(body.albums) ? body.albums : []
+    }
+    setState({ phase: 'loading', items: [] })
+    var load = source === 'navidrome'
+      ? mpLibraryTools().loadAllNavidromeAlbums({ getAlbumList2: read }, {}, current)
+      : read({}, 'alphabeticalByName', 200, 0)
+    load.then(function (items) {
+      if (!current()) return
+      onlineStore.set({ browseAlbumsTotal: items.length })
+      setState({ phase: 'ready', items: items })
+    }).catch(function (error) {
+      if (current()) setState({ phase: 'error', items: [], error: errorText(error) })
+    })
+    return function () { controller.abort() }
+  }, [source, owner, reload])
   if (state.phase === 'loading') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 6 }))
   if (state.phase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: state.error, retry: function () { setState({ phase: 'loading', items: [] }); setReload(reload + 1) } }))
   return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
@@ -90,23 +48,24 @@ function P3OnlineAlbumsPage(props) {
 }
 
 function P3OnlineArtistsPage(props) {
+  var owner = onlineAccountSession(props.route.source)
   var [state, setState] = useState({ phase: 'loading', items: [] })
   var [reload, setReload] = useState(0)
   useEffect(function () {
     var cancelled = false
     getJson(API + 'online/artists?provider=' + encodeURIComponent(props.route.source))
       .then(function (body) {
-        if (cancelled) return
+        if (cancelled || !onlineSessionCurrent(owner)) return
         var items = Array.isArray(body.artists) ? body.artists : []
         onlineStore.set({ browseArtistsTotal: items.length })
         setState({ phase: 'ready', items: items })
       })
       .catch(function (error) {
-        if (cancelled) return
+        if (cancelled || !onlineSessionCurrent(owner)) return
         setState({ phase: 'error', items: [], error: errorText(error) })
       })
     return function () { cancelled = true }
-  }, [props.route.source, reload])
+  }, [props.route.source, owner, reload])
   if (state.phase === 'loading') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, h(P3Skeleton, { count: 6 }))
   if (state.phase === 'error') return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs }, p3FailureEmpty({ source: props.route.source, error: state.error, retry: function () { setState({ phase: 'loading', items: [] }); setReload(reload + 1) } }))
   return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
