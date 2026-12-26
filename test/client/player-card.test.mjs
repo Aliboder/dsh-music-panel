@@ -1,11 +1,4 @@
-/**
- * The player card renders every pane.
- *
- * The panes are plain functions called while the card renders, so one render with
- * `open: true` exercises all of them — this is what catches a pane that was renamed
- * or dropped (the controls pane went missing once and the card would have thrown on
- * open in the browser).
- */
+// 单独验证初始歌曲页。浏览器测试在真实页面中操作五个页签。
 
 import assert from 'node:assert/strict'
 
@@ -93,8 +86,7 @@ const card = api.__internals.PlayerSheet({
 })
 
 assert.ok(card !== null && typeof card === 'object', 'the card renders')
-// The mock React does not run components, so the element the wrapper returned is
-// invoked by hand: that is what executes every pane function and would throw.
+// Mock React does not call function components. Render the shell and its header here.
 const inner = typeof card.type === 'function' ? card.type(card.props) : card
 const rendered = typeof inner.type === 'function' ? inner.type(inner.props) : inner
 
@@ -127,9 +119,6 @@ function titlesOf(node, out) {
   return list
 }
 
-// Every pane function runs while the bodies array is built, so a pane that was renamed or
-// dropped throws here. The dock labels come from TABS through KitSegmentedTabs (asserted in
-// sheet-pages), not from this tree: the mock React does not execute component elements.
 assert.deepEqual(
   titlesOf(rendered).filter((title) => title === '设置'),
   [],

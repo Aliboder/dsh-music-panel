@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "cad1cd0fdd82"
+    var CLIENT_BUILD = "986e37b13ac1"
 
     // ── src/client/app/runtime.js
     /**
@@ -43165,9 +43165,12 @@ window.__ModuleLoader__.load({
       '.mp-card-tabs [role="tab"]{min-width:0;overflow:hidden;text-overflow:ellipsis}',
       '.mp-console.is-open .mp-console-panel{grid-template-rows:1fr}',
       '.mp-console-dock{display:flow-root;flex:none;position:relative;z-index:2;padding:0 12px 6px}',
-      '.mp-console-panel{visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1),visibility 0s .28s}',
-      '.mp-console.is-open .mp-console-panel{visibility:visible;transition:grid-template-rows .28s cubic-bezier(.22,1,.36,1)}',
-      '@keyframes mp-page-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}',
+      '.mp-console-panel{visibility:hidden;transition:grid-template-rows var(--st-dur-unfold) var(--st-ease-out),visibility 0s var(--st-dur-unfold)}',
+      '.mp-console.is-open .mp-console-panel{visibility:visible;transition-delay:0s}',
+      '.mp-card-scroll{position:relative;overflow-anchor:none}',
+      '.mp-card-page{transition:opacity var(--st-dur-move) var(--st-ease-out),transform var(--st-dur-move) var(--st-ease-out)}',
+      '@starting-style{.mp-card-page{opacity:0;transform:translateY(6px)}}',
+      '.mp-card-page.is-leaving{position:absolute;bottom:0;overflow:hidden;pointer-events:none;opacity:0;transform:translateY(-3px);transition-duration:var(--st-dur-fast);transition-timing-function:var(--st-ease-standard)}',
       '@media (max-width:760px){.mp-console{width:min(448px,calc(100% - 220px))}}',
       '@media (max-width:560px){.mp-console{width:min(448px,calc(100% - 32px))}}',
       '.mp-console-bar{position:relative;z-index:1;display:flex;flex:0 0 auto;flex-direction:column;width:100%;margin:0}',
@@ -64815,9 +64818,6 @@ window.__ModuleLoader__.load({
       dockGap: 12,
       folded: 48,
       radius: 20,
-      unfoldSeconds: 0.3,
-      moveSeconds: 0.22,
-      fastSeconds: 0.12,
     }
 
     function FoliaPanelShell(props) {
@@ -64836,10 +64836,10 @@ window.__ModuleLoader__.load({
         padding: String(MP_PANEL_SHELL.padding) + 'px',
         borderRadius: 'var(--dsw-radius-xl,20px)',
         pointerEvents: 'auto',
-        background: 'color-mix(in srgb, var(--dsw-alias-bg-layer-1, #232324) 95%, transparent)',
+        background: 'color-mix(in srgb, var(--dsw-alias-bg-layer-1) 95%, transparent)',
         backdropFilter: 'blur(40px) saturate(1.3)',
         border: 0,
-        boxShadow: 'var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55))' ,
+        boxShadow: 'var(--dsw-elevation-prominent)',
         transformOrigin: 'calc(100% - 24px) calc(100% + 24px)',
         overflow: 'hidden',
       }
@@ -64855,7 +64855,7 @@ window.__ModuleLoader__.load({
         : {
             className: 'mp-card',
             style: Object.assign({}, style, {
-              animation: 'mp-card-in ' + String(MP_PANEL_SHELL.unfoldSeconds) + 's cubic-bezier(.22,1,.36,1) backwards',
+              animation: 'mp-card-in var(--st-dur-unfold) var(--st-ease-out) backwards',
             }),
             onClick: function (event) { event.stopPropagation() },
           }
@@ -64868,7 +64868,7 @@ window.__ModuleLoader__.load({
           'data-card-motion': framer ? 'framer' : 'css',
           role: 'dialog',
           'aria-modal': 'false',
-          style: { position: 'fixed', inset: '0', zIndex: String(MP_Z.page), pointerEvents: 'none' },
+          style: Object.assign({position: 'fixed', inset: '0', zIndex: String(MP_Z.page), pointerEvents: 'none'}, props.motionTokens),
         },
         h('div', {
           className: 'mp-card-catcher',
@@ -64879,8 +64879,7 @@ window.__ModuleLoader__.load({
           Surface,
           surfaceProps,
           h('style', null,
-            '@keyframes mp-card-in{from{opacity:0;scale:.92}to{opacity:1;scale:1}}' +
-              '@keyframes mp-page-in{from{opacity:0;transform:translateY(6px)}}',
+            '@keyframes mp-card-in{from{opacity:0;scale:.92}to{opacity:1;scale:1}}'
           ),
           props.header,
           props.body,
@@ -65493,11 +65492,6 @@ window.__ModuleLoader__.load({
      * 歌词样式的调参控件：标签、滑杆与网格。
      */
 
-    var MP_EASE_OUT = [0.22, 1, 0.36, 1]
-    var MP_DUR_FAST = 0.12
-    var MP_DUR_MOVE = 0.22
-    var MP_DUR_UNFOLD = 0.3
-
     /** Tuning labels: never truncate silently; scroll the text back and forth only when it cannot fit. */
     function TuningLabel(props) {
       var ref = useRef(null)
@@ -65635,7 +65629,7 @@ window.__ModuleLoader__.load({
               textAlign: 'left',
               background: 'transparent',
               border: 0,
-              borderBottom: '.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07))',
+              borderBottom: '.5px solid var(--dsw-alias-border-l1)',
               color: 'inherit',
               font: 'inherit',
               cursor: 'pointer',
@@ -67898,146 +67892,17 @@ window.__ModuleLoader__.load({
 
     // ── src/client/components/ui/player-sheet/panes.js
     /**
-     * 播放器卡片的三个页签：外观、歌词、队列，以及音频区。
-     *
-     * 从 PlayerSheetInner 提出；曲目/偏好/调参控件经 deps 注入为局部别名。
+     * 对齐 Folia UnifiedPanel 的当前页条件渲染。歌词模块还为音频和外观提供
+     * 增益与样式调参函数，仅创建函数，不提前构建这些页的控件。
      */
-    function createSheetPanes(deps) {
-      var props = deps.props
-      var onClose = deps.onClose
-      var track = deps.track
-      var prefs = deps.prefs
-      var ui = deps.ui
-      var online = deps.online
-      var snap = deps.snap
-      var localThemeState = deps.localThemeState
-      var index = deps.index
-      var lookPicker = deps.lookPicker
-      var setLookPicker = deps.setLookPicker
-      var queueListRef = deps.queueListRef
-      var isOnlineTrack = deps.isOnlineTrack
-      var isNavidromeTrack = deps.isNavidromeTrack
-      var cover = deps.cover
-      var title = deps.title
-      var artist = deps.artist
-      var album = deps.album
-      var mpNavRow = deps.mpNavRow
-      var mpPanelRow = deps.mpPanelRow
-      var cardButton = deps.cardButton
-      var mpCard = deps.mpCard
-      var mpSection = deps.mpSection
-      var STYLE_TUNING_PREF = deps.STYLE_TUNING_PREF
-      var resetStyleParams = deps.resetStyleParams
-      var segmented = deps.segmented
-      var mpScaleStepper = deps.mpScaleStepper
-      var classicTuningBlock = deps.classicTuningBlock
-      var tiltTuningBlock = deps.tiltTuningBlock
-      var partitaTuningBlock = deps.partitaTuningBlock
-      var fumeTuningBlock = deps.fumeTuningBlock
-      var claddaghTuningBlock = deps.claddaghTuningBlock
-      var hanabiTuningBlock = deps.hanabiTuningBlock
-      var cadenzaTuningBlock = deps.cadenzaTuningBlock
-      var sonnetTuningBlock = deps.sonnetTuningBlock
-      var monetTuningBlock = deps.monetTuningBlock
-      var machiTuningBlock = deps.machiTuningBlock
-      var lumiereTuningBlock = deps.lumiereTuningBlock
-      var pendoloTuningBlock = deps.pendoloTuningBlock
-      var dioramaTuningBlock = deps.dioramaTuningBlock
-      var temperaTuningBlock = deps.temperaTuningBlock
-      var tuneTuningBlock = deps.tuneTuningBlock
-      var metaphorTuningBlock = deps.metaphorTuningBlock
-      var nebbiaTuningBlock = deps.nebbiaTuningBlock
-
-      // 「外观」页签在 player-sheet/panes/look-pane.js。
-
-      /**
-       * Where the lyric comes from — Folia's source row for a local file: the file's own
-       * lyrics, the matched online lyric, and the instrumental mark. The choice is stored on
-       * the song, so the reset control appears only when this song has an explicit one.
-       */
-      // 「歌词」页签与调参块在 player-sheet/panes/lyrics-pane.js。
-      var lyricsModule = createLyricsPane({
-        props: props, track: track, prefs: prefs, online: online,
-        lookPicker: lookPicker, setLookPicker: setLookPicker,
-        isOnlineTrack: isOnlineTrack, isNavidromeTrack: isNavidromeTrack,
-        cover: cover, title: title, album: album,
-        mpNavRow: mpNavRow, mpPanelRow: mpPanelRow, cardButton: cardButton,
-        mpCard: mpCard, mpSection: mpSection, segmented: segmented, mpScaleStepper: mpScaleStepper,
-        classicTuningBlock: classicTuningBlock, tiltTuningBlock: tiltTuningBlock,
-        partitaTuningBlock: partitaTuningBlock, fumeTuningBlock: fumeTuningBlock,
-        claddaghTuningBlock: claddaghTuningBlock, hanabiTuningBlock: hanabiTuningBlock,
-        cadenzaTuningBlock: cadenzaTuningBlock, sonnetTuningBlock: sonnetTuningBlock,
-        monetTuningBlock: monetTuningBlock, machiTuningBlock: machiTuningBlock,
-        lumiereTuningBlock: lumiereTuningBlock, pendoloTuningBlock: pendoloTuningBlock,
-        dioramaTuningBlock: dioramaTuningBlock, temperaTuningBlock: temperaTuningBlock,
-        tuneTuningBlock: tuneTuningBlock, metaphorTuningBlock: metaphorTuningBlock, nebbiaTuningBlock: nebbiaTuningBlock,
-      })
-      var cardLyricsPane = lyricsModule.cardLyricsPane
-      var lyricSourceControl = lyricsModule.lyricSourceControl
-      var gainHint = lyricsModule.gainHint
-      var cappellaTuningBlock = lyricsModule.cappellaTuningBlock
-      var lyricTuningBlocks = lyricsModule.lyricTuningBlocks
-      var gainBlock = lyricsModule.gainBlock
-      var lyricSegRow = lyricsModule.lyricSegRow
-      var lyricStyleBlock = lyricsModule.lyricStyleBlock
-      var lyricDisplayBlock = lyricsModule.lyricDisplayBlock
-      // 「外观」页签在 player-sheet/panes/look-pane.js；它的调参块取自 lyricsModule。
-      var lookModule = createLookPane({
-        props: props, track: track, prefs: prefs, snap: snap,
-        localThemeState: localThemeState, lookPicker: lookPicker, setLookPicker: setLookPicker,
-        cover: cover, title: title, mpNavRow: mpNavRow, mpPanelRow: mpPanelRow,
-        cardButton: cardButton, mpCard: mpCard, STYLE_TUNING_PREF: STYLE_TUNING_PREF,
-        resetStyleParams: resetStyleParams, segmented: segmented,
-        lyricTuningBlocks: lyricTuningBlocks,
-      })
-      var cardLookPane = lookModule.cardLookPane
-      var styleRenderQualityBlock = lookModule.styleRenderQualityBlock
-      var randomStyleBlock = lookModule.randomStyleBlock
-      /**
-       * 播放列表 — Folia's QueueTab, with the plugin's player actions and DSH rows.
-       * The list owns its scrollbar so a long queue can be dragged; a floating hint points
-       * at the playing row and scrolls back to it.
-       */
-      // 「队列」页签在 player-sheet/panes/queue-pane.js。
-      var cardQueuePane = createQueuePane({ props: props, onClose: onClose, track: track, snap: snap, index: index, queueListRef: queueListRef })
-      /** Folia classic's own tuning controls (settings are DSH rows; values are Folia's). */
-      /**
-       * 音量 — the card's volume row, now on the audio page. It is the keyboard path; the player
-       * page's edge rail is the fast one.
-       */
-      // 「音频」页签在 player-sheet/panes/audio-pane.js。
-      var audioPaneModule = createAudioPane({
-        track: track,
-        prefs: prefs,
-        ui: ui,
-        online: online,
-        snap: snap,
-        mpCard: deps.mpCard,
-        mpPanelRow: mpPanelRow,
-        cardButton: cardButton,
-        segmented: segmented,
-        gainBlock: gainBlock,
-      })
-      var cardAudioPane = audioPaneModule.tab
-      var volumeBlock = audioPaneModule.volumeBlock
-
-      return {
-        styleRenderQualityBlock: styleRenderQualityBlock,
-        randomStyleBlock: randomStyleBlock,
-        cardLookPane: cardLookPane,
-        lyricSourceControl: lyricSourceControl,
-        gainHint: gainHint,
-        cardLyricsPane: cardLyricsPane,
-        cappellaTuningBlock: cappellaTuningBlock,
-        lyricTuningBlocks: lyricTuningBlocks,
-        gainBlock: gainBlock,
-        lyricSegRow: lyricSegRow,
-        lyricStyleBlock: lyricStyleBlock,
-        lyricDisplayBlock: lyricDisplayBlock,
-        cardQueuePane: cardQueuePane,
-        volumeBlock: volumeBlock,
-        cardAudioPane: cardAudioPane,
-      }
+    function renderSheetPage(deps) {
+      if (deps.index === 2) return createQueuePane(deps)()
+      var controls = Object.assign({}, deps, createSheetTuning(deps))
+      var lyrics = createLyricsPane(controls)
+      if (deps.index === 1) return lyrics.cardLyricsPane()
+      if (deps.index === 3) return createAudioPane(Object.assign(controls, { gainBlock: lyrics.gainBlock })).tab()
+      if (deps.index === 4) return createLookPane(Object.assign(controls, { lyricTuningBlocks: lyrics.lyricTuningBlocks })).cardLookPane()
+      return null
     }
 
     // ── src/client/components/ui/player-sheet/index.js
@@ -68046,27 +67911,39 @@ window.__ModuleLoader__.load({
      * 收起只折叠面板，胶囊与进度条在整个播放页生命周期内保持挂载。
      */
     function PlayerSheet(props) {
+      var [reduced, setReduced] = useState(MPPanelKit.useKitReducedMotion())
+      // 插件的 Folia 动效适配读取系统偏好。即使暂停播放也要响应偏好变化。
+      useEffect(function () {
+        if (typeof window === 'undefined' || !window.matchMedia) return undefined
+        var query = window.matchMedia('(prefers-reduced-motion: reduce)')
+        if (!query.addEventListener) return undefined
+        function onChange() { setReduced(query.matches) }
+        onChange()
+        query.addEventListener('change', onChange)
+        return function () { query.removeEventListener('change', onChange) }
+      }, [])
+      var innerProps = Object.assign({}, props, { reduced: reduced })
       // Integrated mode owns the bottom bar and the panel in one persistent surface; it must
       // stay mounted while collapsed so the bar is not swapped for a second control.
-      if (props.integrated === true) return h(PlayerSheetInner, props)
+      if (props.integrated === true) return h(PlayerSheetInner, innerProps)
       var framer = motion !== null && AnimatePresence !== null
-      if (!framer) return props.open === true ? h(PlayerSheetInner, props) : null
+      if (!framer) return props.open === true ? h(PlayerSheetInner, innerProps) : null
       return h(
         AnimatePresence,
         null,
         props.open === true
           ? h(
               PlayerSheetInner,
-              Object.assign({}, props, {
+              Object.assign({}, innerProps, {
                 key: 'mp-card-sheet',
                 framer: {
                   surface: motion.div,
-                    enter: { opacity: 0, scale: 0.92 },
+                  enter: { opacity: 0, scale: 0.92 },
                   shown: { opacity: 1, scale: 1 },
                   leave: { opacity: 0, scale: 0.92 },
-                  transition: { duration: MP_DUR_UNFOLD, ease: MP_EASE_OUT },
-                  leaveTransition: { duration: MP_DUR_MOVE, ease: MP_EASE_OUT },
-                  },
+                  transition: MPPanelKit.kitTransition('unfold', reduced),
+                  leaveTransition: MPPanelKit.kitTransition('move', reduced),
+                },
               }),
             )
           : null,
@@ -68079,10 +67956,17 @@ window.__ModuleLoader__.load({
       var favoriteSet = props.favoriteSet || {}
       var prefs = usePrefs()
       var ui = useStore(uiStore)
-      var library = useStore(libraryStore)
       var online = useStore(onlineStore)
       var snap = usePlayerSnapshot()
       var framer = props.framer || null
+      var reduced = props.reduced
+      // Folia PanelShell 首帧先测量，封面和正文不会从占位尺寸开始动画。
+      var [still, setStill] = useState(true)
+      useEffect(function () {
+        var frame = requestAnimationFrame(function () { setStill(false) })
+        return function () { cancelAnimationFrame(frame) }
+      }, [])
+      var motionTokens = MPPanelKit.kitMotionTokens(reduced || still)
       // The locally generated theme for this song (null until the page has made one).
       var localThemeState = useMpLocalTheme(typeof props.lyricsPath === 'string' ? props.lyricsPath : '')
 
@@ -68120,14 +68004,9 @@ window.__ModuleLoader__.load({
         if (scrollRef.current) scrollRef.current.scrollTop = 0
       }, [index])
 
-      // Four pages, one subject each: the song, the lyrics, the sound, the look. The source
-      // tab used to follow the song (本地 / 歌词 / server name); it is the lyrics page now, and
-      // a server name is a hint inside its source row instead of a tab label.
       var isOnlineTrack = track !== null && Boolean(track.onlineProvider)
       var isNavidromeTrack = isOnlineTrack && track.onlineProvider === 'navidrome'
-      // Dock order: queue first, then the song/cover page. The page index stays tied to
-      // `bodies` (0 song/cover, 1 lyrics, 2 queue, 3 audio, 4 look), so the tab order and
-      // the page number must be mapped separately.
+      // 页签顺序和页面编号独立，歌曲页为 0。
       var TABS = ['sheet.queue', 'sheet.song', 'sheet.lyrics', 'sheet.audio', 'sheet.look']
       var TAB_PAGES = [2, 0, 1, 3, 4]
       var isCover = index === 0
@@ -68295,19 +68174,13 @@ window.__ModuleLoader__.load({
       var panelScale = Math.max(1, Math.min(1.35, panelWidthForLayout / 360))
       var layout = playerCardLayout(viewportForLayout, cardBottom, barSize.height, dockSize.height || MP_DOCK_HEIGHT + MP_DOCK_GAP)
       var coverRoom = layout.headerRoom - MP_COVER_GAP - underHForLayout
-      var coverSizePx = Math.max(140, Math.min(panelContentWidth, Math.round(viewportForLayout * 0.52), Math.round(coverRoom)))
+      var coverSizePx = Math.max(MP_MIN_COVER, Math.min(panelContentWidth, Math.round(viewportForLayout * 0.52), Math.round(coverRoom)))
       var coverBig = String(coverSizePx) + 'px'
       var coverScale = Math.max(1, Math.min(1.45, coverSizePx / 336))
       var headerH = (isCover ? coverSizePx + MP_COVER_GAP + underHForLayout : MP_FOLDED) + 'px'
-      var tMorph =
-        'width ' + MP_DUR_UNFOLD + 's cubic-bezier(.22,1,.36,1), height ' + MP_DUR_UNFOLD +
-        's cubic-bezier(.22,1,.36,1), border-radius ' + MP_DUR_UNFOLD + 's cubic-bezier(.22,1,.36,1)'
-      var tFadeMove =
-        'opacity ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1), transform ' + MP_DUR_MOVE +
-        's cubic-bezier(.22,1,.36,1), visibility ' + MP_DUR_MOVE + 's'
-      var tFadeFast =
-        'opacity ' + MP_DUR_FAST + 's cubic-bezier(.4,0,.2,1), transform ' + MP_DUR_FAST +
-        's cubic-bezier(.4,0,.2,1), visibility ' + MP_DUR_FAST + 's'
+      var tMorph = 'width var(--st-dur-unfold) var(--st-ease-out), height var(--st-dur-unfold) var(--st-ease-out), border-radius var(--st-dur-unfold) var(--st-ease-out)'
+      var tFadeMove = 'opacity var(--st-dur-move) var(--st-ease-out), transform var(--st-dur-move) var(--st-ease-out), visibility var(--st-dur-move)'
+      var tFadeFast = 'opacity var(--st-dur-fast) var(--st-ease-standard), transform var(--st-dur-fast) var(--st-ease-standard), visibility var(--st-dur-fast)'
 
       var header = h(
         'header',
@@ -68318,7 +68191,7 @@ window.__ModuleLoader__.load({
             flex: '0 0 auto',
             height: headerH,
             overflow: 'hidden',
-            transition: 'height ' + MP_DUR_UNFOLD + 's cubic-bezier(.22,1,.36,1)',
+            transition: 'height var(--st-dur-unfold) var(--st-ease-out)',
           },
         },
         // Cover: the same element at two sizes.
@@ -68329,7 +68202,7 @@ window.__ModuleLoader__.load({
             onClick: isCover
               ? undefined
               : function () {
-                  setIndex(0)
+                  selectTab(0)
                 },
             style: {
               position: 'absolute',
@@ -68366,7 +68239,7 @@ window.__ModuleLoader__.load({
             type: 'button',
             className: 'mp-card-folded-line',
             onClick: function () {
-              setIndex(0)
+              selectTab(0)
             },
             style: {
               position: 'absolute',
@@ -68479,58 +68352,59 @@ window.__ModuleLoader__.load({
           actionsRow(),
         ),
       )
-      // ── panes ────────────────────────────────────────────────────────────────
-      // Content mirrors Folia's panelTab/*: the playing song's files (local), the
-      // sound/appearance/theme groups (controls), the queue, and the streaming account.
+      // 仅构建选中的页。上一页直接复用已提交的元素，淡出期间不再测量或响应输入。
+      var pageContent = useMemo(function () {
+        if (index === 0) return null
+        return renderSheetPage({
+          index: index, props: props, prefs: prefs, onClose: onClose, integrated: props.integrated,
+          track: track, snap: snap, ui: ui, online: online, localThemeState: localThemeState,
+          isOnlineTrack: isOnlineTrack, isNavidromeTrack: isNavidromeTrack,
+          title: title, cover: cover, album: album, queueListRef: queueListRef,
+          sheetFolds: sheetFolds, setSheetFolds: setSheetFolds,
+          machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene,
+          lookPicker: lookPicker, setLookPicker: setLookPicker,
+        })
+      }, [index, props, prefs, snap, ui, online, localThemeState, sheetFolds, machiViewScene, lookPicker])
 
-      // PanelRow (the panel's own 44px row) and FactList (a name/value grid) from Folia.
-      /** Folia's `‹ glyph name / value ›` row: the whole line opens the picker. */
-      var sheetTuning = createSheetTuning({ prefs: prefs, onClose: onClose, integrated: props.integrated, sheetFolds: sheetFolds, setSheetFolds: setSheetFolds, machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene })
-      var mpNavRow = sheetTuning.mpNavRow
-      var mpPanelRow = sheetTuning.mpPanelRow
-      var cardButton = sheetTuning.cardButton
-      var mpCard = sheetTuning.mpCard
-      var mpSection = sheetTuning.mpSection
-      var STYLE_TUNING_PREF = sheetTuning.STYLE_TUNING_PREF
-      var resetStyleParams = sheetTuning.resetStyleParams
-      var segmented = sheetTuning.segmented
-      var mpScaleStepper = sheetTuning.mpScaleStepper
-      var classicTuningBlock = sheetTuning.classicTuningBlock
-      var tiltTuningBlock = sheetTuning.tiltTuningBlock
-      var partitaTuningBlock = sheetTuning.partitaTuningBlock
-      var fumeTuningBlock = sheetTuning.fumeTuningBlock
-      var claddaghTuningBlock = sheetTuning.claddaghTuningBlock
-      var hanabiTuningBlock = sheetTuning.hanabiTuningBlock
-      var cadenzaTuningBlock = sheetTuning.cadenzaTuningBlock
-      var sonnetTuningBlock = sheetTuning.sonnetTuningBlock
-      var monetTuningBlock = sheetTuning.monetTuningBlock
-      var machiTuningBlock = sheetTuning.machiTuningBlock
-      var lumiereTuningBlock = sheetTuning.lumiereTuningBlock
-      var pendoloTuningBlock = sheetTuning.pendoloTuningBlock
-      var dioramaTuningBlock = sheetTuning.dioramaTuningBlock
-      var temperaTuningBlock = sheetTuning.temperaTuningBlock
-      var tuneTuningBlock = sheetTuning.tuneTuningBlock
-      var metaphorTuningBlock = sheetTuning.metaphorTuningBlock
-      var nebbiaTuningBlock = sheetTuning.nebbiaTuningBlock
+      var [leaving, setLeaving] = useState(null)
+      function selectTab(next) {
+        if (next === index || TAB_PAGES.indexOf(next) < 0) return
+        setLeaving(isCover || still || reduced ? null : {
+          index: index, content: pageContent, scrollTop: scrollRef.current ? scrollRef.current.scrollTop : 0,
+        })
+        setIndex(next)
+      }
 
-      /** Folia's per-style render override: scale/antialias follows the global setting or this style. */
-      var sheetPanes = createSheetPanes({ props: props, onClose: onClose, track: track, prefs: prefs, ui: ui, online: online, snap: snap, localThemeState: localThemeState, index: index, lookPicker: lookPicker, setLookPicker: setLookPicker, queueListRef: queueListRef, isOnlineTrack: isOnlineTrack, isNavidromeTrack: isNavidromeTrack, cover: cover, title: title, artist: artist, album: album, mpNavRow: mpNavRow, mpPanelRow: mpPanelRow, cardButton: cardButton, mpCard: mpCard, mpSection: mpSection, STYLE_TUNING_PREF: STYLE_TUNING_PREF, resetStyleParams: resetStyleParams, segmented: segmented, mpScaleStepper: mpScaleStepper, classicTuningBlock: classicTuningBlock, tiltTuningBlock: tiltTuningBlock, partitaTuningBlock: partitaTuningBlock, fumeTuningBlock: fumeTuningBlock, claddaghTuningBlock: claddaghTuningBlock, hanabiTuningBlock: hanabiTuningBlock, cadenzaTuningBlock: cadenzaTuningBlock, sonnetTuningBlock: sonnetTuningBlock, monetTuningBlock: monetTuningBlock, machiTuningBlock: machiTuningBlock, lumiereTuningBlock: lumiereTuningBlock, pendoloTuningBlock: pendoloTuningBlock, dioramaTuningBlock: dioramaTuningBlock, temperaTuningBlock: temperaTuningBlock, tuneTuningBlock: tuneTuningBlock, metaphorTuningBlock: metaphorTuningBlock, nebbiaTuningBlock: nebbiaTuningBlock })
-      var styleRenderQualityBlock = sheetPanes.styleRenderQualityBlock
-      var randomStyleBlock = sheetPanes.randomStyleBlock
-      var cardLookPane = sheetPanes.cardLookPane
-      var lyricSourceControl = sheetPanes.lyricSourceControl
-      var gainHint = sheetPanes.gainHint
-      var cardLyricsPane = sheetPanes.cardLyricsPane
-      var cappellaTuningBlock = sheetPanes.cappellaTuningBlock
-      var lyricTuningBlocks = sheetPanes.lyricTuningBlocks
-      var gainBlock = sheetPanes.gainBlock
-      var lyricSegRow = sheetPanes.lyricSegRow
-      var lyricStyleBlock = sheetPanes.lyricStyleBlock
-      var lyricDisplayBlock = sheetPanes.lyricDisplayBlock
-      var cardQueuePane = sheetPanes.cardQueuePane
-      var volumeBlock = sheetPanes.volumeBlock
-      var cardAudioPane = sheetPanes.cardAudioPane
-      var bodies = [null, cardLyricsPane(), cardQueuePane(), cardAudioPane(), cardLookPane()]
+      // CSS 负责从中断时的透明度反向过渡。已移出视口或没有触发 transitionend 时也要释放。
+      useEffect(function () {
+        if (!leaving) return undefined
+        if (reduced || !props.open) { setLeaving(null); return undefined }
+        var timer = setTimeout(function () { setLeaving(null) }, MPPanelKit.KIT_MOTION.fast * 1000 + 50)
+        return function () { clearTimeout(timer) }
+      }, [leaving, reduced, props.open])
+
+      function pageNode(at, children, exiting) {
+        var style = {}
+        if (at === 2) style['--mp-queue-height'] = playerQueueHeight(snap.queue.length, layout.tabRoom) + 'px'
+        if (exiting) {
+          style.top = (MP_BODY_UNDER - exiting.scrollTop) + 'px'
+          style.insetInline = MP_PADDING + 'px'
+        }
+        return h('div', {
+          key: 'page-' + at,
+          ref: exiting ? null : contentRef,
+          id: exiting ? undefined : 'mp-card-panel-' + at,
+          role: exiting ? undefined : 'tabpanel',
+          'aria-labelledby': exiting ? undefined : 'mp-card-tab-' + at,
+          'aria-hidden': exiting ? 'true' : undefined,
+          inert: exiting ? true : undefined,
+          className: cx('mp-card-page', at === 2 && 'mp-card-page-queue', exiting && 'is-leaving'),
+          style: style,
+          onTransitionEnd: exiting ? function (event) {
+            if (event.target === event.currentTarget && event.propertyName === 'opacity') setLeaving(null)
+          } : undefined,
+        }, children)
+      }
 
       var bodyHeight = isCover ? 0 : layout.bodyTop + Math.min(content.height, layout.tabRoom)
 
@@ -68545,7 +68419,7 @@ window.__ModuleLoader__.load({
             overflow: 'hidden',
             height: String(bodyHeight) + 'px',
             marginInline: String(-MP_PADDING) + 'px',
-            transition: 'height ' + MP_DUR_UNFOLD + 's cubic-bezier(.22,1,.36,1)',
+            transition: 'height var(--st-dur-unfold) var(--st-ease-out)',
           },
         },
         h('div', {
@@ -68572,19 +68446,8 @@ window.__ModuleLoader__.load({
               paddingInline: String(MP_PADDING) + 'px',
             },
           },
-          h(
-            'div',
-            {
-              key: 'page-' + String(index),
-              ref: contentRef,
-              id: 'mp-card-panel-' + String(index),
-              role: 'tabpanel',
-              'aria-labelledby': 'mp-card-tab-' + String(index),
-              className: 'mp-card-page' + (index === 2 ? ' mp-card-page-queue' : ''),
-              style: { '--mp-queue-height': playerQueueHeight(snap.queue.length, layout.tabRoom) + 'px', animation: 'mp-page-in ' + MP_DUR_MOVE + 's cubic-bezier(.22,1,.36,1) backwards' },
-            },
-            bodies[index],
-          ),
+          leaving ? pageNode(leaving.index, leaving.content, leaving) : null,
+          pageNode(index, pageContent, null),
         ),
       )
 
@@ -68608,8 +68471,7 @@ window.__ModuleLoader__.load({
           size: 'sm',
           label: t('sheet.pages'),
           onChange: function (next) {
-            var parsed = Number(next)
-            if (Number.isFinite(parsed)) setIndex(parsed)
+            selectTab(Number(next))
           },
         }),
       )
@@ -68617,7 +68479,7 @@ window.__ModuleLoader__.load({
       if (props.integrated === true) {
         return h(
           'div',
-          { className: 'mp-console-root', ref: rootRef },
+          { className: 'mp-console-root', ref: rootRef, style: motionTokens },
           h('div', {
             className: 'mp-console-catcher' + (props.open === true ? ' is-on' : ''),
             onClick: onClose,
@@ -68634,7 +68496,7 @@ window.__ModuleLoader__.load({
             },
             h(
               'div',
-              { className: 'mp-console-panel' },
+              { className: 'mp-console-panel', inert: props.open ? undefined : true, 'aria-hidden': props.open ? undefined : 'true' },
               h('div', { className: 'mp-console-panel-inner' },
                 h('div', { className: 'mp-console-panel-pad' }, header, body),
                 h('div', { className: 'mp-console-dock', ref: dockRef }, dock),
@@ -68647,6 +68509,7 @@ window.__ModuleLoader__.load({
 
       return h(FoliaPanelShell, {
         rootRef: rootRef,
+        motionTokens: motionTokens,
         framer: framer,
         right: props.anchor && props.anchor.right >= 0 ? String(props.anchor.right) + 'px' : '22px',
         bottom: String(cardBottom) + 'px',

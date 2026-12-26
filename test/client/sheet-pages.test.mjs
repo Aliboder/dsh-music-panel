@@ -1,5 +1,5 @@
 /**
- * The player card is four pages, one subject each.
+ * The player card is five pages, one subject each.
  *
  * The card renders only the open page, so this guard reads the pane functions themselves:
  * a control that was moved must be in exactly one page, and the pages that lost it must not
@@ -37,7 +37,8 @@ test('five tabs, one subject each', () => {
     'the dock is 队列 / 歌曲 / 歌词 / 音频 / 外观',
   )
   assert.match(sheet, /var TAB_PAGES = \[2, 0, 1, 3, 4\]/, 'the tab order maps back to the page indices')
-  assert.match(sheet, /var bodies = \[null, cardLyricsPane\(\), cardQueuePane\(\), cardAudioPane\(\), cardLookPane\(\)\]/, 'the pages line up with the tabs')
+  assert.doesNotMatch(sheet, /var bodies = /, 'no eager build of every pane')
+  assert.match(sheet, /if \(index === 0\) return null/, 'cover page bypasses pane construction')
   assert.match(sheet, /h\(KitSegmentedTabs, \{/, 'the dock is the official SegmentedTabs')
 })
 

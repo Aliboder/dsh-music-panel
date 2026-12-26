@@ -722,8 +722,53 @@ async function checkSheetMotion(page) {
         }
       }
     }
-    console.log('播放卡五页双向切换、滚动重置、展开收起与三档窗口高度通过')
+    const tab = page.locator('.mp-card-tabs [role=tab]').filter({hasText:'播放列表'})
+    await tab.press('Enter')
+    await page.waitForTimeout(400)
+    await page.evaluate(async () => {
+      const {el,select} = sheetTest
+      const box = el('.mp-console')
+      const list = el('.mpv3-queue-list')
+      const current = el('.mpv3-queue-row.is-cur')
+      if (!current || !list.scrollTop || list.querySelectorAll('.mpv3-queue-row').length>32) throw Error('长队列定位或虚拟化失效')
+      if (current.getBoundingClientRect().top<list.getBoundingClientRect().top-1 ||
+          current.getBoundingClientRect().bottom>list.getBoundingClientRect().bottom+1) throw Error('当前曲目被裁切')
+      if (!document.activeElement.closest('[role=tab][aria-selected=true]')) throw Error('键盘焦点丢失')
+      await select('歌词')
+      for (const name of ['外观','音频','播放列表','歌曲','歌词','播放列表','歌词','音频']) {
+        const before = box.offsetHeight
+        const tabs = [...box.querySelectorAll('.mp-card-tabs [role=tab]')]
+        tabs.find(t=>t.textContent===name).click()
+        await Promise.resolve()
+        const old = box.querySelectorAll('.mp-card-page.is-leaving')
+        if (old.length>1 || old[0] && !old[0].inert || box.querySelectorAll('[role=tabpanel]').length!==1) throw Error('过渡中页面重复或仍可交互')
+        if (Math.abs(before-box.offsetHeight)>1) throw Error('连点时高度跳变 '+name+' '+before+'→'+box.offsetHeight)
+        for (const a of box.getAnimations({subtree:true})) {
+          if (a.effect.getTiming().iterations===Infinity) continue
+          a.pause()
+          a.currentTime=50
+        }
+        if (name==='外观' && Math.max(...[...box.querySelectorAll('.mp-card-page')].map(n=>Number(getComputedStyle(n).opacity)))<0.4) throw Error('新旧页同时透明')
+      }
+      for (const a of box.getAnimations({subtree:true})) if (a.effect.getTiming().iterations!==Infinity) a.finish()
+    })
+    await page.waitForTimeout(220)
+    assert.equal(await page.locator('.mp-card-page.is-leaving').count(),0,'连点后残留旧页')
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.waitForFunction(()=>sheetTest.el('.mp-console-root').style.getPropertyValue('--st-dur-unfold')==='0s')
+    await page.evaluate(async () => {
+      const {el,draw} = sheetTest
+      const tabs = [...document.querySelectorAll('.mp-card-tabs [role=tab]')]
+      tabs.find(t=>t.textContent==='歌曲').click()
+      await Promise.resolve()
+      if (el('.mp-card-page.is-leaving') || !el('#mp-card-panel-0')) throw Error('减少动效时页签未直接切换')
+      draw(false)
+      const panel = el('.mp-console-panel')
+      if (!panel.inert || panel.offsetHeight || panel.getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations!==Infinity)) throw Error('减少动效时收起仍有动画或焦点残留')
+    })
+    console.log('播放卡五页双向切换、滚动、展开收起、三档窗口、长队列、键盘、快速连点与减少动效通过')
   } finally {
+    await page.emulateMedia({reducedMotion:'no-preference'})
     await page.evaluate(()=>sheetTest.restore())
     await page.setViewportSize(viewport)
   }

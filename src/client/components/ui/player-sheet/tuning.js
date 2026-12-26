@@ -2,11 +2,6 @@
  * 歌词样式的调参控件：标签、滑杆与网格。
  */
 
-var MP_EASE_OUT = [0.22, 1, 0.36, 1]
-var MP_DUR_FAST = 0.12
-var MP_DUR_MOVE = 0.22
-var MP_DUR_UNFOLD = 0.3
-
 /** Tuning labels: never truncate silently; scroll the text back and forth only when it cannot fit. */
 function TuningLabel(props) {
   var ref = useRef(null)
@@ -144,7 +139,7 @@ function createSheetTuning(deps) {
           textAlign: 'left',
           background: 'transparent',
           border: 0,
-          borderBottom: '.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07))',
+          borderBottom: '.5px solid var(--dsw-alias-border-l1)',
           color: 'inherit',
           font: 'inherit',
           cursor: 'pointer',

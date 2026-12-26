@@ -16,9 +16,6 @@ var MP_PANEL_SHELL = {
   dockGap: 12,
   folded: 48,
   radius: 20,
-  unfoldSeconds: 0.3,
-  moveSeconds: 0.22,
-  fastSeconds: 0.12,
 }
 
 function FoliaPanelShell(props) {
@@ -37,10 +34,10 @@ function FoliaPanelShell(props) {
     padding: String(MP_PANEL_SHELL.padding) + 'px',
     borderRadius: 'var(--dsw-radius-xl,20px)',
     pointerEvents: 'auto',
-    background: 'color-mix(in srgb, var(--dsw-alias-bg-layer-1, #232324) 95%, transparent)',
+    background: 'color-mix(in srgb, var(--dsw-alias-bg-layer-1) 95%, transparent)',
     backdropFilter: 'blur(40px) saturate(1.3)',
     border: 0,
-    boxShadow: 'var(--dsw-elevation-prominent,0 30px 80px rgba(0,0,0,.55))' ,
+    boxShadow: 'var(--dsw-elevation-prominent)',
     transformOrigin: 'calc(100% - 24px) calc(100% + 24px)',
     overflow: 'hidden',
   }
@@ -56,7 +53,7 @@ function FoliaPanelShell(props) {
     : {
         className: 'mp-card',
         style: Object.assign({}, style, {
-          animation: 'mp-card-in ' + String(MP_PANEL_SHELL.unfoldSeconds) + 's cubic-bezier(.22,1,.36,1) backwards',
+          animation: 'mp-card-in var(--st-dur-unfold) var(--st-ease-out) backwards',
         }),
         onClick: function (event) { event.stopPropagation() },
       }
@@ -69,7 +66,7 @@ function FoliaPanelShell(props) {
       'data-card-motion': framer ? 'framer' : 'css',
       role: 'dialog',
       'aria-modal': 'false',
-      style: { position: 'fixed', inset: '0', zIndex: String(MP_Z.page), pointerEvents: 'none' },
+      style: Object.assign({position: 'fixed', inset: '0', zIndex: String(MP_Z.page), pointerEvents: 'none'}, props.motionTokens),
     },
     h('div', {
       className: 'mp-card-catcher',
@@ -80,8 +77,7 @@ function FoliaPanelShell(props) {
       Surface,
       surfaceProps,
       h('style', null,
-        '@keyframes mp-card-in{from{opacity:0;scale:.92}to{opacity:1;scale:1}}' +
-          '@keyframes mp-page-in{from{opacity:0;transform:translateY(6px)}}',
+        '@keyframes mp-card-in{from{opacity:0;scale:.92}to{opacity:1;scale:1}}'
       ),
       props.header,
       props.body,
