@@ -66,8 +66,7 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
     if (pathname === '/state' && method === 'POST') {
       if (playback === undefined) return err(res, 503, 'UNAVAILABLE', '播放状态持久化未启用')
       let body
-      try {
-        // 格式 2 保存一份曲目列表和原顺序行号。限制总字节数，拒绝静默截断。
+      // 格式 2 保存一份曲目列表和原顺序行号。限制总字节数，拒绝静默截断。
       try {
         body = await readJson(req, 16 * 1024 * 1024)
       } catch {

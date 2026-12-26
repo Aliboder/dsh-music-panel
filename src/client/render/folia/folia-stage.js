@@ -378,7 +378,14 @@ function FoliaStyleStage(props) {
     var strength = Math.max(0.25, Math.min(2, Number(prefs.lyricBeatStrength) || 1))
     var driver = styles.createStageBeatClock(props.trackPath, !!props.ambient,
       effects.map(function (effect) { return effect.id }), strength,
-      function () { return player.getPlaybackTime().clipStartMs ? null : profileFor(props.trackPath) }, prefs.lyricBeatEffects)
+      function () {
+        var time = player.getPlaybackTime()
+        if (time.preview || time.clipStartMs) return null
+        var snap = player.getSnapshot()
+        var track = snap.queue[snap.index]
+        if (!track || track.path !== props.trackPath || track.kind === 'podcast') return null
+        return profileFor(props.trackPath, track)
+      }, prefs.lyricBeatEffects)
     beatRef.current = driver
     return function () {
       beatRef.current = null

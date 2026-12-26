@@ -24,3 +24,7 @@ export async function planImport(handle, songs, previous) {
 
 export { getNavidromeScrobbleThresholdSeconds } from '../../folia/src/utils/navidromeScrobble'
 export { NowPlayingProvider } from '../../folia/src/services/nowPlayingProvider'
+
+export { holdPlayLength } from '../../folia/src/services/wholeSongCheck'
+export { createLyricFallbackGate } from '../../folia/src/services/lyricFallback/gate'
+export { isLyricSearchStoppedFor, nextLyricSearchMisses } from '../../folia/src/services/localLyricSearchStop'

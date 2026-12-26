@@ -19,10 +19,8 @@ import { join } from 'node:path'
 import { MIN_CACHEABLE_AUDIO_BYTES } from '../../stores/media-cache.js'
 import { readTrackMeta } from './meta.js'
 
-/** Below half the stated length a file is a preview clip, not the song. */
-const NOT_THE_SONG_SHARE = 0.5
-/** At or above this share a file may write over a copy already on disk. */
-const WHOLE_SONG_SHARE = 0.9
+import { holdPlayLength } from '../../vendor/local-library-folia/scan.bundle.mjs'
+
 const DOWNLOAD_TIMEOUT_MS = 30_000
 const COVER_TIMEOUT_MS = 10_000
 const MAX_COVER_BYTES = 8 * 1024 * 1024
@@ -147,7 +145,7 @@ export function createCacheWriter(deps) {
       return { stored: false, reason: 'preview' }
     }
     const existing = await mediaCache.lookup(provider, id)
-    if (existing !== null && existing.quality === quality) {
+    if (existing !== null && existing.quality === quality && !isDistrusted(provider, id)) {
       await mediaCache.touch(provider, id)
       return { stored: false, reason: 'cached', quality }
     }
@@ -181,19 +179,11 @@ export function createCacheWriter(deps) {
       if (NON_AUDIO_CONTENT_TYPE.test(mime)) return { stored: false, reason: 'not-audio' }
       const buffer = Buffer.from(await response.arrayBuffer())
       if (buffer.length < MIN_CACHEABLE_AUDIO_BYTES) return { stored: false, reason: 'too-small' }
-      const measured = await readPlayLength(buffer, mime)
+      const measured = await (deps.readPlayLength ?? readPlayLength)(buffer, mime)
       const stated = Number(input?.durationSec) > 0 ? Number(input.durationSec) : 0
-      // Folia's whole-song rule: under half the song is never the song; a copy on disk is
-      // only replaced by a file proven to be (almost) all of it.
-      if (stated > 0 && measured > 0 && measured < stated * NOT_THE_SONG_SHARE) {
-        if (existing !== null) await mediaCache.remove(provider, id)
-        return { stored: false, reason: 'clip' }
-      }
-      if (existing !== null) {
-        if (!(stated > 0 && measured > 0 && measured >= stated * WHOLE_SONG_SHARE)) {
-          return { stored: false, reason: 'not-whole' }
-        }
-      }
+      const { verdict } = holdPlayLength({ durationMs: stated * 1000 }, measured)
+      if (verdict === 'clip') return { stored: false, reason: 'clip' }
+      if (existing !== null && verdict !== 'whole') return { stored: false, reason: 'not-whole' }
       const written = await mediaCache.store({
         provider,
         id,

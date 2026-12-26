@@ -670,3 +670,35 @@ test('轻量 Automix 使用已有画像对拍，暂停会复原退出的 deck', 
   assert.equal(player.getVisualizerHandoff(), null)
   assert.equal(player.getActiveAudio().paused, true)
 })
+
+test('命中过的缓存解码失败只标记一次，重新取流保留进度', async t => {
+  const {audio, requests} = podcastServer(t, 8192, (index, reply) => {
+    const response = reply()
+    if (index === 1) response.headers.set('x-music-cache-hit','1')
+    return response
+  }, true)
+  const fetch = globalThis.fetch
+  let marked = 0
+  t.mock.method(globalThis, 'fetch', async (url, opts) => {
+    if (String(url).includes('cache/distrust')) marked++
+    return fetch(url, opts)
+  })
+  player.playPodcastList([episode('repair')], 0)
+  await settle()
+  audio.duration=3497
+  audio.readyState=1
+  audio.dispatch('loadedmetadata')
+  await settle()
+  player.seek(1234)
+  audio.dispatch('timeupdate')
+  audio.error={code:3}
+  audio.dispatch('error')
+  await settle(32)
+  assert.equal(marked,1)
+  assert.equal(requests.length,2)
+  audio.error=null
+  audio.readyState=1
+  audio.dispatch('loadedmetadata')
+  await settle()
+  assert.equal(audio.currentTime,1234)
+})

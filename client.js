@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "388e87395045"
+    var CLIENT_BUILD = "fc533750833f"
 
     // ── src/client/app/runtime.js
     /**
@@ -22918,7 +22918,14 @@ window.__ModuleLoader__.load({
         var strength = Math.max(0.25, Math.min(2, Number(prefs.lyricBeatStrength) || 1))
         var driver = styles.createStageBeatClock(props.trackPath, !!props.ambient,
           effects.map(function (effect) { return effect.id }), strength,
-          function () { return player.getPlaybackTime().clipStartMs ? null : profileFor(props.trackPath) }, prefs.lyricBeatEffects)
+          function () {
+            var time = player.getPlaybackTime()
+            if (time.preview || time.clipStartMs) return null
+            var snap = player.getSnapshot()
+            var track = snap.queue[snap.index]
+            if (!track || track.path !== props.trackPath || track.kind === 'podcast') return null
+            return profileFor(props.trackPath, track)
+          }, prefs.lyricBeatEffects)
         beatRef.current = driver
         return function () {
           beatRef.current = null
@@ -26195,7 +26202,7 @@ window.__ModuleLoader__.load({
       var cached = lookupLoudnessMeasurement(key)
       if (cached !== null) {
         noteBalanceMeasurement(item.path, 'file', cached)
-        if (profileFor(item.path) === null) {
+        if (profileFor(item.path, item) === null) {
           noteProfile(item.path, { programLoudness: cached.loudness, peak: cached.peak, leadIn: cached.leadIn, partial: false })
         }
         if (isCurrent() && typeof onMeasured === 'function') onMeasured(cached)
@@ -26211,6 +26218,7 @@ window.__ModuleLoader__.load({
         })
         .then(function (buffer) {
           if (!buffer || !isCurrent()) return null
+          if (item.onlineProvider && item.durationSec > 0 && buffer.duration < item.durationSec * 0.5) return null
           measuredBuffer = buffer
           return fullProfileOfBuffer(buffer, false).then(function (profile) {
             if (profile && typeof profile.programLoudness === 'number' && profile.programLoudness > -90) return profile
@@ -26233,7 +26241,7 @@ window.__ModuleLoader__.load({
             partial: false,
           }
           noteBalanceMeasurement(item.path, 'file', measured)
-          noteProfile(item.path, Object.assign({}, profile, { partial: false }))
+          noteProfile(item.path, Object.assign({}, profile, { partial: false, duration: measuredBuffer.duration }))
           storeLoudnessMeasurement(key, measured)
           if (typeof onMeasured === 'function') onMeasured(measured)
           return measured
@@ -32556,7 +32564,7 @@ window.__ModuleLoader__.load({
         if (item === null || item === undefined) return
         if (!item.onlineProvider || !item.onlineId) return
         try {
-          postJson(API + 'online/cache/distrust', {
+          return postJson(API + 'online/cache/distrust', {
             provider: String(item.onlineProvider),
             id: String(item.onlineId),
           }).catch(function () {})
@@ -34021,6 +34029,9 @@ window.__ModuleLoader__.load({
       /** 缓存查询、取流和等待元数据期间只保留最后一次手动定位。 */
       var onlineLoad = null
       var renewalToken = -1
+      var cacheHit = false
+      var retryAt = null
+      var cacheRetryToken = -1
       var playbackTools = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
       var onlineRequests = createOnlineRequests(playbackTools, function (key, params) {
         showToast(t(key, params))
@@ -34385,7 +34396,7 @@ window.__ModuleLoader__.load({
         var kind = playbackSourceKind(item)
         var info = gainRecordFor(item)
         var record = item === null || item === undefined ? null : balanceRecordFor(item.path)
-        var prof = item === null || item === undefined ? null : profileFor(item.path)
+        var prof = item === null || item === undefined ? null : profileFor(item.path, item)
         return {
           file: record && record.file ? record.file : null,
           played: record && record.played ? record.played : null,
@@ -34474,6 +34485,7 @@ window.__ModuleLoader__.load({
       function onPlaying(event) {
         if (!isActiveEvent(event)) return
         errorStreak = 0
+        retryAt = null
         scheduleNearby()
         // `play` only asks the element to start; `playing` means media is actually
         // advancing. The pause icon must not appear while a seek is still buffering.
@@ -34588,7 +34600,10 @@ window.__ModuleLoader__.load({
         // An online track that could not be played says so: the queue stops on it, so the
         // "skipped to the next track" wording would be wrong there.
         if (reason === '' && failedTrack !== null && failedTrack.onlineProvider) reason = t('page.playbackFailedMedia')
-        sessionApi.reportCacheDistrust(failedTrack)
+        if (failedTrack && failedTrack.onlineProvider) {
+          retryAt = { token: loadToken, item: failedTrack, seconds: state.currentTime || pendingResumeSeconds || 0 }
+          if (cacheHit && recoverCachedTrack(failedTrack)) return
+        }
         playbackState.emitError({ track: failedTrack, streak: errorStreak, reason: reason || '' })
         // An online track that cannot be fetched (expired sign-in, rights restriction, provider
         // refusal) must not spin the queue: stop on it and let the toast name the reason.
@@ -34821,7 +34836,7 @@ window.__ModuleLoader__.load({
         var play = heardBy.play()
         if (typeof heardBy.reset === 'function') heardBy.reset()
         if (!item) return
-        var prof = profileFor(item.path)
+        var prof = profileFor(item.path, item)
         if (balanceWholePlayIssue(play, durationSec, prof ? prof.leadIn : 0) !== null) return
         noteBalanceMeasurement(item.path, 'played', play)
       }
@@ -34835,7 +34850,7 @@ window.__ModuleLoader__.load({
         if (next < 0 || next === state.index) return
         var item = state.queue[next]
         if (!item || typeof item.path !== 'string' || item.path === '') return
-        if (prefetchedProfilePath === item.path || profileFor(item.path) !== null) return
+        if (prefetchedProfilePath === item.path || profileFor(item.path, item) !== null) return
         if (profileAbort) profileAbort.abort()
         var controller = typeof AbortController === 'function' ? new AbortController() : null
         profileAbort = controller
@@ -34956,11 +34971,39 @@ window.__ModuleLoader__.load({
        * or be overtaken by a preference change; Folia learns the same from the URL it was handed
        * (omni.ts isPreviewAudioSource / previewClipStartMsOf), so the answer's own headers decide here.
        */
+      // Folia handleOnlineMediaFailure：只针对失败的缓存重取一次。DSH 在线流也使用 Blob，
+      // 所以按 Host 的真实命中标记区分来源，不能用 blob: 前缀判断。
+      function recoverCachedTrack(item) {
+        if (cacheRetryToken === loadToken || pendingSelection || !cacheHit) return false
+        var token = cacheRetryToken = loadToken
+        var target = (onlineLoad && onlineLoad.target) || state.currentTime || pendingResumeSeconds || 0
+        var autoplay = pendingAutoplay || actualPlaying() || !!(progressive && progressive.autoplay)
+        cacheHit = false
+        cancelPendingFetch()
+        stopOnlineMse()
+        pendingAutoplay = autoplay
+        onlineLoad = { target: target, recovering: true }
+        var controller = fetchAbort = new AbortController()
+        function current() { return token === loadToken && !controller.signal.aborted && item === currentItem() }
+        Promise.resolve(sessionApi.reportCacheDistrust(item)).then(function () {
+          if (!current()) return
+          return resolveAddress(item, { signal: controller.signal, renew: true })
+        }).then(function (info) {
+          if (!current()) return
+          if (info && info.ok === false) { reportOnlineFailure(item, info); return }
+          startOnlineBlob(item, token, createLoudnessGate())
+        }).catch(function (error) {
+          if (current()) reportOnlineFailure(item, { case: error.case || 'network' })
+        })
+        return true
+      }
+
       function syncOnlineStreamInfo(headers) {
         if (!headers || typeof headers.get !== 'function') return
+        cacheHit = headers.get('x-music-cache-hit') === '1'
         var level = headers.get('x-music-quality')
         if (typeof level === 'string' && level !== '' && state.quality !== level) {
-          patch({ quality: level, qualitySource: 'online' })
+          patch({ quality: level, qualitySource: cacheHit ? 'cache' : 'online' })
         }
         if (headers.get('x-music-preview') === '1' && sessionApi.get().preview !== true) {
           sessionApi.get().preview = true
@@ -35260,6 +35303,8 @@ window.__ModuleLoader__.load({
       // The session can expire between stream-info and the real request (#40).
       // Use the same translation and stop/skip policy for preflight, Blob and MSE.
       function reportOnlineFailure(item, info) {
+        if (item === currentItem()) retryAt = { token: loadToken, item: item,
+          seconds: onlineLoad && onlineLoad.target || state.currentTime || pendingResumeSeconds || 0 }
         onlineLoad = null
         if (info.onlineStreamRefused && !info.case) {
           onError(info.message)
@@ -35852,6 +35897,8 @@ window.__ModuleLoader__.load({
 
       function commitLoad(at, autoplay, replacement, prepared) {
         cancelNearby()
+        cacheHit = false
+        retryAt = null
         xfadeDeclined = null
         var item = (replacement || state).queue[at]
         if (!item) return
@@ -36178,8 +36225,8 @@ window.__ModuleLoader__.load({
           // The prefetched blob now lives in the prepared plan.
           releasePrefetched()
           var duration = state.duration > 0 ? state.duration : isFinite(audio.duration) ? audio.duration : 0
-          var currentProfile = results[0] && results[0].profile || profileFor(original.path)
-          var nextProfile = incoming.profile || profileFor(item.path)
+          var currentProfile = results[0] && results[0].profile || profileFor(original.path, original)
+          var nextProfile = incoming.profile || profileFor(item.path, item)
           var audioApi = playbackTools
           var autoPlan = null
           if (smart && audioApi && typeof audioApi.planForMode === 'function') {
@@ -36611,6 +36658,8 @@ window.__ModuleLoader__.load({
           if (xfadeActive && !xfadeAdopted) abortCrossfade()
           return
         }
+        if (audio && audio.error && audio.error.code === 1) return
+        if (cacheHit && currentItem() && recoverCachedTrack(currentItem())) return
         if (progressive !== null) {
           if (audio && audio.error && (audio.error.code === 2 || audio.error.code === 4) && renewProgressive(progressive)) return
           retryProgressiveAsBlob()
@@ -37142,6 +37191,14 @@ window.__ModuleLoader__.load({
             progressive.pausedAt = 0
           }
           if (onlineLoad && onlineLoad.recovering) { pendingAutoplay = true; return }
+          if (retryAt && retryAt.token === loadToken && retryAt.item === currentItem()) {
+            var retry = retryAt
+            retryAt = null
+            pendingResumePath = retry.item.path
+            pendingResumeSeconds = retry.seconds || null
+            commitLoad(state.index, true)
+            return
+          }
           if (mpHifiActive()) {
             pendingAutoplay = true
             mpHifiPlay()
@@ -37717,8 +37774,9 @@ window.__ModuleLoader__.load({
       function analyzeTransitionBlob(blob, track, smart, current) {
         return decodeBlob(blob).then(async function (buffer) {
           if (!current()) return null
+          if (track.onlineProvider && track.durationSec > 0 && buffer.duration < track.durationSec * 0.5) return null
           var envelope = analyzeTransitionBuffer(buffer)
-          var profile = profileFor(track.path)
+          var profile = profileFor(track.path, track)
           if (smart && (!profile || profile.partial) && buffer.duration <= 720) {
             try {
               profile = await fullProfileOfBuffer(buffer, false)
@@ -41264,9 +41322,11 @@ window.__ModuleLoader__.load({
     }
 
     /** The stored whole-track profile for a path, or null. */
-    function profileFor(path) {
+    function profileFor(path, track) {
       var entry = path ? profileStoreData[path] : null
       if (!entry || typeof entry.programLoudness !== 'number') return null
+      if (track && track.onlineProvider && !entry.partial && entry.duration > 0 &&
+          track.durationSec > 0 && entry.duration < track.durationSec * 0.5) return null
       var version = profileVersion()
       if (version !== null && typeof entry.version === 'number' && entry.version !== version) return null
       return Object.assign({}, entry, {

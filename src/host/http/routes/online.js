@@ -171,7 +171,8 @@ export function createOnlineRoutes(deps) {
     const baseHeaders = {
       'content-type': cachedMime || cached.mime,
       'accept-ranges': 'bytes',
-      'cache-control': 'public, max-age=604800',
+      'cache-control': 'no-store',
+      'x-music-cache-hit': '1',
       // A cached lossless copy is as large as the stream it came from, and the desktop
       // shell strips content-length on the way to the renderer. The custom header is the
       // one a player can still size a file by (see streaming.js for the same reason).

@@ -252,7 +252,9 @@
       "src/utils/lyrics/ownWordTiming.ts": "a3572c33bff5528ba1f8eebbec07f410f39717b4c306d201f25094eca0f2fa2a",
       "src/utils/lyrics/parserCore.ts": "8d6e8ed6e42d1fe8cdbd49dc5455732b6925915e45ed3e3815c09304c0db8241",
       "src/utils/lyrics/searchQuery.ts": "8a3f1d66fd249cb80b338b5b56d53ce78b82538deb3a5bc7e280d12eeef72765",
-      "src/utils/lyrics/timelineSplitter.ts": "ee64b26e70c370c941d23ff48afc5408556356c23b01e890b444764f61857225"
+      "src/utils/lyrics/timelineSplitter.ts": "ee64b26e70c370c941d23ff48afc5408556356c23b01e890b444764f61857225",
+      "src/services/localLyricSearchStop.ts": "a50649d559ce27464392ad8e5bf7e7574635ec250e648db1640496dcacb4c862",
+      "src/services/lyricFallback/gate.ts": "6f6a4d3c13290f91e77d793bd9f06763d9b0d7d9f741dd785d58bf833271576e"
     }
   }
 }

@@ -94,7 +94,7 @@ function createListeningSession(deps) {
     if (item === null || item === undefined) return
     if (!item.onlineProvider || !item.onlineId) return
     try {
-      postJson(API + 'online/cache/distrust', {
+      return postJson(API + 'online/cache/distrust', {
         provider: String(item.onlineProvider),
         id: String(item.onlineId),
       }).catch(function () {})

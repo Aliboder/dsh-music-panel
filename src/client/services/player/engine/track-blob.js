@@ -67,8 +67,9 @@ function createTrackBlobReader(deps) {
   function analyzeTransitionBlob(blob, track, smart, current) {
     return decodeBlob(blob).then(async function (buffer) {
       if (!current()) return null
+      if (track.onlineProvider && track.durationSec > 0 && buffer.duration < track.durationSec * 0.5) return null
       var envelope = analyzeTransitionBuffer(buffer)
-      var profile = profileFor(track.path)
+      var profile = profileFor(track.path, track)
       if (smart && (!profile || profile.partial) && buffer.duration <= 720) {
         try {
           profile = await fullProfileOfBuffer(buffer, false)

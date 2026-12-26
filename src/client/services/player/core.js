@@ -170,6 +170,9 @@ var mseFallbackToken = -1
   /** 缓存查询、取流和等待元数据期间只保留最后一次手动定位。 */
   var onlineLoad = null
   var renewalToken = -1
+  var cacheHit = false
+  var retryAt = null
+  var cacheRetryToken = -1
   var playbackTools = typeof __mpAudioBundle === 'function' ? __mpAudioBundle() : null
   var onlineRequests = createOnlineRequests(playbackTools, function (key, params) {
     showToast(t(key, params))
@@ -534,7 +537,7 @@ var mseFallbackToken = -1
     var kind = playbackSourceKind(item)
     var info = gainRecordFor(item)
     var record = item === null || item === undefined ? null : balanceRecordFor(item.path)
-    var prof = item === null || item === undefined ? null : profileFor(item.path)
+    var prof = item === null || item === undefined ? null : profileFor(item.path, item)
     return {
       file: record && record.file ? record.file : null,
       played: record && record.played ? record.played : null,
@@ -623,6 +626,7 @@ var mseFallbackToken = -1
   function onPlaying(event) {
     if (!isActiveEvent(event)) return
     errorStreak = 0
+    retryAt = null
     scheduleNearby()
     // `play` only asks the element to start; `playing` means media is actually
     // advancing. The pause icon must not appear while a seek is still buffering.
@@ -737,7 +741,10 @@ var mseFallbackToken = -1
     // An online track that could not be played says so: the queue stops on it, so the
     // "skipped to the next track" wording would be wrong there.
     if (reason === '' && failedTrack !== null && failedTrack.onlineProvider) reason = t('page.playbackFailedMedia')
-    sessionApi.reportCacheDistrust(failedTrack)
+    if (failedTrack && failedTrack.onlineProvider) {
+      retryAt = { token: loadToken, item: failedTrack, seconds: state.currentTime || pendingResumeSeconds || 0 }
+      if (cacheHit && recoverCachedTrack(failedTrack)) return
+    }
     playbackState.emitError({ track: failedTrack, streak: errorStreak, reason: reason || '' })
     // An online track that cannot be fetched (expired sign-in, rights restriction, provider
     // refusal) must not spin the queue: stop on it and let the toast name the reason.
@@ -970,7 +977,7 @@ var mseFallbackToken = -1
     var play = heardBy.play()
     if (typeof heardBy.reset === 'function') heardBy.reset()
     if (!item) return
-    var prof = profileFor(item.path)
+    var prof = profileFor(item.path, item)
     if (balanceWholePlayIssue(play, durationSec, prof ? prof.leadIn : 0) !== null) return
     noteBalanceMeasurement(item.path, 'played', play)
   }
@@ -984,7 +991,7 @@ var mseFallbackToken = -1
     if (next < 0 || next === state.index) return
     var item = state.queue[next]
     if (!item || typeof item.path !== 'string' || item.path === '') return
-    if (prefetchedProfilePath === item.path || profileFor(item.path) !== null) return
+    if (prefetchedProfilePath === item.path || profileFor(item.path, item) !== null) return
     if (profileAbort) profileAbort.abort()
     var controller = typeof AbortController === 'function' ? new AbortController() : null
     profileAbort = controller
@@ -1105,11 +1112,39 @@ var mseFallbackToken = -1
    * or be overtaken by a preference change; Folia learns the same from the URL it was handed
    * (omni.ts isPreviewAudioSource / previewClipStartMsOf), so the answer's own headers decide here.
    */
+  // Folia handleOnlineMediaFailure：只针对失败的缓存重取一次。DSH 在线流也使用 Blob，
+  // 所以按 Host 的真实命中标记区分来源，不能用 blob: 前缀判断。
+  function recoverCachedTrack(item) {
+    if (cacheRetryToken === loadToken || pendingSelection || !cacheHit) return false
+    var token = cacheRetryToken = loadToken
+    var target = (onlineLoad && onlineLoad.target) || state.currentTime || pendingResumeSeconds || 0
+    var autoplay = pendingAutoplay || actualPlaying() || !!(progressive && progressive.autoplay)
+    cacheHit = false
+    cancelPendingFetch()
+    stopOnlineMse()
+    pendingAutoplay = autoplay
+    onlineLoad = { target: target, recovering: true }
+    var controller = fetchAbort = new AbortController()
+    function current() { return token === loadToken && !controller.signal.aborted && item === currentItem() }
+    Promise.resolve(sessionApi.reportCacheDistrust(item)).then(function () {
+      if (!current()) return
+      return resolveAddress(item, { signal: controller.signal, renew: true })
+    }).then(function (info) {
+      if (!current()) return
+      if (info && info.ok === false) { reportOnlineFailure(item, info); return }
+      startOnlineBlob(item, token, createLoudnessGate())
+    }).catch(function (error) {
+      if (current()) reportOnlineFailure(item, { case: error.case || 'network' })
+    })
+    return true
+  }
+
   function syncOnlineStreamInfo(headers) {
     if (!headers || typeof headers.get !== 'function') return
+    cacheHit = headers.get('x-music-cache-hit') === '1'
     var level = headers.get('x-music-quality')
     if (typeof level === 'string' && level !== '' && state.quality !== level) {
-      patch({ quality: level, qualitySource: 'online' })
+      patch({ quality: level, qualitySource: cacheHit ? 'cache' : 'online' })
     }
     if (headers.get('x-music-preview') === '1' && sessionApi.get().preview !== true) {
       sessionApi.get().preview = true
@@ -1409,6 +1444,8 @@ var mseFallbackToken = -1
   // The session can expire between stream-info and the real request (#40).
   // Use the same translation and stop/skip policy for preflight, Blob and MSE.
   function reportOnlineFailure(item, info) {
+    if (item === currentItem()) retryAt = { token: loadToken, item: item,
+      seconds: onlineLoad && onlineLoad.target || state.currentTime || pendingResumeSeconds || 0 }
     onlineLoad = null
     if (info.onlineStreamRefused && !info.case) {
       onError(info.message)
@@ -2001,6 +2038,8 @@ var mseFallbackToken = -1
 
   function commitLoad(at, autoplay, replacement, prepared) {
     cancelNearby()
+    cacheHit = false
+    retryAt = null
     xfadeDeclined = null
     var item = (replacement || state).queue[at]
     if (!item) return
@@ -2327,8 +2366,8 @@ var mseFallbackToken = -1
       // The prefetched blob now lives in the prepared plan.
       releasePrefetched()
       var duration = state.duration > 0 ? state.duration : isFinite(audio.duration) ? audio.duration : 0
-      var currentProfile = results[0] && results[0].profile || profileFor(original.path)
-      var nextProfile = incoming.profile || profileFor(item.path)
+      var currentProfile = results[0] && results[0].profile || profileFor(original.path, original)
+      var nextProfile = incoming.profile || profileFor(item.path, item)
       var audioApi = playbackTools
       var autoPlan = null
       if (smart && audioApi && typeof audioApi.planForMode === 'function') {
@@ -2760,6 +2799,8 @@ var mseFallbackToken = -1
       if (xfadeActive && !xfadeAdopted) abortCrossfade()
       return
     }
+    if (audio && audio.error && audio.error.code === 1) return
+    if (cacheHit && currentItem() && recoverCachedTrack(currentItem())) return
     if (progressive !== null) {
       if (audio && audio.error && (audio.error.code === 2 || audio.error.code === 4) && renewProgressive(progressive)) return
       retryProgressiveAsBlob()
@@ -3291,6 +3332,14 @@ var mseFallbackToken = -1
         progressive.pausedAt = 0
       }
       if (onlineLoad && onlineLoad.recovering) { pendingAutoplay = true; return }
+      if (retryAt && retryAt.token === loadToken && retryAt.item === currentItem()) {
+        var retry = retryAt
+        retryAt = null
+        pendingResumePath = retry.item.path
+        pendingResumeSeconds = retry.seconds || null
+        commitLoad(state.index, true)
+        return
+      }
       if (mpHifiActive()) {
         pendingAutoplay = true
         mpHifiPlay()

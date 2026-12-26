@@ -88,7 +88,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
       if (!isOnlineSource(provider) || id === '') {
         return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
       }
-      const cached = mediaCache === undefined ? null : await mediaCache.lookup(provider, id)
+      const cached = mediaCache === undefined || cacheWriter?.isDistrusted(provider, id) ? null : await mediaCache.lookup(provider, id)
       return ok(res, 200, {
         ok: true,
         cached: cached !== null,

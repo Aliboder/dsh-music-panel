@@ -45,6 +45,16 @@ const result = await build({
   plugins: [{
     name: 'folia-local-scan',
     setup(builder) {
+      // Host 自行读媒体时长并保存歌词状态，抽取上游无浏览器依赖的判定。
+      builder.onLoad({ filter: /wholeSongCheck\.ts$/ }, ({ path }) => {
+        const text = readFileSync(path, 'utf8')
+        return { loader: 'ts', contents: declarations('const NOT_THE_SONG_SHARE', '// How long a fetched', text)
+          + declarations('export type SongAudioLength', '/** Holds `blob`', text) + 'export { holdPlayLength }' }
+      })
+      builder.onLoad({ filter: /localLyricSearchStop\.ts$/ }, ({ path }) => ({
+        contents: declarations('export const LOCAL_LYRIC_SEARCH_MISS_LIMIT', 'let clearCount =', readFileSync(path, 'utf8')),
+        loader: 'ts',
+      }))
       // Folia's socket reconnect timer runs in the Node host.
       builder.onLoad({ filter: /nowPlayingProvider\.ts$/ }, ({ path }) => ({
         contents: readFileSync(path, 'utf8').replaceAll('window.setTimeout', 'globalThis.setTimeout')

@@ -45,9 +45,11 @@ function writeProfileStore() {
 }
 
 /** The stored whole-track profile for a path, or null. */
-function profileFor(path) {
+function profileFor(path, track) {
   var entry = path ? profileStoreData[path] : null
   if (!entry || typeof entry.programLoudness !== 'number') return null
+  if (track && track.onlineProvider && !entry.partial && entry.duration > 0 &&
+      track.durationSec > 0 && entry.duration < track.durationSec * 0.5) return null
   var version = profileVersion()
   if (version !== null && typeof entry.version === 'number' && entry.version !== version) return null
   return Object.assign({}, entry, {

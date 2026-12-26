@@ -1059,6 +1059,429 @@ var NowPlayingProvider = class {
   }
 };
 
+// folia/src/services/wholeSongCheck.ts
+var NOT_THE_SONG_SHARE = 0.5;
+var WHOLE_SONG_SHARE = 0.9;
+var statedLengthOf = (song) => song.durationMs > 0 ? song.durationMs / 1e3 : null;
+var holdPlayLength = (song, playLength) => {
+  const statedLength = statedLengthOf(song);
+  const known = playLength !== null && Number.isFinite(playLength) && playLength > 0 ? playLength : null;
+  const verdict = known === null || statedLength === null ? "unproven" : known >= statedLength * WHOLE_SONG_SHARE ? "whole" : known < statedLength * NOT_THE_SONG_SHARE ? "clip" : "unproven";
+  return { verdict, playLength: known, statedLength };
+};
+
+// folia/src/types/onlineMusic.ts
+var OnlineProviderError = class extends Error {
+  constructor(code, message, providerId, cause, httpStatus, retryAfterMs) {
+    super(message);
+    this.code = code;
+    this.providerId = providerId;
+    this.cause = cause;
+    this.httpStatus = httpStatus;
+    this.retryAfterMs = retryAfterMs;
+    this.name = "OnlineProviderError";
+  }
+  code;
+  providerId;
+  cause;
+  httpStatus;
+  retryAfterMs;
+};
+
+// folia/src/services/lyricFallback/gate.ts
+var LYRIC_FALLBACK_GATE_LIMITS = Object.freeze({
+  concurrency: 2,
+  spacingMs: 250,
+  perWindow: 30,
+  windowMs: 6e4,
+  searchTimeoutMs: 3500,
+  timeoutMs: 5e3,
+  pauseMs: 5 * 6e4,
+  networkFailuresToPause: 3,
+  sourceFailuresToPause: 2,
+  sourcePauseMs: 10 * 6e4
+});
+var LYRIC_FALLBACK_CACHE_LIMITS = Object.freeze({
+  entries: {
+    search: { max: 200, ttlMs: 10 * 6e4 },
+    lyrics: { max: 100, ttlMs: 30 * 6e4 },
+    detail: { max: 200, ttlMs: 30 * 6e4 },
+    // A chorus does not change: kept for the whole run.
+    chorus: { max: 500, ttlMs: Number.POSITIVE_INFINITY }
+  },
+  emptyTtlMs: 10 * 6e4
+});
+var LyricFallbackGateError = class extends Error {
+  constructor(reason, message) {
+    super(message);
+    this.reason = reason;
+    this.name = "LyricFallbackGateError";
+  }
+  reason;
+};
+var fieldOf = (value, field) => typeof value === "object" && value !== null ? value[field] : void 0;
+var lyricFallbackFailureOf = (error) => {
+  if (error instanceof LyricFallbackGateError) return "other";
+  const kind = fieldOf(error, "kind");
+  if (kind === "rate-limited") return "rate-limited";
+  if (kind === "network" || kind === "timeout") return "network";
+  if (typeof kind === "string") return "other";
+  const status = fieldOf(error, "httpStatus") ?? fieldOf(error, "status");
+  if (status === 429 || status === 403) return "rate-limited";
+  const name = fieldOf(error, "name");
+  if (error instanceof TypeError || name === "TimeoutError" || name === "AbortError") return "network";
+  return "other";
+};
+var countsAsSourceFailure = (error) => error instanceof OnlineProviderError && (error.code === "network" || error.code === "invalid-response" || error.httpStatus === 429 || error.retryAfterMs !== void 0);
+var PRIORITY_RANK = { foreground: 0, prefetch: 1, background: 2 };
+var priorityOf = (job) => job.waiters.reduce(
+  (best, waiter) => PRIORITY_RANK[waiter.priority] < PRIORITY_RANK[best] ? waiter.priority : best,
+  "background"
+);
+var viewOf = (job) => ({ kind: job.kind, key: job.key, priority: priorityOf(job), waiters: job.waiters.length });
+var isEmptyLyrics = (value) => !value || !value.lyrics && !value.isPureMusic;
+var createLyricFallbackGate = (options) => {
+  const { clock } = options;
+  const limits = { ...LYRIC_FALLBACK_GATE_LIMITS, ...options.limits };
+  const cacheLimits = options.cache ?? LYRIC_FALLBACK_CACHE_LIMITS;
+  const platforms = /* @__PURE__ */ new Map();
+  const inFlight = /* @__PURE__ */ new Map();
+  const cache = {
+    search: /* @__PURE__ */ new Map(),
+    lyrics: /* @__PURE__ */ new Map(),
+    detail: /* @__PURE__ */ new Map(),
+    chorus: /* @__PURE__ */ new Map()
+  };
+  const listeners = /* @__PURE__ */ new Set();
+  let seq = 0;
+  const notify = () => listeners.forEach((listener) => {
+    try {
+      listener();
+    } catch (error) {
+      console.warn("[LyricFallback] a gate listener failed", error);
+    }
+  });
+  const stateOf = (platform) => {
+    let state = platforms.get(platform);
+    if (!state) {
+      state = {
+        queue: [],
+        running: /* @__PURE__ */ new Set(),
+        starts: [],
+        cancelPump: null,
+        breaker: "closed",
+        generation: 0,
+        pausedUntil: null,
+        networkFailures: 0,
+        cancelBreakerTimer: null,
+        sourceFailures: 0,
+        sourcePausedUntil: null,
+        cancelSourceTimer: null
+      };
+      platforms.set(platform, state);
+    }
+    return state;
+  };
+  const cached = (kind, id) => {
+    const entries = cache[kind];
+    const entry = entries.get(id);
+    if (!entry) return null;
+    if (entry.expires <= clock.now()) {
+      entries.delete(id);
+      return null;
+    }
+    entries.delete(id);
+    entries.set(id, entry);
+    return { value: entry.value };
+  };
+  const keep = (job, value) => {
+    const { max, ttlMs } = cacheLimits.entries[job.kind];
+    const ttl = job.empty?.(value) ? Math.min(ttlMs, cacheLimits.emptyTtlMs) : ttlMs;
+    if (max <= 0 || ttl <= 0) return;
+    const entries = cache[job.kind];
+    entries.delete(job.id);
+    entries.set(job.id, { value, expires: clock.now() + ttl });
+    while (entries.size > max) entries.delete(entries.keys().next().value);
+  };
+  const limitOf = (kind) => kind === "search" ? limits.searchTimeoutMs : limits.timeoutMs;
+  const giveDeadline = (job, waiter) => {
+    waiter.cancelDeadline = clock.schedule(() => {
+      waiter.cancelDeadline = null;
+      const at = job.waiters.indexOf(waiter);
+      if (at < 0) return;
+      job.waiters.splice(at, 1);
+      waiter.reject(new LyricFallbackGateError("timeout", `${job.platform} ${job.kind}: no answer in ${limitOf(job.kind)} ms`));
+      if (job.generation === null && job.waiters.length === 0) {
+        const state = stateOf(job.platform);
+        state.queue.splice(state.queue.indexOf(job), 1);
+        if (inFlight.get(job.id) === job) inFlight.delete(job.id);
+      }
+    }, limitOf(job.kind));
+  };
+  const answer = (job, settle) => {
+    const waiters = job.waiters.splice(0);
+    waiters.forEach((waiter) => {
+      waiter.cancelDeadline?.();
+      waiter.cancelDeadline = null;
+      settle(waiter);
+    });
+  };
+  const open = (platform) => {
+    const state = stateOf(platform);
+    state.breaker = "open";
+    state.generation += 1;
+    state.networkFailures = 0;
+    state.pausedUntil = clock.now() + limits.pauseMs;
+    state.cancelPump?.();
+    state.cancelPump = null;
+    state.cancelBreakerTimer?.();
+    state.cancelBreakerTimer = clock.schedule(() => {
+      state.cancelBreakerTimer = null;
+      state.breaker = "half-open";
+      state.generation += 1;
+      state.pausedUntil = null;
+      console.info(`[LyricFallback] ${platform}: pause over, trying one request`);
+      notify();
+      pump(platform);
+    }, limits.pauseMs);
+    const dropped = state.queue.splice(0);
+    dropped.forEach((job) => {
+      if (inFlight.get(job.id) === job) inFlight.delete(job.id);
+      answer(job, (waiter) => waiter.reject(new LyricFallbackGateError("paused", `${platform}: the fallback is paused`)));
+    });
+    console.warn(`[LyricFallback] ${platform}: paused for ${Math.round(limits.pauseMs / 1e3)} s`);
+    notify();
+  };
+  const close = (platform) => {
+    const state = stateOf(platform);
+    state.breaker = "closed";
+    state.generation += 1;
+    state.networkFailures = 0;
+    console.info(`[LyricFallback] ${platform}: answering again`);
+    notify();
+  };
+  const account = (job, failure) => {
+    const state = stateOf(job.platform);
+    if (job.generation !== state.generation || failure === "unsent") return;
+    if (state.breaker === "half-open") {
+      if (failure === "rate-limited" || failure === "network") open(job.platform);
+      else if (failure === null) close(job.platform);
+      return;
+    }
+    if (failure === "rate-limited") {
+      open(job.platform);
+    } else if (failure === "network") {
+      state.networkFailures += 1;
+      if (state.networkFailures >= limits.networkFailuresToPause) open(job.platform);
+    } else {
+      state.networkFailures = 0;
+    }
+  };
+  const finish = (job, outcome) => {
+    const state = stateOf(job.platform);
+    state.running.delete(job);
+    if (inFlight.get(job.id) === job) inFlight.delete(job.id);
+    const unsent = !outcome.ok && outcome.error instanceof LyricFallbackGateError;
+    if (unsent && job.startedAt !== null) {
+      const at = state.starts.indexOf(job.startedAt);
+      if (at >= 0) state.starts.splice(at, 1);
+    }
+    if (outcome.ok) {
+      keep(job, outcome.value);
+      answer(job, (waiter) => waiter.resolve(outcome.value));
+    } else {
+      answer(job, (waiter) => waiter.reject(outcome.error));
+    }
+    account(job, outcome.ok ? null : unsent ? "unsent" : lyricFallbackFailureOf(outcome.error));
+    pump(job.platform);
+  };
+  const start = (state, job) => {
+    state.queue.splice(state.queue.indexOf(job), 1);
+    state.running.add(job);
+    job.startedAt = clock.now();
+    state.starts.push(job.startedAt);
+    job.generation = state.generation;
+    job.waiters.forEach((waiter) => {
+      if (!waiter.cancelDeadline) giveDeadline(job, waiter);
+    });
+    const pending = (async () => await job.work())();
+    pending.then(
+      (value) => finish(job, { ok: true, value }),
+      (error) => finish(job, { ok: false, error })
+    );
+  };
+  function pump(platform) {
+    const state = stateOf(platform);
+    state.cancelPump?.();
+    state.cancelPump = null;
+    while (state.queue.length > 0 && state.breaker !== "open") {
+      const room = state.breaker === "half-open" ? state.running.size === 0 : state.running.size < limits.concurrency;
+      if (!room) return;
+      const now = clock.now();
+      state.starts = state.starts.filter((at) => at > now - limits.windowMs);
+      const last = state.starts.at(-1);
+      let earliest = last === void 0 ? now : last + limits.spacingMs;
+      if (state.starts.length >= limits.perWindow) earliest = Math.max(earliest, state.starts[0] + limits.windowMs);
+      if (earliest > now) {
+        state.cancelPump = clock.schedule(() => {
+          state.cancelPump = null;
+          pump(platform);
+        }, earliest - now);
+        return;
+      }
+      const next = state.queue.reduce((best, job) => {
+        const rank = PRIORITY_RANK[priorityOf(job)] - PRIORITY_RANK[priorityOf(best)];
+        return rank < 0 || rank === 0 && job.seq < best.seq ? job : best;
+      });
+      start(state, next);
+    }
+  }
+  const run = (platform, call) => {
+    const id = `${platform}\0${call.kind}\0${call.key}`;
+    const hit = cached(call.kind, id);
+    if (hit) return Promise.resolve(hit.value);
+    const state = stateOf(platform);
+    if (state.breaker === "open") {
+      return Promise.reject(new LyricFallbackGateError("paused", `${platform}: the fallback is paused`));
+    }
+    return new Promise((resolve, reject) => {
+      const waiter = { priority: call.priority, resolve: (value) => resolve(value), reject, cancelDeadline: null };
+      const joined = inFlight.get(id);
+      if (joined) {
+        joined.waiters.push(waiter);
+        if (call.priority !== "background" || joined.generation !== null) giveDeadline(joined, waiter);
+        return;
+      }
+      seq += 1;
+      const job = {
+        platform,
+        kind: call.kind,
+        key: call.key,
+        id,
+        seq,
+        work: call.work,
+        empty: call.empty,
+        waiters: [waiter],
+        generation: null,
+        startedAt: null
+      };
+      inFlight.set(id, job);
+      state.queue.push(job);
+      if (call.priority !== "background") giveDeadline(job, waiter);
+      pump(platform);
+    });
+  };
+  const noteSourceOutcome = (platform, outcome) => {
+    const state = stateOf(platform);
+    if (state.sourcePausedUntil !== null) return;
+    if (outcome.ok || !countsAsSourceFailure(outcome.error)) {
+      state.sourceFailures = 0;
+      return;
+    }
+    state.sourceFailures += 1;
+    if (state.sourceFailures < limits.sourceFailuresToPause) return;
+    state.sourceFailures = 0;
+    state.sourcePausedUntil = clock.now() + limits.sourcePauseMs;
+    state.cancelSourceTimer = clock.schedule(() => {
+      state.cancelSourceTimer = null;
+      state.sourcePausedUntil = null;
+      console.info(`[LyricFallback] ${platform}: asking its source again`);
+      notify();
+    }, limits.sourcePauseMs);
+    console.warn(`[LyricFallback] ${platform}: its source failed ${limits.sourceFailuresToPause} times in a row; the fallback stands in for ${Math.round(limits.sourcePauseMs / 1e3)} s`);
+    notify();
+  };
+  return {
+    run,
+    reach: (platform, access, priority) => ({
+      search: (query, limit) => run(platform, {
+        kind: "search",
+        key: `${limit}\0${query}`,
+        priority,
+        work: () => access.search(query, limit),
+        empty: (songs) => songs.length === 0
+      }),
+      fetch: (song, lent) => run(platform, {
+        kind: "lyrics",
+        key: `${access.songKey(song)}\0${JSON.stringify(lent.chorusRanges)}`,
+        priority,
+        work: () => access.fetch(song, lent),
+        empty: isEmptyLyrics
+      }),
+      getChorusRanges: (songId) => run(platform, {
+        kind: "chorus",
+        key: String(songId),
+        priority,
+        work: () => access.getChorusRanges(songId),
+        empty: (ranges) => ranges.length === 0
+      }),
+      getSongDetail: (songId) => run(platform, {
+        kind: "detail",
+        key: String(songId),
+        priority,
+        work: () => access.getSongDetail(songId),
+        empty: (song) => song === null
+      }),
+      songKey: (song) => access.songKey(song),
+      ...access.knownById ? { knownById: (songId) => access.knownById?.(songId) ?? null } : {},
+      ...access.sharesChorusRanges !== void 0 ? { sharesChorusRanges: access.sharesChorusRanges } : {},
+      ...access.marksChorusOnFetch !== void 0 ? { marksChorusOnFetch: access.marksChorusOnFetch } : {}
+    }),
+    paused: (platform) => platforms.get(platform)?.breaker === "open",
+    sourcePaused: (platform) => (platforms.get(platform)?.sourcePausedUntil ?? null) !== null,
+    noteSourceOutcome,
+    view: (platform) => {
+      const state = stateOf(platform);
+      const prefix = `${platform}\0`;
+      const now = clock.now();
+      return {
+        queued: state.queue.map(viewOf),
+        running: [...state.running].map((job) => ({ ...viewOf(job), stale: job.generation !== state.generation })),
+        breaker: state.breaker,
+        pausedUntil: state.pausedUntil,
+        networkFailures: state.networkFailures,
+        sourcePausedUntil: state.sourcePausedUntil,
+        sourceFailures: state.sourceFailures,
+        cached: Object.keys(cache).flatMap((kind) => [...cache[kind]].filter(([id, entry]) => id.startsWith(prefix) && entry.expires > now).map(([id, entry]) => ({ kind, key: id.slice(prefix.length + kind.length + 1), expires: entry.expires })))
+      };
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    }
+  };
+};
+
+// folia/src/services/localLyricSearchStop.ts
+var LOCAL_LYRIC_SEARCH_MISS_LIMIT = 2;
+var LOCAL_LYRIC_SEARCH_MISS_GAP_MS = 30 * 60 * 1e3;
+var readMisses = (value) => {
+  if (typeof value !== "object" || value === null) return void 0;
+  const { inputs, count, sources, bestLyric, at } = value;
+  if (typeof inputs !== "string" || typeof count !== "number" || !Number.isInteger(count) || count <= 0) return void 0;
+  return {
+    inputs,
+    count,
+    ...Array.isArray(sources) && sources.every((source) => typeof source === "string") ? { sources } : {},
+    ...typeof bestLyric === "boolean" ? { bestLyric } : {},
+    ...typeof at === "number" && Number.isFinite(at) ? { at } : {}
+  };
+};
+var asksMore = ({ sources: asked, bestLyric }, ask) => asked !== void 0 && ask.sources.some((source) => !asked.includes(source)) || bestLyric === false && ask.bestLyric;
+var missesToCountOn = (song, ask) => {
+  const misses = readMisses(song.lyricSearchMisses);
+  return misses && misses.inputs === ask.inputs && !asksMore(misses, ask) ? misses : void 0;
+};
+var lyricSearchMissesFor = (song, ask) => missesToCountOn(song, ask)?.count ?? 0;
+var isLyricSearchStoppedFor = (song, ask) => lyricSearchMissesFor(song, ask) >= LOCAL_LYRIC_SEARCH_MISS_LIMIT;
+var nextLyricSearchMisses = (song, ask, now) => {
+  const before = missesToCountOn(song, ask);
+  if (before?.at !== void 0 && now >= before.at && now - before.at < LOCAL_LYRIC_SEARCH_MISS_GAP_MS) return void 0;
+  return { inputs: ask.inputs, count: (before?.count ?? 0) + 1, sources: [...ask.sources], bestLyric: ask.bestLyric, at: now };
+};
+
 // src/folia-build/local-library.ts
 async function planImport(handle, songs, previous) {
   try {
@@ -1072,14 +1495,18 @@ export {
   IMPORT_CONCURRENCY,
   NowPlayingProvider,
   createFoliaIgnoreMatcher,
+  createLyricFallbackGate,
   createLyricPrematchStore,
   createWatchTimers,
   getFolderCoverPriority,
   getNavidromeScrobbleThresholdSeconds,
   hasLegacyId3Tags,
+  holdPlayLength,
   isIgnoredByFoliaMatchers,
+  isLyricSearchStoppedFor,
   isRelevantLocalLibraryChange,
   mapWithConcurrency,
+  nextLyricSearchMisses,
   planImport,
   repairLatin1DecodedGbkText
 };

@@ -25,7 +25,7 @@ function analyzeLoudnessBlob(item, blob, isCurrent, onMeasured) {
   var cached = lookupLoudnessMeasurement(key)
   if (cached !== null) {
     noteBalanceMeasurement(item.path, 'file', cached)
-    if (profileFor(item.path) === null) {
+    if (profileFor(item.path, item) === null) {
       noteProfile(item.path, { programLoudness: cached.loudness, peak: cached.peak, leadIn: cached.leadIn, partial: false })
     }
     if (isCurrent() && typeof onMeasured === 'function') onMeasured(cached)
@@ -41,6 +41,7 @@ function analyzeLoudnessBlob(item, blob, isCurrent, onMeasured) {
     })
     .then(function (buffer) {
       if (!buffer || !isCurrent()) return null
+      if (item.onlineProvider && item.durationSec > 0 && buffer.duration < item.durationSec * 0.5) return null
       measuredBuffer = buffer
       return fullProfileOfBuffer(buffer, false).then(function (profile) {
         if (profile && typeof profile.programLoudness === 'number' && profile.programLoudness > -90) return profile
@@ -63,7 +64,7 @@ function analyzeLoudnessBlob(item, blob, isCurrent, onMeasured) {
         partial: false,
       }
       noteBalanceMeasurement(item.path, 'file', measured)
-      noteProfile(item.path, Object.assign({}, profile, { partial: false }))
+      noteProfile(item.path, Object.assign({}, profile, { partial: false, duration: measuredBuffer.duration }))
       storeLoudnessMeasurement(key, measured)
       if (typeof onMeasured === 'function') onMeasured(measured)
       return measured

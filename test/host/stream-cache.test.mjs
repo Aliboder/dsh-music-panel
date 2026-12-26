@@ -66,3 +66,29 @@ test('预取和点播合并请求，清理和注销不会被迟到的凭据覆�
     assert.equal(cache.size(), 0)
   }
 })
+
+test('过短的新副本不会误删旧音频，同音质坏缓存可以自动修复', async () => {
+  const {createCacheWriter} = await import('../../src/host/services/media/cache-writer.js')
+  let length = 30
+  const actions = []
+  const bytes = new Uint8Array(65536)
+  const writer = createCacheWriter({
+    mediaCache: {lookup:async()=>({quality:'standard'}), remove:async()=>actions.push('remove'),
+      store:async()=>actions.push('store'), touch:async()=>actions.push('touch'), prune:async()=>{}},
+    readPlayLength: async()=>length, refererFor:()=>'', isAllowedCoverUrl:()=>false,
+    omni:{stream:async()=>({url:'mock', open: async()=>new Response(bytes,{headers:{
+      'content-type':'audio/mpeg','content-length':String(bytes.length)}})})},
+  })
+  const item={provider:'test', id:'a', durationSec:200,quality:'high'}
+  assert.equal((await writer.storePlayed(item)).reason,'clip')
+  assert.deepEqual(actions,[])
+  writer.markDistrusted('test','a')
+  length=125
+  item.quality='standard'
+  assert.equal((await writer.storePlayed(item)).reason,'not-whole')
+  assert.equal(writer.isDistrusted('test','a'),true)
+  length=195
+  assert.equal((await writer.storePlayed(item)).stored,true)
+  assert.deepEqual(actions,['store'])
+  assert.equal(writer.isDistrusted('test','a'),false)
+})
