@@ -36,3 +36,5 @@ export { nextPlayableQueueIndex } from '../../folia/src/utils/playbackNeighbors'
 export { toStoredSongSnapshot } from '../../folia/src/utils/songSnapshot'
 
 export { loadAllNavidromeAlbums, NAVIDROME_RECENT_ALBUM_LIMIT } from '../../folia/src/library/core/home/navidrome/navidromeHomeLibrary.service'
+export { acceptsAutomaticMetadataCandidate } from '../../folia/src/services/onlineMetadataSearchService'
+export { createLocalMetadataCoverLane } from '../../folia/src/services/localMetadataCoverLane'

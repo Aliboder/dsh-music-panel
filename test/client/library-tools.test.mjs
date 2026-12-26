@@ -65,9 +65,9 @@ test('Folia 队列只查缺失信息，过滤错误时长与歌手，不覆盖�
   const { start, preview } = make(async url => {
     calls.push(url)
     return { candidates: [
-      { titleMatched: true, durationMatched: false, artists: ['A'], album: 'wrong time' },
-      { titleMatched: true, durationMatched: true, artists: ['B'], album: 'wrong artist' },
-      { titleMatched: true, durationMatched: true, artists: ['A'], album: 'ok' },
+      { titleMatched: true, artistMatched: true, score: 90, durationMatched: false, artists: ['A'], album: 'wrong time' },
+      { titleMatched: true, artistMatched: false, score: 90, durationMatched: true, artists: ['B'], album: 'wrong artist' },
+      { titleMatched: true, artistMatched: true, score: 90, durationMatched: true, artists: ['A'], album: 'ok' },
     ] }
   })
   const tracks = [{ path: '/1', title: 'Test', artist: 'A' }, { path: '/2', title: 'ok', artist: 'B', album: 'Complete' }]
@@ -149,4 +149,42 @@ test('Folia 歌手热门歌曲按来源去重，保留顺序并只反馈实际�
     t: (_, params) => String(params.count),
   }), 1)
   assert.equal(message, '1')
+})
+
+test('仅缺封面也查找，多源匹配拒绝低分，暂停后可继续', async () => {
+  const calls = []
+  const { start, preview } = make(async url => {
+    const id = new URL(url, 'http://test').searchParams.get('source')
+    calls.push(id)
+    return { candidates: [{ titleMatched: true, artistMatched: true, durationMatched: true,
+      score: id === 'qq' ? 30 : 95, coverUrl: 'https://example.test/' + id }] }
+  })
+  const tracks = [{ path: 'a', title: 'a', album: 'A', artist: 'b' }, { path: 'b', title: 'b', noAutoMatch: true }]
+  let done
+  const result = new Promise(resolve => { done = resolve })
+  const job = start(tools, tracks, ['qq', 'netease'], state => {
+    if (!state.progress.active && state.suggestions?.size) done(state)
+  }, { cover: true })
+  job.pause()
+  await new Promise(resolve => setTimeout(resolve, 1))
+  job.resume()
+  const rows = preview(tracks, 'online', '', (await result).suggestions, tools)
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].change.coverUrl, 'https://example.test/netease')
+  assert.equal(rows[0].change.album, undefined)
+  assert.deepEqual(calls.slice(-2), ['qq', 'netease'])
+  job.dispose()
+})
+test('独立封面队列仅重试失败图片，不影响其他字段', async () => {
+  let attempts = 0
+  const apply = Function('postJson', 'API', model + '\nreturn p3ApplyArtwork')(async (_, input) => {
+    attempts++
+    if (input.url === 'bad') throw Error('bad')
+    return { id: 'hash' }
+  }, '/music/')
+  const changes = [{ path: 'a', coverUrl: 'ok' }, { path: 'b', coverUrl: 'bad', artist: 'kept' }]
+  assert.equal(await apply(tools, changes, new AbortController().signal, () => {}), 1)
+  assert.equal(changes[0].artworkId, 'hash')
+  assert.equal(attempts, 3)
+  assert.equal(changes[1].artist, 'kept')
 })

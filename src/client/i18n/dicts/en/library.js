@@ -5,6 +5,17 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'library.fillArtist': "Fill missing artists",
+    'library.fillAlbum': "Fill missing albums",
+    'library.fillTitle': "Correct titles",
+    'library.fillCover': "Fill missing covers",
+    'library.replaceCover': "Replace existing covers",
+    'library.pauseMatch': "Pause",
+    'library.continueMatch': "Resume",
+    'library.retryFailed': "Retry failed items",
+    'library.autoSource': "Try sources in order",
+    'library.coverProgress': "Saving covers {done}/{total}",
+    'library.coverFailed': "{count} covers failed. Text updates were handled separately.",
     'online.rankPlays': "{count} plays",
     'online.replacement': "Another version is available",
     'online.replacementPlay': "Play this version",
@@ -79,7 +90,7 @@ var MP_I18N_EN_LIBRARY = {
     'library.inferHint': 'Normalize spacing, character width and case. Use Artist - Title and parent folders for missing fields.',
     'library.filter': 'Filter by title, artist, album or path',
     'library.named': 'Enter the new name',
-    'library.matchHint': 'Search sends title, artist, album and duration to this provider. Only matching titles with compatible durations are suggested.',
+    'library.matchHint': 'Automatic mode tries available services in order. Review the suggested changes before applying. Your files stay unchanged.',
     'library.lookup': 'Find missing details',
     'library.source': 'Search provider',
     'library.progress': 'Checked {done}/{total}, failed {failed}',

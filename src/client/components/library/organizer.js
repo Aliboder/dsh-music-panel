@@ -18,8 +18,11 @@ function P3LibraryOrganizer(props) {
   var [source, setSource] = useState('')
   var [match, setMatch] = useState(null)
   var job = useRef(null)
+  var downloads = useRef(null)
+  var [coverProgress, setCoverProgress] = useState('')
+  var [plan, setPlan] = useState({ artist: true, album: true, cover: true, replace: false, title: false })
   var progress = match && match.progress
-  var running = !!(progress && progress.active)
+  var running = !!(progress && (progress.active || match.paused))
   var stale = (props.library.labelVersion || '') !== initial.version
   var busy = saving || running
   var stack = { display: 'grid', gap: '12px', minWidth: 0 }
@@ -50,7 +53,7 @@ function P3LibraryOrganizer(props) {
     setPage(0)
     setSkip(new Set())
   }
-  useEffect(function () { return function () { if (job.current) job.current.dispose() } }, [])
+  useEffect(function () { return function () { if (job.current) job.current.dispose(); if (downloads.current) downloads.current.abort() } }, [])
   useEffect(function () {
     if (mode !== 'online') return
     var controller = new AbortController()
@@ -59,25 +62,30 @@ function P3LibraryOrganizer(props) {
       var list = (body.sources || []).filter(function (item) { return item.id !== 'amll' })
         .map(function (item) { return { value: item.id, label: sourceLabelOf(item.id) } })
       setSources(list)
-      setSource(list.length ? list[0].value : '')
+      setSource(list.length ? 'auto' : '')
       if (!list.length) setError(t('library.noSource'))
     }).catch(function (reason) { if (!controller.signal.aborted) setError(errorText(reason)) })
     return function () { controller.abort() }
   }, [mode])
   async function apply(undo) {
     if (busy || stale) return
-    var changes = undo ? [] : rows.filter(function (row) { return !skip.has(row.track.path) }).map(function (row) { return row.change })
+    var changes = undo ? [] : rows.filter(function (row) { return !skip.has(row.track.path) }).map(function (row) { return Object.assign({}, row.change) })
     setSaving(true)
     setError('')
     try {
+      var controller = downloads.current = new AbortController()
+      var failed = await p3ApplyArtwork(tools, changes, controller.signal, function (done, total) {
+        if (!controller.signal.aborted) setCoverProgress(t('library.coverProgress', { done: done, total: total }))
+      })
+      if (controller.signal.aborted) return
+      changes.forEach(function (change) { delete change.coverUrl })
       var result = await postJson(API + 'library/organize', { version: initial.version, changes: changes, undo: undo })
       await loadLibrary(false, 'current')
-      showToast(t('library.applied', { n: result.count }))
+      showToast(t('library.applied', { n: result.count }) + (failed ? ' · ' + t('library.coverFailed', { count: failed }) : ''))
       props.close()
     } catch (reason) {
       setError(errorText(reason))
-      setSaving(false)
-    }
+    } finally { downloads.current = null; setCoverProgress(''); setSaving(false) }
   }
   var labels = { title: t('page.title'), artist: t('page.artist'), album: t('page.album') }
   return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' },
@@ -96,14 +104,29 @@ function P3LibraryOrganizer(props) {
         ], onChange: function (value) { reset(); setMode(value); setName('') } }),
         ['artist', 'album', 'alias', 'splitAlbum'].includes(mode) ? h(KitInput, { value: name, disabled: saving,
           label: t('library.named'), placeholder: t('library.named'), onChange: function (value) { reset(); setName(value) } }) : null,
-        mode === 'online' && sources.length ? h(KitSelect, { value: source, options: sources, disabled: busy, label: t('library.source'),
+        mode === 'online' && sources.length ? h(KitSelect, { value: source, options: [{ value: 'auto', label: t('library.autoSource') }].concat(sources), disabled: busy, label: t('library.source'),
           onChange: function (value) { reset(); setSource(value) } }) : null,
-        mode === 'online' ? h(Button, { variant: 'outline', disabled: saving || !source || stale, onClick: function () {
+        mode === 'online' ? h(Button, { variant: 'outline', disabled: saving || !source || stale || !(plan.artist || plan.album || plan.title || plan.cover), onClick: function () {
           if (running) { job.current.cancel(); return }
           reset()
-          job.current = p3StartMetadataFill(tools, scope, source, setMatch)
+          job.current = p3StartMetadataFill(tools, scope, source === 'auto' ? sources.map(function (row) { return row.value }) : source, setMatch, plan)
         } }, running ? t('page.cancel') : t('library.lookup')) : null,
       ),
+      mode === 'online' ? h('div', { style: bar },
+        ['artist', 'album', 'cover', 'replace', 'title'].map(function (field) {
+          var names = { artist: 'library.fillArtist', album: 'library.fillAlbum', cover: 'library.fillCover', replace: 'library.replaceCover', title: 'library.fillTitle' }
+          return h(Switch, { key: field, label: t(names[field]), value: plan[field], disabled: busy || (field === 'replace' && !plan.cover),
+            onChange: function (on) { reset(); setPlan(Object.assign({}, plan, { [field]: on })) } })
+        }),
+        running ? h(Button, { variant: 'outline', onClick: function () { if (match.paused) job.current.resume(); else job.current.pause() } },
+          t(match.paused ? 'library.continueMatch' : 'library.pauseMatch')) : null,
+        !running && match?.failed ? h(Button, { variant: 'outline', disabled: saving || stale, onClick: function () {
+          setSkip(new Set()); job.current.resume()
+        } }, t('library.retryFailed')) : null,
+      ) : null,
+      saving && downloads.current && !coverProgress ? h('span', { role: 'status' }, t('library.coverProgress', { done: 0, total: count })) : null,
+      coverProgress ? h('div', { role: 'status', style: bar }, coverProgress,
+        h(Button, { variant: 'ghost', onClick: function () { downloads.current?.abort() } }, t('page.cancel'))) : null,
       mode === 'auto' ? h('span', { style: muted }, t('library.inferHint')) : null,
       mode === 'online' ? h('span', { style: muted }, t('library.matchHint')) : null,
       progress ? h('div', { role: 'status' }, t('library.progress', { done: progress.completed, total: progress.total, failed: match.failed }),
@@ -135,6 +158,9 @@ function P3LibraryOrganizer(props) {
           h('div', { style: { minWidth: 0, overflowWrap: 'anywhere' } },
             h('strong', null, row.track.title), h('div', { style: muted }, path),
             row.differences.map(function (diff) {
+              if (diff.key === 'cover') return h('div', { key: diff.key, style: bar },
+                t(row.change.replaceCover ? 'library.replaceCover' : 'library.fillCover'),
+                h(Cover, { src: API + 'online/cover?url=' + encodeURIComponent(diff.after), iconSize: 24 }))
               return h('div', { key: diff.key }, (diff.key === 'aliases' ? t('library.alias') : labels[diff.key]) + ' · ' + (diff.before || t('library.missing')) + ' → ' + (diff.after || t('library.missing')))
             }),
             row.change.albumGroup ? h('div', null, t('library.setAlbum') + ' · ' + name) :

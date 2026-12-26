@@ -24,6 +24,20 @@ export async function handleMediaRoutes(ctx, req, res, route) {
       return ok(res, 200, { ok: true, config, ...result })
     }
 
+    if (pathname === '/library/artwork' && method === 'POST') {
+      try {
+        const input = await readJson(req, 12 * 1024 * 1024)
+        return ok(res, 200, { ok: true, id: await library.saveArtwork(input) })
+      } catch (error) { return err(res, 400, 'BAD_ARTWORK', error.message) }
+    }
+    if (pathname === '/library/artwork' && method === 'GET') {
+      const data = await library.readArtwork(params.get('id'))
+      if (!data) return err(res, 404, 'NO_ARTWORK', '未找到封面')
+      res.writeHead(200, { 'content-type': 'image/webp', 'content-length': data.length,
+        'cache-control': 'private, no-cache', 'x-content-type-options': 'nosniff' })
+      res.end(data)
+      return true
+    }
     if (pathname === '/library/organize' && method === 'POST') {
       let input
       try { input = await readJson(req, 16 * 1024 * 1024) }

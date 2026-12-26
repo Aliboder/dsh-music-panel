@@ -1,3 +1,4 @@
+import { isArtworkId } from '../services/media/library-artwork.js'
 /** 用户在库内调整的显示信息不属于可重建索引。保留一批逆操作，重启也能撤销。 */
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -41,6 +42,9 @@ export function createLibraryLabels(dir) {
             if (!previous) continue
             delete values[track.path]
           } else {
+            if (isArtworkId(row.artworkId) && (row.replaceCover || (!previous?.artworkId && !track.hasCover))) {
+              next.artworkId = row.artworkId
+            }
             for (const key of fields) {
               if (!Object.hasOwn(row, key)) continue
               const value = typeof row[key] === 'string' ? row[key].trim() : ''

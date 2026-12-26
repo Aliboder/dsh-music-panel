@@ -5,6 +5,17 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'library.fillArtist': "补全歌手",
+    'library.fillAlbum': "补全专辑",
+    'library.fillTitle': "修正歌名",
+    'library.fillCover': "补全封面",
+    'library.replaceCover': "替换已有封面",
+    'library.pauseMatch': "暂停查找",
+    'library.continueMatch': "继续查找",
+    'library.retryFailed': "重试失败项",
+    'library.autoSource': "自动切换来源",
+    'library.coverProgress': "保存封面 {done}/{total}",
+    'library.coverFailed': "{count} 张封面下载失败，文字信息已单独处理",
     'online.rankPlays': "播放 {count} 次",
     'online.replacement': "发现其他版本",
     'online.replacementPlay': "播放其他版本",
@@ -79,7 +90,7 @@ var MP_I18N_ZH_LIBRARY = {
     'library.inferHint': '统一空格、全半角和大小写。信息缺失时，从「歌手 - 歌名」和所在文件夹推断。',
     'library.filter': '按歌名、歌手、专辑或路径筛选',
     'library.named': '输入统一后的名称',
-    'library.matchHint': '点击查找后，用歌名、歌手、专辑和时长向所选平台查询。只保留标题匹配、时长无冲突的结果。',
+    'library.matchHint': '只向选定平台发送歌曲信息。自动模式按顺序尝试可用平台。核对预览后应用，原文件保持不变。',
     'library.lookup': '查找缺失信息',
     'library.source': '查询平台',
     'library.progress': '已查 {done}/{total} 首，失败 {failed} 首',

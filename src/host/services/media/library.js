@@ -1,3 +1,4 @@
+import { createLibraryArtwork } from './library-artwork.js'
 /** DSH 本地曲库，持久化快照与 Folia 增量扫描。 */
 import { basename, dirname, relative, resolve, sep } from 'node:path'
 import { pinyin } from 'pinyin-pro'
@@ -65,6 +66,11 @@ function searchKeysOf(text) {
 export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMeta }) {
   const index = dir ? createLibraryIndex(dir) : null
   const labels = createLibraryLabels(dir)
+  const artwork = createLibraryArtwork(dir)
+  async function saveArtwork(input) {
+    if (paused || closed) throw Error('曲库正在清理')
+    return artwork.save(input)
+  }
   const catalog = new Map()
   let members
   let configKey = null
@@ -241,6 +247,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
           const album = names.album || track.album
           organized = { title, artist, album, albumGroup: names.albumGroup, ...searchKeysOf([title, artist, album].filter(Boolean).join(' ')),
             aliases: names.aliases ? names.aliases.split('、') : [],
+            ...(names.artworkId ? { artworkId: names.artworkId, hasCover: true } : {}),
             originalTags: { title: track.title, artist: track.artist, album: track.album } }
         }
         rows.push({
@@ -314,7 +321,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     paused = true
     clear()
     try {
-      await Promise.allSettled([...statsWrites, labels.idle()])
+      await Promise.allSettled([...statsWrites, labels.idle(), artwork.idle()])
       return await run()
     } finally {
       clear()
@@ -322,5 +329,5 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     }
   }
 
-  return { scan, status, organize, configure, clear, invalidate: clear, whileClearing, dispose() { closed = true; clear() } }
+  return { scan, status, organize, saveArtwork, readArtwork: artwork.read, configure, clear, invalidate: clear, whileClearing, dispose() { closed = true; clear() } }
 }

@@ -102,3 +102,30 @@ test('已下线的笔记接口不再读写旧文件，完整重置仍能清理�
     await rm(dir, { recursive: true, force: true })
   }
 })
+
+test('整理封面按内容去重，归入设置，全部清空删除文件和记录', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-artwork-'))
+  try {
+    const { default: sharp } = await import('sharp')
+    const { createLibraryArtwork } = await import('../../src/host/services/media/library-artwork.js')
+    const { inspectData, clearData } = await import('../../src/host/services/media/plugin-data.js')
+    const { createLibraryLabels } = await import('../../src/host/stores/library-labels.js')
+    const art = createLibraryArtwork(dir)
+    const image = (await sharp({ create: { width: 9, height: 9, channels: 3, background: 'red' } }).png().toBuffer()).toString('base64')
+    const id = await art.save({ image })
+    assert.equal(await art.save({ image }), id)
+    assert.equal((await art.read(id)).subarray(8, 12).toString(), 'WEBP')
+    assert.equal(await art.read('../bad'), null)
+    await assert.rejects(art.save({ url: 'http://localhost/a.png' }))
+    assert.equal((await inspectData(dir)).categories[0].id, 'settings')
+    const labels = createLibraryLabels(dir)
+    const tracks = async () => new Map([['a', { path: 'a', mtime: 1, hasCover: true }]])
+    const row = { path: 'a', mtime: 1, artworkId: id }
+    assert.equal(await labels.update({ version: '', changes: [row] }, tracks), 0)
+    await labels.update({ version: '', changes: [{ ...row, replaceCover: true }] }, tracks)
+    assert.equal((await labels.read()).values.a.artworkId, id)
+    await clearData(dir)
+    assert.equal(await art.read(id), null)
+    assert.deepEqual((await labels.read()).values, {})
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})

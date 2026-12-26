@@ -11,6 +11,15 @@ const result = await build({
   plugins: [{
     name: 'unused-desktop-imports',
     setup(build) {
+      // 只保留上游批量匹配的严格验收，评分在 Host 已完成，避免把桌面数据库和词典打进页面。
+      build.onLoad({ filter: /onlineMetadataSearchService\.ts$/ }, async ({ path }) => {
+        const source = await readFile(path, 'utf8')
+        const rule = source.match(/export const acceptsAutomaticMetadataCandidate = [^]*?\n};/)
+        const threshold = (await readFile(new URL('../folia/src/utils/lyrics/matchScore.ts', import.meta.url), 'utf8'))
+          .match(/export const AUTO_MATCH_MIN_SCORE = [0-9.]+;/)
+        if (!rule || !threshold) throw Error('请复核 Folia 自动匹配规则')
+        return { loader: 'ts', contents: threshold[0] + '\n' + rule[0] }
+      })
       // Folia 写出本地替代项的 originalKey，但默认读回时只给在线项保留它。
       // DSH 支持原歌换成本地文件，沿用下一行相同的 ENTRY_KEY 校验。
       build.onLoad({ filter: /foliaPlaylistFile\.ts$/ }, async ({ path }) => {

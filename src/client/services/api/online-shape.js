@@ -33,6 +33,7 @@ function trackCoverSrc(track, size) {
     }
     return ''
   }
+  if (track.artworkId) return API + 'library/artwork?id=' + encodeURIComponent(track.artworkId)
   if (track.hasCover === true && track.path) {
     var version = track.coverVersion || track.mtime
     return coverUrl(track.path) + (version ? '&v=' + encodeURIComponent(version) : '') +

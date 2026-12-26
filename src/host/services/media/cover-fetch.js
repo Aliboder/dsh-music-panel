@@ -34,7 +34,7 @@ function isPrivateHost(hostname) {
  * @param {string} url
  * @returns {Promise<{buffer: Buffer, mime: string}>}
  */
-export async function downloadCover(url) {
+export async function downloadCover(url, options = {}) {
   let parsed
   try {
     parsed = new URL(String(url))
@@ -51,13 +51,20 @@ export async function downloadCover(url) {
   try {
     const res = await fetch(parsed, {
       signal: controller.signal,
-      redirect: 'follow',
+      redirect: options.trustedRedirectsOnly ? 'error' : 'follow',
       headers: { 'User-Agent': 'dsh-music-panel/0.3.23' },
     })
     if (!res.ok) throw new Error(`封面下载失败：HTTP ${res.status}`)
     const type = String(res.headers.get('content-type') || '')
     if (!type.startsWith('image/')) throw new Error('封面不是图片')
-    const buffer = Buffer.from(await res.arrayBuffer())
+    const chunks = []
+    let length = 0
+    for await (const chunk of res.body) {
+      length += chunk.length
+      if (length > MAX_COVER_BYTES) throw new Error('封面超过 8MB')
+      chunks.push(chunk)
+    }
+    const buffer = Buffer.concat(chunks)
     if (buffer.length === 0) throw new Error('封面为空')
     if (buffer.length > MAX_COVER_BYTES) throw new Error('封面超过 8MB')
     return { buffer, mime: type.split(';')[0].trim() }

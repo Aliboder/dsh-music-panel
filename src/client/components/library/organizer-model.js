@@ -31,6 +31,10 @@ function p3OrganizePreview(tracks, mode, name, suggestions, tools) {
     } else if (mode === 'online') {
       var suggestion = suggestions.get(path)
       if (!suggestion) return
+      if (suggestion.title) values.title = suggestion.title
+      if (suggestion.coverUrl) {
+        values.coverUrl = suggestion.coverUrl
+      }
       if (!track.album) values.album = suggestion.album
       if (!track.artist) values.artist = suggestion.artist
     } else {
@@ -47,6 +51,11 @@ function p3OrganizePreview(tracks, mode, name, suggestions, tools) {
     }
     var change = { path: path, mtime: track.mtime }
     var differences = []
+    if (values.coverUrl) {
+      change.coverUrl = values.coverUrl
+      change.replaceCover = track.hasCover === true
+      differences.push({ key: 'cover', before: '', after: values.coverUrl })
+    }
     ;['title', 'artist', 'album', 'albumGroup', 'aliases'].forEach(function (key) {
       var next = values[key] || ''
       if (!next && mode !== 'restore') return
@@ -62,10 +71,16 @@ function p3OrganizePreview(tracks, mode, name, suggestions, tools) {
   return rows
 }
 
-function p3StartMetadataFill(tools, tracks, source, update) {
+function p3StartMetadataFill(tools, tracks, source, update, options) {
+  var plan = options || { artist: true, album: true }
+  var sources = Array.isArray(source) ? source : [source]
   var pending = new Map()
+  var paused = false
+  var completed = new Set()
   tracks.forEach(function (track) {
-    if ((!track.artist || !track.album) && track.title) pending.set(track.path, track)
+    if (!track.title || track.unavailable || track.noAutoMatch) return
+    if (plan.artist && !track.artist || plan.album && !track.album ||
+      plan.cover && (!track.hasCover || plan.replace) || plan.title && !track.originalTags) pending.set(track.path, track)
   })
   var suggestions = new Map()
   var failed = new Set()
@@ -77,38 +92,92 @@ function p3StartMetadataFill(tools, tracks, source, update) {
     },
     process: async function (path, signal) {
       var track = pending.get(path)
-      var params = new URLSearchParams({ source: source, title: track.title,
-        artist: track.artist || '', album: track.album || '', duration: String(track.durationSec || 0) })
-      try {
-        var body = await getJson(API + 'lyric-match/search?' + params, { signal: signal })
-        if (signal.aborted) return 'skipped'
-        if (body.error) throw new Error(body.error)
-        failed.delete(path)
-        var best = (body.candidates || []).find(function (item) {
-          return item.titleMatched === true && item.durationMatched !== false &&
-            (!track.artist || (item.artists || []).some(function (artist) {
-              return tools.normalizeLocalLibraryName(artist) === tools.normalizeLocalLibraryName(track.artist)
-            }))
-        })
-        if (!best) return 'no-match'
-        suggestions.set(path, { artist: (best.artists || []).join(' / '), album: best.album || '' })
-        return 'matched'
-      } catch (error) {
-        if (signal.aborted) return 'skipped'
-        failed.add(path)
-        return 'failed'
+      var error = false
+      var suggestion = {}
+      var needCover = plan.cover && (!track.hasCover || plan.replace)
+      for (var id of sources) {
+        var params = new URLSearchParams({ source: id, title: track.title,
+          artist: track.artist || '', album: track.album || '', duration: String(track.durationSec || 0) })
+        if (options) params.set('localPath', path)
+        try {
+          var body = await getJson(API + 'lyric-match/search?' + params, { signal: signal })
+          if (signal.aborted) return 'skipped'
+          if (body.skipped) { completed.add(path); failed.delete(path); return 'skipped' }
+          if (body.error) throw Error(body.error)
+          var best = (body.candidates || []).find(function (item) {
+            return tools.acceptsAutomaticMetadataCandidate({ artist: track.artist || '', album: track.album }, item)
+          })
+          if (!best) continue
+          if (plan.artist && !track.artist && !suggestion.artist && best.artists?.length) suggestion.artist = best.artists.join(' / ')
+          if (plan.album && !track.album && !suggestion.album && best.album) suggestion.album = best.album
+          if (plan.title && !track.originalTags && best.title) suggestion.title = best.title
+          if (needCover && best.coverUrl) suggestion.coverUrl = best.coverUrl
+          if ((!needCover || suggestion.coverUrl) && (!plan.album || track.album || suggestion.album) &&
+              (!plan.artist || track.artist || suggestion.artist)) break
+        } catch {
+          if (signal.aborted) return 'skipped'
+          error = true
+        }
       }
+      if (signal.aborted) return 'skipped'
+      var matched = Object.keys(suggestion).length > 0
+      if (!matched && error) { failed.add(path); return 'failed' }
+      failed.delete(path)
+      completed.add(path)
+      if (matched) suggestions.set(path, suggestion)
+      return matched ? 'matched' : 'no-match'
     },
   })
   function publish() {
     var state = queue.getProgress()
-    update({ progress: state, failed: failed.size, suggestions: state.active ? null : new Map(suggestions) })
+    update({ progress: Object.assign({}, state, { completed: completed.size, total: pending.size }),
+      paused: paused, failed: failed.size, suggestions: state.active || paused ? null : new Map(suggestions) })
   }
   var unsubscribe = queue.subscribe(publish)
-  queue.enqueue(Array.from(pending.keys()), { restart: true })
-  publish()
+  function start() {
+    paused = false
+    queue.enqueue(Array.from(pending.keys()).filter(function (path) { return !completed.has(path) }), { restart: true })
+    publish()
+  }
+  start()
   return {
-    cancel: function () { queue.cancel() },
+    pause: function () { paused = true; queue.cancel(); publish() },
+    resume: start,
+    cancel: function () { paused = false; queue.cancel(); publish() },
     dispose: function () { unsubscribe(); queue.cancel() },
   }
+}
+
+// 预览没有副作用。仅在确认应用后，交给 Folia 独立下载队列，失败的图片不阻塞文字信息。
+async function p3ApplyArtwork(tools, changes, signal, progress) {
+  var rows = new Map()
+  changes.forEach(function (change) { if (change.coverUrl) rows.set(change.path, change) })
+  var failed = 0
+  var done = 0
+  if (!rows.size) return 0
+  var lane = tools.createLocalMetadataCoverLane({
+    download: async function (path, url, requestSignal) {
+      for (var attempt = 0; attempt < 2 && !requestSignal.aborted; attempt++) {
+        try {
+          var result = await postJson(API + 'library/artwork', { url: url }, { signal: requestSignal })
+          if (result.id) { rows.get(path).artworkId = result.id; return true }
+        } catch { /* 重试一次 */ }
+      }
+      return false
+    },
+  })
+  var cancel = function () { lane.cancel() }
+  signal.addEventListener('abort', cancel, { once: true })
+  try {
+    await Promise.all(Array.from(rows, function (entry) {
+      return new Promise(function (resolve) {
+        lane.submit(entry[0], entry[1].coverUrl, { onEnd: function (result) {
+          if (result === 'failed') failed++
+          progress(++done, rows.size)
+          resolve()
+        } })
+      })
+    }))
+  } finally { signal.removeEventListener('abort', cancel) }
+  return failed
 }
