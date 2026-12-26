@@ -105,6 +105,8 @@ Folia 的在线层架构。
 
 ## Folia
 
+- 0.54.0 使用 Folia 的设置检索、面板测量、集合封面、Navidrome 曲库浏览、网格位置恢复、元数据搜索、封面处理和搜索历史实现。对应镜像位于 `folia/src/components/modal/settings/`、`folia/src/components/panelTab/`、`folia/src/library/core/`、`folia/src/library/suites/grid/shared/`、`folia/src/services/` 与 `folia/src/utils/`。插件沿用 DSH 的面板布局、导航和账号会话管理。
+
 - 0.53.0 新增的最近播放、歌手资源、歌单快照、目录树、曲库归组与排序、歌单转存、歌曲可用性、整曲检查和歌词请求控制沿用 Folia 的实现。镜像位于 `folia/src/components/app/`、`folia/src/library/core/`、`folia/src/services/` 与 `folia/src/utils/`。DSH 负责将这些功能接入本地索引、长期收听统计、音源与播放队列。
 
 - 队列移动、集合内查询、在线分页与订阅同步、搜索音源选择、歌词文件导出沿用 Folia 的实现。对应镜像为 `folia/src/utils/queueReorder.ts`、`folia/src/library/core/collection/`、`folia/src/services/onlineMusic/crossSource.ts`、`folia/src/services/lyricExport/` 与 `folia/src/utils/blobGuards.ts`。DSH 提供页面、账号、HTTP 和现有解析器的接线。

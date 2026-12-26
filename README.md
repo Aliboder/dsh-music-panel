@@ -5,7 +5,7 @@
 **在 DeepSeek Harness 里，把本地歌曲、在线歌单和自建音乐库放进同一个播放队列。**
 
 [![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=237d77)](https://www.npmjs.com/package/dsh-music-panel)
-[![Release](https://img.shields.io/badge/release-0.53.0-5269c7)](https://github.com/Aliboder/dsh-music-panel/releases/latest)
+[![Release](https://img.shields.io/badge/release-0.54.0-5269c7)](https://github.com/Aliboder/dsh-music-panel/releases/latest)
 [![CI](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--only-526070)](https://github.com/Aliboder/dsh-music-panel/blob/main/LICENSE)
 
@@ -44,7 +44,7 @@ pnpm add dsh-music-panel
 
 </details>
 
-> **[0.53.0 更新](https://github.com/Aliboder/dsh-music-panel/releases/tag/v0.53.0)**　可以按文件夹整理曲库，把在线歌单转存到本地，再加入自己的音乐文件。各音源的收听统计分开显示，选择「全部音乐」可查看合计。旧版未标明账号的记录在「平台名 · 旧记录」中。更新后请完全退出并重启 DSH。
+> **[0.54.0 更新](https://github.com/Aliboder/dsh-music-panel/releases/tag/v0.54.0)**　播放控制和进度条并排显示，打开队列就能找到正在听的歌。悬停本地专辑或歌单可直接播放，在「智能整理」里可以批量补全歌手、专辑和封面。设置支持 Ctrl+F 或 Command+F 查找。更新后请完全退出并重启 DSH。
 
 ## 歌词舞台
 
