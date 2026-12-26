@@ -38,6 +38,7 @@ function p3PlayTrack(list, track) {
   if (track && track.unavailableReason !== 'taken-down' && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
   var index = -1
   ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
+  if (track && index < 0) return p3PlayList([track], 0)
   p3PlayList(list || [track], index < 0 ? 0 : index)
 }
 

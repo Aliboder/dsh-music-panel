@@ -153,7 +153,7 @@ function forgetOnlineSession(provider) {
   }
   if (!provider || onlineStore.get().provider === provider) {
     onlineSearchToken += 1
-    onlineStore.set({ results: [], searchPage: 0, searchTotal: 0, searchHasMore: false, searchLoadingMore: false, phase: 'idle' })
+    onlineStore.set({ songs: [], songsTotal: 0, browseAlbumsTotal: 0, browseArtistsTotal: 0, results: [], searchPage: 0, searchTotal: 0, searchHasMore: false, searchLoadingMore: false, phase: 'idle' })
   }
   searchCache.forEach(function (_, key) { if (!provider || key.startsWith(provider + '|')) searchCache.delete(key) })
 }

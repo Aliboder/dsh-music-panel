@@ -7,7 +7,7 @@ function P3PagedSongs(props) {
   var source = props.route.source
   var cloud = props.cloud
   var owner = onlineAccountSession(source)
-  var order = cloud ? '' : '&view=' + encodeURIComponent(props.view || '') + '&sort=' + encodeURIComponent(props.prefs.sortBy || '') + '&order=' + encodeURIComponent(props.prefs.sortDir || 'asc')
+  var order = cloud ? '' : '&view=' + encodeURIComponent(props.view || '') + '&sort=' + encodeURIComponent(props.prefs.sortBy || 'title') + '&order=' + encodeURIComponent(props.prefs.sortDir || 'asc')
   var key = JSON.stringify([source, owner.serial, cloud, order])
   var [page, setPage] = useState(null)
   var [attempt, setAttempt] = useState(0)
@@ -24,11 +24,12 @@ function P3PagedSongs(props) {
       if (!cloud) onlineStore.set({ songsTotal: total || items.length, songs: items })
     }
     if (items.length) publish('')
+    var firstWait = true
     mpLibraryTools().syncRemainingCollectionPages({
       initialItems: items, startOffset: offset, total: total || undefined,
       isCancelled: cancelled, getKey: function (row) { return String(row.id) },
       wait: function (ms) {
-        if (ms === 100 && !items.length) return Promise.resolve()
+        if (firstWait) { firstWait = false; return Promise.resolve() }
         return new Promise(function (resolve) { setTimeout(resolve, ms) })
       },
       fetchPage: async function (from) {
@@ -47,6 +48,7 @@ function P3PagedSongs(props) {
     }).catch(function (error) { publish(errorText(error)) })
     return function () { controller.abort() }
   }, [key, attempt])
+  var rendered = useMemo(function () { return current ? p3OnlineTrackList(current.items) : [] }, [current?.items])
   var retry = function () { setAttempt(function (n) { return n + 1 }) }
   var head = h(P3PageHeadFor, { actions: props.actions, route: props.route, library: props.library, online: props.online, prefs: props.prefs })
   if (!current) return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, head, h(P3Skeleton, { count: 8 })))
@@ -55,8 +57,8 @@ function P3PagedSongs(props) {
     : cloud ? h(P3Empty, { icon: 'download', title: t('p3.cloudEmpty'), hint: p3SourceLoggedIn(source) ? t('p3.cloudEmptyHintSignedIn') : t('p3.cloudEmptyHint') })
     : h(P3Empty, { icon: 'music', title: t('page.noResults') }))
   return h(P3List, {
-    items: p3OnlineTrackList(current.items),
-    header: h('div', null, head, current.error ? h(Button, { variant: 'ghost', onClick: retry }, t('p3.loadMore')) : null),
+    items: rendered,
+    header: h('div', null, head, current.error ? h('div', { role: 'status' }, current.error, h(Button, { variant: 'ghost', onClick: retry }, t('library.retryPage'))) : null),
     currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selectedSet: {}, resetKey: key,
   })
 }

@@ -5,6 +5,7 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'library.retryPage': "从中断处继续",
     'library.ndSongView': "歌曲来源",
     'library.ndLibrary': "服务器曲库",
     'library.ndStarred': "服务器收藏",
@@ -98,7 +99,7 @@ var MP_I18N_ZH_LIBRARY = {
     'library.normalize': '统一名称并补齐缺失信息',
     'library.setArtist': '归到同一歌手',
     'library.setAlbum': '归到同一专辑或合辑',
-    'library.onlineFill': '在线补齐歌手和专辑',
+    'library.onlineFill': '在线补全信息与封面',
     'library.restoreTags': '恢复文件原始信息',
     'library.rule': '整理方式',
     'library.scope': '本次范围共 {n} 首',

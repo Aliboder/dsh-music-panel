@@ -57,7 +57,7 @@ export async function handleDataLyricsRoutes(ctx, req, res, route) {
     // 本地路径只在 Host 查保护标记，不交给搜索源。
     if (params.has('localPath')) {
       const record = await lyricRecords.get(params.get('localPath'))
-      if (record?.noAutoMatch || record?.matched || record?.source === 'imported') {
+      if (record?.noAutoMatch || (record?.matched && record.source === 'online') || record?.source === 'imported') {
         return ok(res, 200, { ok: true, skipped: true, candidates: [] })
       }
     }

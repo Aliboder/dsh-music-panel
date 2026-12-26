@@ -143,7 +143,10 @@ try {
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
   if (process.argv.includes('--controls')) {
     await checkPanelControls(page)
-    assert.deepEqual(errors, [])
+    // 云盘第二页刻意返回一次 503，必须且只能有一次 Folia 自动重试。
+    assert.deepEqual(errors.map(message => message.split('\n')[0]), [
+      'Collection sync page at offset 2 failed, retrying (1/3) Error: HTTP 503',
+    ])
   } else if (cold) await checkColdStarts(page, setup, selected.length ? selected : modes, errors)
   else if (stress) await checkSwitches(page, errors)
   else for (const mode of selected.length ? selected : modes) {

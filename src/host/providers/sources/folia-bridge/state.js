@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 /**
  * 桥的运行时状态：集合对象、账号 id、侧车回查与翻页兜底。
  *
@@ -64,14 +65,19 @@ export function createBridgeState(options) {
 
   // 账号 id：登录/读账号后记住，避免每次请求都问一次。
   let accountId = ''
-  function rememberAccount(user) {
-    if (user && user.id !== undefined) accountId = String(user.id)
+  let accountRevision = 0
+  function rememberAccount(user, revision = accountRevision) {
+    if (revision !== accountRevision) return null
+    const next = user?.id != null ? String(user.id) : ''
+    if (accountId && accountId !== next) accountRevision++
+    accountId = next
     return user
   }
   function getAccountId() {
     return accountId
   }
   function forgetAccount() {
+    accountRevision++
     accountId = ''
   }
 
@@ -91,10 +97,9 @@ export function createBridgeState(options) {
     return { items: out, hasMore: true, total: out.length }
   }
 
-  return { rememberCollection, collectionOf, foliaSongOf, fullSongOf, rememberAccount, getAccountId, forgetAccount, allPages }
+  return { rememberCollection, collectionOf, foliaSongOf, fullSongOf, rememberAccount, getAccountId, getAccountRevision: () => accountRevision, forgetAccount, allPages }
 }
 
-import { createHash } from 'node:crypto'
 export function cloudOwnerOf(account) {
   return createHash('sha256').update('netease:cloud:' + account).digest('hex')
 }

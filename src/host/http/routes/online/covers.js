@@ -97,12 +97,16 @@ export async function handleCoversRoutes(ctx, req, res, route) {
       const kind = (params.get('kind') || '').trim()
       // Stable resource identity: playlist/album covers use a kind prefix so a playlist
       // never shares a cache entry with a song or another collection id.
-      const cacheId = !id ? '' : await ctx.storageId(provider, kind !== '' ? kind + '-' + id : id)
+      const cacheId = !id ? '' : await ctx.storageId(provider, kind ? JSON.stringify(['cover', kind, id]) : id)
       // 1) A cover cached with a played-through song, or a collection cover cached on
       // first fetch (Folia caches covers by resource, not by the remote URL). The caller
       // also sends the remote URL, used when nothing is cached yet.
       if (mediaCache !== undefined && isOnlineSource(provider) && cacheId !== '') {
-        const cachedCover = await mediaCache.coverFile(provider, cacheId)
+        let cachedCover = await mediaCache.coverFile(provider, cacheId)
+        // 兼容旧版平台标准数字集合 ID。特殊字符的旧键已无法证明归属，按需重取。
+        if (!cachedCover && ['album', 'artist', 'playlist'].includes(kind) && /^[0-9]+$/.test(id)) {
+          cachedCover = await mediaCache.coverFile(provider, await ctx.storageId(provider, kind + '-' + id))
+        }
         if (cachedCover !== null) {
           res.writeHead(200, {
             'content-type': cachedCover.mime,

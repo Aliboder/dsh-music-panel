@@ -443,3 +443,31 @@ test('随机音乐进入播客按节目顺序播放，退出后还原原来的�
   assert.equal(snap.queue[snap.index].title, 'right')
   player.setPlayMode('sequence')
 })
+
+test('下架候选只在确认后播放，换歌后旧弹窗失效', async () => {
+  const { onlineStore, overlayStore } = plugin.__internals
+  onlineStore.set({ providers: { qq: { enabled: true, loggedIn: true, accountId: 'test' } }, providersPhase: 'ready' })
+  jsonRoutes.set('/online/replacement?', { ok: true, replacement: {
+    song: { provider: 'qq', id: '2', title: 'Alternative', artist: 'Artist' },
+  } })
+  const list = [{ onlineProvider: 'qq', onlineId: '1', path: 'online:qq:1', title: 'Original',
+    unavailable: true, unavailableReason: 'taken-down' }]
+  player.pause()
+  const before = player.getSnapshot().queue
+  await player.offerReplacement(list, 0)
+  const dialog = overlayStore.get().layers.at(-1)
+  assert.equal(dialog.kind, 'confirm')
+  assert.ok(dialog.props.text.includes('Alternative'))
+  assert.equal(player.getSnapshot().queue, before)
+  player.playList([track('later')], 0)
+  dialog.props.onConfirm()
+  assert.equal(player.getSnapshot().queue[0].title, 'later')
+  player.pause()
+  await player.offerReplacement(list, 0)
+  overlayStore.get().layers.at(-1).props.onConfirm()
+  await settle()
+  assert.equal(list[0].onlineId, '1')
+  assert.equal(player.getSnapshot().queue[0].onlineId, '2')
+  jsonRoutes.delete('/online/replacement?')
+  player.pause()
+})

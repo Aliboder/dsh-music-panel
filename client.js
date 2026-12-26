@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "b4ef222a1be4"
+    var CLIENT_BUILD = "3ac2de16acdd"
 
     // ── src/client/app/runtime.js
     /**
@@ -1982,6 +1982,7 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_LIBRARY = {
+        'library.retryPage': "从中断处继续",
         'library.ndSongView': "歌曲来源",
         'library.ndLibrary': "服务器曲库",
         'library.ndStarred': "服务器收藏",
@@ -2075,7 +2076,7 @@ window.__ModuleLoader__.load({
         'library.normalize': '统一名称并补齐缺失信息',
         'library.setArtist': '归到同一歌手',
         'library.setAlbum': '归到同一专辑或合辑',
-        'library.onlineFill': '在线补齐歌手和专辑',
+        'library.onlineFill': '在线补全信息与封面',
         'library.restoreTags': '恢复文件原始信息',
         'library.rule': '整理方式',
         'library.scope': '本次范围共 {n} 首',
@@ -4661,6 +4662,7 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_LIBRARY = {
+        'library.retryPage': "Retry this page",
         'library.ndSongView': "Songs from",
         'library.ndLibrary': "Server library",
         'library.ndStarred': "Server favorites",
@@ -4754,7 +4756,7 @@ window.__ModuleLoader__.load({
         'library.normalize': 'Standardize names and fill missing details',
         'library.setArtist': 'Group under one artist',
         'library.setAlbum': 'Group into an album or compilation',
-        'library.onlineFill': 'Find missing artists and albums online',
+        'library.onlineFill': 'Find metadata and covers online',
         'library.restoreTags': 'Restore file metadata',
         'library.rule': 'Action',
         'library.scope': 'Scope of {n} tracks',
@@ -38689,6 +38691,7 @@ window.__ModuleLoader__.load({
       libraryLoadPromise = null
       libraryStore.set({
         phase: 'idle', config: null, tracks: [], roots: [], warnings: [], scannedAt: 0, indexBytes: 0, error: '',
+        collectionCovers: {}, labelVersion: '', undoCount: 0,
         scanning: false, revision: 0, progress: {}, offlineRoots: [], entityRedirects: {}, unavailable: 0, indexError: '',
       })
     }
@@ -39740,11 +39743,12 @@ window.__ModuleLoader__.load({
             if (typeof source === 'string') {
               if (!source.startsWith(API) && !/^(data:image\/|blob:)/.test(source)) throw Error(t('library.badImage'))
               var response = await fetch(source, { signal: signal, credentials: 'same-origin' })
-              if (!response.ok) throw Error(t('library.badImage'))
+              if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw Error(t('library.badImage'))
               blob = await response.blob()
             }
             var image = await p3CollectionImageData(blob)
             var result = await postJson(API + 'library/artwork', { image: image }, { signal: signal })
+            if (!result.id) throw Error(t('library.badImage'))
             id = result.id
           }
           await postJson(API + 'library/organize', { version: config.version, collection: { key: config.key, id: id } }, { signal: signal })
@@ -40034,6 +40038,8 @@ window.__ModuleLoader__.load({
         setError('')
         try {
           var controller = downloads.current = new AbortController()
+          var imageCount = changes.filter(function (change) { return change.coverUrl }).length
+          if (imageCount) setCoverProgress(t('library.coverProgress', { done: 0, total: imageCount }))
           var failed = await p3ApplyArtwork(tools, changes, controller.signal, function (done, total) {
             if (!controller.signal.aborted) setCoverProgress(t('library.coverProgress', { done: done, total: total }))
           })
@@ -40075,8 +40081,9 @@ window.__ModuleLoader__.load({
           mode === 'online' ? h('div', { style: bar },
             ['artist', 'album', 'cover', 'replace', 'title'].map(function (field) {
               var names = { artist: 'library.fillArtist', album: 'library.fillAlbum', cover: 'library.fillCover', replace: 'library.replaceCover', title: 'library.fillTitle' }
-              return h(Switch, { key: field, label: t(names[field]), value: plan[field], disabled: busy || (field === 'replace' && !plan.cover),
-                onChange: function (on) { reset(); setPlan(Object.assign({}, plan, { [field]: on })) } })
+              return h('div', { key: field, style: bar }, h('span', null, t(names[field])),
+                h(Switch, { label: t(names[field]), value: plan[field], disabled: busy || (field === 'replace' && !plan.cover),
+                onChange: function (on) { reset(); setPlan(Object.assign({}, plan, { [field]: on })) } }))
             }),
             running ? h(Button, { variant: 'outline', onClick: function () { if (match.paused) job.current.resume(); else job.current.pause() } },
               t(match.paused ? 'library.continueMatch' : 'library.pauseMatch')) : null,
@@ -40084,7 +40091,6 @@ window.__ModuleLoader__.load({
               setSkip(new Set()); job.current.resume()
             } }, t('library.retryFailed')) : null,
           ) : null,
-          saving && downloads.current && !coverProgress ? h('span', { role: 'status' }, t('library.coverProgress', { done: 0, total: count })) : null,
           coverProgress ? h('div', { role: 'status', style: bar }, coverProgress,
             h(Button, { variant: 'ghost', onClick: function () { downloads.current?.abort() } }, t('page.cancel'))) : null,
           mode === 'auto' ? h('span', { style: muted }, t('library.inferHint')) : null,
@@ -40120,7 +40126,7 @@ window.__ModuleLoader__.load({
                 row.differences.map(function (diff) {
                   if (diff.key === 'cover') return h('div', { key: diff.key, style: bar },
                     t(row.change.replaceCover ? 'library.replaceCover' : 'library.fillCover'),
-                    h(Cover, { src: API + 'online/cover?url=' + encodeURIComponent(diff.after), iconSize: 24 }))
+                    h('img', { width: 48, height: 48, src: API + 'online/cover?url=' + encodeURIComponent(diff.after), alt: '', loading: 'lazy' }))
                   return h('div', { key: diff.key }, (diff.key === 'aliases' ? t('library.alias') : labels[diff.key]) + ' · ' + (diff.before || t('library.missing')) + ' → ' + (diff.after || t('library.missing')))
                 }),
                 row.change.albumGroup ? h('div', null, t('library.setAlbum') + ' · ' + name) :
@@ -40288,7 +40294,7 @@ window.__ModuleLoader__.load({
       }
       if (!provider || onlineStore.get().provider === provider) {
         onlineSearchToken += 1
-        onlineStore.set({ results: [], searchPage: 0, searchTotal: 0, searchHasMore: false, searchLoadingMore: false, phase: 'idle' })
+        onlineStore.set({ songs: [], songsTotal: 0, browseAlbumsTotal: 0, browseArtistsTotal: 0, results: [], searchPage: 0, searchTotal: 0, searchHasMore: false, searchLoadingMore: false, phase: 'idle' })
       }
       searchCache.forEach(function (_, key) { if (!provider || key.startsWith(provider + '|')) searchCache.delete(key) })
     }
@@ -40948,7 +40954,7 @@ window.__ModuleLoader__.load({
         onlineStore.set({
           playlistPhase: 'ready',
           playlistRefreshing: false,
-          ...(playlist.listeningRank ? { playlists: state.playlists.map(function (card) {
+          ...(String(playlist.id).startsWith('listening-rank-') ? { playlists: (state.playlists || []).map(function (card) {
             return card.id === playlist.id ? Object.assign({}, card, { cover: page.cover || card.cover, trackCount: rows.length }) : card
           }) } : {}),
           playlistName: page.name || playlist.name || '',
@@ -58858,6 +58864,7 @@ window.__ModuleLoader__.load({
       if (track && track.unavailableReason !== 'taken-down' && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
       var index = -1
       ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
+      if (track && index < 0) return p3PlayList([track], 0)
       p3PlayList(list || [track], index < 0 ? 0 : index)
     }
 
@@ -60763,8 +60770,8 @@ window.__ModuleLoader__.load({
         return {
           id: playlist.id,
           name: playlist.name || '',
-          subtitle: (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
-          coverSrc: p3OnlineCover(playlist, source, 'playlist'),
+          subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
+          coverSrc: playlist.listeningRank ? (playlist.cover ? API + 'online/cover?url=' + encodeURIComponent(playlist.cover) : '') : p3OnlineCover(playlist, source, 'playlist'),
           glyph: playlistGlyph(playlist),
           playlist: playlist,
         }
@@ -61832,7 +61839,7 @@ window.__ModuleLoader__.load({
       var source = props.route.source
       var cloud = props.cloud
       var owner = onlineAccountSession(source)
-      var order = cloud ? '' : '&view=' + encodeURIComponent(props.view || '') + '&sort=' + encodeURIComponent(props.prefs.sortBy || '') + '&order=' + encodeURIComponent(props.prefs.sortDir || 'asc')
+      var order = cloud ? '' : '&view=' + encodeURIComponent(props.view || '') + '&sort=' + encodeURIComponent(props.prefs.sortBy || 'title') + '&order=' + encodeURIComponent(props.prefs.sortDir || 'asc')
       var key = JSON.stringify([source, owner.serial, cloud, order])
       var [page, setPage] = useState(null)
       var [attempt, setAttempt] = useState(0)
@@ -61849,11 +61856,12 @@ window.__ModuleLoader__.load({
           if (!cloud) onlineStore.set({ songsTotal: total || items.length, songs: items })
         }
         if (items.length) publish('')
+        var firstWait = true
         mpLibraryTools().syncRemainingCollectionPages({
           initialItems: items, startOffset: offset, total: total || undefined,
           isCancelled: cancelled, getKey: function (row) { return String(row.id) },
           wait: function (ms) {
-            if (ms === 100 && !items.length) return Promise.resolve()
+            if (firstWait) { firstWait = false; return Promise.resolve() }
             return new Promise(function (resolve) { setTimeout(resolve, ms) })
           },
           fetchPage: async function (from) {
@@ -61872,6 +61880,7 @@ window.__ModuleLoader__.load({
         }).catch(function (error) { publish(errorText(error)) })
         return function () { controller.abort() }
       }, [key, attempt])
+      var rendered = useMemo(function () { return current ? p3OnlineTrackList(current.items) : [] }, [current?.items])
       var retry = function () { setAttempt(function (n) { return n + 1 }) }
       var head = h(P3PageHeadFor, { actions: props.actions, route: props.route, library: props.library, online: props.online, prefs: props.prefs })
       if (!current) return h('div', { className: 'mpv3-scroll' }, h('div', { className: 'mpv3-scroll-inner is-static' }, head, h(P3Skeleton, { count: 8 })))
@@ -61880,8 +61889,8 @@ window.__ModuleLoader__.load({
         : cloud ? h(P3Empty, { icon: 'download', title: t('p3.cloudEmpty'), hint: p3SourceLoggedIn(source) ? t('p3.cloudEmptyHintSignedIn') : t('p3.cloudEmptyHint') })
         : h(P3Empty, { icon: 'music', title: t('page.noResults') }))
       return h(P3List, {
-        items: p3OnlineTrackList(current.items),
-        header: h('div', null, head, current.error ? h(Button, { variant: 'ghost', onClick: retry }, t('p3.loadMore')) : null),
+        items: rendered,
+        header: h('div', null, head, current.error ? h('div', { role: 'status' }, current.error, h(Button, { variant: 'ghost', onClick: retry }, t('library.retryPage'))) : null),
         currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet, selectedSet: {}, resetKey: key,
       })
     }
@@ -61909,6 +61918,7 @@ window.__ModuleLoader__.load({
       var [reload, setReload] = useState(0)
       var [type, setType] = useState('alphabeticalByName')
       var source = props.route.source
+      var pages = useRef(null)
       var choices = source === 'navidrome' ? h(KitSelect, {
         label: t('library.ndAlbumView'), value: type, onChange: setType, options: [
           { value: 'alphabeticalByName', label: t('library.ndAll') }, { value: 'newest', label: t('library.ndAdded') },
@@ -61919,11 +61929,17 @@ window.__ModuleLoader__.load({
       useEffect(function () {
         var controller = new AbortController()
         function current() { return !controller.signal.aborted && onlineSessionCurrent(owner) }
+        // Folia 按 500 张递增读取，断线重试时复用本次会话已成功的页。
+        if (pages.current?.owner !== owner || pages.current.type !== type) pages.current = { owner: owner, type: type, ready: new Map() }
+        var ready = pages.current.ready
         async function read(config, type, size, offset) {
+          if (ready.has(offset)) return ready.get(offset)
           var body = await getJson(API + 'online/albums?provider=' + encodeURIComponent(source) + '&size=' + size +
             '&type=' + type + '&offset=' + (offset || 0), { signal: controller.signal })
           if (body.error) throw Error(body.error)
-          return Array.isArray(body.albums) ? body.albums : []
+          var rows = Array.isArray(body.albums) ? body.albums : []
+          if (current()) ready.set(offset, rows)
+          return rows
         }
         setState({ phase: 'loading', items: [] })
         var load = source === 'navidrome' && type !== 'alphabeticalByName'
@@ -61933,6 +61949,8 @@ window.__ModuleLoader__.load({
           : read({}, 'alphabeticalByName', 200, 0)
         load.then(function (items) {
           if (!current()) return
+          ready.clear()
+          items = Array.from(new Map(items.map(function (album) { return [String(album.id), album] })).values())
           onlineStore.set({ browseAlbumsTotal: items.length })
           setState({ phase: 'ready', items: items })
         }).catch(function (error) {
@@ -62272,7 +62290,9 @@ window.__ModuleLoader__.load({
           h(P3Hero, {
             eyebrow: t('v2.playlist'),
             title: props.online.playlistName || (collection && collection.name) || t('v2.playlist'),
-            coverSrc: collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
+            coverSrc: String(collection?.id).startsWith('listening-rank-') && items.some(function (row) { return row.coverUrl })
+              ? trackCoverSrc(items.find(function (row) { return row.coverUrl }))
+              : collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
             meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
             actions: h('div', { className: 'mpv3-hero-actions' },
               h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
@@ -62284,7 +62304,7 @@ window.__ModuleLoader__.load({
                 removeTrack.label + ' · ' + batch.length) : null,
               props.online.playlistPageError ? h(Button, { variant: 'ghost', disabled: !!props.online.playlistLoadingMore,
                 onClick: function () { void loadMoreOnlinePlaylist() } }, t('p3.retry')) : null,
-              collection && !ownLiked && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
+              collection && !String(collection.id).startsWith('listening-rank-') && !ownLiked && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
               h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length, loading: searchLoading })),
             ),
           }),
@@ -72037,7 +72057,7 @@ window.__ModuleLoader__.load({
           // Local theme generation (folia-local-theme.js): pure build + store.
           mpRecordHeard,
           P3OnlineArtistPage,
-          P3TransferAction, P3FoldersPage, P3PlaylistEditor,
+          P3TransferAction, P3FoldersPage, P3PlaylistEditor, P3LibraryOrganizer, P3CollectionCoverDialog,
           mpChangeImages, mpBackupImagePrefs, mpRestoreImagePrefs, mpClearImages, mpImageBytes,
           mpClearVisualThemes, mpEnsureLocalTheme,
           mpBuildLocalTheme: typeof mpBuildLocalTheme === 'function' ? mpBuildLocalTheme : null,

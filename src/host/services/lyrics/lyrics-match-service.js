@@ -67,7 +67,7 @@ function toCandidate(source, song, target, platform) {
     source,
     id: String(song.id ?? ''),
     title: String(song.title ?? ''),
-    artists: Array.isArray(song.artistsDetail)
+    artists: Array.isArray(song.artistsDetail) && song.artistsDetail.length
       ? song.artistsDetail.map((entry) => entry.name)
       : String(song.artist ?? '')
           .split(/\s*\/\s*/)

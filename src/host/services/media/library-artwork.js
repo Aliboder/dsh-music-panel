@@ -14,7 +14,7 @@ export function createLibraryArtwork(dir) {
     if (!root) throw Error('曲库不可写')
     let buffer
     if (typeof input?.url === 'string' && isAllowedCoverUrl(input.url)) {
-      buffer = (await downloadCover(input.url, { trustedRedirectsOnly: true })).buffer
+      buffer = (await downloadCover(input.url, { allowRedirects: false })).buffer
     } else if (typeof input?.image === 'string') {
       buffer = Buffer.from(input.image, 'base64')
     }

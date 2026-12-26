@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 /**
  * 媒体缓存的小工具：id/扩展名/类型归一与 ReplayGain 解析。
  */
@@ -23,7 +24,10 @@ export const EXT_BY_TYPE = {
 export const KNOWN_EXTS = ['mp3', 'flac', 'ogg', 'opus', 'm4a', 'aac', 'wav', 'audio']
 
 export function safeId(value) {
-  return String(value ?? '').replace(/[^a-zA-Z0-9_-]/g, '')
+  const raw = String(value ?? '')
+  // 沿用无歧义的旧文件名。含分隔符或过长的 ID 用原始字节寻址，禁止猜测已丢字符的旧键。
+  if (!raw || (/^[a-zA-Z0-9_-]{1,160}$/.test(raw) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(raw))) return raw
+  return '~' + createHash('sha256').update(raw).digest('hex')
 }
 
 export function extOf(contentType) {

@@ -5,6 +5,7 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'library.retryPage': "Retry this page",
     'library.ndSongView': "Songs from",
     'library.ndLibrary': "Server library",
     'library.ndStarred': "Server favorites",
@@ -98,7 +99,7 @@ var MP_I18N_EN_LIBRARY = {
     'library.normalize': 'Standardize names and fill missing details',
     'library.setArtist': 'Group under one artist',
     'library.setAlbum': 'Group into an album or compilation',
-    'library.onlineFill': 'Find missing artists and albums online',
+    'library.onlineFill': 'Find metadata and covers online',
     'library.restoreTags': 'Restore file metadata',
     'library.rule': 'Action',
     'library.scope': 'Scope of {n} tracks',

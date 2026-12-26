@@ -41,6 +41,7 @@ function resetLibraryIndexView() {
   libraryLoadPromise = null
   libraryStore.set({
     phase: 'idle', config: null, tracks: [], roots: [], warnings: [], scannedAt: 0, indexBytes: 0, error: '',
+    collectionCovers: {}, labelVersion: '', undoCount: 0,
     scanning: false, revision: 0, progress: {}, offlineRoots: [], entityRedirects: {}, unavailable: 0, indexError: '',
   })
 }

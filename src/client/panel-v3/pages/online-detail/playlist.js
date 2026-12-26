@@ -204,7 +204,9 @@ function P3OnlinePlaylistPage(props) {
       h(P3Hero, {
         eyebrow: t('v2.playlist'),
         title: props.online.playlistName || (collection && collection.name) || t('v2.playlist'),
-        coverSrc: collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
+        coverSrc: String(collection?.id).startsWith('listening-rank-') && items.some(function (row) { return row.coverUrl })
+          ? trackCoverSrc(items.find(function (row) { return row.coverUrl }))
+          : collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
         meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
         actions: h('div', { className: 'mpv3-hero-actions' },
           h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
@@ -216,7 +218,7 @@ function P3OnlinePlaylistPage(props) {
             removeTrack.label + ' · ' + batch.length) : null,
           props.online.playlistPageError ? h(Button, { variant: 'ghost', disabled: !!props.online.playlistLoadingMore,
             onClick: function () { void loadMoreOnlinePlaylist() } }, t('p3.retry')) : null,
-          collection && !ownLiked && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
+          collection && !String(collection.id).startsWith('listening-rank-') && !ownLiked && collection.isOwned !== true ? h(P3SubscribeButton, { provider: props.route.source, type: 'playlist', id: collection.id }) : null,
           h('div', { className: 'mpv3-hero-search' }, p3PlaylistSearchRow({ value: searchQuery, onChange: setSearchQuery, matched: shownItems.length, total: items.length, loading: searchLoading })),
         ),
       }),

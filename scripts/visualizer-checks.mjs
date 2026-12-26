@@ -169,6 +169,7 @@ export async function checkPanelControls(page) {
   assert.deepEqual(state, [[1, 3], false])
   console.log('热门歌曲批量入队、去重和跳过不可用曲目通过')
   await checkLibraryControls(page)
+  await checkOnlineLists(page)
   await checkStatsControls(page)
 }
 
@@ -322,5 +323,98 @@ async function checkLibraryControls(page) {
     await page.keyboard.press('Escape')
     await page.unroute('**/music/online/playlist-songs?*')
     console.log('文件夹树、顺序编辑与转存预览通过', colorScheme)
+    await page.route('**/music/lyric-match/sources', route => route.fulfill({ json: { ok: true, sources: [{ id: 'qq' }] } }))
+    await page.evaluate(() => {
+      const library = panel.libraryStore.get()
+      controlRoot.render(React.createElement(panel.P3LibraryOrganizer, { library, items: library.tracks, close() {} }))
+    })
+    await button('整理方式').press('Enter')
+    await page.getByText('在线补全信息与封面', { exact: true }).click()
+    const covers = page.getByRole('switch', { name: '补全封面', exact: true })
+    await covers.waitFor()
+    await covers.press('Space')
+    assert.equal(await page.getByRole('switch', { name: '替换已有封面' }).isDisabled(), true)
+    await covers.press('Space')
+    await page.waitForFunction(() => document.body.innerText.includes('自动切换来源'))
+    const wait = Promise.withResolvers()
+    await page.route('**/music/lyric-match/search?*', async route => {
+      await wait.promise
+      await route.fulfill({ json: { ok: true, candidates: [] } }).catch(() => {})
+    })
+    try {
+      await button('查找缺失信息').press('Enter')
+      await button('暂停查找').press('Enter')
+      await button('继续查找').press('Enter')
+      await button('暂停查找').waitFor()
+    } finally { wait.resolve() }
+    await button('查找缺失信息').waitFor()
+    await page.unroute('**/music/lyric-match/sources')
+    await page.unroute('**/music/lyric-match/search?*')
+    await page.evaluate(() => {
+      controlRoot.render(React.createElement(panel.P3CollectionCoverDialog, { layer: { props: {
+        key: 'album:abc', name: 'Sample', saved: 'id', songs: panel.libraryStore.get().tracks,
+        target: { type: 'album', id: 'abc' },
+      } } }))
+    })
+    await button('恢复自动封面').waitFor()
+    await button('从电脑选择图片').focus()
+    assert.equal(await button('从电脑选择图片').evaluate(el => el === document.activeElement), true)
+    await button('使用 poster.png').press('Enter')
+    await page.getByText(/图片不可用/).waitFor()
+    await page.keyboard.press('Escape')
+    console.log('批量匹配、封面预览、键盘和禁用状态通过', colorScheme)
   }
+}
+
+async function checkOnlineLists(page) {
+  const calls = []
+  await page.route('**/music/online/cloud?*', async route => {
+    const offset = Number(new URL(route.request().url()).searchParams.get('offset'))
+    calls.push(offset)
+    if (calls.length === 2) return route.fulfill({ status: 503, json: { ok: false } })
+    const ids = offset === 0 ? [1,2] : [2,3]
+    await route.fulfill({ json: { ok:true, total:4, hasMore:offset === 0, nextOffset:offset+2,
+      songs:ids.map(id => ({ provider:'netease', title:'Cloud '+id, id:String(id), artist:'Artist', variant:'cloud' })) } })
+  })
+  await page.evaluate(() => {
+    const providers = { netease: { loggedIn:true, enabled:true, accountId:'a' },
+      navidrome: { loggedIn:true, enabled:true, libraryScope:'test' } }
+    panel.onlineStore.set({ providers, provider:'netease', providersPhase:'ready' })
+    window.openTestList = (source, page) => controlRoot.render(React.createElement(panel.P3PageSwitch, {
+      route:{ source, page }, prefs:panel.prefsStore.get(), library:panel.libraryStore.get(),
+      online:panel.onlineStore.get(), favoriteSet:new Set(), selectedSet:{},
+    }))
+    openTestList('netease','cloud')
+  })
+  await page.getByText('Cloud 3', { exact:true }).waitFor({timeout:6000})
+  assert.deepEqual(calls, [0,2,2])
+  assert.equal(await page.getByText('Cloud 2', { exact:true }).count(), 1)
+  await page.unroute('**/music/online/cloud?*')
+  const requested = []
+  await page.route('**/music/online/albums?*', async route => {
+    const url = new URL(route.request().url())
+    requested.push(url.searchParams.get('type'))
+    await route.fulfill({json:{ok:true,albums:[{ id:'1',name:'Collection '+requested.length }]}})
+  })
+  await page.evaluate(() => openTestList('navidrome','albums'))
+  await page.getByText('Collection 1', {exact:true}).waitFor({timeout:5000})
+  await page.getByRole('button', {name:'专辑范围'}).press('Enter')
+  await page.getByText('最近添加', {exact:true}).click()
+  await page.getByText('Collection 2', {exact:true}).waitFor({timeout:5000})
+  assert.deepEqual(requested,['alphabeticalByName','newest'])
+  await page.unroute('**/music/online/albums?*')
+  const views = []
+  await page.route('**/music/online/songs?*', async route => {
+    const view = new URL(route.request().url()).searchParams.get('view')
+    views.push(view)
+    await route.fulfill({json:{ok:true,total:1,songs:[{id:'1',provider:'navidrome',title:'Song '+view}]}})
+  })
+  await page.evaluate(() => openTestList('navidrome','songs'))
+  await page.getByText('Song library', {exact:true}).waitFor({timeout:5000})
+  await page.getByRole('button',{name:'歌曲来源'}).press('Enter')
+  await page.getByText('服务器收藏',{exact:true}).click()
+  await page.getByText('Song starred',{exact:true}).waitFor({timeout:5000})
+  assert.deepEqual(views,['library','starred'])
+  await page.unroute('**/music/online/songs?*')
+  console.log('云盘同页重试、去重和 Navidrome 专辑、收藏切换通过')
 }

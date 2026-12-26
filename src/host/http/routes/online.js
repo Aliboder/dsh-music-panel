@@ -120,7 +120,10 @@ export function createOnlineRoutes(deps) {
     deps.localLyricMatcher?.clear?.()
     desktopMedia.dropProvider(id)
   }
-  deps.sourceModules?.onChange(dropStreams)
+  deps.sourceModules?.onChange(id => {
+    dropStreams(id)
+    invalidateProviderCaches(id)
+  })
 
   /**
    * 一次取流失败按 Folia 的 failure case 分类：先问音源自己的 describeFailure（平台状态码的意思只有它知道），
@@ -455,6 +458,7 @@ export function createOnlineRoutes(deps) {
   handle.listeningScopes = only => currentListeningScopes(providerStore, accountStore, only)
   handle.storageId = storageId
   handle.clearDesktopMedia = function () {
+    deps.clearAccountCaches?.()
     desktopMedia.clear()
     streamCache.clear()
   }

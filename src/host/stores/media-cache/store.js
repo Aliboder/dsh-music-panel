@@ -79,7 +79,7 @@ export function createMediaCache(options) {
     const base = audioBase(provider, id)
     if (base === null) return null
     const meta = await readMetaFile(base + '.json')
-    if (meta === null) return null
+    if (!meta || (meta.id && meta.id !== String(id)) || (meta.provider && meta.provider !== String(provider))) return null
     const file = base + '.' + (KNOWN_EXTS.includes(meta.ext) ? meta.ext : 'audio')
     let info = null
     try {
@@ -93,8 +93,8 @@ export function createMediaCache(options) {
     }
     if (info.size !== meta.size) return null
     return {
-      provider: safeId(provider),
-      id: safeId(id),
+      provider: String(provider),
+      id: String(id),
       file,
       size: info.size,
       mime: typeof meta.mime === 'string' && meta.mime !== '' ? meta.mime : typeOfExt(meta.ext),
@@ -145,8 +145,8 @@ export function createMediaCache(options) {
     const now = Date.now()
     const meta = {
       v: META_VERSION,
-      provider: safeId(entry.provider),
-      id: safeId(entry.id),
+      provider: String(entry.provider),
+      id: String(entry.id),
       quality: typeof entry.quality === 'string' ? entry.quality : '',
       replayGain: replayGainOf(entry.replayGain),
       mime: typeof entry.mime === 'string' && entry.mime !== '' ? entry.mime : typeOfExt(ext),
@@ -209,7 +209,7 @@ export function createMediaCache(options) {
           info = null
         }
         list.push({
-          provider: provider.name,
+          provider: meta.provider || provider.name,
           id: String(meta.id || name.slice(0, -5)),
           file,
           size: info === null ? 0 : info.size,
@@ -256,8 +256,8 @@ export function createMediaCache(options) {
         }
         if (info === null || !info.isFile()) continue
         list.push({
-          provider: provider.name,
-          id: name.slice(0, -5),
+          provider: meta.provider || provider.name,
+          id: meta.id || name.slice(0, -5),
           file,
           metaFile,
           size: info.size,
@@ -321,7 +321,7 @@ export function createMediaCache(options) {
     const base = coverBase(provider, id)
     if (base === null) return null
     const meta = await readMetaFile(base + '.json')
-    if (meta === null) return null
+    if (!meta || (meta.id && meta.id !== String(id)) || (meta.provider && meta.provider !== String(provider))) return null
     const ext = typeof meta.ext === 'string' && meta.ext !== '' ? meta.ext : 'jpg'
     const file = base + '.' + ext
     try {
@@ -350,7 +350,7 @@ export function createMediaCache(options) {
     for (const other of ['jpg', 'jpeg', 'png', 'webp', 'gif']) {
       if (other !== ext) await unlink(base + '.' + other).catch(() => {})
     }
-    const meta = { v: META_VERSION, mime: entry.mime || 'image/jpeg', ext, size: buffer.length, at: Date.now() }
+    const meta = { v: META_VERSION, id: String(entry.id), provider: String(entry.provider), mime: entry.mime || 'image/jpeg', ext, size: buffer.length, at: Date.now() }
     await writeJsonAtomic(base + '.json', meta)
     return { file, mime: meta.mime, size: meta.size }
   }

@@ -24,8 +24,8 @@ function P3PlaylistsPage(props) {
     return {
       id: playlist.id,
       name: playlist.name || '',
-      subtitle: (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
-      coverSrc: p3OnlineCover(playlist, source, 'playlist'),
+      subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
+      coverSrc: playlist.listeningRank ? (playlist.cover ? API + 'online/cover?url=' + encodeURIComponent(playlist.cover) : '') : p3OnlineCover(playlist, source, 'playlist'),
       glyph: playlistGlyph(playlist),
       playlist: playlist,
     }

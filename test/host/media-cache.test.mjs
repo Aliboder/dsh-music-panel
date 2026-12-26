@@ -204,3 +204,17 @@ await writeFile(join(metaDir, 'stale.json'), JSON.stringify({ v: 99, id: 'stale'
 assert.equal(await cache.lookup(PROVIDER, 'stale'), null)
 
 console.log('media-cache.test.mjs ok')
+
+for (const [n, id] of ['a:b', 'a.b', 'ab', 'a/b', '云盘', 'a'.repeat(300)].entries()) {
+  const buffer = audioBytes(MIN_CACHEABLE_AUDIO_BYTES + 1 + n)
+  await cache.store({ provider: PROVIDER, id, buffer, mime: 'audio/mpeg' })
+  await cache.writeCover({ provider: PROVIDER, id, ext: 'png', buffer })
+}
+for (const [n, id] of ['a:b', 'a.b', 'ab', 'a/b', '云盘', 'a'.repeat(300)].entries()) {
+  const entry = await cache.lookup(PROVIDER, id)
+  assert.equal(entry.id, id)
+  assert.equal(entry.size, MIN_CACHEABLE_AUDIO_BYTES + 1 + n)
+  assert.equal((await cache.coverFile(PROVIDER, id)).size, entry.size)
+  await cache.remove(PROVIDER, id)
+  assert.equal(await cache.lookup(PROVIDER, id), null)
+}

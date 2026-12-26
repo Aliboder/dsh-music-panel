@@ -51,7 +51,7 @@ export async function downloadCover(url, options = {}) {
   try {
     const res = await fetch(parsed, {
       signal: controller.signal,
-      redirect: options.trustedRedirectsOnly ? 'error' : 'follow',
+      redirect: options.allowRedirects === false ? 'error' : 'follow',
       headers: { 'User-Agent': 'dsh-music-panel/0.3.23' },
     })
     if (!res.ok) throw new Error(`封面下载失败：HTTP ${res.status}`)

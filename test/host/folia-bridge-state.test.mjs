@@ -75,3 +75,12 @@ test('翻页：空页立即收尾，避免死循环', async () => {
   assert.deepEqual([...result.items], [])
   assert.equal(result.hasMore, false)
 })
+test('切换账号后迟到的旧登录态不能写回侧车', () => {
+  const state = make()
+  state.rememberAccount({ id: 'first' })
+  const pending = state.getAccountRevision()
+  state.forgetAccount()
+  state.rememberAccount({ id: 'second' })
+  assert.equal(state.rememberAccount({ id: 'first' }, pending), null)
+  assert.equal(state.getAccountId(), 'second')
+})

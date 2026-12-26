@@ -487,9 +487,13 @@ test('保留译名、别名和下架原因，明确点播不跳歌，播放全�
   assert.equal(active.aliases[0], 'alias')
   assert.equal(active.translatedNames[0], 'translated')
   const list = [removed, active]
+  const offers = []
+  ctx.player.offerReplacement = (queue, at) => offers.push(queue[at].onlineId)
   ctx.p3PlayTrack(list, removed)
+  assert.deepEqual(offers, ['1'])
+  assert.deepEqual(played, [])
   ctx.p3PlayTrack([], { unavailable: true })
-  assert.deepEqual(notices, ['online.takenDown', 'index.reconnect'])
+  assert.deepEqual(notices, ['index.reconnect'])
   ctx.p3PlayAll(list)
   ctx.p3PlayTrack(list, active)
   assert.deepEqual(played, [[1, '2'], [1, '2']])

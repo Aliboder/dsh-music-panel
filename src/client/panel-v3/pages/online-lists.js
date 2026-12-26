@@ -20,6 +20,7 @@ function P3OnlineAlbumsPage(props) {
   var [reload, setReload] = useState(0)
   var [type, setType] = useState('alphabeticalByName')
   var source = props.route.source
+  var pages = useRef(null)
   var choices = source === 'navidrome' ? h(KitSelect, {
     label: t('library.ndAlbumView'), value: type, onChange: setType, options: [
       { value: 'alphabeticalByName', label: t('library.ndAll') }, { value: 'newest', label: t('library.ndAdded') },
@@ -30,11 +31,17 @@ function P3OnlineAlbumsPage(props) {
   useEffect(function () {
     var controller = new AbortController()
     function current() { return !controller.signal.aborted && onlineSessionCurrent(owner) }
+    // Folia 按 500 张递增读取，断线重试时复用本次会话已成功的页。
+    if (pages.current?.owner !== owner || pages.current.type !== type) pages.current = { owner: owner, type: type, ready: new Map() }
+    var ready = pages.current.ready
     async function read(config, type, size, offset) {
+      if (ready.has(offset)) return ready.get(offset)
       var body = await getJson(API + 'online/albums?provider=' + encodeURIComponent(source) + '&size=' + size +
         '&type=' + type + '&offset=' + (offset || 0), { signal: controller.signal })
       if (body.error) throw Error(body.error)
-      return Array.isArray(body.albums) ? body.albums : []
+      var rows = Array.isArray(body.albums) ? body.albums : []
+      if (current()) ready.set(offset, rows)
+      return rows
     }
     setState({ phase: 'loading', items: [] })
     var load = source === 'navidrome' && type !== 'alphabeticalByName'
@@ -44,6 +51,8 @@ function P3OnlineAlbumsPage(props) {
       : read({}, 'alphabeticalByName', 200, 0)
     load.then(function (items) {
       if (!current()) return
+      ready.clear()
+      items = Array.from(new Map(items.map(function (album) { return [String(album.id), album] })).values())
       onlineStore.set({ browseAlbumsTotal: items.length })
       setState({ phase: 'ready', items: items })
     }).catch(function (error) {

@@ -360,30 +360,38 @@ export function createRoutes({
   async function profileState(provider) {
     const cached = profileCache.get(provider)
     if (cached && Date.now() - cached.at < 5 * 60 * 1000) return cached.profile
+    const ticket = cached || { at: 0 }
+    if (!cached) profileCache.set(provider, ticket)
     let profile = null
     try {
       profile = await omni.profile(provider, await accountContext(provider))
     } catch (error) {
+      if (profileCache.get(provider) !== ticket) return null
       if (kugouSessions !== undefined) await kugouSessions.markExpiredFromError(provider, error)
       profile = null
     }
-    profileCache.set(provider, { at: Date.now(), profile })
+    if (profileCache.get(provider) !== ticket) return null
+    Object.assign(ticket, { at: Date.now(), profile })
     return profile
   }
   async function vipInfoState(provider) {
     const cached = vipCache.get(provider)
     if (cached && Date.now() - cached.at < 5 * 60 * 1000) return cached
+    const ticket = cached || { at: 0 }
+    if (!cached) vipCache.set(provider, ticket)
     let info = { vip: null, expiresAt: '' }
     try {
       info = omni.capabilities(provider).vip === false
         ? { vip: false, expiresAt: '' }
         : await omni.vipInfo(provider, await accountContext(provider))
     } catch (error) {
+      if (vipCache.get(provider) !== ticket) return { vip: null, expiresAt: '' }
       if (kugouSessions !== undefined) await kugouSessions.markExpiredFromError(provider, error)
       info = { vip: null, expiresAt: '' }
     }
     const row = { at: Date.now(), vip: info.vip, expiresAt: info.expiresAt || '' }
-    vipCache.set(provider, row)
+    if (vipCache.get(provider) !== ticket) return { vip: null, expiresAt: '' }
+    Object.assign(ticket, row)
     return row
   }
   async function vipState(provider) {
@@ -404,6 +412,7 @@ export function createRoutes({
     vipInfoState,
     vipState,
     invalidateProviderCaches,
+    clearAccountCaches() { profileCache.clear(); vipCache.clear() },
   })
   // The "匹配歌词" window: candidates scored exactly like the automatic pick.
   const lyricMatch = createLyricMatchService({ omni, providerStore })

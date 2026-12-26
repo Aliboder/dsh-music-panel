@@ -13,7 +13,8 @@ export function applyAuthFamily(source, ctx) {
   if (hasMethod(auth, 'getLoginStatus')) {
     source.profile = async () => {
       try {
-        const user = rememberAccount(await auth.getLoginStatus())
+        const revision = state.getAccountRevision()
+        const user = rememberAccount(await auth.getLoginStatus(), revision)
         if (!user) return null
         return {
           nickname: String(user.nickname ?? ''),
@@ -69,11 +70,11 @@ export function applyAuthFamily(source, ctx) {
       source.loginStatus = async (key) => {
         try {
           const answered = await auth.checkLogin(String(key))
-          const state = String(answered?.state ?? 'error')
-          const status = statusOfState[state] ?? 'failed'
+          const status = statusOfState[String(answered?.state ?? 'error')] ?? 'failed'
           if (status !== 'success') {
             return { status, message: String(answered?.message ?? ''), ...(answered?.failure ? { case: String(answered.failure) } : {}) }
           }
+          state.forgetAccount()
           const user = typeof source.profile === 'function' ? await source.profile() : null
           return {
             status: 'success',

@@ -65,11 +65,12 @@ function P3CollectionCoverDialog(props) {
         if (typeof source === 'string') {
           if (!source.startsWith(API) && !/^(data:image\/|blob:)/.test(source)) throw Error(t('library.badImage'))
           var response = await fetch(source, { signal: signal, credentials: 'same-origin' })
-          if (!response.ok) throw Error(t('library.badImage'))
+          if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw Error(t('library.badImage'))
           blob = await response.blob()
         }
         var image = await p3CollectionImageData(blob)
         var result = await postJson(API + 'library/artwork', { image: image }, { signal: signal })
+        if (!result.id) throw Error(t('library.badImage'))
         id = result.id
       }
       await postJson(API + 'library/organize', { version: config.version, collection: { key: config.key, id: id } }, { signal: signal })

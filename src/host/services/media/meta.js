@@ -1,4 +1,3 @@
-import { createHash as hashCover } from 'node:crypto'
 /**
  * Track metadata via `music-metadata`, plus a small cover-art cache.
  *
@@ -99,7 +98,7 @@ export async function readTrackMeta(file, retry) {
       sampleRate: finite(format.sampleRate),
       bitrate: finite(format.bitrate),
       codec: textOf(format.codec),
-      ...(common.picture?.[0]?.data?.length ? { pictureId: hashCover('sha256').update(common.picture[0].data).digest('hex') } : {}),
+      ...(common.picture?.[0]?.data?.length ? { pictureId: createHash('sha256').update(common.picture[0].data).digest('hex') } : {}),
       hasCover: Array.isArray(common.picture) && common.picture.length > 0,
     }
   } catch (error) {
