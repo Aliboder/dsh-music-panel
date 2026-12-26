@@ -120,7 +120,7 @@ function P3StatsRow(props) {
       : h('span', { className: 'mpv3-stats-place' }, String(props.rank).padStart(2, '0')),
     h(Cover, {
       className: cx('mpv3-stats-cover', !track && 'is-artist'), icon: track ? 'note' : 'user', iconSize: 18,
-      src: row.available && !track.onlineProvider ? trackCoverSrc(track, 128) : '',
+      src: row.available ? trackCoverSrc(track, 128) : '',
     }),
     h('div', { className: 'mpv3-stats-name' },
       h('strong', { title: title }, title),

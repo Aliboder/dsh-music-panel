@@ -149,6 +149,11 @@ try {
 }
 
 for (const scope of ['stats', 'all']) {
+  const coverPath = scopedOnlinePath('netease:', 'online:netease:123')
+  const coverUrl = 'https://p1.music.126.net/album.jpg?param=128y128'
+  await journal.listen(coverPath, { ...sample, id: 'art-' + scope, coverUrl: coverUrl + '&token=secret#secret' })
+  assert.equal((await journal.summarize())[coverPath].coverUrl, coverUrl)
+  assert.ok(!(await readFile(join(journalDir, 'stats.db'), 'utf8')).includes('secret'))
   await journal.listen(song, { ...sample, id: 'clear-' + scope })
   await journal.listen(song, { ...sample, id: 'clear-' + scope, seconds: 20 })
   for (const name of ['stats.db-shm', 'stats.db-wal', 'stats.db-journal', 'stats.json', 'stats.json.bak']) {
@@ -231,8 +236,9 @@ console.log('stats.test.mjs ok')
     const a = await account('account-a')
     const b = await account('account-b')
     const view = (source, id = a) => listeningView(source, new Map([['qq', id]]))
-    await store.listen('file', { id: 'here', seconds: 7, counted: true })
-    await store.listen(scopedOnlinePath(a, song), { id: 'first', seconds: 15, counted: true })
+    const coverUrl = 'https://y.gtimg.cn/album.jpg'
+    await store.listen('file', { id: 'here', seconds: 7, counted: true, coverUrl })
+    await store.listen(scopedOnlinePath(a, song), { id: 'first', seconds: 15, counted: true, coverUrl })
     await store.listen(scopedOnlinePath(a, song), { id: 'first', seconds: 30, counted: true })
     for (let i = 0; i < 32; i++) {
       await store.listen(scopedOnlinePath(b, song), { id: 'other-' + i, seconds: 10, counted: true })
@@ -247,6 +253,10 @@ console.log('stats.test.mjs ok')
     assert.equal(own.historyTotal, 1)
     assert.equal(own.history[0].path, 'file')
     assert.equal((await fresh.summarize('year', view('qq')))[song].plays, 1)
+    assert.equal((await fresh.summarize('week', view('qq')))[song].coverUrl, coverUrl)
+    assert.equal((await fresh.summarize('all', view('qq')))[song].coverUrl, coverUrl)
+    assert.equal((await fresh.summarize('all', view('qq', b)))[song].coverUrl, undefined)
+    assert.equal((await fresh.summarize('all', local)).file.coverUrl, undefined)
     assert.equal((await fresh.summarize('all', view('qq', b)))[song].playSeconds, 320)
     assert.deepEqual(await fresh.summarize('all', view('qq', null)), {})
     const page2 = await fresh.activity('month', 30, view('qq', b))

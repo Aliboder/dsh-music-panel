@@ -319,8 +319,17 @@ assert.equal(res.json().tracks[file].playSeconds, 60)
       return response.status
     }
     assert.equal(await post({ statsScope: 'obsolete' }), 409)
-    assert.equal(await post({}), 200)
-    assert.equal((await scoped(active, provider)).historyTotal, 1)
+    const fn = 'folia-mod://fnmusic/_media/cover?coverId=abc-123'
+    assert.equal(await post({
+      coverUrl: provider === 'fnmusic' ? fn + '&size=600&token=secret' : 'https://user:secret@y.gtimg.cn/a.jpg',
+      coverArtId: 'mf-123',
+    }), 200)
+    const own = await scoped(active, provider)
+    assert.equal(own.historyTotal, 1)
+    const track = own.tracks['online:' + provider + ':a1']
+    assert.equal(track.coverUrl, provider === 'fnmusic' ? fn : undefined)
+    assert.equal(track.coverArtId, provider === 'navidrome' ? 'mf-123' : undefined)
+    assert.equal(JSON.stringify(own).includes('secret'), false)
     user = 'two'
     assert.equal((await scoped(active, provider)).historyTotal, 0)
     user = ''

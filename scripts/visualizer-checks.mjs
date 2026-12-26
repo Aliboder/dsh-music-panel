@@ -176,6 +176,10 @@ export async function checkPanelControls(page) {
 async function checkStatsControls(page) {
   let account = 'A'
   const requests = []
+  await page.route('**/music/online/cover?*', route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40"/></svg>',
+  }))
   await page.route('**/music/stats?*', async route => {
     const query = new URL(route.request().url()).searchParams
     const source = query.get('source')
@@ -187,7 +191,8 @@ async function checkStatsControls(page) {
       ['legacy:netease', 'legacy:online:netease:1', 'Older sample', 90],
     ].filter(([id]) => id === source || source === 'all')
     const tracks = Object.fromEntries(rows.map(([, path, title, playSeconds]) => [
-      path, { title, artist: title + ' artist', plays: 1, playSeconds },
+      path, { title, artist: title + ' artist', plays: 1, playSeconds,
+        ...(path.startsWith('online:') ? { coverUrl: 'https://p1.music.126.net/' + account + '.jpg' } : {}) },
     ]))
     const history = rows.map(([, path, , seconds]) => ({ path, startedAt: 1700000000000 - offset, seconds }))
     await route.fulfill({ json: {
@@ -221,13 +226,23 @@ async function checkStatsControls(page) {
     await page.getByRole('button', { name: '统计来源' }).press('Enter')
     await page.getByRole('option', { name: label, exact: true }).press('Enter')
   }
+  async function expectCover(id) {
+    const img = page.locator('.mpv3-stats-row').filter({ hasText: 'Online ' + id }).locator('.mpv3-stats-cover img')
+    await img.waitFor({ state: 'visible', timeout: 4000 })
+    await img.evaluate(el => el.decode())
+    const url = new URL(await img.evaluate(el => el.src))
+    assert.equal(url.pathname, '/music/online/cover')
+    assert.equal(url.searchParams.get('url'), 'https://p1.music.126.net/' + id + '.jpg')
+  }
   await expectRows('Local sample')
   await choose('全部音乐')
   await expectRows('Local sample', 'Online A', 'Older sample')
+  await expectCover('A')
   account = 'B'
   await page.evaluate(() => setStatsAccount('B'))
   await page.getByText('Online B', { exact: true }).waitFor({ timeout: 4000 })
   await expectRows('Local sample', 'Online B', 'Older sample')
+  await expectCover('B')
   await choose('网易云 · 旧记录')
   await expectRows('Older sample')
   await page.evaluate(() => openStats('netease'))
@@ -235,8 +250,10 @@ async function checkStatsControls(page) {
   await page.getByRole('tab', { name: '近一周' }).press('Enter')
   await expectRows('Online B')
   await page.getByRole('tab', { name: '播放日志' }).press('Enter')
+  await expectCover('B')
   await page.getByRole('button', { name: '下一页' }).press('Enter')
   await page.getByText('2 / 2', { exact: true }).waitFor({ timeout: 4000 })
+  await expectCover('B')
   const updated = page.waitForResponse(r => r.url().includes('/music/stats?'))
   await page.evaluate(() => window.dispatchEvent(new Event('dsh-music:stats')))
   await updated

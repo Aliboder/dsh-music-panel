@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "6fae82c60dfe"
+    var CLIENT_BUILD = "4a6ab6f35ed4"
 
     // ── src/client/app/runtime.js
     /**
@@ -32686,6 +32686,11 @@ window.__ModuleLoader__.load({
           if (session.statsScope) sample.statsScope = session.statsScope
           sample.onlineProvider = String(item.onlineProvider)
           sample.onlineId = String(item.onlineId)
+          if (item.onlineProvider === 'navidrome') {
+            if (item.coverArtId) sample.coverArtId = item.coverArtId
+          } else if (typeof item.coverUrl === 'string' && item.coverUrl.length <= 2048 && /^(https?:|folia-mod:)/i.test(item.coverUrl)) {
+            sample.coverUrl = item.coverUrl
+          }
         } else if (isLocalTrack(item)) {
           sample.path = session.path
         } else return
@@ -45732,7 +45737,7 @@ window.__ModuleLoader__.load({
       .mpv3-stats-meter{display:none}
       .mpv3-stats-values{flex:0 1 auto;max-width:40%}
       .mpv3-stats-row{padding-inline:2px}
-      .mpv3-stats-row.is-log .mpv3-stats-cover{display:none}
+      .mpv3-stats-row.is-log .mpv3-stats-cover{flex-basis:32px;height:32px}
       .mpv3-stats-controls{margin-inline-start:auto}
       .mpv3-stats-date{flex-basis:86px}
     }
@@ -45749,7 +45754,7 @@ window.__ModuleLoader__.load({
       .mpv3-stats-controls{width:100%;justify-content:space-between}
     }
     @container stats (max-width:410px){
-      .mpv3-stats-cover{display:none}
+      .mpv3-stats-cover{flex-basis:32px;height:32px}
       .mpv3-stats-date{flex-basis:76px;padding:0}
       .mpv3-stats-row{gap:6px}
       .mpv3-stats-row,.mpv3-stats-row strong{font-size:12px;line-height:18px}
@@ -58124,6 +58129,8 @@ window.__ModuleLoader__.load({
       if (online) {
         track.onlineProvider = online[1]
         track.onlineId = online[2]
+        track.coverUrl = entry.coverUrl || ''
+        track.coverArtId = entry.coverArtId || ''
       }
       return track
     }
@@ -60800,7 +60807,7 @@ window.__ModuleLoader__.load({
           : h('span', { className: 'mpv3-stats-place' }, String(props.rank).padStart(2, '0')),
         h(Cover, {
           className: cx('mpv3-stats-cover', !track && 'is-artist'), icon: track ? 'note' : 'user', iconSize: 18,
-          src: row.available && !track.onlineProvider ? trackCoverSrc(track, 128) : '',
+          src: row.available ? trackCoverSrc(track, 128) : '',
         }),
         h('div', { className: 'mpv3-stats-name' },
           h('strong', { title: title }, title),

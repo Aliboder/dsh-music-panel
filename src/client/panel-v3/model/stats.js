@@ -14,6 +14,8 @@ function p3StatsTrack(path, entry) {
   if (online) {
     track.onlineProvider = online[1]
     track.onlineId = online[2]
+    track.coverUrl = entry.coverUrl || ''
+    track.coverArtId = entry.coverArtId || ''
   }
   return track
 }

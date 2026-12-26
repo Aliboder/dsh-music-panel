@@ -15,6 +15,7 @@
 
 import { writeJsonAtomic } from './json-store.js'
 import { readFile } from 'node:fs/promises'
+import { isAllowedCoverUrl } from '../http/url-safety.js'
 import { pathScope } from './stats-scope.js'
 import { statsDatabase } from './stats-db.js'
 import { join } from 'node:path'
@@ -51,6 +52,29 @@ function rangeStart(range, now) {
   return dayKey(date)
 }
 
+// 只接受已确定来源的曲目。封面随歌曲保存一次，不写入每条播放日志。
+function listeningArtwork(path, raw) {
+  const provider = /^@stats\/[^/]+\/online:([^:]+):/.exec(path)?.[1]
+  if (!provider) return {}
+  const validId = id => typeof id === 'string' && /^[\w.:-]{1,512}$/.test(id)
+  if (provider === 'navidrome') return validId(raw.coverArtId) ? { coverArtId: raw.coverArtId } : {}
+  const url = raw.coverUrl
+  if (typeof url !== 'string' || !url || url.length > 2048) return {}
+  if (provider === 'fnmusic') {
+    const prefix = 'folia-mod://fnmusic/_media/cover?'
+    if (!url.startsWith(prefix)) return {}
+    const id = new URLSearchParams(url.slice(prefix.length)).get('coverId')
+    return validId(id) ? { coverUrl: prefix + 'coverId=' + encodeURIComponent(id) } : {}
+  }
+  if (!isAllowedCoverUrl(url)) return {}
+  // 不保存签名、令牌或片段。网易云的缩略图尺寸可以保留。
+  const parsed = new URL(url)
+  const size = parsed.searchParams.get('param')
+  parsed.search = /^\d{1,4}y\d{1,4}$/.test(size) ? '?param=' + size : ''
+  parsed.hash = ''
+  return { coverUrl: parsed.href }
+}
+
 function labels(raw) {
   const values = {}
   for (const key of ['title', 'artist']) {
@@ -58,6 +82,13 @@ function labels(raw) {
   }
   if (raw.durationSec > 0) values.durationSec = finiteOr(raw.durationSec, 0)
   return values
+}
+
+function summary(entry, plays, playSeconds, lastPlayedAt) {
+  const values = labels(entry)
+  if (entry.coverUrl) values.coverUrl = entry.coverUrl
+  if (entry.coverArtId) values.coverArtId = entry.coverArtId
+  return { ...values, plays, playSeconds, lastPlayedAt }
 }
 
 function hoursOf(raw) {
@@ -81,7 +112,7 @@ function sanitizeBucket(raw) {
   return { plays, seconds, lastAt }
 }
 
-function sanitizeEntry(raw) {
+function sanitizeEntry(raw, path) {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null
   const addedAt = finiteOr(raw.addedAt, 0)
   const plays = Math.max(0, Math.floor(finiteOr(raw.plays, 0)))
@@ -102,6 +133,7 @@ function sanitizeEntry(raw) {
   }
   return {
     ...labels(raw),
+    ...listeningArtwork(path, raw),
     addedAt: addedAt > 0 ? addedAt : Date.now(),
     plays,
     playSeconds,
@@ -175,7 +207,7 @@ export function createStats({ dir }) {
     const cutoff = rangeStart('year', Date.now())
     // 入库时所有歌曲都占一条。截断会让下一次保存永久丢弃后面的歌曲与会话。
     for (const [path, raw] of Object.entries(parsed?.tracks || {})) {
-      const entry = sanitizeEntry(raw)
+      const entry = sanitizeEntry(raw, path)
       if (!entry) continue
       pruneDays(entry)
       tracks[path] = entry
@@ -315,7 +347,7 @@ export function createStats({ dir }) {
       const count = !previous?.counted && sample.counted === true
       if (delta < 0 || (delta === 0 && !count)) return true
       const entry = tracks[path] ??= emptyEntry(now)
-      Object.assign(entry, labels(sample))
+      Object.assign(entry, labels(sample), listeningArtwork(path, sample))
       entry.playSeconds = rounded(entry.playSeconds + delta)
       entry.lastPlayedAt = now
       const days = new Set()
@@ -407,14 +439,7 @@ export function createStats({ dir }) {
         const path = view ? view.project(key) : key
         if (path === null) continue
         if (since === null) {
-          if (entry.plays > 0 || entry.playSeconds > 0) {
-            out[path] = {
-              ...labels(entry),
-              plays: entry.plays,
-              playSeconds: entry.playSeconds,
-              lastPlayedAt: entry.lastPlayedAt,
-            }
-          }
+          out[path] = summary(entry, entry.plays, entry.playSeconds, entry.lastPlayedAt)
           continue
         }
         let plays = 0
@@ -427,12 +452,7 @@ export function createStats({ dir }) {
           if (bucket.lastAt > lastAt) lastAt = bucket.lastAt
         }
         if (plays > 0 || seconds > 0) {
-          out[path] = {
-            ...labels(entry),
-            plays,
-            playSeconds: Math.round(seconds * 10) / 10,
-            lastPlayedAt: lastAt || entry.lastPlayedAt,
-          }
+          out[path] = summary(entry, plays, rounded(seconds), lastAt || entry.lastPlayedAt)
         }
       }
       return out

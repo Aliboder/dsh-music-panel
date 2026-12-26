@@ -48,7 +48,7 @@ function recorder(item) {
 }
 
 test('在线进度仅写入本机统计，忽略暂停、快进和回退，每次播放只计一次', () => {
-  const item = { path: 'online:qq:a', title: 'Song', artist: 'A', onlineProvider: 'qq', onlineId: 'a', onlineUrl: 'secret' }
+  const item = { path: 'online:qq:a', title: 'Song', artist: 'A', onlineProvider: 'qq', onlineId: 'a', onlineUrl: 'secret', coverUrl: 'https://y.gtimg.cn/a.jpg' }
   const { audio, session, posts, tick } = recorder(item)
   tick(4)
   session.flushListening(true)
@@ -65,6 +65,7 @@ test('在线进度仅写入本机统计，忽略暂停、快进和回退，每�
   tick(25)
   assert.ok(posts.every(row => row.url === '/music/stats/listen' && !row.path && !row.onlineUrl))
   assert.equal(posts.at(-1).onlineProvider, 'qq')
+  assert.equal(posts.at(-1).coverUrl, item.coverUrl)
   assert.equal(posts.at(-1).seconds, 30)
   assert.equal(posts.at(-1).counted, true)
   assert.equal(new Set(posts.map(row => row.id)).size, 1)
@@ -288,4 +289,37 @@ test('本地和当前账号的榜单、日志及播放全部都排除其他来�
   assert.equal(api.p3StatsCurrent(rows('qq')[0], api.queue[0]), false)
   assert.equal(rows('all').length, 4)
   assert.equal(rows('legacy:navidrome')[0].available, false)
+})
+
+test('歌曲榜和日志按相同的歌曲标识传递封面，点播后队列、底栏仍走同一个代理', () => {
+  const api = {
+    API: '/music/', onlineStreamUrl: () => 'stream', subsonicCoverUrl: id => 'subsonic/' + id,
+    p3PlayList(queue) { api.queue = queue },
+  }
+  runInNewContext(source('services/api/online-shape.js') + '\n' + source('panel-v3/model/stats.js'), api)
+  const stats = {
+    'online:netease:1': { playSeconds: 90, coverUrl: 'https://p1.music.126.net/cover.jpg' },
+    'online:navidrome:1': { playSeconds: 60, coverArtId: 'mf-1' },
+    'online:fnmusic:1': { playSeconds: 30, coverUrl: 'folia-mod://fnmusic/_media/cover?coverId=101' },
+  }
+  const rows = api.p3LocalStats({ stats })
+  const logs = api.p3StatsHistoryRows(rows, Object.keys(stats).map(path => ({ path })))
+  for (const list of [rows, logs]) {
+    api.p3PlayStats(list)
+    for (const [index, row] of list.entries()) {
+      const src = api.trackCoverSrc(row.track, 128)
+      assert.equal(api.trackCoverSrc(api.queue[index]), src)
+      const { onlineProvider, coverUrl } = row.track
+      assert.equal(src, index === 1 ? 'subsonic/mf-1'
+        : '/music/online/cover?provider=' + onlineProvider + '&id=1&url=' + encodeURIComponent(coverUrl))
+    }
+  }
+  const nav = recorder({ ...rows[1].track, coverUrl: 'https://private.example/cover', durationSec: 60 })
+  nav.context.prefsStore = { get: () => ({ navidromeReports: false }) }
+  nav.tick(5)
+  assert.equal(nav.posts[0].coverArtId, 'mf-1')
+  assert.equal(nav.posts[0].coverUrl, undefined)
+  const transient = recorder({ ...rows[0].track, coverUrl: 'data:image/svg+xml,huge' })
+  transient.tick(5)
+  assert.equal(transient.posts[0].coverUrl, undefined)
 })

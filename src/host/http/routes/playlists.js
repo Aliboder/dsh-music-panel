@@ -212,7 +212,7 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
       if (!validListeningSample(body)) return err(res, 400, 'BAD_SAMPLE', '无效的收听进度')
       let path
       if (body.onlineProvider || body.onlineId) {
-        // 仅保存平台和曲目标识。不要接受播放地址或把在线键交给文件系统。
+        // 只用平台和歌曲 ID 定位，封面由统计仓库校验。不要把在线键交给文件系统。
         const { onlineProvider, onlineId } = body
         if (typeof onlineProvider !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(onlineProvider)
           || typeof onlineId !== 'string' || !onlineId.trim() || onlineId.length > 512

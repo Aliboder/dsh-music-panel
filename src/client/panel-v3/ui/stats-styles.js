@@ -70,7 +70,7 @@ P3_CSS += `
   .mpv3-stats-meter{display:none}
   .mpv3-stats-values{flex:0 1 auto;max-width:40%}
   .mpv3-stats-row{padding-inline:2px}
-  .mpv3-stats-row.is-log .mpv3-stats-cover{display:none}
+  .mpv3-stats-row.is-log .mpv3-stats-cover{flex-basis:32px;height:32px}
   .mpv3-stats-controls{margin-inline-start:auto}
   .mpv3-stats-date{flex-basis:86px}
 }
@@ -87,7 +87,7 @@ P3_CSS += `
   .mpv3-stats-controls{width:100%;justify-content:space-between}
 }
 @container stats (max-width:410px){
-  .mpv3-stats-cover{display:none}
+  .mpv3-stats-cover{flex-basis:32px;height:32px}
   .mpv3-stats-date{flex-basis:76px;padding:0}
   .mpv3-stats-row{gap:6px}
   .mpv3-stats-row,.mpv3-stats-row strong{font-size:12px;line-height:18px}

@@ -140,6 +140,11 @@ function createListeningSession(deps) {
       if (session.statsScope) sample.statsScope = session.statsScope
       sample.onlineProvider = String(item.onlineProvider)
       sample.onlineId = String(item.onlineId)
+      if (item.onlineProvider === 'navidrome') {
+        if (item.coverArtId) sample.coverArtId = item.coverArtId
+      } else if (typeof item.coverUrl === 'string' && item.coverUrl.length <= 2048 && /^(https?:|folia-mod:)/i.test(item.coverUrl)) {
+        sample.coverUrl = item.coverUrl
+      }
     } else if (isLocalTrack(item)) {
       sample.path = session.path
     } else return
