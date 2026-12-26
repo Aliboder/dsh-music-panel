@@ -88,6 +88,7 @@ function NowPlayingCapsule(props) {
           size: 20,
           title: t('page.settings'),
           active: props.sheetOpen === true,
+          expanded: props.sheetOpen === true,
           buttonRef: props.sheetBtnRef,
           onClick: props.onToggleSheet,
         }),

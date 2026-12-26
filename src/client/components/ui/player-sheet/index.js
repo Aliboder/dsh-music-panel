@@ -42,6 +42,58 @@ function PlayerSheet(props) {
   )
 }
 
+/**
+ * Folia FloatingPlayerControls.tsx / bottomDock.css 的 compact-capsule-open、close。
+ * DSH 的控制条高度跟主题和缩放有关，用实际高度替代 56px。先排好整张卡片，
+ * 只移动裁切上沿。用 Web Animations 接续中途反向的点击，收完再释放正文。
+ */
+function usePlayerDockReveal(open, reduced, surfaceRef) {
+  var [retained, setRetained] = useState(open)
+  var mounted = open || (retained && !reduced)
+  var lastOpen = useRef(open)
+  var interrupted = useRef(null)
+  useLayoutEffect(function () {
+    var changed = lastOpen.current !== open
+    lastOpen.current = open
+    var from = interrupted.current
+    interrupted.current = null
+    var surface = surfaceRef.current
+    if (!changed || reduced || !surface || typeof surface.animate !== 'function') {
+      setRetained(open)
+      return undefined
+    }
+
+    if (open) setRetained(true)
+    // 直接动画 clip-path 时 Chromium 可能仍按首帧拦截点击。动画数值由样式层
+    // 计算裁切，露出的页签与点击范围同时更新，内容本身无需逐帧重新布局。
+    surface.setAttribute('data-revealing', '')
+    var reveal = surface.animate([
+      { '--mp-console-fold': from === null ? (open ? '1' : '0') : from },
+      { '--mp-console-fold': open ? '0' : '1' },
+    ], {
+      duration: open ? 420 : 280,
+      easing: open ? 'cubic-bezier(0.32, 0.72, 0, 1)' : 'cubic-bezier(0.45, 0, 0.2, 1)',
+      fill: 'both',
+    })
+    function clearReveal() {
+      surface.removeAttribute('data-revealing')
+      reveal.cancel()
+    }
+    reveal.onfinish = function () {
+      if (open) clearReveal()
+      else setRetained(false)
+    }
+    return function () {
+      reveal.onfinish = null
+      if (reveal.playState === 'running' || reveal.playState === 'paused') {
+        interrupted.current = getComputedStyle(surface).getPropertyValue('--mp-console-fold')
+      }
+      clearReveal()
+    }
+  }, [open, mounted, reduced])
+  return mounted
+}
+
 function PlayerSheetInner(props) {
   var onClose = props.onClose
   var track = props.track || null
@@ -80,6 +132,7 @@ function PlayerSheetInner(props) {
 
   var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
   var rootRef = useRef(null)
+  var surfaceRef = useRef(null)
   var barRef = useRef(null)
   var dockRef = useRef(null)
   var contentRef = useRef(null)
@@ -90,15 +143,7 @@ function PlayerSheetInner(props) {
   var viewport = MPPanelKit.useMeasuredSize(rootRef)
   var barSize = MPPanelKit.useMeasuredSize(barRef)
   var dockSize = MPPanelKit.useMeasuredSize(dockRef)
-  // 收起时保留内容到网格动画结束。随后卸载列表波形和设置控件，保留页签与上次高度。
-  var [retained, setRetained] = useState(props.open === true)
-  var showPage = props.open === true || (retained && !reduced)
-  useEffect(function () {
-    if (props.open || reduced) { setRetained(props.open === true); return undefined }
-    if (!retained) return undefined
-    var timer = setTimeout(function () { setRetained(false) }, MPPanelKit.KIT_MOTION.unfold * 1000 + 50)
-    return function () { clearTimeout(timer) }
-  }, [props.open, reduced, retained])
+  var showPage = usePlayerDockReveal(props.open === true, reduced, surfaceRef)
   var content = MPPanelKit.useMeasuredSize(contentRef, showPage ? index : -1)
   var underH = MPPanelKit.useMeasuredSize(underRef).height
 
@@ -591,16 +636,22 @@ function PlayerSheetInner(props) {
       h(
         'div',
         {
+          ref: surfaceRef,
           className: 'mp-console' + (props.open === true ? ' is-open' : ''),
           style: {
             bottom: '32px',
             '--mp-panel-scale': String(panelScale),
+            '--mp-transport-height': barSize.height + 'px',
             maxHeight: 'max(240px, calc(90% - ' + String(Math.round((MP_TOP_MARGIN + cardBottom) * 0.9 * 10) / 10) + 'px))',
           },
         },
         h(
           'div',
-          { className: 'mp-console-panel', inert: props.open ? undefined : true, 'aria-hidden': props.open ? undefined : 'true' },
+          {
+            className: cx('mp-console-panel', showPage && 'is-mounted'),
+            inert: props.open ? undefined : true,
+            'aria-hidden': props.open ? undefined : 'true',
+          },
           h('div', { className: 'mp-console-panel-inner' },
             h('div', {
               className: 'mp-console-panel-pad',

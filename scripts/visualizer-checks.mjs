@@ -734,9 +734,29 @@ async function checkSheetMotion(page) {
         open, integrated:true, track, cover, lyricsPath:track.path, favoriteSet:{}, onClose:()=>draw(false),
         bar:h(panel.NowPlayingCapsule,{embedded:true,sheetOpen:open,onToggleSheet:()=>draw(!open)}),
       })))))
+    // 裁切动画在第一帧就排好整张卡，offsetHeight 不能说明用户看见了多少。
+    // 在卡片中线找实际能点到的上沿，既检查画面，也检查被遮住的内容不会拦截点击。
+    function visibleHeight() {
+      const box = el('.mp-console')
+      const rect = box.getBoundingClientRect()
+      const x = rect.left + rect.width / 2
+      let top = rect.top, bottom = rect.bottom - 1
+      while (bottom-top > 0.25) {
+        const y = (top+bottom)/2
+        if (box.contains(document.elementFromPoint(x,y))) bottom = y
+        else top = y
+      }
+      return Math.round(rect.bottom-bottom)
+    }
+    function checkSeam(anchor, label) {
+      const bar = el('.mp-console-transport').getBoundingClientRect()
+      const dock = el('.mp-console-dock').getBoundingClientRect()
+      if (Math.abs(bar.top-anchor)>1) throw Error(label+' 控制条发生位移')
+      if (Math.abs(bar.top-dock.bottom)>1) throw Error(label+' 页签和控制条之间出现空隙 '+Math.round(bar.top-dock.bottom)+'px')
+    }
     draw(true)
     window.sheetTest = {
-      draw, el,
+      draw, el, visibleHeight, checkSeam,
       restore() {
         ReactDOM.flushSync(()=>controlRoot.render(null))
         Object.assign(player,original)
@@ -744,9 +764,13 @@ async function checkSheetMotion(page) {
       },
       async select(name) {
         const box = el('.mp-console')
-        const heights = [box.offsetHeight]
-        if (name === '展开' || name === '收起') draw(name==='展开')
-        else {
+        const revealing = name === '展开' || name === '收起'
+        const anchor = el('.mp-console-transport').getBoundingClientRect().top
+        const heights = [revealing ? visibleHeight() : box.offsetHeight]
+        if (revealing) {
+          el('.mp-cap-actions button:last-of-type').click()
+          await Promise.resolve()
+        } else {
           const tabs = [...box.querySelectorAll('.mp-card-tabs [role=tab]')]
           tabs.find(t=>t.textContent===name).click()
           await Promise.resolve()
@@ -754,12 +778,24 @@ async function checkSheetMotion(page) {
         }
         const animations = box.getAnimations({subtree:true}).filter(a=>a.effect.getTiming().iterations!==Infinity)
         animations.forEach(a=>a.pause())
-        for (const time of [0,16,33,66,100,150,200,250,300]) {
+        for (const time of [0,16,33,50,66,83,100,133,166,200,250,300,360,420]) {
           for (const a of animations) a.currentTime=time
-          heights.push(box.offsetHeight)
+          if (revealing) checkSeam(anchor, name+' '+time+'ms')
+          heights.push(revealing ? visibleHeight() : box.offsetHeight)
           const art = el('.mp-card-art').getBoundingClientRect()
           const meta = el('.mp-card-under').getBoundingClientRect()
           if (meta.top < art.bottom-1) throw Error('歌名与封面重叠 '+name+' '+time+'ms')
+        }
+        if (revealing) {
+          const bar = el('.mp-console-transport').offsetHeight
+          const open = name==='展开'
+          const low = open ? heights[0] : heights.at(-1)
+          const high = open ? heights.at(-1) : heights[0]
+          if (Math.abs(low-bar)>1 || high-bar<100) throw Error('展开或收起未到达终点 '+heights)
+          for (let i=1;i<heights.length;i++) {
+            const step = (heights[i]-heights[i-1])*(open?1:-1)
+            if (step < -1 || step > (high-low)*0.4) throw Error(name+' 过程中折返或跳变 '+heights)
+          }
         }
         animations.forEach(a=>a.finish())
         return heights
@@ -836,6 +872,43 @@ async function checkSheetMotion(page) {
     })
     await page.waitForTimeout(220)
     assert.equal(await page.locator('.mp-card-page.is-leaving').count(),0,'连点后残留旧页')
+    // 模拟视频中的二次打开。在释放虚拟列表后再点设置，快速反向且在展开途中切页。
+    const trigger = page.locator('.mp-cap-actions button:last-of-type')
+    await trigger.press('Enter')
+    await page.waitForFunction(()=>!sheetTest.el('.mp-card-page'))
+    await page.evaluate(async () => {
+      const {el,visibleHeight,checkSeam} = sheetTest
+      const box = el('.mp-console')
+      const anchor = el('.mp-console-transport').getBoundingClientRect().top
+      const gear = el('.mp-cap-actions button:last-of-type')
+      const toggle = async (time,opening) => {
+        const start = visibleHeight()
+        gear.click()
+        await Promise.resolve()
+        const anim = box.getAnimations().find(a=>a.effect.getKeyframes().some(f=>'--mp-console-fold' in f))
+        if (!anim || gear.getAttribute('aria-expanded')!==String(opening)) throw Error('齿轮状态和过渡不一致')
+        anim.pause()
+        anim.currentTime=0
+        if (Math.abs(visibleHeight()-start)>1) throw Error('展开途中反向时跳变')
+        anim.currentTime=time
+        if ((visibleHeight()-start)*(opening?1:-1)<1) throw Error('面板没有跟随点击改变方向')
+        checkSeam(anchor, '中途反向')
+        return anim
+      }
+      await toggle(70,true)
+      await toggle(112,false)
+      const reveal = await toggle(80,true)
+      const button = [...box.querySelectorAll('.mp-card-tabs [role=tab]')].find(t=>t.textContent==='歌词')
+      const rect = button.getBoundingClientRect()
+      const target = document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)
+      if (!button.contains(target)) throw Error('已经露出的页签点击落在遮罩上')
+      target.click()
+      await Promise.resolve()
+      if (button.getAttribute('aria-selected')!=='true') throw Error('展开时没有切换到选中的页面')
+      reveal.finish()
+    })
+    await page.waitForFunction(()=>!sheetTest.el('.mp-console[data-revealing]'))
+    assert.equal(await page.locator('.mp-console.is-open #mp-card-panel-1').count(),1,'旧的收起回调卸载了新页面')
     await page.emulateMedia({reducedMotion:'reduce'})
     await page.waitForFunction(()=>sheetTest.el('.mp-console-root').style.getPropertyValue('--st-dur-unfold')==='0s')
     await page.evaluate(async () => {
@@ -848,7 +921,7 @@ async function checkSheetMotion(page) {
       const panel = el('.mp-console-panel')
       if (!panel.inert || panel.offsetHeight || panel.getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations!==Infinity)) throw Error('减少动效时收起仍有动画或焦点残留')
     })
-    console.log('播放卡五页双向切换、滚动、展开收起、三档窗口、长队列、键盘、快速连点与减少动效通过')
+    console.log('播放卡五页双向切换、滚动、底栏连续展开与中途反向、三档窗口、长队列、键盘、快速连点与减少动效通过')
   } finally {
     await page.emulateMedia({reducedMotion:'no-preference'})
     await page.evaluate(()=>sheetTest.restore())

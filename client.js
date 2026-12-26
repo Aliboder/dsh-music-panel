@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "ef5e7aee65d9"
+    var CLIENT_BUILD = "34a49b7e0355"
 
     // ── src/client/app/runtime.js
     /**
@@ -43135,8 +43135,11 @@ window.__ModuleLoader__.load({
       // here so SegmentedTabs' currentColor (and its hover fills) follow the host theme.
       '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent);isolation:isolate;overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
       '.mp-np.is-chrome-hidden .mp-console{opacity:0;transform:translateY(10px);pointer-events:none}',
-      '.mp-console-panel{display:grid;grid-template-rows:0fr;min-height:0;overflow:hidden}',
-      '.mp-console-panel-inner{display:flex;flex-direction:column;justify-content:flex-end;min-height:0;overflow:hidden}',
+      '@property --mp-console-fold{syntax:"<number>";inherits:false;initial-value:0}',
+      '.mp-console[data-revealing]{clip-path:inset(calc((100% - var(--mp-transport-height)) * var(--mp-console-fold)) 0 0 0 round var(--dsw-radius-xl,20px))}',
+      '.mp-console-panel{flex:none;overflow:hidden}',
+      '.mp-console-panel:not(.is-mounted){height:0;visibility:hidden}',
+      '.mp-console-panel-inner{display:flex;flex-direction:column}',
       '.mp-console-panel-pad{box-sizing:border-box;display:flex;flex-direction:column;flex:none;padding:12px;overflow-y:auto;overscroll-behavior:contain}',
       '.mp-console-transport{flex:none}',
       '.mp-console .mp-set-label{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
@@ -43163,10 +43166,8 @@ window.__ModuleLoader__.load({
       '.mp-console .mp-set-control .mp-segment{grid-auto-columns:minmax(0,1fr);width:100%}',
       '.mp-card-tabs [role="tablist"]{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}',
       '.mp-card-tabs [role="tab"]{min-width:0;overflow:hidden;text-overflow:ellipsis}',
-      '.mp-console.is-open .mp-console-panel{grid-template-rows:1fr}',
       '.mp-console-dock{display:flow-root;flex:none;position:relative;z-index:2;padding:0 12px 6px}',
-      '.mp-console-panel{visibility:hidden;transition:grid-template-rows var(--st-dur-unfold) var(--st-ease-out),visibility 0s var(--st-dur-unfold)}',
-      '.mp-console.is-open .mp-console-panel{visibility:visible;transition-delay:0s}',
+      '@media (prefers-reduced-motion:reduce){.mp-console-dock .mp-segment-tab,.mp-console-dock .mp-segment-tabs-indicator{transition:none}}',
       '.mp-card-scroll{position:relative;overflow-anchor:none}',
       '.mp-card-page{transition:opacity var(--st-dur-move) var(--st-ease-out),transform var(--st-dur-move) var(--st-ease-out)}',
       '@starting-style{.mp-card-page{opacity:0;transform:translateY(6px)}}',
@@ -49321,6 +49322,7 @@ window.__ModuleLoader__.load({
               size: 20,
               title: t('page.settings'),
               active: props.sheetOpen === true,
+              expanded: props.sheetOpen === true,
               buttonRef: props.sheetBtnRef,
               onClick: props.onToggleSheet,
             }),
@@ -67959,6 +67961,58 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /**
+     * Folia FloatingPlayerControls.tsx / bottomDock.css 的 compact-capsule-open、close。
+     * DSH 的控制条高度跟主题和缩放有关，用实际高度替代 56px。先排好整张卡片，
+     * 只移动裁切上沿。用 Web Animations 接续中途反向的点击，收完再释放正文。
+     */
+    function usePlayerDockReveal(open, reduced, surfaceRef) {
+      var [retained, setRetained] = useState(open)
+      var mounted = open || (retained && !reduced)
+      var lastOpen = useRef(open)
+      var interrupted = useRef(null)
+      useLayoutEffect(function () {
+        var changed = lastOpen.current !== open
+        lastOpen.current = open
+        var from = interrupted.current
+        interrupted.current = null
+        var surface = surfaceRef.current
+        if (!changed || reduced || !surface || typeof surface.animate !== 'function') {
+          setRetained(open)
+          return undefined
+        }
+
+        if (open) setRetained(true)
+        // 直接动画 clip-path 时 Chromium 可能仍按首帧拦截点击。动画数值由样式层
+        // 计算裁切，露出的页签与点击范围同时更新，内容本身无需逐帧重新布局。
+        surface.setAttribute('data-revealing', '')
+        var reveal = surface.animate([
+          { '--mp-console-fold': from === null ? (open ? '1' : '0') : from },
+          { '--mp-console-fold': open ? '0' : '1' },
+        ], {
+          duration: open ? 420 : 280,
+          easing: open ? 'cubic-bezier(0.32, 0.72, 0, 1)' : 'cubic-bezier(0.45, 0, 0.2, 1)',
+          fill: 'both',
+        })
+        function clearReveal() {
+          surface.removeAttribute('data-revealing')
+          reveal.cancel()
+        }
+        reveal.onfinish = function () {
+          if (open) clearReveal()
+          else setRetained(false)
+        }
+        return function () {
+          reveal.onfinish = null
+          if (reveal.playState === 'running' || reveal.playState === 'paused') {
+            interrupted.current = getComputedStyle(surface).getPropertyValue('--mp-console-fold')
+          }
+          clearReveal()
+        }
+      }, [open, mounted, reduced])
+      return mounted
+    }
+
     function PlayerSheetInner(props) {
       var onClose = props.onClose
       var track = props.track || null
@@ -67997,6 +68051,7 @@ window.__ModuleLoader__.load({
 
       var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
       var rootRef = useRef(null)
+      var surfaceRef = useRef(null)
       var barRef = useRef(null)
       var dockRef = useRef(null)
       var contentRef = useRef(null)
@@ -68007,15 +68062,7 @@ window.__ModuleLoader__.load({
       var viewport = MPPanelKit.useMeasuredSize(rootRef)
       var barSize = MPPanelKit.useMeasuredSize(barRef)
       var dockSize = MPPanelKit.useMeasuredSize(dockRef)
-      // 收起时保留内容到网格动画结束。随后卸载列表波形和设置控件，保留页签与上次高度。
-      var [retained, setRetained] = useState(props.open === true)
-      var showPage = props.open === true || (retained && !reduced)
-      useEffect(function () {
-        if (props.open || reduced) { setRetained(props.open === true); return undefined }
-        if (!retained) return undefined
-        var timer = setTimeout(function () { setRetained(false) }, MPPanelKit.KIT_MOTION.unfold * 1000 + 50)
-        return function () { clearTimeout(timer) }
-      }, [props.open, reduced, retained])
+      var showPage = usePlayerDockReveal(props.open === true, reduced, surfaceRef)
       var content = MPPanelKit.useMeasuredSize(contentRef, showPage ? index : -1)
       var underH = MPPanelKit.useMeasuredSize(underRef).height
 
@@ -68508,16 +68555,22 @@ window.__ModuleLoader__.load({
           h(
             'div',
             {
+              ref: surfaceRef,
               className: 'mp-console' + (props.open === true ? ' is-open' : ''),
               style: {
                 bottom: '32px',
                 '--mp-panel-scale': String(panelScale),
+                '--mp-transport-height': barSize.height + 'px',
                 maxHeight: 'max(240px, calc(90% - ' + String(Math.round((MP_TOP_MARGIN + cardBottom) * 0.9 * 10) / 10) + 'px))',
               },
             },
             h(
               'div',
-              { className: 'mp-console-panel', inert: props.open ? undefined : true, 'aria-hidden': props.open ? undefined : 'true' },
+              {
+                className: cx('mp-console-panel', showPage && 'is-mounted'),
+                inert: props.open ? undefined : true,
+                'aria-hidden': props.open ? undefined : 'true',
+              },
               h('div', { className: 'mp-console-panel-inner' },
                 h('div', {
                   className: 'mp-console-panel-pad',
