@@ -89,6 +89,71 @@ async function settle(page) {
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done())))))
 }
 
+async function checkDirectoryPicker(page) {
+  await page.setViewportSize({width:360,height:625})
+  await page.evaluate(()=>{
+    const previous = window.fetch
+    window.stopPickerTest = () => { window.fetch = previous }
+    let broken = true
+    window.pickWrites = 0
+    window.fetch = async (input, init) => {
+      const url = new URL(input, location.href)
+      if (url.pathname.endsWith('/config') && init?.method === 'POST') {
+        pickWrites++
+        return Response.json({ok:true,config:{roots:['D:/Music']}})
+      }
+      if (!url.pathname.endsWith('/browse')) return previous(input, init)
+      const path = url.searchParams.get('path')
+      if (path === 'D:/Music' && broken) {
+        broken = false
+        return Response.json({ok:false,error:'读取目录失败'}, {status:503})
+      }
+      const names = ['Music','Live','Albums','Soundtracks','Recordings','收藏','每日推荐','现场录音','轻音乐','我的音乐备份']
+      const dirs = !path ? [{name:'D:',path:'D:/'}] : path === 'D:/' ? names.map(name => ({name,path:'D:/'+name})) : []
+      return Response.json({ok:true, path, parent:path==='D:/'?'':path?'D:/':null, dirs})
+    }
+    window.panel.libraryStore.set({config:{roots:['d:/Music/'],depth:4}})
+    settingsTab('library')
+  })
+  await page.locator('.mp-root-add button').first().click({timeout:2100})
+  const folders = page.locator('.mp-folder-row')
+  await folders.first().click({timeout:2100})
+  await folders.filter({hasText:'Music'}).first().waitFor({timeout:2100})
+  const dialog = page.locator('.mp-folder-picker')
+  const up = dialog.locator('.mp-folder-nav button')
+  const search = dialog.locator('.mp-folder-filter input')
+  const useHere = dialog.getByRole('button',{name:'使用此文件夹'})
+  await search.fill('mus')
+  assert.equal(await folders.count(),1)
+  await search.press('Enter')
+  await dialog.locator('.mp-folder-error button').waitFor()
+  assert.equal(await useHere.isDisabled(),true)
+  assert.equal(await folders.count(),1,'目录打不开时保留原位置和筛选条件')
+  await dialog.locator('.mp-folder-error button').click()
+  await dialog.locator('.mp-folder-state').filter({hasText:'没有子文件夹'}).waitFor()
+  assert.equal(await useHere.isDisabled(),true)
+  await up.click()
+  await search.fill('Live')
+  await search.press('Escape')
+  assert.equal(await search.inputValue(),'')
+  await folders.filter({hasText:'Live'}).click()
+  await dialog.locator('.mp-folder-path').filter({hasText:'Live'}).waitFor()
+  assert.ok(await useHere.isEnabled())
+  await up.click()
+  await folders.nth(2).waitFor()
+  await up.click()
+  await dialog.locator('.mp-folder-path').filter({hasText:'可用位置'}).waitFor()
+  assert.equal(await up.isDisabled(),true)
+  await dialog.getByRole('button',{name:'取消'}).click()
+  await dialog.waitFor({state:'detached'})
+  await page.locator('.mp-root-add input').fill('D:/music')
+  await page.locator('.mp-root-add input').press('Enter')
+  await page.locator('.mp-root-add .mp-folder-note').waitFor()
+  assert.equal(await page.evaluate(() => pickWrites),0,'不能重复添加同一个目录')
+  await page.evaluate(() => { stopPickerTest(); settingsTab(null) })
+  await page.waitForSelector('.mp-sheet-body', {state:'detached'})
+}
+
 async function checkAccountSettings(page) {
   await page.evaluate(() => {
     const before = window.fetch
@@ -502,5 +567,6 @@ export async function checkPages(page) {
     await page.evaluate(() => settingsTab(null))
     await page.waitForSelector('.mp-sheet-body', { state:'detached' })
   }
-  console.log('长列表键盘操作、歌单筛选、选中状态、加载占位、曲库重试、封面失败、搜索分页、播客竞态和七页设置通过')
+  await checkDirectoryPicker(page)
+  console.log('长列表键盘操作、歌单筛选、选中状态、加载占位、曲库重试、封面失败、搜索分页、播客竞态、搜索历史、七页设置与目录选择通过')
 }

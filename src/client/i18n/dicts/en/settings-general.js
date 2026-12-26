@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_EN_SETTINGS_GENERAL = {
+    'settings.folderReadFailed': "Unable to read folder",
+    'settings.folderStart': "Browse for a folder or enter its path. Scanning starts when you add it.",
+    'settings.drives': "Locations",
+    'settings.folderExists': "This folder is already in your library.",
+    'settings.foldersUnavailable': "Could not read the current folders. Try again.",
+    'settings.filterFolders': "Filter folders here",
+    'settings.noFolderMatch': "No matching folders",
     'settings.tabOnline': 'Online & accounts',
     'settings.label': 'Music',
     'settings.title': 'Music folders',

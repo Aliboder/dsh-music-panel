@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_ZH_SETTINGS_GENERAL = {
+    'settings.folderReadFailed': "无法读取文件夹",
+    'settings.folderStart': "浏览文件夹或输入路径，添加后会自动扫描。",
+    'settings.drives': "可用位置",
+    'settings.folderExists': "此文件夹已在音乐库中。",
+    'settings.foldersUnavailable': "无法读取已有文件夹，请重试。",
+    'settings.filterFolders': "筛选当前目录",
+    'settings.noFolderMatch': "没有匹配的文件夹",
     'settings.tabOnline': '在线与账号',
     'settings.label': '音乐',
     'settings.title': '音乐文件夹',

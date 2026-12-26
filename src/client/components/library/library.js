@@ -386,6 +386,33 @@ async function revealHostDir(kind) {
   }
 }
 
+// 与本地曲库一致，盘符和 UNC 路径不区分大小写。保留 Unix 路径的大小写。
+function mpMusicRootExists(roots, value) {
+  if (!value || !Array.isArray(roots)) return false
+  function key(path) {
+    return /^(?:[A-Za-z]:[\\/]|\\\\|\/\/)/.test(path) ? p3FolderPath(path).toLowerCase() : path.replace(/\/+$/, '')
+  }
+  var needle = key(value)
+  return roots.some(function (root) { return key(root) === needle })
+}
+
+// 手输与浏览共用。缺少原配置时先补读，不能把读取失败当成空曲库覆盖。
+async function mpAddMusicRoot(path) {
+  var config = libraryStore.get().config
+  if (!Array.isArray(config?.roots)) config = await loadConfig()
+  if (!Array.isArray(config?.roots)) {
+    showToast(t('settings.foldersUnavailable'))
+    return false
+  }
+  if (mpMusicRootExists(config.roots, path)) {
+    showToast(t('settings.folderExists'))
+    return false
+  }
+  var ok = await saveConfig({ roots: config.roots.concat(path) })
+  if (ok) showToast(t('v2.folderAdded'))
+  return ok
+}
+
 async function saveConfig(patch) {
   try {
     var body = await postJson(API + 'config', patch)

@@ -48,7 +48,7 @@ function createLibraryTab(deps) {
     function removeRoot(root) {
       pushLayer('confirm', {
         title: t('page.delete'),
-        text: t('settings.removeConfirm'),
+        text: t('settings.removeConfirm') + '\n' + root,
         onConfirm: function () {
           var next = roots.filter(function (item) {
             return item !== root
@@ -78,9 +78,10 @@ function createLibraryTab(deps) {
     if (!scanning && !status && (progress.reused || progress.processed || progress.removed)) {
       summary = t('index.results', { reused: progress.reused, updated: progress.processed, removed: progress.removed })
     }
+    var duplicate = mpMusicRootExists(roots, rootDraft.trim())
     var folderRows =
       roots.length === 0
-        ? [h('div', { key: 'empty', className: 'mp-set-empty-card' }, t('v2.noTracksHint'))]
+        ? [h('div', { key: 'empty', className: 'mp-set-empty-card' }, t('settings.folderStart'))]
         : roots.map(function (root) {
             var hidden = hiddenRoots.indexOf(root) >= 0
             return h(
@@ -98,7 +99,7 @@ function createLibraryTab(deps) {
                 { className: 'mp-root-actions' },
                 h(Switch, {
                   value: !hidden,
-                  label: hidden ? t('v2.folderHidden') : t('v2.folderVisible'),
+                  label: t('v2.folderVisible') + ' · ' + root,
                   onChange: function (visible) {
                     setRootVisible(root, visible)
                   },
@@ -106,7 +107,7 @@ function createLibraryTab(deps) {
                 h(IconButton, {
                   icon: 'trash',
                   size: 15,
-                  title: t('page.delete'),
+                  title: t('page.delete') + ' · ' + root,
                   onClick: function () {
                     removeRoot(root)
                   },
@@ -149,30 +150,32 @@ function createLibraryTab(deps) {
         ),
         h(
           'div',
-          { className: 'mp-root-add' },
+          { className: 'mp-root-add', 'data-setting': 'settings.addFolder' },
           h(KitInput, {
-            value: rootDraft,
+            value: rootDraft, disabled: busy,
             placeholder: 'D:\\Music',
             label: t('settings.addFolder'),
             onChange: function (value) {
               setRootDraft(value)
             },
             onKeyDown: function (event) {
-              if (event.key === 'Enter') addRoot()
+              if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+              if (event.key === 'Enter' && !duplicate) void addRoot()
             },
           }),
           h(
             Button,
-            { variant: 'ghost', icon: 'folder', onClick: function () { pushLayer('folderPicker') } },
+            { variant: 'ghost', icon: 'folder', disabled: busy, onClick: function () { pushLayer('folderPicker') } },
             t('v2.folderBrowse'),
           ),
           h(Button, {
             variant: 'primary',
             icon: 'plus',
-            disabled: busy || rootDraft.trim() === '',
+            disabled: busy || duplicate || rootDraft.trim() === '',
             onClick: addRoot,
             children: t('settings.addFolderAction'),
           }),
+          duplicate ? h('div', { className: 'mp-folder-note', role: 'status' }, t('settings.folderExists')) : null,
         ),
       ),
       h(
@@ -226,21 +229,15 @@ function createLibraryTab(deps) {
     ]
   }
 
-  function addRoot() {
+  async function addRoot() {
     var value = rootDraft.trim()
-    if (value === '' || busy) return
-    var config = library.config || { roots: [] }
-    var roots = Array.isArray(config.roots) ? config.roots.slice() : []
-    if (roots.indexOf(value) >= 0) return
-    roots.push(value)
+    if (!value || busy) return
     setBusy(true)
-    saveConfig({ roots: roots }).then(function (ok) {
+    try {
+      if (await mpAddMusicRoot(value)) setRootDraft('')
+    } finally {
       setBusy(false)
-      if (ok) {
-        setRootDraft('')
-        showToast(t('settings.foldersAdded', { n: roots.length }))
-      }
-    })
+    }
   }
 
   // 「存储与缓存」页签在 settings/cache-tab.js（327 行，设置里最大的一块）。

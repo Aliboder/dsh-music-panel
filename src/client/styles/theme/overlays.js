@@ -31,7 +31,7 @@ var MP_THEME_CSS_OVERLAYS = [
   '.mp-online-grid .mp-online-logo{box-shadow:none;width:34px;height:34px;border-radius:var(--dsw-radius-sm)}',
   '.mp-online-grid .mp-online-name{font-size:14px;font-weight:500}',
   '.mp-online-grid .mp-online-state,.mp-online-grid .mp-online-hint-text,.mp-online-grid .mp-online-id,.mp-online-grid .mp-online-nick{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
-  '.mp-online-grid .mp-online-card.is-logged .mp-online-state{color:var(--dsw-alias-state-success-text)}',
+  '.mp-online-grid .mp-online-card.is-logged .mp-online-state{color:var(--dsw-alias-state-success-primary)}',
   '.mp-online-grid .mp-online-body{padding:0;border:0;margin:0;flex:none;max-width:60%}',
   '.mp-online-grid .mp-online-body button,.mp-online-empty button{flex:none;white-space:nowrap}',
   '.mp-online-grid .mp-online-card.is-expanded{flex-direction:column;align-items:stretch}',

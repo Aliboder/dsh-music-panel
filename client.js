@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "1b155f76c476"
+    var CLIENT_BUILD = "b48dbecfbc81"
 
     // ── src/client/app/runtime.js
     /**
@@ -2993,6 +2993,13 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_SETTINGS_GENERAL = {
+        'settings.folderReadFailed': "无法读取文件夹",
+        'settings.folderStart': "浏览文件夹或输入路径，添加后会自动扫描。",
+        'settings.drives': "可用位置",
+        'settings.folderExists': "此文件夹已在音乐库中。",
+        'settings.foldersUnavailable': "无法读取已有文件夹，请重试。",
+        'settings.filterFolders': "筛选当前目录",
+        'settings.noFolderMatch': "没有匹配的文件夹",
         'settings.tabOnline': '在线与账号',
         'settings.label': '音乐',
         'settings.title': '音乐文件夹',
@@ -5681,6 +5688,13 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_SETTINGS_GENERAL = {
+        'settings.folderReadFailed': "Unable to read folder",
+        'settings.folderStart': "Browse for a folder or enter its path. Scanning starts when you add it.",
+        'settings.drives': "Locations",
+        'settings.folderExists': "This folder is already in your library.",
+        'settings.foldersUnavailable': "Could not read the current folders. Try again.",
+        'settings.filterFolders': "Filter folders here",
+        'settings.noFolderMatch': "No matching folders",
         'settings.tabOnline': 'Online & accounts',
         'settings.label': 'Music',
         'settings.title': 'Music folders',
@@ -39067,6 +39081,33 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // 与本地曲库一致，盘符和 UNC 路径不区分大小写。保留 Unix 路径的大小写。
+    function mpMusicRootExists(roots, value) {
+      if (!value || !Array.isArray(roots)) return false
+      function key(path) {
+        return /^(?:[A-Za-z]:[\\/]|\\\\|\/\/)/.test(path) ? p3FolderPath(path).toLowerCase() : path.replace(/\/+$/, '')
+      }
+      var needle = key(value)
+      return roots.some(function (root) { return key(root) === needle })
+    }
+
+    // 手输与浏览共用。缺少原配置时先补读，不能把读取失败当成空曲库覆盖。
+    async function mpAddMusicRoot(path) {
+      var config = libraryStore.get().config
+      if (!Array.isArray(config?.roots)) config = await loadConfig()
+      if (!Array.isArray(config?.roots)) {
+        showToast(t('settings.foldersUnavailable'))
+        return false
+      }
+      if (mpMusicRootExists(config.roots, path)) {
+        showToast(t('settings.folderExists'))
+        return false
+      }
+      var ok = await saveConfig({ roots: config.roots.concat(path) })
+      if (ok) showToast(t('v2.folderAdded'))
+      return ok
+    }
+
     async function saveConfig(patch) {
       try {
         var body = await postJson(API + 'config', patch)
@@ -43698,7 +43739,7 @@ window.__ModuleLoader__.load({
       '.mp-online-grid .mp-online-logo{box-shadow:none;width:34px;height:34px;border-radius:var(--dsw-radius-sm)}',
       '.mp-online-grid .mp-online-name{font-size:14px;font-weight:500}',
       '.mp-online-grid .mp-online-state,.mp-online-grid .mp-online-hint-text,.mp-online-grid .mp-online-id,.mp-online-grid .mp-online-nick{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
-      '.mp-online-grid .mp-online-card.is-logged .mp-online-state{color:var(--dsw-alias-state-success-text)}',
+      '.mp-online-grid .mp-online-card.is-logged .mp-online-state{color:var(--dsw-alias-state-success-primary)}',
       '.mp-online-grid .mp-online-body{padding:0;border:0;margin:0;flex:none;max-width:60%}',
       '.mp-online-grid .mp-online-body button,.mp-online-empty button{flex:none;white-space:nowrap}',
       '.mp-online-grid .mp-online-card.is-expanded{flex-direction:column;align-items:stretch}',
@@ -44447,7 +44488,7 @@ window.__ModuleLoader__.load({
       '.mp-kit-modal.mp-lym-modal .mp-kit-content{max-height:min(80vh,calc(100vh - 48px))}',
       '.mp-kit-modal.is-sm{width:min(420px,calc(100vw - 48px))}',
       '.mp-kit-content{max-height:min(720px,calc(100vh - 80px))}',
-      '.mp-kit-body{display:flex;flex-direction:column;gap:12px;min-height:0}',
+      '.mp-kit-body{display:flex;flex-direction:column;gap:12px;min-height:0;color:var(--dsw-alias-label-primary)}',
       '.mp-kit-text{margin:0;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary,#a1a1aa)}',
 
       '.mp-kit-input{flex:1;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07));background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04));color:var(--dsw-alias-label-primary,#f4f4f5);font:inherit;font-size:13px;outline:none}',
@@ -44458,12 +44499,22 @@ window.__ModuleLoader__.load({
       '.mp-sec-act{width:22px;height:22px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-tertiary,#8a8a93);cursor:pointer;flex:none}',
       '.mp-sec-act:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.07));color:var(--dsw-alias-label-primary,#f4f4f5)}',
 
-      '.mp-folder-path{padding:2px 0 8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93);word-break:break-all}',
-      '.mp-folder-list{display:flex;flex-direction:column;gap:2px;max-height:320px;overflow:auto}',
-      '.mp-folder-row{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary,#a1a1aa);font:inherit;font-size:13px;text-align:left;cursor:pointer;min-width:0}',
-      '.mp-folder-row:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.07));color:var(--dsw-alias-label-primary,#f4f4f5)}',
-      '.mp-folder-row-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-folder-state{padding:24px 8px;color:var(--dsw-alias-label-tertiary,#8a8a93);font-size:13px}',
+      '.mp-folder-nav,.mp-folder-state,.mp-folder-error{display:flex;align-items:center;min-width:0;gap:10px;font-size:13px;line-height:20px}',
+      '.mp-folder-nav{gap:6px;border-bottom:.5px solid var(--dsw-alias-border-l1);padding-bottom:8px}',
+      '.mp-folder-nav button:disabled{opacity:.38;cursor:default}',
+      '.mp-folder-path{color:var(--dsw-alias-label-primary);font-weight:500;overflow-wrap:anywhere;max-height:80px;overflow:auto;user-select:text}',
+      '.mp-folder-list{min-height:96px;max-height:min(340px,42dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}',
+      '.mp-folder-list .mp-folder-row{display:flex;justify-content:flex-start;width:100%;height:38px;gap:10px;padding:0 10px;text-align:left;border-radius:var(--dsw-radius-sm);color:var(--dsw-alias-label-primary);font-size:14px;font-weight:400}',
+      '.mp-folder-row>svg{flex:none;color:var(--dsw-alias-label-secondary)}',
+      '.mp-folder-row>svg:first-child{color:var(--dsw-alias-state-business-primary)}',
+      '.mp-folder-row-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-folder-state{justify-content:center;min-height:96px;color:var(--dsw-alias-label-secondary)}',
+      '.mp-folder-error{justify-content:space-between;overflow-wrap:anywhere;color:var(--dsw-alias-state-error-primary)}',
+      '.mp-folder-error button{flex:none}',
+      '.mp-folder-filter{width:100%;min-width:0;box-sizing:border-box}',
+      '.mp-folder-note{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}',
+      '.mp-folder-picker .mp-d-body{display:flex;flex-direction:column;gap:12px}',
+      '.mp-root-add .mp-folder-note{grid-column:1/-1}',
 
 
       '.mp-pb-seek-full{position:absolute;left:0;right:0;top:0;height:18px;z-index:4}',
@@ -54366,7 +54417,7 @@ window.__ModuleLoader__.load({
         function removeRoot(root) {
           pushLayer('confirm', {
             title: t('page.delete'),
-            text: t('settings.removeConfirm'),
+            text: t('settings.removeConfirm') + '\n' + root,
             onConfirm: function () {
               var next = roots.filter(function (item) {
                 return item !== root
@@ -54396,9 +54447,10 @@ window.__ModuleLoader__.load({
         if (!scanning && !status && (progress.reused || progress.processed || progress.removed)) {
           summary = t('index.results', { reused: progress.reused, updated: progress.processed, removed: progress.removed })
         }
+        var duplicate = mpMusicRootExists(roots, rootDraft.trim())
         var folderRows =
           roots.length === 0
-            ? [h('div', { key: 'empty', className: 'mp-set-empty-card' }, t('v2.noTracksHint'))]
+            ? [h('div', { key: 'empty', className: 'mp-set-empty-card' }, t('settings.folderStart'))]
             : roots.map(function (root) {
                 var hidden = hiddenRoots.indexOf(root) >= 0
                 return h(
@@ -54416,7 +54468,7 @@ window.__ModuleLoader__.load({
                     { className: 'mp-root-actions' },
                     h(Switch, {
                       value: !hidden,
-                      label: hidden ? t('v2.folderHidden') : t('v2.folderVisible'),
+                      label: t('v2.folderVisible') + ' · ' + root,
                       onChange: function (visible) {
                         setRootVisible(root, visible)
                       },
@@ -54424,7 +54476,7 @@ window.__ModuleLoader__.load({
                     h(IconButton, {
                       icon: 'trash',
                       size: 15,
-                      title: t('page.delete'),
+                      title: t('page.delete') + ' · ' + root,
                       onClick: function () {
                         removeRoot(root)
                       },
@@ -54467,30 +54519,32 @@ window.__ModuleLoader__.load({
             ),
             h(
               'div',
-              { className: 'mp-root-add' },
+              { className: 'mp-root-add', 'data-setting': 'settings.addFolder' },
               h(KitInput, {
-                value: rootDraft,
+                value: rootDraft, disabled: busy,
                 placeholder: 'D:\\Music',
                 label: t('settings.addFolder'),
                 onChange: function (value) {
                   setRootDraft(value)
                 },
                 onKeyDown: function (event) {
-                  if (event.key === 'Enter') addRoot()
+                  if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+                  if (event.key === 'Enter' && !duplicate) void addRoot()
                 },
               }),
               h(
                 Button,
-                { variant: 'ghost', icon: 'folder', onClick: function () { pushLayer('folderPicker') } },
+                { variant: 'ghost', icon: 'folder', disabled: busy, onClick: function () { pushLayer('folderPicker') } },
                 t('v2.folderBrowse'),
               ),
               h(Button, {
                 variant: 'primary',
                 icon: 'plus',
-                disabled: busy || rootDraft.trim() === '',
+                disabled: busy || duplicate || rootDraft.trim() === '',
                 onClick: addRoot,
                 children: t('settings.addFolderAction'),
               }),
+              duplicate ? h('div', { className: 'mp-folder-note', role: 'status' }, t('settings.folderExists')) : null,
             ),
           ),
           h(
@@ -54544,21 +54598,15 @@ window.__ModuleLoader__.load({
         ]
       }
 
-      function addRoot() {
+      async function addRoot() {
         var value = rootDraft.trim()
-        if (value === '' || busy) return
-        var config = library.config || { roots: [] }
-        var roots = Array.isArray(config.roots) ? config.roots.slice() : []
-        if (roots.indexOf(value) >= 0) return
-        roots.push(value)
+        if (!value || busy) return
         setBusy(true)
-        saveConfig({ roots: roots }).then(function (ok) {
+        try {
+          if (await mpAddMusicRoot(value)) setRootDraft('')
+        } finally {
           setBusy(false)
-          if (ok) {
-            setRootDraft('')
-            showToast(t('settings.foldersAdded', { n: roots.length }))
-          }
-        })
+        }
       }
 
       // 「存储与缓存」页签在 settings/cache-tab.js（327 行，设置里最大的一块）。
@@ -72413,131 +72461,110 @@ window.__ModuleLoader__.load({
 
     // ── src/client/components/ui/folder-picker.js
     /**
-     * folder picker: read-only directory browser backed by GET /browse.
-     *
-     * Used from Settings → 音乐库 and from the folder view quick-add button.
+     * 曲库和缓存共用宿主目录浏览器。空路径是驱动器列表，parent 为空字符串时仍可返回。
      */
-
     function FolderPickerDialog(props) {
-      var statePair = useState({ phase: 'loading', path: '', parent: null, dirs: [], error: '' })
-      var state = statePair[0]
-      var setState = statePair[1]
+      var cacheDir = props.layer?.props?.mode === 'cacheDir'
+      var library = useStore(libraryStore)
+      var [state, setState] = useState({ phase: 'loading', path: '', parent: null, dirs: [], error: '' })
+      var [filter, setFilter] = useState('')
+      var [saving, setSaving] = useState(false)
+      var request = useRef(0)
+      var list = useRef(null)
+      var duplicate = !cacheDir && mpMusicRootExists(library.config?.roots, state.path)
+      var ready = !saving && state.phase === 'ready'
+      var needle = filter.trim().toLowerCase()
+      var dirs = useMemo(function () {
+        return needle ? state.dirs.filter(function (dir) { return dir.name.toLowerCase().includes(needle) }) : state.dirs
+      }, [needle, state.dirs])
 
-      function load(target) {
-        setState(function (previous) {
-          return Object.assign({}, previous, { phase: 'loading', error: '' })
-        })
-        getJson(API + 'browse?path=' + encodeURIComponent(target))
-          .then(function (body) {
-            setState({
-              phase: 'ready',
-              path: body.path || '',
-              parent: body.parent === undefined ? null : body.parent,
-              dirs: Array.isArray(body.dirs) ? body.dirs : [],
-              error: '',
-            })
+      async function load(target) {
+        if (saving) return
+        var ticket = ++request.current
+        setState(function (previous) { return { ...previous, phase: 'loading', error: '' } })
+        try {
+          var body = await getJson(API + 'browse?path=' + encodeURIComponent(target))
+          if (ticket !== request.current) return
+          setFilter('')
+          setState({
+            phase: 'ready', path: body.path || '', parent: body.parent ?? null,
+            dirs: Array.isArray(body.dirs) ? body.dirs : [], error: '',
           })
-          .catch(function (error) {
-            setState(function (previous) {
-              return Object.assign({}, previous, { phase: 'error', error: errorText(error) })
-            })
+        } catch (error) {
+          if (ticket !== request.current) return
+          setState(function (previous) {
+            return { ...previous, phase: 'error', failedPath: target, error: errorText(error) }
           })
+        }
       }
 
       useEffect(function () {
-        load('')
+        void load('')
+        return function () { request.current++ }
       }, [])
+      useLayoutEffect(function () {
+        if (list.current) list.current.scrollTop = 0
+      }, [state.path, needle])
 
-      function useHere() {
-        if (state.path === '') return
-        // 存储与备份 → 缓存目录 reuses this browser, but writes the cache directory instead
-        // of adding a music root (Folia's 选择文件夹).
-        var mode = props.layer && props.layer.props ? props.layer.props.mode : ''
-        if (mode === 'cacheDir') {
-          saveHostConfig({ cacheDir: state.path }).then(function (body) {
-            if (!body) return
-            showToast(t('data.cacheDirChanged'))
-            popLayer()
-          })
-          return
-        }
-        var config = libraryStore.get().config || {}
-        var roots = Array.isArray(config.roots) ? config.roots.slice() : []
-        if (roots.indexOf(state.path) < 0) roots.push(state.path)
-        var after = function (ok) {
-          if (!ok) return
-          showToast(t('v2.folderAdded'))
-          popLayer()
-        }
-        saveConfig({ roots: roots }).then(after)
+      function close() {
+        request.current++
+        popLayer()
+      }
+      async function useHere() {
+        if (!ready || !state.path || duplicate) return
+        var ticket = ++request.current
+        setSaving(true)
+        var ok = cacheDir ? await saveHostConfig({ cacheDir: state.path }) : await mpAddMusicRoot(state.path)
+        if (ticket !== request.current) return
+        setSaving(false)
+        if (!ok) return
+        if (cacheDir) showToast(t('data.cacheDirChanged'))
+        close()
       }
 
-      var list = null
-      if (state.phase === 'loading') {
-        list = h('div', { className: 'mp-folder-state' }, h(Spinner), h('span', null, t('v2.loading')))
-      } else if (state.phase === 'error') {
-        list = h('div', { className: 'mp-folder-state' }, state.error || t('page.loadFailed'))
-      } else if (state.dirs.length === 0) {
-        list = h('div', { className: 'mp-folder-state' }, t('v2.folderEmpty'))
-      } else {
-        list = h(
-          'div',
-          { className: 'mp-folder-list' },
-          state.parent !== null && state.parent !== undefined
-            ? h(
-                'button',
-                { type: 'button', className: 'mp-folder-row', onClick: function () { load(state.parent) } },
-                icon('chevronLeft', 14),
-                h('span', null, t('v2.folderUp')),
-              )
-            : null,
-          state.dirs.map(function (dir) {
-            return h(
-              'button',
-              {
-                key: dir.path,
-                type: 'button',
-                className: 'mp-folder-row',
-                onClick: function () {
-                  load(dir.path)
-                },
-              },
-              icon('folder', 16),
-              h('span', { className: 'mp-folder-row-name', title: dir.name }, dir.name),
-            )
-          }),
-        )
+      function filterKeys(event) {
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+        if (event.key === 'Escape' && filter) {
+          event.stopPropagation()
+          event.preventDefault()
+          setFilter('')
+        } else if (event.key === 'Enter' && dirs.length === 1) {
+          event.preventDefault()
+          void load(dirs[0].path)
+        } else if (event.key === 'ArrowDown' && list.current) {
+          event.preventDefault()
+          list.current.querySelector('button')?.focus()
+        }
       }
 
-      return h(
-        KitModal,
-        {
-          title: props.layer && props.layer.props && props.layer.props.mode === 'cacheDir'
-            ? t('data.cacheDirPick')
-            : t('v2.folderPick'),
-          onClose: popLayer,
-          footer: [
-            h(Button, { key: 'cancel', variant: 'ghost', onClick: function () { popLayer() } }, t('page.cancel')),
-            h(
-              Button,
-              {
-                key: 'here',
-                variant: 'primary',
-                icon: 'check',
-                disabled: state.path === '' || state.phase !== 'ready',
-                onClick: useHere,
-              },
-              t('v2.folderHere'),
-            ),
-          ],
-        },
-        h(
-          'div',
-          { className: 'mp-folder-path', title: state.path },
-          state.path === '' ? t('v2.folderPick') : state.path,
-        ),
-        list,
-      )
+      return h(KitModal, {
+        title: t(cacheDir ? 'data.cacheDirPick' : 'v2.folderPick'),
+        className: 'mp-folder-picker', onClose: close,
+        footer: [
+          h(Button, { key: 'cancel', variant: 'ghost', onClick: close }, t('page.cancel')),
+          h(Button, { key: 'here', variant: 'primary', icon: 'check', disabled: !ready || !state.path || duplicate,
+            onClick: useHere }, t('v2.folderHere')),
+        ],
+      },
+        h('div', { className: 'mp-folder-nav' },
+          h(IconButton, { icon: 'chevronLeft', title: t('v2.folderUp'), disabled: state.parent === null || saving,
+            onClick: function () { void load(state.parent) } }),
+          h('div', { className: 'mp-folder-path', title: state.path }, state.path || t('settings.drives'))),
+        state.phase === 'error' ? h('div', { className: 'mp-folder-error', role: 'alert' },
+          h('span', { title: state.error }, t('settings.folderReadFailed'), state.failedPath ? ' · ' + state.failedPath : ''),
+          h(Button, { icon: 'refresh', onClick: function () { void load(state.failedPath) } }, t('p3.retry'))) : null,
+        state.dirs.length > 7 ? h(KitInput, { className: 'mp-folder-filter', placeholder: t('settings.filterFolders'),
+          icon: 'search', value: filter, onChange: setFilter, onKeyDown: filterKeys, disabled: saving }) : null,
+        h('div', { className: 'mp-folder-list', ref: list, 'aria-busy': state.phase === 'loading' },
+          state.phase === 'loading' ? h('div', { className: 'mp-folder-state', role: 'status' }, h(Spinner), t('v2.loading')) :
+          dirs.length ? dirs.map(function (dir) {
+            return h(Button, {
+              key: dir.path, variant: 'ghost', icon: 'folder', title: dir.name, className: 'mp-folder-row', disabled: saving,
+              onClick: function () { void load(dir.path) },
+            }, h('span', { className: 'mp-folder-row-name' }, dir.name), icon('chevronRight', 14))
+          }) : state.phase === 'ready' ? h('div', { className: 'mp-folder-state', role: 'status' },
+            t(needle ? 'settings.noFolderMatch' : 'v2.folderEmpty')) : null),
+        duplicate && ready ? h('div', { className: 'mp-folder-note', role: 'status' }, t('settings.folderExists')) : null)
     }
 
     // ── src/client/app/plugin.js

@@ -288,3 +288,26 @@ test('Folia 设置搜索按标题、分组与插件别名定位，过滤本机�
   assert.equal(search('帧率')[0].path, '外观与布局 › 性能')
   assert.equal(search('   ').length, 0)
 })
+
+test('添加音乐目录前匹配已有路径，配置读取失败不能用空列表覆盖曲库', async () => {
+  const library = readFileSync(join(root,'src/client/components/library/library.js'),'utf8')
+  const tracks = readFileSync(join(root,'src/client/panel-v3/model/tracks.js'),'utf8')
+  let config = null
+  const writes = []
+  const ctx = {
+    libraryStore: {get:()=>({config})}, loadConfig:async()=>null,
+    saveConfig:async patch => { writes.push([...patch.roots]); return true },
+    showToast:()=>{}, t:key=>key,
+  }
+  const src = tracks.slice(tracks.indexOf('function p3FolderPath'), tracks.indexOf('function p3LocalFolders'))
+    + library.slice(library.indexOf('function mpMusicRootExists'), library.indexOf('async function saveConfig'))
+  runInNewContext(src,ctx)
+  assert.equal(await ctx.mpAddMusicRoot('D:/Music'),false)
+  config = {roots:['D:\\Music', '\\\\NAS\\Jazz', '/home/Music']}
+  assert.equal(await ctx.mpAddMusicRoot('d:/music/'),false)
+  assert.equal(await ctx.mpAddMusicRoot('//nas/jazz'),false)
+  assert.equal(await ctx.mpAddMusicRoot('/home/Music/'),false)
+  assert.deepEqual(writes,[])
+  assert.equal(await ctx.mpAddMusicRoot('/home/music'),true)
+  assert.deepEqual(writes,[[...config.roots,'/home/music']])
+})
