@@ -89,6 +89,45 @@ async function settle(page) {
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => done())))))
 }
 
+async function checkSearchLayout(page) {
+  const field = page.locator('#p3-search')
+  await field.fill('白川')
+  await field.press('Enter')
+  const row = page.locator('.mpv3-content .mpv3-row').first()
+  await row.waitFor()
+  for (const width of [340,414,1060]) {
+    await page.setViewportSize({ width, height:680 })
+    await settle(page)
+    assert.deepEqual((await inspect(page)).overflow, [])
+    assert.ok(await row.evaluate(el => el.getBoundingClientRect().bottom <= el.closest('.mpv3-scroll').getBoundingClientRect().bottom + 1),
+      width + 'px 下单首命中应在首屏完整可见')
+  }
+  await page.locator('.mpv3-search-artist button').click()
+  await page.waitForFunction(() => panel.p3RouteStore.get().page === 'artist')
+  await page.evaluate(() => panel.p3GoBack())
+  await row.waitFor()
+  const kinds = page.locator('.mpv3-kinds')
+  const sources = page.locator('.mpv3-sources')
+  await kinds.getByText('专辑',{exact:true}).click()
+  await page.locator('.mpv3-grid .mpv3-card').first().waitFor()
+  await sources.getByText('网易云',{exact:true}).click()
+  await page.waitForFunction(() => panel.p3RouteStore.get().source === 'netease')
+  assert.equal(await kinds.locator('[aria-selected=true]').innerText(), '专辑')
+  await sources.getByText('本地音乐',{exact:true}).click()
+  await field.fill('不存在的内容')
+  await field.press('Enter')
+  const empty = page.locator('.mpv3-empty')
+  await empty.waitFor()
+  assert.doesNotMatch(await empty.innerText(), /扫描曲库/)
+  await kinds.getByText('歌单',{exact:true}).click()
+  await empty.waitFor()
+  assert.equal(await empty.locator('button').count(),0,'未命中歌单不应显示创建歌单的空库引导')
+  await kinds.getByText('歌曲',{exact:true}).click()
+  await field.fill('')
+  await page.waitForFunction(() => panel.p3RouteStore.get().page !== 'search')
+  await page.setViewportSize({ width:440, height:650 })
+}
+
 async function checkSearch(page) {
   await page.evaluate(() => {
     const before = window.fetch
@@ -277,6 +316,8 @@ export async function checkPages(page) {
     panel.libraryStore.set({phase:'error',error:'test',tracks:[]})
   })
   await cards.filter({hasText:'海边'}).first().waitFor()
+  await page.evaluate(() => { seedMusic(); panel.p3SelectBrowseTab('songs') })
+  await checkSearchLayout(page)
   await checkSearch(page)
   await checkPodcasts(page)
   for (const width of [330, 940]) {

@@ -149,6 +149,15 @@ function p3SearchKinds(source) {
   return kinds
 }
 
+// 按实际来源保留可用的搜索类别，和 Folia resolveSearchKind 一致。
+function p3SearchOptions(source) {
+  var ownLists = source === 'local' || source === 'navidrome' || source === 'fnmusic'
+  var supported = p3SearchKinds(source)
+  return ['song', 'album', 'playlist'].filter(function (kind) {
+    return supported.includes(kind) || (ownLists && kind === 'playlist')
+  })
+}
+
 function p3DefaultPage(source) {
   if (source === 'local' || source === 'fnmusic') return 'songs'
   if (source === 'lxmusic') return 'explore'

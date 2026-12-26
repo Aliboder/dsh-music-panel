@@ -61,8 +61,9 @@ function P3PlaylistsPage(props) {
     return String(row.name || '').toLowerCase().includes(props.filterName.toLowerCase())
   })
   return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs,
-    actions: source === 'local' ? h(P3ImportPlaylist, { tracks: props.library.tracks || [] }) : null },
-    items.length === 0
+    header: props.filterName ? p3SearchGridHead(props.filterName, items.length, 'p3.unitPlaylist') : null,
+    actions: source === 'local' && !props.filterName ? h(P3ImportPlaylist, { tracks: props.library.tracks || [] }) : null },
+    props.filterName && !items.length ? p3SearchNoMatch('list') : items.length === 0
       ? h(P3Empty, {
           icon: 'list',
           title: t('v2.noPlaylists'),
@@ -192,8 +193,10 @@ function P3UserAlbumsPage(props) {
 function P3AlbumsPage(props) {
   if (props.route.source !== 'local') return h(P3OnlineAlbumsPage, props)
   var albums = p3LocalAlbums(props.library, props.prefs, props.route.query)
-  return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-    albums.length === 0
+  var search = props.route.page === 'search'
+  return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs,
+    header: search ? p3SearchGridHead(props.route.query, albums.length, 'p3.unitAlbum') : null },
+    search && !albums.length ? p3SearchNoMatch('disc') : albums.length === 0
       ? h(P3Empty, { icon: 'disc', title: t('p3.noAlbums'), hint: t('p3.noAlbumsHint') })
       : h(P3Grid, {
           items: albums.map(function (album) {

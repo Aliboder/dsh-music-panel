@@ -271,9 +271,6 @@ var MP_THEME_CSS_OVERLAYS = [
   '.mp-set-text{min-width:0;flex:1 1 220px}',
   '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
   // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
-  // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
-  '.mpv3-hcard-all .mpv3-card-cover{display:grid;place-items:center;color:var(--dsw-alias-label-tertiary,#8a8a93);background:transparent;border:1px dashed var(--dsw-alias-border-l2,rgba(255,255,255,.18));box-shadow:none}',
-  '.mpv3-hcard-all .mpv3-card-title{color:var(--dsw-alias-label-secondary,#b4b4bb)}',
   // 页头：标题与操作按钮紧挨着排（不再把按钮推到最右），两者同一行垂直居中。
   // 刷新按钮的红色危险色（官方 Button 没有红色变体，颜色取 danger token）。
   '.mp-danger-btn{color:var(--dsw-alias-state-error-primary,#e5484d)!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 42%,transparent)}',

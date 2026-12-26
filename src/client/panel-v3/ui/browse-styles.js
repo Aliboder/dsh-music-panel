@@ -176,8 +176,8 @@ P3_CSS += `
 .mpv3-filterbar .mpv3-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .mpv3-filterbar .mpv3-chip svg { flex: none; }
 @container music (max-width: 1079px) {
-  .mpv3-entity-title, .mpv3-search-artist-name { font-size: 16px; line-height: 24px; }
-  .mpv3-entity-sub, .mpv3-search-artist-sub { font-size: 14px; line-height: 20px; }
+  .mpv3-entity-title { font-size: 16px; line-height: 24px; }
+  .mpv3-entity-sub { font-size: 14px; line-height: 20px; }
 }
 @container music (max-width: 720px) {
   .mp-explore-lead { flex-direction: column; gap: 12px; }
@@ -207,5 +207,58 @@ P3_CSS += `
 }
 @container music (max-width: 390px) {
   .mpv3-folder-count { display: none; }
+}
+`
+
+// SearchWorkspace 的音源和类别共用一行。窄面板为两条独立、可横向滚动的轨道。
+P3_CSS += `
+.mpv3-search-filters { gap: 12px; }
+.mpv3-search-filters .mpv3-kinds { flex: none; }
+.mpv3-search-filters .mpv3-sources + .mpv3-kinds { margin-inline-start: auto; }
+.mpv3-search-summary .mpv3-page-head { padding-block: 10px 12px; }
+.mpv3-matches { display: flex; gap: 20px; padding: 0 6px 14px; }
+.mpv3-matches > * { min-width: 0; }
+.mpv3-search-artist { flex: 0 1 clamp(210px, 29cqi, 330px); }
+.mpv3-search-albums { flex: 1; }
+.mpv3-search-summary .mpv3-section-head { padding: 0 0 6px; min-height: 28px; align-items: center; }
+.mpv3-search-summary .mpv3-section-head > span { margin-inline-start: 0; }
+.mpv3-search-summary .mpv3-section-head > button { margin-inline-start: auto; }
+.mpv3-search-summary .mpv3-song-head { padding: 0 6px 2px; }
+.mpv3-search-summary .mpv3-section-head strong { font-size: 15px; }
+.mpv3-hrow { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.mpv3-matches .mpv3-match {
+  min-width: 0; height: auto; padding: 0; width: 100%; text-align: start; scroll-snap-align: start;
+  background: var(--dsw-alias-bg-layer-2); border-radius: var(--dsw-radius-lg); outline-offset: -2px;
+}
+.mpv3-matches .mpv3-hcard { flex: 0 0 min(100%,clamp(222px,24cqi,310px)); }
+.mpv3-matches .mpv3-hcard:only-child { flex-basis: min(100%, 380px); }
+.mpv3-matches .mpv3-match > span { min-width: 0; width: 100%; }
+.mpv3-match-line { box-sizing: border-box; display: flex; align-items: center; width: 100%; min-width: 0; gap: 12px; padding: 10px 12px; }
+.mpv3-match-art { flex: none; width: 54px; height: 54px; border-radius: var(--dsw-radius-sm); overflow: hidden; }
+.mpv3-match-art.is-round { border-radius: 50%; corner-shape: round; }
+.mpv3-match-art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.mpv3-match-text { flex: 1; min-width: 0; text-align: start; }
+.mpv3-match-name, .mpv3-match-desc { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mpv3-match-name { color: var(--dsw-alias-label-primary); font-size: 15px; font-weight: 500; line-height: 22px; }
+.mpv3-match-desc { margin-top: 2px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
+.mpv3-match-line > svg { flex: none; color: var(--dsw-alias-label-tertiary); }
+@media (hover: hover) {
+  .mpv3-matches .mpv3-match:hover { background: var(--dsw-alias-interactive-bg-hover); }
+  .mpv3-match:hover .mpv3-match-line > svg { color: var(--dsw-alias-state-business-primary); }
+}
+@container music (max-width: 620px) {
+  .mpv3-search-filters { flex-direction: column; align-items: start; gap: 6px; padding-block: 6px; }
+  .mpv3-search-filters .mpv3-sources + .mpv3-kinds { margin-inline-start: 0; }
+  .mpv3-matches { gap: 10px; }
+  .mpv3-search-artist { flex-basis: 40%; }
+  .mpv3-match-line { gap: 8px; padding: 8px; }
+  .mpv3-match-art { width: 40px; height: 40px; }
+  .mpv3-match-line > svg { display: none; }
+  .mpv3-match-name { font-size: 14px; }
+}
+@container music (max-width: 380px) {
+  .mpv3-matches { flex-direction: column; gap: 6px; }
+  .mpv3-search-artist { flex-basis: auto; }
+  .mpv3-search-summary .mpv3-section-head { min-height: 22px; padding-bottom: 4px; }
 }
 `

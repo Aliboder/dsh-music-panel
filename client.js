@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "670d1e379fc2"
+    var CLIENT_BUILD = "59e56d42457a"
 
     // ── src/client/app/runtime.js
     /**
@@ -43920,9 +43920,6 @@ window.__ModuleLoader__.load({
       '.mp-set-text{min-width:0;flex:1 1 220px}',
       '.mp-set-label{font-size:13px;line-height:18px;font-weight:500}',
       // 探索页（p3-explore.js）：排版照 Folia 的在线探索页，颜色/圆角只用 DSH token。
-      // 推荐页（Folia 的推荐/电台页）：FM / 每日推荐 / 推荐歌单摆成卡片网格。
-      '.mpv3-hcard-all .mpv3-card-cover{display:grid;place-items:center;color:var(--dsw-alias-label-tertiary,#8a8a93);background:transparent;border:1px dashed var(--dsw-alias-border-l2,rgba(255,255,255,.18));box-shadow:none}',
-      '.mpv3-hcard-all .mpv3-card-title{color:var(--dsw-alias-label-secondary,#b4b4bb)}',
       // 页头：标题与操作按钮紧挨着排（不再把按钮推到最右），两者同一行垂直居中。
       // 刷新按钮的红色危险色（官方 Button 没有红色变体，颜色取 danger token）。
       '.mp-danger-btn{color:var(--dsw-alias-state-error-primary,#e5484d)!important;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 42%,transparent)}',
@@ -45987,7 +45984,7 @@ window.__ModuleLoader__.load({
     }
 
     // ── src/client/panel-v3/p3-styles.js
-    var P3_CSS = "/**\n * panel-v3 styles. All selectors are prefixed .mpv3- so the old panel CSS can\n * coexist until the legacy files are deleted. Colors come from DSH tokens.\n */\n\n.mpv3-root {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  isolation: isolate;\n  background: var(--dsw-alias-bg-base, #151517);\n  color: var(--dsw-alias-label-primary, #f9fafb);\n  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif);\n  font-size: 13px;\n  line-height: 20px;\n  user-select: none;\n}\n.mpv3-root input, .mpv3-root textarea { user-select: text; }\n.mpv3-root :focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #7aaaff)); outline-offset: 2px; }\n.mpv3-root .mp-iconbtn { flex: none; }\n.mpv3-grow { flex: 1; min-width: 0; }\n.mpv3-text-link {\n  padding: 0; border: 0; background: transparent; color: inherit; text-align: left;\n  font: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n}\n.mpv3-text-link:hover { color: var(--dsw-alias-label-primary, #f9fafb); text-decoration: underline; text-underline-offset: 2px; }\n\n/* topbar */\n/* Plugin mark in the top-left: links to the repository in a new tab. */\n.mpv3-brand { flex: none; width: 28px; height: 28px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; text-decoration: none; box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l1, rgba(255,255,255,.08)); transition: box-shadow .12s ease; }\n.mpv3-brand img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.mpv3-brand:hover { box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l3, rgba(255,255,255,.16)), 0 0 0 2px var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); }\n.mpv3-brand:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176E6)); outline-offset: 2px; }\n.mpv3-topbar {\n  height: 56px; flex: none; display: flex; align-items: center; gap: 8px;\n  padding: 0 12px 0 8px;\n  border-bottom: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.06));\n  background: var(--dsw-alias-bg-layer-1, #232324);\n  position: relative; z-index: 30;\n}\n.mpv3-back { flex: none; }\n.mpv3-parent { flex: none; font-size: 12px; color: var(--dsw-alias-label-tertiary, #adb2b8); white-space: nowrap; }\n.mpv3-source-wrap { position: relative; flex: none; }\n.mpv3-source-btn {\n  height: 30px; padding: 0 10px; border: 0; border-radius: 8px;\n  display: inline-flex; align-items: center; gap: 6px;\n  background: transparent; color: var(--dsw-alias-label-secondary, #cfd3d6);\n  font-size: 13px; cursor: pointer; max-width: 180px;\n}\n.mpv3-source-btn:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-source-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-source-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-state-warn-primary, #f2c14e); flex: none; }\n.mpv3-contact {\n  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px 0 4px; text-align: center;\n}\n.mpv3-contact-qr {\n  width: 248px; height: 248px; display: block; border-radius: 12px; object-fit: cover;\n  border: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.08));\n  background: var(--dsw-alias-bg-layer-2, #2c2c2e);\n}\n.mpv3-contact-name { font-size: 15px; font-weight: 600; color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-contact-number { font-size: 12px; color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-contact-hint { max-width: 300px; margin: 2px 0 4px; font-size: 12px; line-height: 1.6; color: var(--dsw-alias-label-secondary, #c7c9cc); }\n.mpv3-contact-btn { flex: none; white-space: nowrap; }\n.mpv3-search {\n  position: relative; width: clamp(160px, 22vw, 300px); flex: none;\n}\n.mpv3-search > svg { position: absolute; left: 10px; top: 9px; color: var(--dsw-alias-label-tertiary, #adb2b8); pointer-events: none; }\n.mpv3-search input {\n  width: 100%; height: 32px; padding: 0 30px 0 31px; border-radius: 12px;\n  border: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.06));\n  background: var(--dsw-alias-bg-layer-2, #2c2c2e);\n  color: var(--dsw-alias-label-primary, #f9fafb); font: inherit; font-size: 13px; outline: none;\n}\n.mpv3-search input::placeholder { color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-search input:focus { border-color: var(--dsw-alias-state-business-primary, #7aaaff); }\n.mpv3-search input:focus-visible { outline: none; }\n.mpv3-search input::-webkit-search-cancel-button,\n.mpv3-search input::-webkit-search-decoration {\n  display: none; -webkit-appearance: none; appearance: none;\n}\n.mpv3-search-clear {\n  position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 8px;\n  display: grid; place-items: center; background: transparent; color: var(--dsw-alias-label-tertiary, #adb2b8); cursor: pointer;\n}\n.mpv3-search-clear:hover {\n  background: var(--dsw-alias-bg-layer-2, #2c2c2e); color: var(--dsw-alias-label-primary, #f9fafb);\n}\n.mpv3-search-history {\n  position: absolute; top: calc(100% + 6px); left: 0; right: auto; width: 100%; box-sizing: border-box;\n  padding: 6px; border: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.08));\n  border-radius: 12px; background: var(--dsw-alias-bg-layer-1, #232324);\n  box-shadow: var(--dsw-elevation-prominent, 0 12px 32px rgba(0,0,0,.35));\n  z-index: 40;\n}\n.mpv3-search-history-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 6px 4px; color: var(--dsw-alias-label-tertiary, #adb2b8); font-size: 11px; line-height: 16px; }\n.mpv3-search-history-clear { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 2px 0; }\n.mpv3-search-history-clear:hover { color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-search-history-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 168px; overflow-y: auto; padding: 2px 6px 6px; }\n.mpv3-search-history-chip { display: inline-flex; align-items: center; max-width: 100%; border: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.08)); border-radius: 999px; background: var(--dsw-alias-bg-layer-2, #2c2c2e); }\n.mpv3-search-history-chip-text { min-width: 0; max-width: 220px; padding: 5px 4px 5px 11px; border: 0; border-radius: 999px 0 0 999px; background: transparent; color: var(--dsw-alias-label-primary, #f9fafb); font: inherit; font-size: 12px; line-height: 18px; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-search-history-chip-remove { display: grid; place-items: center; width: 20px; height: 22px; margin-right: 4px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--dsw-alias-label-tertiary, #adb2b8); cursor: pointer; }\n.mpv3-search-history-chip:hover { border-color: var(--dsw-alias-border-l2, rgba(255,255,255,.14)); }\n.mpv3-search-history-chip-remove:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-search-history-chip svg { flex: none; }\n.mpv3-search-history-chip:focus-within { border-color: var(--dsw-alias-state-business-primary, #7aaaff); }\n.mpv3-account-wrap { position: relative; flex: none; }\n.mpv3-account-btn {\n  width: 28px; height: 28px; border: 0; border-radius: 50%; display: grid; place-items: center;\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 14%, transparent);\n  color: var(--dsw-alias-state-business-primary, #7aaaff); font-size: 11px; font-weight: 600; cursor: pointer; overflow: hidden;\n}\n.mpv3-account-btn img { width: 100%; height: 100%; object-fit: cover; }\n\n/* workspace */\n.mpv3-workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); position: relative; }\n.mpv3-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }\n\n\n\n\n\n\n\n\n/* viewbar */\n.mpv3-viewbar { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; min-width: 0; }\n.mpv3-menu-anchor { position: relative; flex: none; }\n.mpv3-selection-bar { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; justify-content: flex-end; width: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }\n.mpv3-selection-count { font-size: 13px; font-weight: 600; white-space: nowrap; margin-right: 4px; }\n.mpv3-sel-btn {\n  height: 28px; padding: 0 10px; border: 0; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;\n  background: transparent; color: var(--dsw-alias-label-secondary, #cfd3d6); font-size: 13px; white-space: nowrap; cursor: pointer;\n}\n.mpv3-sel-btn:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-sel-btn.is-primary { color: var(--dsw-alias-state-business-primary, #7aaaff); font-weight: 500; }\n.mpv3-sel-btn.is-danger { color: var(--dsw-alias-state-error-primary, #f25a5a); }\n\n/* content */\n.mpv3-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }\n.mpv3-filterbar { height: 34px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; }\n.mpv3-chip {\n  height: 26px; padding: 0 8px; border: .5px solid var(--dsw-alias-border-l2, rgba(255,255,255,.12)); border-radius: 8px;\n  display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--dsw-alias-label-secondary, #cfd3d6); font-size: 12px; cursor: pointer;\n}\n.mpv3-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; padding: 0 16px 24px; outline: none; }\n.mpv3-scroll-inner { position: relative; width: 100%; }\n.mpv3-scroll-inner.is-static { height: auto; }\n.mpv3-list-header { position: relative; z-index: 1; }\n.mpv3-vrow { position: absolute; left: 0; right: 0; }\n.mpv3-page-head { display: flex; align-items: center; gap: 12px; padding: 18px 6px 18px; min-height: 0; }\n.mpv3-page-title { margin: 0; font-size: 22px; line-height: 30px; font-weight: 650; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-page-count { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, #adb2b8); white-space: nowrap; }\n\n/* rows */\n.mpv3-row {\n  display: grid; grid-template-columns: 54px minmax(0, 1.6fr) minmax(0, 1fr) 86px 120px;\n  align-items: center; gap: 16px; height: 76px; padding: 0 14px; border-radius: 16px;\n  position: relative; color: var(--dsw-alias-label-primary, #f9fafb); cursor: default; outline-offset: -2px;\n}\n.mpv3-row:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); }\n.mpv3-row.is-selected { background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 14%, transparent); }\n.mpv3-row.is-cur { background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 8%, transparent); }\n.mpv3-row.is-cur::before {\n  content: ''; position: absolute; left: 2px; top: 50%; transform: translateY(-50%);\n  width: 3px; height: 22px; border-radius: 1.5px; background: var(--dsw-alias-state-business-primary, #7aaaff);\n}\n.mpv3-row.is-located { animation: mpv3-flash 1.2s ease; }\n@keyframes mpv3-flash { 0% { background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 32%, transparent); } 100% { background: transparent; } }\n.mpv3-row-cover-wrap { position: relative; width: 54px; height: 54px; flex: none; }\n.mpv3-row-cover { width: 54px; height: 54px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; color: rgba(255,255,255,.86); font-size: 19px; font-weight: 600; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }\n.mpv3-row-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.mpv3-row-play { position: absolute; inset: 0; border: 0; border-radius: 12px; display: grid; place-items: center; background: rgba(0,0,0,.42); color: #fff; opacity: 0; cursor: pointer; transition: opacity .12s; }\n.mpv3-row.is-cur .mpv3-row-play, .mpv3-row:focus-within .mpv3-row-play { opacity: 1; }\n.mpv3-row:hover .mpv3-row-play { opacity: 1; }\n.mpv3-row-check { position: absolute; right: -4px; top: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--dsw-alias-state-business-primary, #7aaaff); color: #fff; display: grid; place-items: center; border: 3px solid var(--dsw-alias-bg-base, #151517); }\n.mpv3-row-main { min-width: 0; }\n.mpv3-row-title { display: flex; align-items: center; gap: 8px; font-size: 18px; line-height: 27px; font-weight: 500; overflow: hidden; white-space: nowrap; }\n.mpv3-row-title-text { overflow: hidden; text-overflow: ellipsis; }\n.mpv3-row.is-cur .mpv3-row-title { font-weight: 600; }\n.mpv3-row-sub { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-tertiary, #adb2b8); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.mpv3-row-album { font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-tertiary, #adb2b8); text-align: left; }\n.mpv3-row-time { font-size: 16px; color: var(--dsw-alias-label-tertiary, #adb2b8); text-align: right; font-variant-numeric: tabular-nums; }\n.mpv3-row-acts { display: flex; align-items: center; justify-content: flex-end; gap: 3px; width: 120px; opacity: 0; }\n.mpv3-row:hover .mpv3-row-acts, .mpv3-row.is-cur .mpv3-row-acts, .mpv3-row.is-selected .mpv3-row-acts, .mpv3-row:focus-within .mpv3-row-acts { opacity: 1; }\n.mpv3-row-acts .mp-iconbtn { width: 38px; height: 38px; border-radius: 12px; }\n.mpv3-vip { height: 20px; padding: 0 7px; border-radius: 6px; background: #f2c14e; color: #1a1405; font-size: 14px; line-height: 20px; font-weight: 700; flex: none; }\n.mpv3-eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; flex: none; }\n.mpv3-eq i { width: 3px; background: var(--dsw-alias-state-business-primary, #7aaaff); border-radius: 1px; animation: mpv3-eq .9s ease-in-out infinite; }\n.mpv3-eq i:nth-child(2) { animation-delay: .18s; }\n.mpv3-eq i:nth-child(3) { animation-delay: .36s; }\n@keyframes mpv3-eq { 0%, 100% { height: 3px; } 50% { height: 14px; } }\n\n/* grid / hero / entities */\n.mpv3-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 16px; padding: 0 6px 20px; }\n.mpv3-card { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }\n.mpv3-card-cover { aspect-ratio: 1; border-radius: 12px; display: grid; place-items: center; overflow: hidden; color: rgba(255,255,255,.86); font-size: 28px; font-weight: 600; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); transition: transform .16s; }\n.mpv3-card-cover img { width: 100%; height: 100%; object-fit: cover; }\n.mpv3-card:hover .mpv3-card-cover { transform: translateY(-2px); }\n.mpv3-card-title { margin-top: 8px; font-size: 18px; line-height: 27px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-card-sub { font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-tertiary, #adb2b8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-hero { display: flex; align-items: flex-end; gap: 22px; padding: 8px 6px 20px; }\n.mpv3-hero-cover { width: 160px; height: 160px; border-radius: 16px; flex: none; display: grid; place-items: center; overflow: hidden; color: rgba(255,255,255,.86); font-size: 48px; font-weight: 650; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }\n.mpv3-hero-cover.is-round { width: 96px; height: 96px; border-radius: 50%; font-size: 32px; }\n.mpv3-hero-cover img { width: 100%; height: 100%; object-fit: cover; }\n.mpv3-hero-info { min-width: 0; flex: 1; padding-bottom: 4px; }\n.mpv3-hero-eyebrow { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, #adb2b8); margin-bottom: 6px; }\n.mpv3-hero-title { margin: 0 0 8px; font-size: 24px; line-height: 32px; font-weight: 650; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-hero-meta-line { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }\n.mpv3-hero-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }\n.mpv3-section { margin: 8px 0 22px; }\n.mpv3-list-footer { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; color: var(--dsw-alias-label-tertiary, #8a8a93); font-size: 12px; }\n.mpv3-more { display: flex; justify-content: center; padding: 8px 0 20px; }\n.mpv3-section-head { display: flex; align-items: baseline; gap: 8px; padding: 0 10px 8px; font-size: 13px; line-height: 20px; }\n.mpv3-section-head strong { font-weight: 600; }\n.mpv3-section-head span { font-size: 12px; color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-plain-list { display: flex; flex-direction: column; }\n.mpv3-entity-row { display: flex; align-items: center; gap: 16px; height: 76px; padding: 0 14px; border: 0; border-radius: 16px; background: transparent; color: inherit; text-align: left; cursor: pointer; }\n.mpv3-entity-row:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); }\n.mpv3-entity-cover { width: 54px; height: 54px; border-radius: 12px; flex: none; display: grid; place-items: center; overflow: hidden; color: rgba(255,255,255,.86); font-size: 18px; font-weight: 600; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }\n.mpv3-entity-cover.is-round { border-radius: 50%; }\n.mpv3-entity-cover.is-folder { color: var(--dsw-alias-state-business-primary, #7aaaff); background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 12%, transparent); box-shadow: none; }\n.mpv3-entity-cover img { width: 100%; height: 100%; object-fit: cover; }\n.mpv3-entity-main { min-width: 0; flex: 1; }\n.mpv3-entity-title { display: block; font-size: 18px; line-height: 27px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-entity-sub { display: block; font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-tertiary, #adb2b8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n\n/* stats */\n\n/* empty / skeleton */\n.mpv3-list-empty { position: relative; padding-bottom: 24px; }\n.mpv3-empty-wrap { min-height: 240px; height: calc(100% - 60px); display: grid; place-items: center; padding: 40px 16px; }\n.mpv3-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 380px; }\n.mpv3-empty .ico { color: var(--dsw-alias-label-tertiary, #adb2b8); opacity: .8; }\n.mpv3-empty strong { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--dsw-alias-label-secondary, #cfd3d6); }\n.mpv3-empty span { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-empty-actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }\n.mpv3-skeleton-list { padding-top: 10px; }\n.mpv3-skeleton-row { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 10px; }\n.mpv3-skeleton { display: block; border-radius: 6px; background: linear-gradient(90deg, var(--dsw-alias-bg-layer-2, #2c2c2e), var(--dsw-alias-bg-layer-3, #353638), var(--dsw-alias-bg-layer-2, #2c2c2e)); background-size: 200% 100%; animation: mpv3-shimmer 1.2s linear infinite; }\n.mpv3-skeleton-cover { width: 40px; height: 40px; border-radius: 8px; flex: none; }\n.mpv3-skeleton-main { flex: 1; display: flex; flex-direction: column; gap: 6px; }\n.mpv3-skeleton-line { height: 10px; }\n.mpv3-skeleton-time { width: 44px; height: 10px; }\n@keyframes mpv3-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }\n\n/* menus */\n.mpv3-menu {\n  position: fixed; min-width: 210px; max-width: 300px; padding: 4px; border-radius: 12px; z-index: 80;\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-overlay, rgba(48,49,54,.94)));\n  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter, blur(20px)); backdrop-filter: var(--dsw-menu-backdrop-filter, blur(20px));\n  box-shadow: var(--dsw-elevation-panel, 0 18px 48px rgba(0,0,0,.5));\n  color: var(--dsw-alias-label-primary, #f9fafb);\n}\n.mpv3-menu-item { display: flex; align-items: center; gap: 9px; width: 100%; height: 32px; padding: 0 9px; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: 13px; text-align: left; cursor: pointer; }\n.mpv3-menu-item:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); }\n.mpv3-menu-item:disabled { opacity: .45; cursor: default; }\n.mpv3-menu-item.is-danger { color: var(--dsw-alias-state-error-primary, #f25a5a); }\n.mpv3-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-menu-status { margin-left: auto; font-size: 11px; color: var(--dsw-alias-label-tertiary, #adb2b8); white-space: nowrap; }\n.mpv3-menu-sep { height: .5px; margin: 4px 6px; background: var(--dsw-alias-border-l1, rgba(255,255,255,.06)); }\n\n/* responsive */\n@media (prefers-reduced-motion: reduce) {\n  .mpv3-root *, .mpv3-root *::before, .mpv3-root *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }\n  .mpv3-eq i { height: 7px; }\n  .mpv3-skeleton { animation: none; }\n}\n\n.mpv3-dialog-field { display: flex; flex-direction: column; gap: 8px; }\n\n\n.mpv3-search-kinds { padding: 0 6px 12px; }\n\n.mpv3-search-artist { padding: 0 6px 6px; }\n.mpv3-search-artist-main { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 8px 14px; border: 0; border-radius: 14px; background: transparent; color: inherit; text-align: left; cursor: pointer; }\n.mpv3-search-artist-main:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); }\n.mpv3-search-artist-cover { width: 60px; height: 60px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--dsw-alias-bg-secondary, rgba(255,255,255,.08)); color: var(--dsw-alias-label-secondary, #c8ccd2); font-size: 20px; font-weight: 600; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); }\n.mpv3-search-artist-cover img { width: 100%; height: 100%; object-fit: cover; }\n.mpv3-search-artist-meta { min-width: 0; display: flex; flex-direction: column; gap: 3px; }\n.mpv3-search-artist-name { font-size: 16px; line-height: 22px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-search-artist-sub { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-hrow { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: 16px; overflow-x: auto; overflow-y: hidden; padding: 0 6px 12px; scroll-snap-type: x proximity; scrollbar-width: thin; }\n.mpv3-hcard { flex: 0 0 156px; width: 156px; scroll-snap-align: start; }\n.mpv3-hcard .mpv3-card-cover { width: 156px; height: 156px; }\n.mpv3-hcard-fallback { display: grid; place-items: center; width: 100%; height: 100%; }\n\n.mpv3-source-btn { max-width: 220px; height: 34px; padding: 0 8px 0 5px; gap: 7px; }\n.mpv3-source-avatar { width: 26px; height: 26px; flex: none; border-radius: 50%; position: relative; display: grid; place-items: center; overflow: visible; background: var(--dsw-alias-bg-secondary, rgba(255,255,255,.08)); color: var(--dsw-alias-label-secondary, #cfd3d6); }\n.mpv3-source-avatar > img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block; }\n.mpv3-source-avatar.is-local { background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 14%, transparent); color: var(--dsw-alias-state-business-primary, #7aaaff); }\n.mpv3-source-initial { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 18%, transparent); color: var(--dsw-alias-label-primary, #f9fafb); font-size: 11px; font-weight: 600; }\n.mpv3-source-logo { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }\n.mpv3-source-logo .mp-provider-logo { width: 100% !important; height: 100% !important; border-radius: 50%; }\n.mpv3-source-badge { position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--dsw-alias-bg-primary, #17181c); box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-primary, #17181c); }\n.mpv3-source-badge .mp-provider-logo { width: 15px !important; height: 15px !important; border-radius: 50%; }\n.mpv3-menu-logo { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 5px; overflow: hidden; }\n.mpv3-menu-logo .mp-provider-logo { width: 18px !important; height: 18px !important; border-radius: 5px; }\n\n.mpv3-source-vip { flex: none; height: 18px; padding: 0 6px; border-radius: 5px; display: inline-flex; align-items: center; font-size: 10px; line-height: 18px; font-weight: 700; letter-spacing: .2px; color: #3a2a05; background: var(--dsw-alias-state-warning-primary, #f5c451); }\n\n.mpv3-discover-playlists { margin: 8px 0 18px; }\n\n/* Queue popover anchored to a player-page control (the page itself stays open). */\n"
+    var P3_CSS = "/**\n * panel-v3 styles. All selectors are prefixed .mpv3- so the old panel CSS can\n * coexist until the legacy files are deleted. Colors come from DSH tokens.\n */\n\n.mpv3-root {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  height: 100%;\n  min-height: 0;\n  overflow: hidden;\n  isolation: isolate;\n  background: var(--dsw-alias-bg-base, #151517);\n  color: var(--dsw-alias-label-primary, #f9fafb);\n  font-family: var(--dsw-font-family, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif);\n  font-size: 13px;\n  line-height: 20px;\n  user-select: none;\n}\n.mpv3-root input, .mpv3-root textarea { user-select: text; }\n.mpv3-root :focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #7aaaff)); outline-offset: 2px; }\n.mpv3-root .mp-iconbtn { flex: none; }\n.mpv3-grow { flex: 1; min-width: 0; }\n.mpv3-text-link {\n  padding: 0; border: 0; background: transparent; color: inherit; text-align: left;\n  font: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n}\n.mpv3-text-link:hover { color: var(--dsw-alias-label-primary, #f9fafb); text-decoration: underline; text-underline-offset: 2px; }\n\n/* topbar */\n/* Plugin mark in the top-left: links to the repository in a new tab. */\n.mpv3-brand { flex: none; width: 28px; height: 28px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; text-decoration: none; box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l1, rgba(255,255,255,.08)); transition: box-shadow .12s ease; }\n.mpv3-brand img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.mpv3-brand:hover { box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l3, rgba(255,255,255,.16)), 0 0 0 2px var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); }\n.mpv3-brand:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, #4176E6)); outline-offset: 2px; }\n.mpv3-topbar {\n  height: 56px; flex: none; display: flex; align-items: center; gap: 8px;\n  padding: 0 12px 0 8px;\n  border-bottom: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.06));\n  background: var(--dsw-alias-bg-layer-1, #232324);\n  position: relative; z-index: 30;\n}\n.mpv3-back { flex: none; }\n.mpv3-parent { flex: none; font-size: 12px; color: var(--dsw-alias-label-tertiary, #adb2b8); white-space: nowrap; }\n.mpv3-source-wrap { position: relative; flex: none; }\n.mpv3-source-btn {\n  height: 30px; padding: 0 10px; border: 0; border-radius: 8px;\n  display: inline-flex; align-items: center; gap: 6px;\n  background: transparent; color: var(--dsw-alias-label-secondary, #cfd3d6);\n  font-size: 13px; cursor: pointer; max-width: 180px;\n}\n.mpv3-source-btn:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-source-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-source-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-state-warn-primary, #f2c14e); flex: none; }\n.mpv3-contact {\n  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px 0 4px; text-align: center;\n}\n.mpv3-contact-qr {\n  width: 248px; height: 248px; display: block; border-radius: 12px; object-fit: cover;\n  border: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.08));\n  background: var(--dsw-alias-bg-layer-2, #2c2c2e);\n}\n.mpv3-contact-name { font-size: 15px; font-weight: 600; color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-contact-number { font-size: 12px; color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-contact-hint { max-width: 300px; margin: 2px 0 4px; font-size: 12px; line-height: 1.6; color: var(--dsw-alias-label-secondary, #c7c9cc); }\n.mpv3-contact-btn { flex: none; white-space: nowrap; }\n.mpv3-search {\n  position: relative; width: clamp(160px, 22vw, 300px); flex: none;\n}\n.mpv3-search > svg { position: absolute; left: 10px; top: 9px; color: var(--dsw-alias-label-tertiary, #adb2b8); pointer-events: none; }\n.mpv3-search input {\n  width: 100%; height: 32px; padding: 0 30px 0 31px; border-radius: 12px;\n  border: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.06));\n  background: var(--dsw-alias-bg-layer-2, #2c2c2e);\n  color: var(--dsw-alias-label-primary, #f9fafb); font: inherit; font-size: 13px; outline: none;\n}\n.mpv3-search input::placeholder { color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-search input:focus { border-color: var(--dsw-alias-state-business-primary, #7aaaff); }\n.mpv3-search input:focus-visible { outline: none; }\n.mpv3-search input::-webkit-search-cancel-button,\n.mpv3-search input::-webkit-search-decoration {\n  display: none; -webkit-appearance: none; appearance: none;\n}\n.mpv3-search-clear {\n  position: absolute; right: 4px; top: 4px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 8px;\n  display: grid; place-items: center; background: transparent; color: var(--dsw-alias-label-tertiary, #adb2b8); cursor: pointer;\n}\n.mpv3-search-clear:hover {\n  background: var(--dsw-alias-bg-layer-2, #2c2c2e); color: var(--dsw-alias-label-primary, #f9fafb);\n}\n.mpv3-search-history {\n  position: absolute; top: calc(100% + 6px); left: 0; right: auto; width: 100%; box-sizing: border-box;\n  padding: 6px; border: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.08));\n  border-radius: 12px; background: var(--dsw-alias-bg-layer-1, #232324);\n  box-shadow: var(--dsw-elevation-prominent, 0 12px 32px rgba(0,0,0,.35));\n  z-index: 40;\n}\n.mpv3-search-history-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 6px 4px; color: var(--dsw-alias-label-tertiary, #adb2b8); font-size: 11px; line-height: 16px; }\n.mpv3-search-history-clear { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 2px 0; }\n.mpv3-search-history-clear:hover { color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-search-history-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 168px; overflow-y: auto; padding: 2px 6px 6px; }\n.mpv3-search-history-chip { display: inline-flex; align-items: center; max-width: 100%; border: .5px solid var(--dsw-alias-border-l1, rgba(255,255,255,.08)); border-radius: 999px; background: var(--dsw-alias-bg-layer-2, #2c2c2e); }\n.mpv3-search-history-chip-text { min-width: 0; max-width: 220px; padding: 5px 4px 5px 11px; border: 0; border-radius: 999px 0 0 999px; background: transparent; color: var(--dsw-alias-label-primary, #f9fafb); font: inherit; font-size: 12px; line-height: 18px; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-search-history-chip-remove { display: grid; place-items: center; width: 20px; height: 22px; margin-right: 4px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--dsw-alias-label-tertiary, #adb2b8); cursor: pointer; }\n.mpv3-search-history-chip:hover { border-color: var(--dsw-alias-border-l2, rgba(255,255,255,.14)); }\n.mpv3-search-history-chip-remove:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-search-history-chip svg { flex: none; }\n.mpv3-search-history-chip:focus-within { border-color: var(--dsw-alias-state-business-primary, #7aaaff); }\n.mpv3-account-wrap { position: relative; flex: none; }\n.mpv3-account-btn {\n  width: 28px; height: 28px; border: 0; border-radius: 50%; display: grid; place-items: center;\n  background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 14%, transparent);\n  color: var(--dsw-alias-state-business-primary, #7aaaff); font-size: 11px; font-weight: 600; cursor: pointer; overflow: hidden;\n}\n.mpv3-account-btn img { width: 100%; height: 100%; object-fit: cover; }\n\n/* workspace */\n.mpv3-workspace { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); position: relative; }\n.mpv3-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }\n\n\n\n\n\n\n\n\n/* viewbar */\n.mpv3-viewbar { height: 44px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; min-width: 0; }\n.mpv3-menu-anchor { position: relative; flex: none; }\n.mpv3-selection-bar { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; justify-content: flex-end; width: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }\n.mpv3-selection-count { font-size: 13px; font-weight: 600; white-space: nowrap; margin-right: 4px; }\n.mpv3-sel-btn {\n  height: 28px; padding: 0 10px; border: 0; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;\n  background: transparent; color: var(--dsw-alias-label-secondary, #cfd3d6); font-size: 13px; white-space: nowrap; cursor: pointer;\n}\n.mpv3-sel-btn:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); color: var(--dsw-alias-label-primary, #f9fafb); }\n.mpv3-sel-btn.is-primary { color: var(--dsw-alias-state-business-primary, #7aaaff); font-weight: 500; }\n.mpv3-sel-btn.is-danger { color: var(--dsw-alias-state-error-primary, #f25a5a); }\n\n/* content */\n.mpv3-content { flex: 1; min-height: 0; display: flex; flex-direction: column; }\n.mpv3-filterbar { height: 34px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px; }\n.mpv3-chip {\n  height: 26px; padding: 0 8px; border: .5px solid var(--dsw-alias-border-l2, rgba(255,255,255,.12)); border-radius: 8px;\n  display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--dsw-alias-label-secondary, #cfd3d6); font-size: 12px; cursor: pointer;\n}\n.mpv3-scroll { flex: 1; min-height: 0; overflow: auto; position: relative; padding: 0 16px 24px; outline: none; }\n.mpv3-scroll-inner { position: relative; width: 100%; }\n.mpv3-scroll-inner.is-static { height: auto; }\n.mpv3-list-header { position: relative; z-index: 1; }\n.mpv3-vrow { position: absolute; left: 0; right: 0; }\n.mpv3-page-head { display: flex; align-items: center; gap: 12px; padding: 18px 6px 18px; min-height: 0; }\n.mpv3-page-title { margin: 0; font-size: 22px; line-height: 30px; font-weight: 650; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-page-count { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, #adb2b8); white-space: nowrap; }\n\n/* rows */\n.mpv3-row {\n  display: grid; grid-template-columns: 54px minmax(0, 1.6fr) minmax(0, 1fr) 86px 120px;\n  align-items: center; gap: 16px; height: 76px; padding: 0 14px; border-radius: 16px;\n  position: relative; color: var(--dsw-alias-label-primary, #f9fafb); cursor: default; outline-offset: -2px;\n}\n.mpv3-row:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); }\n.mpv3-row.is-selected { background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 14%, transparent); }\n.mpv3-row.is-cur { background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 8%, transparent); }\n.mpv3-row.is-cur::before {\n  content: ''; position: absolute; left: 2px; top: 50%; transform: translateY(-50%);\n  width: 3px; height: 22px; border-radius: 1.5px; background: var(--dsw-alias-state-business-primary, #7aaaff);\n}\n.mpv3-row.is-located { animation: mpv3-flash 1.2s ease; }\n@keyframes mpv3-flash { 0% { background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 32%, transparent); } 100% { background: transparent; } }\n.mpv3-row-cover-wrap { position: relative; width: 54px; height: 54px; flex: none; }\n.mpv3-row-cover { width: 54px; height: 54px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; color: rgba(255,255,255,.86); font-size: 19px; font-weight: 600; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }\n.mpv3-row-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }\n.mpv3-row-play { position: absolute; inset: 0; border: 0; border-radius: 12px; display: grid; place-items: center; background: rgba(0,0,0,.42); color: #fff; opacity: 0; cursor: pointer; transition: opacity .12s; }\n.mpv3-row.is-cur .mpv3-row-play, .mpv3-row:focus-within .mpv3-row-play { opacity: 1; }\n.mpv3-row:hover .mpv3-row-play { opacity: 1; }\n.mpv3-row-check { position: absolute; right: -4px; top: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--dsw-alias-state-business-primary, #7aaaff); color: #fff; display: grid; place-items: center; border: 3px solid var(--dsw-alias-bg-base, #151517); }\n.mpv3-row-main { min-width: 0; }\n.mpv3-row-title { display: flex; align-items: center; gap: 8px; font-size: 18px; line-height: 27px; font-weight: 500; overflow: hidden; white-space: nowrap; }\n.mpv3-row-title-text { overflow: hidden; text-overflow: ellipsis; }\n.mpv3-row.is-cur .mpv3-row-title { font-weight: 600; }\n.mpv3-row-sub { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-tertiary, #adb2b8); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }\n.mpv3-row-album { font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-tertiary, #adb2b8); text-align: left; }\n.mpv3-row-time { font-size: 16px; color: var(--dsw-alias-label-tertiary, #adb2b8); text-align: right; font-variant-numeric: tabular-nums; }\n.mpv3-row-acts { display: flex; align-items: center; justify-content: flex-end; gap: 3px; width: 120px; opacity: 0; }\n.mpv3-row:hover .mpv3-row-acts, .mpv3-row.is-cur .mpv3-row-acts, .mpv3-row.is-selected .mpv3-row-acts, .mpv3-row:focus-within .mpv3-row-acts { opacity: 1; }\n.mpv3-row-acts .mp-iconbtn { width: 38px; height: 38px; border-radius: 12px; }\n.mpv3-vip { height: 20px; padding: 0 7px; border-radius: 6px; background: #f2c14e; color: #1a1405; font-size: 14px; line-height: 20px; font-weight: 700; flex: none; }\n.mpv3-eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; flex: none; }\n.mpv3-eq i { width: 3px; background: var(--dsw-alias-state-business-primary, #7aaaff); border-radius: 1px; animation: mpv3-eq .9s ease-in-out infinite; }\n.mpv3-eq i:nth-child(2) { animation-delay: .18s; }\n.mpv3-eq i:nth-child(3) { animation-delay: .36s; }\n@keyframes mpv3-eq { 0%, 100% { height: 3px; } 50% { height: 14px; } }\n\n/* grid / hero / entities */\n.mpv3-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 16px; padding: 0 6px 20px; }\n.mpv3-card { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }\n.mpv3-card-cover { aspect-ratio: 1; border-radius: 12px; display: grid; place-items: center; overflow: hidden; color: rgba(255,255,255,.86); font-size: 28px; font-weight: 600; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); transition: transform .16s; }\n.mpv3-card-cover img { width: 100%; height: 100%; object-fit: cover; }\n.mpv3-card:hover .mpv3-card-cover { transform: translateY(-2px); }\n.mpv3-card-title { margin-top: 8px; font-size: 18px; line-height: 27px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-card-sub { font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-tertiary, #adb2b8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-hero { display: flex; align-items: flex-end; gap: 22px; padding: 8px 6px 20px; }\n.mpv3-hero-cover { width: 160px; height: 160px; border-radius: 16px; flex: none; display: grid; place-items: center; overflow: hidden; color: rgba(255,255,255,.86); font-size: 48px; font-weight: 650; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }\n.mpv3-hero-cover.is-round { width: 96px; height: 96px; border-radius: 50%; font-size: 32px; }\n.mpv3-hero-cover img { width: 100%; height: 100%; object-fit: cover; }\n.mpv3-hero-info { min-width: 0; flex: 1; padding-bottom: 4px; }\n.mpv3-hero-eyebrow { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, #adb2b8); margin-bottom: 6px; }\n.mpv3-hero-title { margin: 0 0 8px; font-size: 24px; line-height: 32px; font-weight: 650; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-hero-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-hero-meta-line { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }\n.mpv3-hero-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }\n.mpv3-section { margin: 8px 0 22px; }\n.mpv3-list-footer { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; color: var(--dsw-alias-label-tertiary, #8a8a93); font-size: 12px; }\n.mpv3-more { display: flex; justify-content: center; padding: 8px 0 20px; }\n.mpv3-section-head { display: flex; align-items: baseline; gap: 8px; padding: 0 10px 8px; font-size: 13px; line-height: 20px; }\n.mpv3-section-head strong { font-weight: 600; }\n.mpv3-section-head span { font-size: 12px; color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-plain-list { display: flex; flex-direction: column; }\n.mpv3-entity-row { display: flex; align-items: center; gap: 16px; height: 76px; padding: 0 14px; border: 0; border-radius: 16px; background: transparent; color: inherit; text-align: left; cursor: pointer; }\n.mpv3-entity-row:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); }\n.mpv3-entity-cover { width: 54px; height: 54px; border-radius: 12px; flex: none; display: grid; place-items: center; overflow: hidden; color: rgba(255,255,255,.86); font-size: 18px; font-weight: 600; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.12); }\n.mpv3-entity-cover.is-round { border-radius: 50%; }\n.mpv3-entity-cover.is-folder { color: var(--dsw-alias-state-business-primary, #7aaaff); background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 12%, transparent); box-shadow: none; }\n.mpv3-entity-cover img { width: 100%; height: 100%; object-fit: cover; }\n.mpv3-entity-main { min-width: 0; flex: 1; }\n.mpv3-entity-title { display: block; font-size: 18px; line-height: 27px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-entity-sub { display: block; font-size: 16px; line-height: 24px; color: var(--dsw-alias-label-tertiary, #adb2b8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n\n/* stats */\n\n/* empty / skeleton */\n.mpv3-list-empty { position: relative; padding-bottom: 24px; }\n.mpv3-empty-wrap { min-height: 240px; height: calc(100% - 60px); display: grid; place-items: center; padding: 40px 16px; }\n.mpv3-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 380px; }\n.mpv3-empty .ico { color: var(--dsw-alias-label-tertiary, #adb2b8); opacity: .8; }\n.mpv3-empty strong { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--dsw-alias-label-secondary, #cfd3d6); }\n.mpv3-empty span { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, #adb2b8); }\n.mpv3-empty-actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }\n.mpv3-skeleton-list { padding-top: 10px; }\n.mpv3-skeleton-row { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 10px; }\n.mpv3-skeleton { display: block; border-radius: 6px; background: linear-gradient(90deg, var(--dsw-alias-bg-layer-2, #2c2c2e), var(--dsw-alias-bg-layer-3, #353638), var(--dsw-alias-bg-layer-2, #2c2c2e)); background-size: 200% 100%; animation: mpv3-shimmer 1.2s linear infinite; }\n.mpv3-skeleton-cover { width: 40px; height: 40px; border-radius: 8px; flex: none; }\n.mpv3-skeleton-main { flex: 1; display: flex; flex-direction: column; gap: 6px; }\n.mpv3-skeleton-line { height: 10px; }\n.mpv3-skeleton-time { width: 44px; height: 10px; }\n@keyframes mpv3-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }\n\n/* menus */\n.mpv3-menu {\n  position: fixed; min-width: 210px; max-width: 300px; padding: 4px; border-radius: 12px; z-index: 80;\n  background: var(--dsw-menu-surface-fill, var(--dsw-alias-bg-overlay, rgba(48,49,54,.94)));\n  -webkit-backdrop-filter: var(--dsw-menu-backdrop-filter, blur(20px)); backdrop-filter: var(--dsw-menu-backdrop-filter, blur(20px));\n  box-shadow: var(--dsw-elevation-panel, 0 18px 48px rgba(0,0,0,.5));\n  color: var(--dsw-alias-label-primary, #f9fafb);\n}\n.mpv3-menu-item { display: flex; align-items: center; gap: 9px; width: 100%; height: 32px; padding: 0 9px; border: 0; border-radius: 8px; background: transparent; color: inherit; font-size: 13px; text-align: left; cursor: pointer; }\n.mpv3-menu-item:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(255,255,255,.08)); }\n.mpv3-menu-item:disabled { opacity: .45; cursor: default; }\n.mpv3-menu-item.is-danger { color: var(--dsw-alias-state-error-primary, #f25a5a); }\n.mpv3-menu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.mpv3-menu-status { margin-left: auto; font-size: 11px; color: var(--dsw-alias-label-tertiary, #adb2b8); white-space: nowrap; }\n.mpv3-menu-sep { height: .5px; margin: 4px 6px; background: var(--dsw-alias-border-l1, rgba(255,255,255,.06)); }\n\n/* responsive */\n@media (prefers-reduced-motion: reduce) {\n  .mpv3-root *, .mpv3-root *::before, .mpv3-root *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }\n  .mpv3-eq i { height: 7px; }\n  .mpv3-skeleton { animation: none; }\n}\n\n.mpv3-dialog-field { display: flex; flex-direction: column; gap: 8px; }\n\n\n.mpv3-search-kinds { padding: 0 6px 12px; }\n\n\n.mpv3-source-btn { max-width: 220px; height: 34px; padding: 0 8px 0 5px; gap: 7px; }\n.mpv3-source-avatar { width: 26px; height: 26px; flex: none; border-radius: 50%; position: relative; display: grid; place-items: center; overflow: visible; background: var(--dsw-alias-bg-secondary, rgba(255,255,255,.08)); color: var(--dsw-alias-label-secondary, #cfd3d6); }\n.mpv3-source-avatar > img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block; }\n.mpv3-source-avatar.is-local { background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 14%, transparent); color: var(--dsw-alias-state-business-primary, #7aaaff); }\n.mpv3-source-initial { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--dsw-alias-state-business-primary, #7aaaff) 18%, transparent); color: var(--dsw-alias-label-primary, #f9fafb); font-size: 11px; font-weight: 600; }\n.mpv3-source-logo { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }\n.mpv3-source-logo .mp-provider-logo { width: 100% !important; height: 100% !important; border-radius: 50%; }\n.mpv3-source-badge { position: absolute; right: -3px; bottom: -3px; width: 15px; height: 15px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--dsw-alias-bg-primary, #17181c); box-shadow: 0 0 0 1.5px var(--dsw-alias-bg-primary, #17181c); }\n.mpv3-source-badge .mp-provider-logo { width: 15px !important; height: 15px !important; border-radius: 50%; }\n.mpv3-menu-logo { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 5px; overflow: hidden; }\n.mpv3-menu-logo .mp-provider-logo { width: 18px !important; height: 18px !important; border-radius: 5px; }\n\n.mpv3-source-vip { flex: none; height: 18px; padding: 0 6px; border-radius: 5px; display: inline-flex; align-items: center; font-size: 10px; line-height: 18px; font-weight: 700; letter-spacing: .2px; color: #3a2a05; background: var(--dsw-alias-state-warning-primary, #f5c451); }\n\n.mpv3-discover-playlists { margin: 8px 0 18px; }\n\n/* Queue popover anchored to a player-page control (the page itself stays open). */\n"
     P3_CSS += "/* Song rows: one line each, ellipsis when too long; sizes stay at the 76px baseline used by the\n * virtual list (rowHeight in p3-core). */\n.mpv3-row-title,.mpv3-row-sub,.mpv3-row-album,.mpv3-row-time{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}";
     P3_CSS += "/* New-version pill beside the plugin mark; hidden while there is no update. */\n.mpv3-update-pill{flex:none;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;text-decoration:none;background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 16%,transparent);color:var(--dsw-alias-state-business-primary,#7aaaff);font-size:12px;line-height:18px;white-space:nowrap;box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 38%,transparent)}\n.mpv3-update-pill:hover{background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#7aaaff) 24%,transparent)}\n.mpv3-update-pill:focus-visible{outline:2px solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#7aaaff));outline-offset:2px}\n.mpv3-update-pill strong{font-weight:650}\n@media (max-width:759px){.mpv3-update-pill span{display:none}}";
 
@@ -46209,8 +46206,8 @@ window.__ModuleLoader__.load({
     .mpv3-filterbar .mpv3-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
     .mpv3-filterbar .mpv3-chip svg { flex: none; }
     @container music (max-width: 1079px) {
-      .mpv3-entity-title, .mpv3-search-artist-name { font-size: 16px; line-height: 24px; }
-      .mpv3-entity-sub, .mpv3-search-artist-sub { font-size: 14px; line-height: 20px; }
+      .mpv3-entity-title { font-size: 16px; line-height: 24px; }
+      .mpv3-entity-sub { font-size: 14px; line-height: 20px; }
     }
     @container music (max-width: 720px) {
       .mp-explore-lead { flex-direction: column; gap: 12px; }
@@ -46240,6 +46237,59 @@ window.__ModuleLoader__.load({
     }
     @container music (max-width: 390px) {
       .mpv3-folder-count { display: none; }
+    }
+    `
+
+    // SearchWorkspace 的音源和类别共用一行。窄面板为两条独立、可横向滚动的轨道。
+    P3_CSS += `
+    .mpv3-search-filters { gap: 12px; }
+    .mpv3-search-filters .mpv3-kinds { flex: none; }
+    .mpv3-search-filters .mpv3-sources + .mpv3-kinds { margin-inline-start: auto; }
+    .mpv3-search-summary .mpv3-page-head { padding-block: 10px 12px; }
+    .mpv3-matches { display: flex; gap: 20px; padding: 0 6px 14px; }
+    .mpv3-matches > * { min-width: 0; }
+    .mpv3-search-artist { flex: 0 1 clamp(210px, 29cqi, 330px); }
+    .mpv3-search-albums { flex: 1; }
+    .mpv3-search-summary .mpv3-section-head { padding: 0 0 6px; min-height: 28px; align-items: center; }
+    .mpv3-search-summary .mpv3-section-head > span { margin-inline-start: 0; }
+    .mpv3-search-summary .mpv3-section-head > button { margin-inline-start: auto; }
+    .mpv3-search-summary .mpv3-song-head { padding: 0 6px 2px; }
+    .mpv3-search-summary .mpv3-section-head strong { font-size: 15px; }
+    .mpv3-hrow { display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; scrollbar-width: thin; }
+    .mpv3-matches .mpv3-match {
+      min-width: 0; height: auto; padding: 0; width: 100%; text-align: start; scroll-snap-align: start;
+      background: var(--dsw-alias-bg-layer-2); border-radius: var(--dsw-radius-lg); outline-offset: -2px;
+    }
+    .mpv3-matches .mpv3-hcard { flex: 0 0 min(100%,clamp(222px,24cqi,310px)); }
+    .mpv3-matches .mpv3-hcard:only-child { flex-basis: min(100%, 380px); }
+    .mpv3-matches .mpv3-match > span { min-width: 0; width: 100%; }
+    .mpv3-match-line { box-sizing: border-box; display: flex; align-items: center; width: 100%; min-width: 0; gap: 12px; padding: 10px 12px; }
+    .mpv3-match-art { flex: none; width: 54px; height: 54px; border-radius: var(--dsw-radius-sm); overflow: hidden; }
+    .mpv3-match-art.is-round { border-radius: 50%; corner-shape: round; }
+    .mpv3-match-art img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .mpv3-match-text { flex: 1; min-width: 0; text-align: start; }
+    .mpv3-match-name, .mpv3-match-desc { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mpv3-match-name { color: var(--dsw-alias-label-primary); font-size: 15px; font-weight: 500; line-height: 22px; }
+    .mpv3-match-desc { margin-top: 2px; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; }
+    .mpv3-match-line > svg { flex: none; color: var(--dsw-alias-label-tertiary); }
+    @media (hover: hover) {
+      .mpv3-matches .mpv3-match:hover { background: var(--dsw-alias-interactive-bg-hover); }
+      .mpv3-match:hover .mpv3-match-line > svg { color: var(--dsw-alias-state-business-primary); }
+    }
+    @container music (max-width: 620px) {
+      .mpv3-search-filters { flex-direction: column; align-items: start; gap: 6px; padding-block: 6px; }
+      .mpv3-search-filters .mpv3-sources + .mpv3-kinds { margin-inline-start: 0; }
+      .mpv3-matches { gap: 10px; }
+      .mpv3-search-artist { flex-basis: 40%; }
+      .mpv3-match-line { gap: 8px; padding: 8px; }
+      .mpv3-match-art { width: 40px; height: 40px; }
+      .mpv3-match-line > svg { display: none; }
+      .mpv3-match-name { font-size: 14px; }
+    }
+    @container music (max-width: 380px) {
+      .mpv3-matches { flex-direction: column; gap: 6px; }
+      .mpv3-search-artist { flex-basis: auto; }
+      .mpv3-search-summary .mpv3-section-head { min-height: 22px; padding-bottom: 4px; }
     }
     `
 
@@ -58434,7 +58484,7 @@ window.__ModuleLoader__.load({
         p3OpenSearch()
         search = p3SearchStore.get()
       }
-      p3SearchStore.set({ query: text, submittedQuery: text, source: search.source || p3BrowseStore.get().source })
+      p3SearchStore.set({ query: text, submittedQuery: text, scroll: 0, source: search.source || p3BrowseStore.get().source })
       p3SyncNav({ scroll: false })
     }
 
@@ -58446,11 +58496,14 @@ window.__ModuleLoader__.load({
       onlineStore.set({ phase: 'idle', query: '', results: [], searchTotal: 0, searchPage: 1,
         searchHasMore: false, searchLoadingMore: false, error: '' })
       p3SearchStore.set({ source: source, scroll: 0 })
-      p3SearchKindStore.set(function () { return 'song' })
+      if (!p3SearchOptions(source).includes(p3SearchKindStore.get())) {
+        p3SearchKindStore.set(function () { return 'song' })
+      }
       p3SyncNav()
     }
 
     function p3SetSearchKind(kind) {
+      p3SearchStore.set({ scroll: 0 })
       p3SearchKindStore.set(function () { return kind })
       p3SaveNav()
     }
@@ -58693,6 +58746,15 @@ window.__ModuleLoader__.load({
       if (caps.searchAlbums === true) kinds.push('album')
       if (caps.searchPlaylists === true) kinds.push('playlist')
       return kinds
+    }
+
+    // 按实际来源保留可用的搜索类别，和 Folia resolveSearchKind 一致。
+    function p3SearchOptions(source) {
+      var ownLists = source === 'local' || source === 'navidrome' || source === 'fnmusic'
+      var supported = p3SearchKinds(source)
+      return ['song', 'album', 'playlist'].filter(function (kind) {
+        return supported.includes(kind) || (ownLists && kind === 'playlist')
+      })
     }
 
     function p3DefaultPage(source) {
@@ -61458,8 +61520,9 @@ window.__ModuleLoader__.load({
         return String(row.name || '').toLowerCase().includes(props.filterName.toLowerCase())
       })
       return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs,
-        actions: source === 'local' ? h(P3ImportPlaylist, { tracks: props.library.tracks || [] }) : null },
-        items.length === 0
+        header: props.filterName ? p3SearchGridHead(props.filterName, items.length, 'p3.unitPlaylist') : null,
+        actions: source === 'local' && !props.filterName ? h(P3ImportPlaylist, { tracks: props.library.tracks || [] }) : null },
+        props.filterName && !items.length ? p3SearchNoMatch('list') : items.length === 0
           ? h(P3Empty, {
               icon: 'list',
               title: t('v2.noPlaylists'),
@@ -61589,8 +61652,10 @@ window.__ModuleLoader__.load({
     function P3AlbumsPage(props) {
       if (props.route.source !== 'local') return h(P3OnlineAlbumsPage, props)
       var albums = p3LocalAlbums(props.library, props.prefs, props.route.query)
-      return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs },
-        albums.length === 0
+      var search = props.route.page === 'search'
+      return h(P3GridPage, { route: props.route, library: props.library, online: props.online, prefs: props.prefs,
+        header: search ? p3SearchGridHead(props.route.query, albums.length, 'p3.unitAlbum') : null },
+        search && !albums.length ? p3SearchNoMatch('disc') : albums.length === 0
           ? h(P3Empty, { icon: 'disc', title: t('p3.noAlbums'), hint: t('p3.noAlbumsHint') })
           : h(P3Grid, {
               items: albums.map(function (album) {
@@ -63268,46 +63333,25 @@ window.__ModuleLoader__.load({
      * 在线搜索页：分组、名称评分、最佳歌手与搜索专辑页。
      */
 
-    function p3OnlineSearchGroups(tracks, source) {
-      var albumMap = {}
-      var albumOrder = []
-      var artistMap = {}
-      var artistOrder = []
-      ;(tracks || []).forEach(function (track) {
-        var albumKey = track.albumId ? 'id:' + track.albumId : 'name:' + (track.album || '')
-        if (track.album && !albumMap[albumKey]) {
-          albumMap[albumKey] = {
-            key: albumKey,
-            name: track.album,
-            artist: track.artist || '',
-            albumId: track.albumId || '',
-            coverUrl: track.coverUrl || '',
-            coverArtId: track.coverArtId || '',
-          }
-          albumOrder.push(albumKey)
-        }
+    function p3OnlineSearchArtists(tracks) {
+      // 合作歌曲中的每位歌手都可命中；只显示匹配的歌手，不用第一位代替。
+      var artists = new Map()
+      tracks.forEach(function (track) {
         var names = trackArtistNames(track)
-        var artistName = names.length > 0 ? names[0] : (track.artist || '')
-        var artistKey = artistName
-        if (artistName !== '' && !artistMap[artistKey]) {
-          var detail = Array.isArray(track.artistsDetail) ? track.artistsDetail : []
-          var artistId = ''
-          detail.forEach(function (item) { if (item && item.name === artistName && item.id) artistId = String(item.id) })
-          artistMap[artistKey] = {
-            name: artistName,
-            artistId: artistId,
-            coverUrl: track.coverUrl || '',
-            coverArtId: track.coverArtId || '',
-            tracks: [],
-          }
-          artistOrder.push(artistKey)
-        }
-        if (artistName !== '' && artistMap[artistName]) artistMap[artistName].tracks.push(track)
+        var detail = (Array.isArray(track.artistsDetail) ? track.artistsDetail : []).filter(function (artist) { return artist && artist.name })
+        if (detail.length > 1) names = detail.map(function (artist) { return artist.name })
+        new Set(names.length ? names : [track.artist]).forEach(function (name) {
+          if (!name) return
+          var item = detail.find(function (artist) { return artist.name === name })
+          if (!artists.has(name)) artists.set(name, {
+            name: name, artistId: '', coverUrl: track.coverUrl || '', coverArtId: track.coverArtId || '', tracks: [],
+          })
+          var entry = artists.get(name)
+          if (!entry.artistId && item && item.id) entry.artistId = String(item.id)
+          entry.tracks.push(track)
+        })
       })
-      return {
-        albums: albumOrder.map(function (key) { return albumMap[key] }),
-        artists: artistOrder.map(function (key) { return artistMap[key] }),
-      }
+      return Array.from(artists.values())
     }
 
     function p3SearchNameScore(name, query) {
@@ -63340,46 +63384,26 @@ window.__ModuleLoader__.load({
     function P3LxSearchPage(props) {
       var kind = useStore(p3SearchKindStore)
       var platform = p3SourceInfo('lxmusic').platform
-      if (!props.route.query || p3SearchKinds('lxmusic').indexOf('playlist') < 0) return h(P3SearchPage, props)
-      var playlists = kind === 'playlist'
-      return h(React.Fragment, null,
-        h('div', { className: 'mpv3-viewbar' }, h(P3TabStrip, {
-          items: [{ value: 'song', label: t('v2.songs') }, { value: 'playlist', label: t('v2.playlists') }],
-          label: t('p3.searchKinds'), size: 'sm', value: playlists ? 'playlist' : 'song', onChange: p3SetSearchKind,
-        })),
-        playlists ? h(P3SearchAlbumsPage, Object.assign({}, props, {
-          playlists: true, key: platform + '|' + props.route.query,
-        })) : h(P3SearchPage, props),
-      )
+      if (kind !== 'playlist' || !props.route.query || !p3SearchOptions('lxmusic').includes('playlist')) return h(P3SearchPage, props)
+      return h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: true, key: platform + '|' + props.route.query }))
     }
 
     function P3CollectionSearch(props) {
       var source = props.route.source
       var query = String(props.route.query || '').trim()
       var active = useStore(p3SearchKindStore)
-      var supported = p3SearchKinds(source)
       var ownLists = source === 'local' || source === 'navidrome' || source === 'fnmusic'
-      var kinds = ['song', 'album', 'playlist'].filter(function (kind) {
-        return supported.includes(kind) || (ownLists && kind === 'playlist')
-      })
+      var kinds = p3SearchOptions(source)
       var kind = kinds.includes(active) ? active : 'song'
       useEffect(function () {
         if (query && kind === 'playlist' && ownLists && source !== 'local' &&
             props.online.playlistsProvider !== source) void loadMyPlaylists(source)
       }, [source, kind, query])
       if (!query || kinds.length < 2) return h(P3SearchPage, props)
-      var labels = { song: 'v2.songs', album: 'v2.albums', playlist: 'v2.playlists' }
-      var results
-      if (kind === 'song') results = h(P3SearchPage, props)
-      else if (kind === 'album' && source === 'local') results = h(P3AlbumsPage, props)
-      else if (kind === 'playlist' && ownLists) {
-        results = h(P3PlaylistsPage, Object.assign({}, props, { filterName: query }))
-      } else results = h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: kind === 'playlist', key: kind + '|' + query }))
-      return h(React.Fragment, null,
-        h('div', { className: 'mpv3-viewbar' }, h(P3TabStrip, {
-          items: kinds.map(function (key) { return { value: key, label: t(labels[key]) } }),
-          label: t('p3.searchKinds'), size: 'sm', value: kind, onChange: p3SetSearchKind,
-        })), results)
+      if (kind === 'song') return h(P3SearchPage, props)
+      if (kind === 'album' && source === 'local') return h(P3AlbumsPage, props)
+      if (kind === 'playlist' && ownLists) return h(P3PlaylistsPage, Object.assign({}, props, { filterName: query }))
+      return h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: kind === 'playlist', key: kind + '|' + query }))
     }
 
     function p3SearchSources(active, providers, hasLocal) {
@@ -63404,11 +63428,39 @@ window.__ModuleLoader__.load({
 
     function P3SearchSourceTabs(props) {
       var ids = p3SearchSources(props.source, props.providers, props.hasLocal)
-      if (ids.length < 2) return null
-      return h('div', { className: 'mpv3-viewbar' },
-        h(P3TabStrip, { label: t('online.searchSource'), size: 'sm', value: props.source,
+      var active = useStore(p3SearchKindStore)
+      var kinds = p3SearchOptions(props.source)
+      var labels = { song: 'v2.songs', album: 'v2.albums', playlist: 'v2.playlists' }
+      if (ids.length < 2 && kinds.length < 2) return null
+      return h('div', { className: 'mpv3-viewbar mpv3-search-filters' },
+        ids.length > 1 ? h(P3TabStrip, { className: 'mpv3-sources', label: t('online.searchSource'), size: 'sm', value: props.source,
           items: ids.map(function (id) { return { value: id, label: p3SourceLabel(id) } }),
-          onChange: props.onChange }))
+          onChange: props.onChange }) : null,
+        kinds.length > 1 ? h(P3TabStrip, {
+          className: 'mpv3-kinds', label: t('p3.searchKinds'), size: 'sm',
+          items: kinds.map(function (key) { return { value: key, label: t(labels[key]) } }),
+          value: kinds.includes(active) ? active : 'song', onChange: p3SetSearchKind,
+        }) : null)
+    }
+
+    function P3SearchMatch(props) {
+      return h(Button, { variant: 'ghost', className: cx('mpv3-match', props.className),
+        title: [props.name, props.subtitle].filter(Boolean).join(' · '), onClick: props.onClick },
+        h('span', { className: 'mpv3-match-line' },
+          h('span', { className: cx('mpv3-match-art', props.round && 'is-round') },
+            h(P3Artwork, { src: props.cover, initial: props.round ? p3Initial(props.name) : undefined, size: 20 })),
+          h('span', { className: 'mpv3-match-text' },
+            h('span', { className: 'mpv3-match-name' }, props.name),
+            props.subtitle ? h('span', { className: 'mpv3-match-desc' }, props.subtitle) : null),
+          icon('right', 14)))
+    }
+
+    function p3SearchGridHead(query, count, unit) {
+      return h(P3PageHead, { title: t('p3.searchTitle', { q: query }), count: count + ' ' + t(unit) })
+    }
+
+    function p3SearchNoMatch(glyph) {
+      return h(P3Empty, { icon: glyph, title: t('p3.searchNoResult'), hint: t('p3.searchNoResultHint') })
     }
 
     function P3SearchPage(props) {
@@ -63446,7 +63498,7 @@ window.__ModuleLoader__.load({
           .then(function (body) {
             if (cancelled) return
             var items = Array.isArray(body.collections) ? body.collections : []
-            setAlbumState({ phase: 'ready', items: items, total: Number(body.total) || items.length, page: 1 })
+            setAlbumState({ phase: 'ready', items: items, total: Number(body.total) || items.length, hasMore: body.hasMore === true, page: 1 })
           })
           .catch(function () {
             if (cancelled) return
@@ -63463,12 +63515,11 @@ window.__ModuleLoader__.load({
         [matches, props.prefs.sortBy, props.prefs.sortDir])
       var current = local || p3SearchMatches(route, props.online)
       var tracks = local ? sorted : current ? p3OnlineTrackList(props.online.results || []) : []
-      var onlineGroups = local ? null : p3OnlineSearchGroups(tracks, source)
-      var artistList = local ? (query ? p3LocalArtists(props.library, props.prefs, query, matches) : []) : (onlineGroups ? onlineGroups.artists : [])
+      var artistList = local ? (query ? p3LocalArtists(props.library, props.prefs, query, matches) : []) : p3OnlineSearchArtists(tracks)
       var bestArtist = source === 'lxmusic' ? null : p3BestSearchArtist(artistList, query)
       var albums = local ? (query ? p3LocalAlbums(props.library, props.prefs, query, matches) : []) : albumState.items
       var songTotal = local || !current ? tracks.length : (props.online.searchTotal || tracks.length)
-      var resultCount = songTotal + albums.length + (bestArtist ? 1 : 0)
+      var resultCount = songTotal + (Number(albumState.total) || albums.length) + (bestArtist ? 1 : 0)
       var artistCover = bestArtist
         ? (local ? (bestArtist.coverTrack ? trackCoverSrc(bestArtist.coverTrack, 320) : '') : p3OnlineCover(bestArtist, source, 'artist'))
         : ''
@@ -63512,23 +63563,15 @@ window.__ModuleLoader__.load({
       }
 
       var artistRow = bestArtist ? h('div', { className: 'mpv3-search-artist' },
-        h('button', {
-          type: 'button',
-          className: 'mpv3-search-artist-main',
+        h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.artist'))),
+        h(P3SearchMatch, {
+          name: bestArtist.name, round: true, cover: artistCover,
+          subtitle: artistCount + ' ' + t('p3.unitSong'),
           onClick: function () {
             if (local) p3PushCollection(p3LocalArtistDescriptor(bestArtist))
             else p3PushCollection(p3OnlineArtistDescriptor(source, bestArtist))
           },
-        },
-          h('span', { className: 'mpv3-search-artist-cover' },
-            h(P3Artwork, { src: artistCover, initial: p3Initial(bestArtist.name) }),
-          ),
-          h('span', { className: 'mpv3-search-artist-meta' },
-            h('span', { className: 'mpv3-search-artist-name' }, bestArtist.name),
-            h('span', { className: 'mpv3-search-artist-sub' }, t('v2.artist') + ' · ' + artistCount + ' ' + t('p3.unitSong')),
-          ),
-          icon('right', 16),
-        ),
+        }),
       ) : null
 
       function albumFace(album) {
@@ -63548,7 +63591,7 @@ window.__ModuleLoader__.load({
 
       // 「查看全部」：作为导航栈的一层推进去（和专辑/歌手页同一套返回逻辑）。
       function openAllAlbums() {
-        if (!canAlbums || local) return
+        if (local) return p3SetSearchKind('album')
         p3PushCollection({
           type: 'searchAlbums',
           source: 'online',
@@ -63561,64 +63604,44 @@ window.__ModuleLoader__.load({
       }
 
 
-      var albumRow = canAlbums && albums.length > 0 ? h('div', {
-        className: 'mpv3-hrow', key: query,
-        onScroll: function (event) {
-          var row = event.currentTarget
-          if (local && albumLimit < albums.length && row.scrollLeft + row.clientWidth >= row.scrollWidth - 360) {
-            setPreview({ query: query, count: albumLimit + 12 })
-          }
-        },
-      },
-        (local ? albums.slice(0, albumLimit) : albums).map(function (album) {
-          var face = albumFace(album)
-          return h('button', {
-            key: face.key,
-            type: 'button',
-            className: 'mpv3-card mpv3-hcard', title: face.name,
-            onClick: function () { openAlbum(album) },
+      var albumCount = Number(albumState.total) || albums.length
+      var albumRow = canAlbums && albums.length > 0 ? h('div', { className: 'mpv3-search-albums' },
+        h('div', { className: 'mpv3-section-head' },
+          h('strong', null, t('v2.albums')), h('span', null, albumCount),
+          albumCount > 1 || albumState.hasMore ? h(Button, {
+            variant: 'ghost', size: 'sm', onClick: openAllAlbums,
+          }, t('p3.viewAllAlbums')) : null,
+        ),
+        h('div', {
+          className: 'mpv3-hrow', key: query,
+          onScroll: function (event) {
+            var row = event.currentTarget
+            if (local && albumLimit < albums.length && row.scrollLeft + row.clientWidth >= row.scrollWidth - 360) {
+              setPreview({ query: query, count: albumLimit + 12 })
+            }
           },
-            h('span', { className: 'mpv3-card-cover' },
-              h(P3Artwork, { src: face.coverSrc, size: 22 }),
-            ),
-            h('span', { className: 'mpv3-card-title' }, face.name),
-            h('span', { className: 'mpv3-card-sub' }, face.subtitle),
-          )
-        }),
-        local && albumLimit < albums.length ? h(Button, {
-          variant: 'ghost', onClick: function () { setPreview({ query: query, count: albumLimit + 12 }) },
-        }, t('p3.loadMore')) : null,
-        canAlbums && !local ? h('button', {
-          key: 'view-all-albums',
-          type: 'button',
-          className: 'mpv3-card mpv3-hcard mpv3-hcard-all',
-          onClick: function () { openAllAlbums() },
         },
-          h('span', { className: 'mpv3-card-cover mpv3-cover-all' }, icon('right', 22)),
-          h('span', { className: 'mpv3-card-title' }, t('p3.viewAllAlbums')),
-          h('span', { className: 'mpv3-card-sub' }, (Number(albumState.total) || albums.length) + ' ' + t('p3.unitAlbum')),
-        ) : null,
+          (local ? albums.slice(0, albumLimit) : albums).map(function (album) {
+            var face = albumFace(album)
+            return h(P3SearchMatch, {
+              key: face.key, className: 'mpv3-hcard', name: face.name, cover: face.coverSrc, subtitle: face.subtitle,
+              onClick: function () { openAlbum(album) },
+            })
+          }),
+          local && albumLimit < albums.length ? h(Button, {
+            variant: 'ghost', onClick: function () { setPreview({ query: query, count: albumLimit + 12 }) },
+          }, t('p3.loadMore')) : null,
+        ),
       ) : null
 
-      var header = h('div', null,
-          pageHead,
-          bestArtist ? h('div', { className: 'mpv3-section' },
-            h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.artist')), h('span', null, '1')),
-            artistRow,
-          ) : null,
-          albumRow ? h('div', { className: 'mpv3-section' },
-            h('div', { className: 'mpv3-section-head' },
-              h('strong', null, t('v2.albums')),
-              h('span', null, String(Number(albumState.total) || albums.length)),
-              canAlbums && !local ? h('span', { style: { marginLeft: 'auto' } },
-                h(Button, { variant: 'ghost', size: 'sm', onClick: function () { openAllAlbums() } }, t('p3.viewAllAlbums')),
-              ) : null,
-            ),
-            albumRow,
-          ) : null,
-          tracks.length > 0 ? h('div', { className: 'mpv3-section' },
-            h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.songs')), h('span', null, tracks.length)),
-          ) : null,
+      var header = h('div', { className: 'mpv3-search-summary' },
+        pageHead,
+        artistRow || albumRow ? h('div', { className: 'mpv3-matches' }, artistRow, albumRow) : null,
+        tracks.length ? h('div', { className: 'mpv3-section-head mpv3-song-head' },
+          h('strong', null, t('v2.songs')), h('span', null, songTotal),
+          tracks.length > 1 && (local || !props.online.searchHasMore)
+            ? h(Button, { variant: 'ghost', icon: 'play', onClick: function () { p3PlayAll(tracks) } }, t('page.playAll')) : null,
+        ) : null,
       )
       if (!tracks.length) return h('div', { className: 'mpv3-scroll' },
         h('div', { className: 'mpv3-scroll-inner is-static' }, header))
@@ -63706,7 +63729,7 @@ window.__ModuleLoader__.load({
 
       var head = h(P3PageHead, {
         title: playlists ? t('p3.searchTitle', { q: query }) : t('p3.searchAlbumsTitle', { q: query }),
-        count: (Number(state.total) || state.items.length) + ' ' + (playlists ? t('p3.unitPlaylist') : t('p3.unitAlbum')),
+        count: state.phase !== 'ready' ? '' : (Number(state.total) || state.items.length) + ' ' + (playlists ? t('p3.unitPlaylist') : t('p3.unitAlbum')),
       })
 
       if (state.phase === 'loading') {

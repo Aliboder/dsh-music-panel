@@ -635,6 +635,13 @@ assert.ok(classesOf(onlineSearch).has('mpv3-search-artist'), 'online search puts
 assert.ok(textOf(onlineSearch).includes('歌单') && textOf(onlineSearch).includes('专辑'), 'supported search kinds are discoverable')
 assert.ok(textOf(onlineSearch).includes('Online Song'), 'online song search renders results')
 
+internals.onlineStore.set({
+  query: 'Guest', results: [{ provider: 'netease', id: '77', title: 'Collab', artist: 'Main / Guest',
+    artistsDetail: [{id:'1', name:'Main'}, {id:'2', name:'Guest'}] }],
+})
+internals.p3RouteStore.set({query:'Guest'})
+assert.ok(textOf(nodesWithClass(panel(), 'mpv3-search-artist')[0]).includes('Guest'), 'a featured artist can also be the best search match')
+
 // 路由已切换，外壳的 effect 尚未运行。上一来源的歌单、数量和请求状态都不能穿过首帧。
 {
   const before = internals.onlineStore.get()

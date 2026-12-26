@@ -58,7 +58,7 @@ function p3SetSearchQuery(value) {
     p3OpenSearch()
     search = p3SearchStore.get()
   }
-  p3SearchStore.set({ query: text, submittedQuery: text, source: search.source || p3BrowseStore.get().source })
+  p3SearchStore.set({ query: text, submittedQuery: text, scroll: 0, source: search.source || p3BrowseStore.get().source })
   p3SyncNav({ scroll: false })
 }
 
@@ -70,11 +70,14 @@ function p3SelectSearchSource(source) {
   onlineStore.set({ phase: 'idle', query: '', results: [], searchTotal: 0, searchPage: 1,
     searchHasMore: false, searchLoadingMore: false, error: '' })
   p3SearchStore.set({ source: source, scroll: 0 })
-  p3SearchKindStore.set(function () { return 'song' })
+  if (!p3SearchOptions(source).includes(p3SearchKindStore.get())) {
+    p3SearchKindStore.set(function () { return 'song' })
+  }
   p3SyncNav()
 }
 
 function p3SetSearchKind(kind) {
+  p3SearchStore.set({ scroll: 0 })
   p3SearchKindStore.set(function () { return kind })
   p3SaveNav()
 }

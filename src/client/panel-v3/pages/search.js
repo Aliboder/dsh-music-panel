@@ -2,46 +2,25 @@
  * 在线搜索页：分组、名称评分、最佳歌手与搜索专辑页。
  */
 
-function p3OnlineSearchGroups(tracks, source) {
-  var albumMap = {}
-  var albumOrder = []
-  var artistMap = {}
-  var artistOrder = []
-  ;(tracks || []).forEach(function (track) {
-    var albumKey = track.albumId ? 'id:' + track.albumId : 'name:' + (track.album || '')
-    if (track.album && !albumMap[albumKey]) {
-      albumMap[albumKey] = {
-        key: albumKey,
-        name: track.album,
-        artist: track.artist || '',
-        albumId: track.albumId || '',
-        coverUrl: track.coverUrl || '',
-        coverArtId: track.coverArtId || '',
-      }
-      albumOrder.push(albumKey)
-    }
+function p3OnlineSearchArtists(tracks) {
+  // 合作歌曲中的每位歌手都可命中；只显示匹配的歌手，不用第一位代替。
+  var artists = new Map()
+  tracks.forEach(function (track) {
     var names = trackArtistNames(track)
-    var artistName = names.length > 0 ? names[0] : (track.artist || '')
-    var artistKey = artistName
-    if (artistName !== '' && !artistMap[artistKey]) {
-      var detail = Array.isArray(track.artistsDetail) ? track.artistsDetail : []
-      var artistId = ''
-      detail.forEach(function (item) { if (item && item.name === artistName && item.id) artistId = String(item.id) })
-      artistMap[artistKey] = {
-        name: artistName,
-        artistId: artistId,
-        coverUrl: track.coverUrl || '',
-        coverArtId: track.coverArtId || '',
-        tracks: [],
-      }
-      artistOrder.push(artistKey)
-    }
-    if (artistName !== '' && artistMap[artistName]) artistMap[artistName].tracks.push(track)
+    var detail = (Array.isArray(track.artistsDetail) ? track.artistsDetail : []).filter(function (artist) { return artist && artist.name })
+    if (detail.length > 1) names = detail.map(function (artist) { return artist.name })
+    new Set(names.length ? names : [track.artist]).forEach(function (name) {
+      if (!name) return
+      var item = detail.find(function (artist) { return artist.name === name })
+      if (!artists.has(name)) artists.set(name, {
+        name: name, artistId: '', coverUrl: track.coverUrl || '', coverArtId: track.coverArtId || '', tracks: [],
+      })
+      var entry = artists.get(name)
+      if (!entry.artistId && item && item.id) entry.artistId = String(item.id)
+      entry.tracks.push(track)
+    })
   })
-  return {
-    albums: albumOrder.map(function (key) { return albumMap[key] }),
-    artists: artistOrder.map(function (key) { return artistMap[key] }),
-  }
+  return Array.from(artists.values())
 }
 
 function p3SearchNameScore(name, query) {
@@ -74,46 +53,26 @@ function p3BestSearchArtist(artists, query) {
 function P3LxSearchPage(props) {
   var kind = useStore(p3SearchKindStore)
   var platform = p3SourceInfo('lxmusic').platform
-  if (!props.route.query || p3SearchKinds('lxmusic').indexOf('playlist') < 0) return h(P3SearchPage, props)
-  var playlists = kind === 'playlist'
-  return h(React.Fragment, null,
-    h('div', { className: 'mpv3-viewbar' }, h(P3TabStrip, {
-      items: [{ value: 'song', label: t('v2.songs') }, { value: 'playlist', label: t('v2.playlists') }],
-      label: t('p3.searchKinds'), size: 'sm', value: playlists ? 'playlist' : 'song', onChange: p3SetSearchKind,
-    })),
-    playlists ? h(P3SearchAlbumsPage, Object.assign({}, props, {
-      playlists: true, key: platform + '|' + props.route.query,
-    })) : h(P3SearchPage, props),
-  )
+  if (kind !== 'playlist' || !props.route.query || !p3SearchOptions('lxmusic').includes('playlist')) return h(P3SearchPage, props)
+  return h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: true, key: platform + '|' + props.route.query }))
 }
 
 function P3CollectionSearch(props) {
   var source = props.route.source
   var query = String(props.route.query || '').trim()
   var active = useStore(p3SearchKindStore)
-  var supported = p3SearchKinds(source)
   var ownLists = source === 'local' || source === 'navidrome' || source === 'fnmusic'
-  var kinds = ['song', 'album', 'playlist'].filter(function (kind) {
-    return supported.includes(kind) || (ownLists && kind === 'playlist')
-  })
+  var kinds = p3SearchOptions(source)
   var kind = kinds.includes(active) ? active : 'song'
   useEffect(function () {
     if (query && kind === 'playlist' && ownLists && source !== 'local' &&
         props.online.playlistsProvider !== source) void loadMyPlaylists(source)
   }, [source, kind, query])
   if (!query || kinds.length < 2) return h(P3SearchPage, props)
-  var labels = { song: 'v2.songs', album: 'v2.albums', playlist: 'v2.playlists' }
-  var results
-  if (kind === 'song') results = h(P3SearchPage, props)
-  else if (kind === 'album' && source === 'local') results = h(P3AlbumsPage, props)
-  else if (kind === 'playlist' && ownLists) {
-    results = h(P3PlaylistsPage, Object.assign({}, props, { filterName: query }))
-  } else results = h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: kind === 'playlist', key: kind + '|' + query }))
-  return h(React.Fragment, null,
-    h('div', { className: 'mpv3-viewbar' }, h(P3TabStrip, {
-      items: kinds.map(function (key) { return { value: key, label: t(labels[key]) } }),
-      label: t('p3.searchKinds'), size: 'sm', value: kind, onChange: p3SetSearchKind,
-    })), results)
+  if (kind === 'song') return h(P3SearchPage, props)
+  if (kind === 'album' && source === 'local') return h(P3AlbumsPage, props)
+  if (kind === 'playlist' && ownLists) return h(P3PlaylistsPage, Object.assign({}, props, { filterName: query }))
+  return h(P3SearchAlbumsPage, Object.assign({}, props, { playlists: kind === 'playlist', key: kind + '|' + query }))
 }
 
 function p3SearchSources(active, providers, hasLocal) {
@@ -138,11 +97,39 @@ function p3SearchSources(active, providers, hasLocal) {
 
 function P3SearchSourceTabs(props) {
   var ids = p3SearchSources(props.source, props.providers, props.hasLocal)
-  if (ids.length < 2) return null
-  return h('div', { className: 'mpv3-viewbar' },
-    h(P3TabStrip, { label: t('online.searchSource'), size: 'sm', value: props.source,
+  var active = useStore(p3SearchKindStore)
+  var kinds = p3SearchOptions(props.source)
+  var labels = { song: 'v2.songs', album: 'v2.albums', playlist: 'v2.playlists' }
+  if (ids.length < 2 && kinds.length < 2) return null
+  return h('div', { className: 'mpv3-viewbar mpv3-search-filters' },
+    ids.length > 1 ? h(P3TabStrip, { className: 'mpv3-sources', label: t('online.searchSource'), size: 'sm', value: props.source,
       items: ids.map(function (id) { return { value: id, label: p3SourceLabel(id) } }),
-      onChange: props.onChange }))
+      onChange: props.onChange }) : null,
+    kinds.length > 1 ? h(P3TabStrip, {
+      className: 'mpv3-kinds', label: t('p3.searchKinds'), size: 'sm',
+      items: kinds.map(function (key) { return { value: key, label: t(labels[key]) } }),
+      value: kinds.includes(active) ? active : 'song', onChange: p3SetSearchKind,
+    }) : null)
+}
+
+function P3SearchMatch(props) {
+  return h(Button, { variant: 'ghost', className: cx('mpv3-match', props.className),
+    title: [props.name, props.subtitle].filter(Boolean).join(' · '), onClick: props.onClick },
+    h('span', { className: 'mpv3-match-line' },
+      h('span', { className: cx('mpv3-match-art', props.round && 'is-round') },
+        h(P3Artwork, { src: props.cover, initial: props.round ? p3Initial(props.name) : undefined, size: 20 })),
+      h('span', { className: 'mpv3-match-text' },
+        h('span', { className: 'mpv3-match-name' }, props.name),
+        props.subtitle ? h('span', { className: 'mpv3-match-desc' }, props.subtitle) : null),
+      icon('right', 14)))
+}
+
+function p3SearchGridHead(query, count, unit) {
+  return h(P3PageHead, { title: t('p3.searchTitle', { q: query }), count: count + ' ' + t(unit) })
+}
+
+function p3SearchNoMatch(glyph) {
+  return h(P3Empty, { icon: glyph, title: t('p3.searchNoResult'), hint: t('p3.searchNoResultHint') })
 }
 
 function P3SearchPage(props) {
@@ -180,7 +167,7 @@ function P3SearchPage(props) {
       .then(function (body) {
         if (cancelled) return
         var items = Array.isArray(body.collections) ? body.collections : []
-        setAlbumState({ phase: 'ready', items: items, total: Number(body.total) || items.length, page: 1 })
+        setAlbumState({ phase: 'ready', items: items, total: Number(body.total) || items.length, hasMore: body.hasMore === true, page: 1 })
       })
       .catch(function () {
         if (cancelled) return
@@ -197,12 +184,11 @@ function P3SearchPage(props) {
     [matches, props.prefs.sortBy, props.prefs.sortDir])
   var current = local || p3SearchMatches(route, props.online)
   var tracks = local ? sorted : current ? p3OnlineTrackList(props.online.results || []) : []
-  var onlineGroups = local ? null : p3OnlineSearchGroups(tracks, source)
-  var artistList = local ? (query ? p3LocalArtists(props.library, props.prefs, query, matches) : []) : (onlineGroups ? onlineGroups.artists : [])
+  var artistList = local ? (query ? p3LocalArtists(props.library, props.prefs, query, matches) : []) : p3OnlineSearchArtists(tracks)
   var bestArtist = source === 'lxmusic' ? null : p3BestSearchArtist(artistList, query)
   var albums = local ? (query ? p3LocalAlbums(props.library, props.prefs, query, matches) : []) : albumState.items
   var songTotal = local || !current ? tracks.length : (props.online.searchTotal || tracks.length)
-  var resultCount = songTotal + albums.length + (bestArtist ? 1 : 0)
+  var resultCount = songTotal + (Number(albumState.total) || albums.length) + (bestArtist ? 1 : 0)
   var artistCover = bestArtist
     ? (local ? (bestArtist.coverTrack ? trackCoverSrc(bestArtist.coverTrack, 320) : '') : p3OnlineCover(bestArtist, source, 'artist'))
     : ''
@@ -246,23 +232,15 @@ function P3SearchPage(props) {
   }
 
   var artistRow = bestArtist ? h('div', { className: 'mpv3-search-artist' },
-    h('button', {
-      type: 'button',
-      className: 'mpv3-search-artist-main',
+    h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.artist'))),
+    h(P3SearchMatch, {
+      name: bestArtist.name, round: true, cover: artistCover,
+      subtitle: artistCount + ' ' + t('p3.unitSong'),
       onClick: function () {
         if (local) p3PushCollection(p3LocalArtistDescriptor(bestArtist))
         else p3PushCollection(p3OnlineArtistDescriptor(source, bestArtist))
       },
-    },
-      h('span', { className: 'mpv3-search-artist-cover' },
-        h(P3Artwork, { src: artistCover, initial: p3Initial(bestArtist.name) }),
-      ),
-      h('span', { className: 'mpv3-search-artist-meta' },
-        h('span', { className: 'mpv3-search-artist-name' }, bestArtist.name),
-        h('span', { className: 'mpv3-search-artist-sub' }, t('v2.artist') + ' · ' + artistCount + ' ' + t('p3.unitSong')),
-      ),
-      icon('right', 16),
-    ),
+    }),
   ) : null
 
   function albumFace(album) {
@@ -282,7 +260,7 @@ function P3SearchPage(props) {
 
   // 「查看全部」：作为导航栈的一层推进去（和专辑/歌手页同一套返回逻辑）。
   function openAllAlbums() {
-    if (!canAlbums || local) return
+    if (local) return p3SetSearchKind('album')
     p3PushCollection({
       type: 'searchAlbums',
       source: 'online',
@@ -295,64 +273,44 @@ function P3SearchPage(props) {
   }
 
 
-  var albumRow = canAlbums && albums.length > 0 ? h('div', {
-    className: 'mpv3-hrow', key: query,
-    onScroll: function (event) {
-      var row = event.currentTarget
-      if (local && albumLimit < albums.length && row.scrollLeft + row.clientWidth >= row.scrollWidth - 360) {
-        setPreview({ query: query, count: albumLimit + 12 })
-      }
-    },
-  },
-    (local ? albums.slice(0, albumLimit) : albums).map(function (album) {
-      var face = albumFace(album)
-      return h('button', {
-        key: face.key,
-        type: 'button',
-        className: 'mpv3-card mpv3-hcard', title: face.name,
-        onClick: function () { openAlbum(album) },
+  var albumCount = Number(albumState.total) || albums.length
+  var albumRow = canAlbums && albums.length > 0 ? h('div', { className: 'mpv3-search-albums' },
+    h('div', { className: 'mpv3-section-head' },
+      h('strong', null, t('v2.albums')), h('span', null, albumCount),
+      albumCount > 1 || albumState.hasMore ? h(Button, {
+        variant: 'ghost', size: 'sm', onClick: openAllAlbums,
+      }, t('p3.viewAllAlbums')) : null,
+    ),
+    h('div', {
+      className: 'mpv3-hrow', key: query,
+      onScroll: function (event) {
+        var row = event.currentTarget
+        if (local && albumLimit < albums.length && row.scrollLeft + row.clientWidth >= row.scrollWidth - 360) {
+          setPreview({ query: query, count: albumLimit + 12 })
+        }
       },
-        h('span', { className: 'mpv3-card-cover' },
-          h(P3Artwork, { src: face.coverSrc, size: 22 }),
-        ),
-        h('span', { className: 'mpv3-card-title' }, face.name),
-        h('span', { className: 'mpv3-card-sub' }, face.subtitle),
-      )
-    }),
-    local && albumLimit < albums.length ? h(Button, {
-      variant: 'ghost', onClick: function () { setPreview({ query: query, count: albumLimit + 12 }) },
-    }, t('p3.loadMore')) : null,
-    canAlbums && !local ? h('button', {
-      key: 'view-all-albums',
-      type: 'button',
-      className: 'mpv3-card mpv3-hcard mpv3-hcard-all',
-      onClick: function () { openAllAlbums() },
     },
-      h('span', { className: 'mpv3-card-cover mpv3-cover-all' }, icon('right', 22)),
-      h('span', { className: 'mpv3-card-title' }, t('p3.viewAllAlbums')),
-      h('span', { className: 'mpv3-card-sub' }, (Number(albumState.total) || albums.length) + ' ' + t('p3.unitAlbum')),
-    ) : null,
+      (local ? albums.slice(0, albumLimit) : albums).map(function (album) {
+        var face = albumFace(album)
+        return h(P3SearchMatch, {
+          key: face.key, className: 'mpv3-hcard', name: face.name, cover: face.coverSrc, subtitle: face.subtitle,
+          onClick: function () { openAlbum(album) },
+        })
+      }),
+      local && albumLimit < albums.length ? h(Button, {
+        variant: 'ghost', onClick: function () { setPreview({ query: query, count: albumLimit + 12 }) },
+      }, t('p3.loadMore')) : null,
+    ),
   ) : null
 
-  var header = h('div', null,
-      pageHead,
-      bestArtist ? h('div', { className: 'mpv3-section' },
-        h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.artist')), h('span', null, '1')),
-        artistRow,
-      ) : null,
-      albumRow ? h('div', { className: 'mpv3-section' },
-        h('div', { className: 'mpv3-section-head' },
-          h('strong', null, t('v2.albums')),
-          h('span', null, String(Number(albumState.total) || albums.length)),
-          canAlbums && !local ? h('span', { style: { marginLeft: 'auto' } },
-            h(Button, { variant: 'ghost', size: 'sm', onClick: function () { openAllAlbums() } }, t('p3.viewAllAlbums')),
-          ) : null,
-        ),
-        albumRow,
-      ) : null,
-      tracks.length > 0 ? h('div', { className: 'mpv3-section' },
-        h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.songs')), h('span', null, tracks.length)),
-      ) : null,
+  var header = h('div', { className: 'mpv3-search-summary' },
+    pageHead,
+    artistRow || albumRow ? h('div', { className: 'mpv3-matches' }, artistRow, albumRow) : null,
+    tracks.length ? h('div', { className: 'mpv3-section-head mpv3-song-head' },
+      h('strong', null, t('v2.songs')), h('span', null, songTotal),
+      tracks.length > 1 && (local || !props.online.searchHasMore)
+        ? h(Button, { variant: 'ghost', icon: 'play', onClick: function () { p3PlayAll(tracks) } }, t('page.playAll')) : null,
+    ) : null,
   )
   if (!tracks.length) return h('div', { className: 'mpv3-scroll' },
     h('div', { className: 'mpv3-scroll-inner is-static' }, header))
@@ -440,7 +398,7 @@ function P3SearchAlbumsPage(props) {
 
   var head = h(P3PageHead, {
     title: playlists ? t('p3.searchTitle', { q: query }) : t('p3.searchAlbumsTitle', { q: query }),
-    count: (Number(state.total) || state.items.length) + ' ' + (playlists ? t('p3.unitPlaylist') : t('p3.unitAlbum')),
+    count: state.phase !== 'ready' ? '' : (Number(state.total) || state.items.length) + ' ' + (playlists ? t('p3.unitPlaylist') : t('p3.unitAlbum')),
   })
 
   if (state.phase === 'loading') {
