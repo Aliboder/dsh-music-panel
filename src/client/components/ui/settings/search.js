@@ -20,8 +20,8 @@ var MP_SETTINGS_CATALOG = {
   playback: [
     ['settings.groupTransition', 'settings.transition', 'settings.automix', 'settings.crossfadeSeconds'],
     ['settings.groupSound', 'settings.outputDevice', 'settings.replayGain', 'settings.playbackFade'],
-    ['settings.hifiGroup', 'settings.hifiEnabled', 'settings.hifiRuntime', 'settings.hifiExclusive', 'settings.hifiDevice',
-      'settings.hifiDsd', 'settings.hifiSoftwareVolume'],
+    ['settings.hifiGroup', 'settings.hifiEnabled', 'settings.hifiRuntime'],
+    ['settings.hifiOutput', 'settings.hifiExclusive', 'settings.hifiDevice', 'settings.hifiDsd', 'settings.hifiSoftwareVolume'],
     ['settings.groupBehavior', 'settings.queueAddBehavior', 'settings.autoSkipUnplayable', 'settings.shuffleRoundNoRepeat',
       'settings.preventSleep', 'settings.voiceInputPause'],
     ['settings.groupPlugin', 'settings.resumeOnStart', 'settings.autoResume', 'settings.rememberPerTrack', 'settings.onlineQuality',
@@ -29,8 +29,8 @@ var MP_SETTINGS_CATALOG = {
       'settings.audioFocusFade', 'settings.sleepTimer'],
   ],
   online: [
-    ['lx.name', 'lx.enable', 'lx.script', 'lx.platform'],
     ['online.groupAccounts', 'online.login'],
+    ['lx.name', 'lx.enable', 'lx.script', 'lx.platform'],
   ],
   library: [
     ['settings.foldersTitle', 'settings.addFolder', 'index.rebuild'],
@@ -79,13 +79,32 @@ function mpSettingsEntries() {
 function mpRevealSetting(body, hit) {
   var anchors = Array.from(body.querySelectorAll('[data-setting]'))
   function anchor(id) { return anchors.find(function (el) { return el.dataset.setting === id }) }
-  var group = anchor(hit.groupId) || body
+  var group = anchor(hit.groupId)
   var target = hit.targetId ? anchor(hit.targetId) : null
-  if (!target && hit.groupId) {
+  function row(labelText) {
+    if (!group) return null
     var labels = group.querySelectorAll('.mp-set-row .mp-set-label, .mp-set-disclosure-title')
-    var label = Array.from(labels).find(function (el) { return el.textContent.trim() === hit.label })
-    target = label && label.closest('.mp-set-row,.mp-set-disclosure')
+    var label = Array.from(labels).find(function (el) { return el.textContent.trim() === labelText })
+    return label && label.closest('.mp-set-row,.mp-set-disclosure')
   }
+  if (!target && group) target = row(hit.label)
+  // 尚未展开的条件行要落到实际控制它的选项，不自动改偏好或打开对话框。
+  if (!target && (hit.groupId === 'settings.hifiOutput' || hit.targetId === 'settings.hifiOutput')) {
+    group = anchor('settings.hifiGroup')
+    target = row(t('settings.hifiEnabled'))
+  }
+  if (!target && group) {
+    if (hit.targetId === 'settings.themeAccent') target = row(t('sheet.themeSource'))
+    if (hit.targetId === 'settings.chatLyricsFrameRate') target = row(t('settings.chatLyricsBackground'))
+    if (hit.targetId === 'settings.crossfadeSeconds') {
+      var transition = row(t('settings.transition'))
+      target = transition?.querySelector('[aria-checked=true]') ? row(t('settings.automix')) : transition
+    }
+    if (hit.targetId === 'data.clearAll') target = group.querySelector('.mp-set-group-head')
+    if (hit.targetId === 'index.rebuild') target = group.querySelector('.mp-set-row') || anchor('settings.addFolder')
+    if (hit.groupId === 'lx.name') target = group.querySelector('.mp-set-card-head')
+  }
+  group = group || body
   var el = target || group
   var head = body.querySelector('.mp-set-page-head')
   el.tabIndex = -1
