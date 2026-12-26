@@ -316,6 +316,8 @@ var ICONS = {
 // 底栏主按钮已有圆形底，沿用音乐图标的实心图形，避免叠加宿主图标的外圈。
 ICONS.playSolid = ICONS.play
 ICONS.pauseSolid = ICONS.pause
+// 队列入口使用宿主歌单图标，「接下来播放」单独使用带播放三角的图形。
+ICONS.playNext = ICONS.playlist
 
 function merge(base, extra) {
   var out = {}

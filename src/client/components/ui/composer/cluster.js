@@ -85,9 +85,9 @@ function ComposerCluster() {
           { rect: anchor },
           h(QueuePanel, {
             open: true,
-            // 这个队列是从输入框弹出来的：头部的「词」开关管输入框上方的歌词条。
+            // 这个队列是从输入框弹出来的：底部的「词」开关管输入框上方的歌词条。
             lyricToggle: true,
-            style: { position: 'static', right: 'auto', bottom: 'auto', width: '100%', maxHeight: 'min(560px, 60vh)' },
+            style: { position: 'static', right: 'auto', bottom: 'auto', width: '100%', maxHeight: 'inherit' },
             onClose: function () {
               setOpen(false)
             },

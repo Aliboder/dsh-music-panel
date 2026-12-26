@@ -21,16 +21,13 @@ function createQueuePane(deps) {
     var queue = Array.isArray(snap.queue) ? snap.queue : []
     var current = Number(snap.index)
     // The queue page fills the card's flexible body; only the list scrolls.
-    // The queue's own order is the play order (a shuffle rewrites the queue itself).
-    var order = queue.map(function (_, index) { return index })
     return h(
       'div',
       { key: 'queue-pane', className: 'mp-queue-pane' },
       h(
         'div',
         { className: 'mpv3-queue-head' },
-        h('strong', null, t('page.queue')),
-        h('span', null, String(queue.length) + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
+        h(QueueHeading, { snap: snap }),
         h('span', { className: 'mpv3-grow' }),
         h(QueueManagerButton, { snap: snap }),
         queue.length > 0
@@ -78,7 +75,7 @@ function createQueuePane(deps) {
         : h('div', { className: 'mp-queue-viewport' },
             h(QueueVirtualList, {
               listRef: queueListRef,
-              count: order.length,
+              count: queue.length,
               rowHeight: P3_QUEUE_ROW_H,
               renderRow: function (at, position) {
                 var track = queue[at]
@@ -91,26 +88,16 @@ function createQueuePane(deps) {
                     className: 'mpv3-queue-row' + (active ? ' is-cur' : ''),
                     'data-current': active ? 'true' : undefined,
                     'data-path': track.path,
-                    role: 'button',
-                    tabIndex: 0,
-                    onClick: function () { player.select(queue, at) },
-                    onKeyDown: function (event) {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault()
-                        player.select(queue, at)
-                      }
-                    },
                   },
-                  h('span', { className: 'mpv3-queue-idx' }, active ? h(QueueWave, { playing: snap.playing }) : String(position + 1)),
-                  h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track), iconSize: 12 })),
-                  h('span', { className: 'mpv3-queue-main' },
-                    h('span', { className: 'mpv3-queue-name' }, trackTitleOf(track)),
-                    h('span', { className: 'mpv3-queue-artist' }, trackArtistOf(track)),
+                  h(QueueTrackInfo, {
+                    track: track, active: active, playing: snap.playing, index: position,
+                    onSelect: function () { player.select(queue, at) },
+                  }),
+                  h('div', { className: 'mpv3-queue-actions' },
+                    h(IconButton, { icon: 'playNext', size: 17, title: t('p3.playNext'), disabled: active || at === current + 1, onClick: function () { player.playNext(at) } }),
+                    h(IconButton, { icon: 'down', size: 16, title: t('p3.moveToEnd'), onClick: function () { player.moveQueue(at, queue.length - 1) } }),
+                    h(IconButton, { icon: 'x', size: 16, title: t('p3.removeFromQueue'), className: 'mpv3-queue-remove', onClick: function () { player.removeQueueAt(at) } }),
                   ),
-                  h('span', { className: 'mpv3-queue-time' }, fmtClock(track.durationSec || 0)),
-                  h(IconButton, { icon: 'playlist', size: 13, title: t('p3.playNext'), disabled: active || at === current + 1, className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.playNext(at) } }),
-                  h(IconButton, { icon: 'down', size: 13, title: t('p3.moveToEnd'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.moveQueue(at, queue.length - 1) } }),
-                  h(IconButton, { icon: 'x', size: 13, title: t('p3.removeFromQueue'), className: 'mpv3-queue-remove', onClick: function (event) { event.stopPropagation(); player.removeQueueAt(at) } }),
                 )
               },
             }),

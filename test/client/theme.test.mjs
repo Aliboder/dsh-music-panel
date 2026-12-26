@@ -36,7 +36,7 @@ const uiFiles = [
 // 拆成目录的组件按目录读取，新增文件不需要再改这份清单。
 const uiDirs = ['settings', 'dialogs', 'primitives', 'composer', 'eq', 'gallery']
 const p3Dir = join(root, 'src/client/panel-v3')
-const p3Css = readFileSync(join(p3Dir, 'p3-styles.js'), 'utf8')
+const p3Css = readFileSync(join(p3Dir, 'p3-styles.js'), 'utf8') + readFileSync(join(p3Dir, 'ui/queue-styles.js'), 'utf8')
 const p3Files = ['p3-overlay.js', 'p3-dialogs.js', 'p3-styles.js']
 const all = [
   theme,

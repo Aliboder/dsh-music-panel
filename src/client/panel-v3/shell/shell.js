@@ -192,7 +192,7 @@ function P3Shell() {
         }) : null,
         h(P3Content, { library: library, online: online, prefs: prefs }),
       ),
-      h(QueuePanel, { open: queueOpen, onClose: function () { setQueueOpen(false) }, onLocate: function () { p3LocateCurrent(snap); setQueueOpen(false) } }),
+      h(QueuePanel, { open: queueOpen, hasPlayerBar: true, onClose: function () { setQueueOpen(false) }, onLocate: function () { p3LocateCurrent(snap); setQueueOpen(false) } }),
     ),
     h(P3PlayerBar, {
       favoriteSet: p3FavoriteSet(library.favorites),

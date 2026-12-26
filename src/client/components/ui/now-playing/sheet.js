@@ -34,17 +34,7 @@ function useNowPlayingSheet(props) {
     if (typeof props.onToggleQueue === 'function') props.onToggleQueue()
   }
   function queuePopoverStyle(rect) {
-    var width = Math.min(340, (window.innerWidth || 1400) - 16)
-    var right = rect ? Math.max(8, window.innerWidth - rect.right) : 24
-    var bottom = rect ? Math.max(8, window.innerHeight - rect.top + 10) : 96
-    return {
-      left: 'auto',
-      right: right + 'px',
-      top: 'auto',
-      bottom: bottom + 'px',
-      width: width + 'px',
-      maxHeight: 'min(560px, 60vh)',
-    }
+    return queueAnchorStyle(rect, 96)
   }
 
   return {

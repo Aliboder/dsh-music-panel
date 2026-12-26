@@ -173,6 +173,7 @@ export async function checkPanelControls(page) {
   await checkPlaylistSwitch(page)
   await checkStatsControls(page)
   await checkPlayerBar(page)
+  await checkQueuePanel(page)
 }
 
 // 用本机的模拟响应验证真实页面、菜单、自动刷新和分页，不读取用户的收听记录。
@@ -544,6 +545,92 @@ async function checkPlayerBar(page) {
     console.log('播放底栏深浅色、横排布局与各档宽度、长播客、键盘、音量和空队列通过')
   } finally {
     await page.evaluate(()=>restoreBar())
+    await page.setViewportSize(viewport)
+  }
+}
+
+async function checkQueuePanel(page) {
+  const viewport = page.viewportSize()
+  await page.setViewportSize({width: 1200, height: 800})
+  await page.evaluate(() => {
+    const {player} = panel
+    const snapshot = player.getSnapshot()
+    const queue = Array.from({length:1200}, (_,i) => ({
+      path:'queue-test-'+i+'.flac', title:'曲目 '+i+' · '+ '长标题'.repeat(24), artist:'演唱者', durationSec:44322,
+    }))
+    const original = {}
+    const calls = window.queueCalls = []
+    for (const key of ['getSnapshot','getTime','subscribe','select','playNext','removeQueueAt','reorderQueue','clearQueue']) {
+      original[key] = player[key]
+    }
+    window.restoreQueue = () => {
+      controlRoot.render(null)
+      Object.assign(player, original)
+    }
+    const listeners = new Set()
+    player.subscribe = fn => {
+      listeners.add(fn)
+      return () => listeners.delete(fn)
+    }
+    player.getTime = () => ({currentTime:3802,duration:44322,buffered:4000})
+    player.select = (_,i) => calls.push(['play',i])
+    player.playNext = i => calls.push(['next',i])
+    player.removeQueueAt = i => calls.push(['remove',i])
+    player.reorderQueue = order => calls.push(['move',order.indexOf(904)])
+    player.clearQueue = () => calls.push(['clear'])
+    window.mountQueue = (width, theme, index, hidden=false) => {
+      document.documentElement.style.colorScheme = theme
+      const state = {...snapshot, queue, index, playing:true}
+      player.getSnapshot = () => state
+      listeners.forEach(fn=>fn())
+      controlRoot.render(React.createElement('div',{className:'mpv3-root',style:{width,height:720}},
+        React.createElement('div',{className:'mpv3-workspace'},
+          React.createElement(panel.QueuePanel,{
+            key: width, open:true, hasPlayerBar:width>500, lyricToggle:width<=500, style:hidden?{display:'none'}:{},
+            onClose:()=>calls.push(['close']), onLocate:()=>calls.push(['locate']),
+          }))))
+    }
+  })
+  try {
+    const queue = page.locator('.mpv3-queue')
+    const list = queue.locator('.mpv3-queue-list')
+    const row = i => queue.locator('.mpv3-queue-row').filter({hasText:'曲目 '+i+' ·'})
+    for (const [width,theme] of [[320,'light'],[1100,'dark']]) {
+      await page.emulateMedia({colorScheme:theme})
+      await page.evaluate(([w,t])=>mountQueue(w,t,902,w===320),[width,theme])
+      await page.waitForFunction(w=>document.querySelector('.mpv3-workspace')?.offsetWidth===w,width,{timeout:3000})
+      if (width===320) await queue.evaluate(el=>el.style.removeProperty('display'))
+      await page.waitForFunction(()=>document.querySelector('.mpv3-queue-list')?.scrollTop>0,null,{timeout:3000})
+      const box = await list.boundingBox()
+      const current = await row(902).boundingBox()
+      assert.equal(current.y-box.y,70,'current track follows the previous row and top padding')
+      assert.ok(await queue.locator('.mpv3-queue-row').count()<32,'long queue only mounts visible rows plus overscan')
+      assert.equal(await queue.locator('.mpv3-queue-name').first().evaluate(n=>n.scrollWidth>n.clientWidth),true)
+      assert.equal(await queue.locator('.mpv3-queue-foot').count(),width===320?1:0)
+      assert.equal(await queue.evaluate(el=>[el,...el.querySelectorAll('.mpv3-queue-head,.mpv3-queue-foot,.mpv3-queue-track')].every(n=>n.scrollWidth<=n.clientWidth)),true)
+    }
+    const title = row(904).locator('.mpv3-queue-name')
+    const before = await title.boundingBox()
+    await title.hover()
+    assert.deepEqual(await title.boundingBox(),before)
+    await row(904).locator('.mpv3-queue-next').click()
+    await row(904).locator('.mpv3-queue-remove').press('Enter')
+    await title.dragTo(row(906).locator('.mpv3-queue-name'))
+    const top = await list.evaluate(n=>n.scrollTop)
+    await row(905).locator('.mpv3-queue-track').press('Space')
+    await page.evaluate(()=>mountQueue(1100,'dark',905))
+    await row(905).locator('[aria-current=true]').waitFor({timeout:3000})
+    assert.equal(await list.evaluate(n=>n.scrollTop),top,'selecting a visible row keeps the scroll position')
+    await list.evaluate(n=>n.scrollTop=0)
+    await row(0).locator('.mpv3-queue-track').click({timeout:3000})
+    await queue.locator('.mpv3-queue-clear').click()
+    await queue.getByRole('alertdialog').getByRole('button').first().click()
+    await queue.locator('.mpv3-queue-clear').click()
+    await queue.getByRole('alertdialog').getByRole('button').last().click()
+    assert.deepEqual(await page.evaluate(()=>queueCalls),[['next',904],['remove',904],['move',906],['play',905],['play',0],['clear'],['close']])
+    console.log('播放队列长列表定位、隐藏后显示、拖动、快捷操作和清空确认通过')
+  } finally {
+    await page.evaluate(()=>restoreQueue())
     await page.setViewportSize(viewport)
   }
 }

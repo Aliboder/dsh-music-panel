@@ -80,15 +80,29 @@ function QueueVirtualList(props) {
   var count = Math.max(0, Number(props.count) || 0)
   var rowHeight = Number(props.rowHeight) || P3_QUEUE_ROW_H
   var overscan = props.overscan === undefined ? 4 : props.overscan
-  var rangePair = useState({ start: 0, end: Math.min(count, 12) })
+  // 弹层只在首次可见时定位。点击行或移动歌曲后保持用户的滚动位置。
+  var initial = useRef(props.initialIndex)
+  var rangePair = useState(function () {
+    var start = Math.max(0, Math.min(count - 12, (initial.current || 0) - overscan - 1))
+    return { start: start, end: Math.min(count, start + 12) }
+  })
   var range = rangePair[0]
   var setRange = rangePair[1]
   var frameRef = useRef(0)
-  useEffect(function () {
+  useLayoutEffect(function () {
     var list = listRef && listRef.current
     if (!list) return undefined
     function update() {
-      var height = list.clientHeight || 640
+      var height = list.clientHeight
+      if (!height) return // 输入框 popover 在 showPopover 之前不可测量，等 ResizeObserver 通知。
+      if (initial.current !== undefined) {
+        var index = initial.current
+        initial.current = undefined
+        if (index >= 0 && index < count && P3_QUEUE_PAD_TOP + (index + 1) * rowHeight > height) {
+          // 和 Folia 一样在当前曲目上方留一首已播放的歌曲。
+          list.scrollTop = Math.max(0, index - (height >= rowHeight * 2 + P3_QUEUE_PAD_TOP ? 1 : 0)) * rowHeight
+        }
+      }
       var first = Math.floor(Math.max(0, list.scrollTop - P3_QUEUE_PAD_TOP) / rowHeight)
       var last = Math.ceil(Math.max(0, list.scrollTop + height - P3_QUEUE_PAD_TOP) / rowHeight)
       var start = Math.max(0, first - overscan)
@@ -112,6 +126,7 @@ function QueueVirtualList(props) {
       list.removeEventListener('scroll', schedule)
       if (observer !== null) observer.disconnect()
       if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
+      frameRef.current = 0
     }
   }, [listRef, count, rowHeight, overscan])
   var start = Math.max(0, Math.min(Number(range.start) || 0, count))

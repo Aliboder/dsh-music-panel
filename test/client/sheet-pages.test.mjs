@@ -44,7 +44,7 @@ test('five tabs, one subject each', () => {
 test('队列 page: Folia row, move and remove actions', () => {
   assert.match(queue, /mpv3-queue-row/, 'the queue renders the playback queue rows')
   assert.match(sheet, /mpv3-queue-list/, 'the queue scrolls long lists')
-  assert.match(queue, /mpv3-queue-name/, 'the queue uses the playback queue title style')
+  assert.match(queue, /h\(QueueTrackInfo,/, 'the queue uses the same track and title as the popover')
   assert.match(queue, /player\.playNext\(at\)/, 'move next uses the shared Folia reordering rule')
   assert.match(queue, /player\.moveQueue\(at, queue\.length - 1\)/, 'move to end uses the player queue')
   assert.match(queue, /player\.removeQueueAt/, 'remove uses the player queue')
@@ -160,9 +160,10 @@ test('外观 page: background and theme, and nothing that makes sound', () => {
 
 test('opening the queue locates the playing row without jumping under a click', () => {
   const shell = p3ShellSrc()
-  assert.match(shell, /if \(rowRect\.top >= listRect\.top && rowRect\.bottom <= listRect\.bottom\) return/, 'a row already on screen is left alone')
-  assert.match(shell, /\}, \[props\.open\]\)/, 'the scroll runs when the queue opens, not on every track change')
-  assert.match(shell, /schedule\(place\)/, 'a hidden popover is measured again on the next frame')
+  assert.match(shell, /h\(QueueVirtualList, \{[^}]+initialIndex: snap.index/, 'the popover passes the current position')
+  assert.match(sheet, /useRef\(props.initialIndex\)/, 'only the initial index sets the opening position')
+  assert.match(sheet, /P3_QUEUE_PAD_TOP \+ \(index \+ 1\) \* rowHeight > height/, 'an already visible row stays in place')
+  assert.match(sheet, /if \(!height\) return[\s\S]+observer\.observe\(list\)/, 'a hidden popover is measured when visible')
 })
 
 test('the cover header reserves the measured title block, not a fixed guess', () => {

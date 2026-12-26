@@ -7,27 +7,16 @@
  * into the window. Folia's rule for every queue surface — opening it must not move the page.
  */
 function composerQueueStyle(rect) {
-  var viewportWidth = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1400
-  var viewportHeight = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 900
-  var width = Math.min(340, viewportWidth - 16)
-  var right = rect ? Math.max(8, viewportWidth - rect.right) : 16
-  var bottom = rect ? Math.max(8, viewportHeight - rect.top + 8) : 56
-  return {
-    // A popover opens in the top layer, whose margin:auto/inset:0 must be reset here.
-    inset: 'auto',
+  return Object.assign(queueAnchorStyle(rect, 56), {
+    // Top-layer popovers default to margin:auto, inset:0.
     position: 'fixed',
-    left: 'auto',
-    right: right + 'px',
-    top: 'auto',
-    bottom: bottom + 'px',
-    width: width + 'px',
     margin: 0,
     padding: 0,
     border: 0,
     background: 'transparent',
     overflow: 'visible',
     color: 'inherit',
-  }
+  })
 }
 
 /**

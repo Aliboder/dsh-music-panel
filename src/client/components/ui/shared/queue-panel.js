@@ -75,8 +75,8 @@ function QueueLyricToggle() {
   var prefs = usePrefs()
   var on = prefs.composerLyrics === true
   var label = on ? t('page.composerLyricsHide') : t('page.composerLyricsShow')
-  var button = h('button', {
-    type: 'button',
+  var button = h(Button, {
+    variant: 'ghost',
     className: cx('mpv3-queue-lyric', on && 'is-on'),
     title: label,
     'aria-label': label,
@@ -90,12 +90,59 @@ function QueueLyricToggle() {
   return button
 }
 
+// 浮层受宿主和视口共同限制。留出 8px 边距，避免靠左的触发器把队列推到屏幕外。
+function queueAnchorStyle(rect, fallbackBottom) {
+  var vw = typeof window !== 'undefined' && window.innerWidth || 1400
+  var vh = typeof window !== 'undefined' && window.innerHeight || 900
+  var width = Math.min(408, vw - 16)
+  var right = Math.min(vw - width - 8, Math.max(8, rect ? vw - rect.right : 16))
+  var bottom = Math.max(8, Math.min(vh - 240, rect ? vh - rect.top + 8 : fallbackBottom))
+  return {
+    left: 'auto', top: 'auto', right: right + 'px', bottom: bottom + 'px',
+    width: width + 'px', maxHeight: 'min(640px, 75vh, calc(100vh - ' + (bottom + 8) + 'px))',
+  }
+}
+
+function QueueHeading(props) {
+  var snap = props.snap
+  var summary = snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))
+  return h('div', { className: 'mpv3-queue-heading' },
+    h('strong', null, t('page.queue')),
+    h('span', { title: summary }, summary),
+  )
+}
+
+// 与 Folia WallToolsQueueRow 一样，把点播和行操作分开，键盘操作也只触发一项。
+function QueueTrackInfo(props) {
+  var track = props.track
+  var title = trackTitleOf(track)
+  var artist = trackArtistOf(track)
+  return h('div', {
+    className: 'mpv3-queue-track', role: 'button', tabIndex: 0,
+    'aria-current': props.active ? 'true' : undefined,
+    onClick: props.onSelect,
+    onKeyDown: function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        props.onSelect()
+      }
+    },
+  },
+    h('span', { className: 'mpv3-queue-idx' }, props.active ? h(QueueWave, { playing: props.playing }) : String(props.index + 1)),
+    h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track, 112), iconSize: 18 })),
+    h('span', { className: 'mpv3-queue-main' },
+      h('span', { className: 'mpv3-queue-name', title: title }, title),
+      h('span', { className: 'mpv3-queue-artist', title: artist }, artist),
+    ),
+    h('span', { className: 'mpv3-queue-time' }, fmtClock(track.durationSec || 0)),
+  )
+}
+
 function QueuePanel(props) {
   var snap = usePlayerSnapshot()
   var radioState = useStore(p3RadioStore)
   var dragFrom = useRef(null)
   var listRef = useRef(null)
-  var currentRowRef = useRef(null)
   var clearPair = useState(false)
   var clearArmed = clearPair[0]
   var setClearArmed = clearPair[1]
@@ -104,51 +151,6 @@ function QueuePanel(props) {
   // 关闭队列时收起二次确认，下次打开从干净状态开始。
   useEffect(function () {
     if (!props.open) setClearArmed(false)
-  }, [props.open])
-
-  // Opening the queue brings the playing row into view (the row before it goes to the top,
-  // Folia's alignment). It runs on open only: a row the reader just clicked is already on
-  // screen, and re-positioning the list under that click made it jump.
-  useEffect(function () {
-    if (!props.open) return undefined
-    var cancelled = false
-    var attempts = 0
-    var frame = 0
-    var schedule =
-      typeof requestAnimationFrame === 'function'
-        ? function (fn) { return requestAnimationFrame(fn) }
-        : function (fn) { return setTimeout(fn, 16) }
-    var unschedule =
-      typeof cancelAnimationFrame === 'function'
-        ? function (id) { cancelAnimationFrame(id) }
-        : function (id) { clearTimeout(id) }
-    function place() {
-      if (cancelled) return
-      var list = listRef.current
-      var rowEl = currentRowRef.current
-      if (list === null || rowEl === null) return
-      // A popover stays display:none until showPopover() runs, so the first measurement can
-      // be zero-sized; try the next frames instead of scrolling to nowhere.
-      if (list.clientHeight === 0 || rowEl.getBoundingClientRect().height === 0) {
-        attempts += 1
-        if (attempts < 6) frame = schedule(place)
-        return
-      }
-      var listRect = list.getBoundingClientRect()
-      var rowRect = rowEl.getBoundingClientRect()
-      if (rowRect.top >= listRect.top && rowRect.bottom <= listRect.bottom) return
-      var offset = rowRect.top - listRect.top + list.scrollTop
-      var previous = rowEl.previousElementSibling
-      var lead = previous !== null && previous.classList && previous.classList.contains('mpv3-queue-row')
-        ? previous.getBoundingClientRect().height
-        : 0
-      list.scrollTop = Math.max(0, Math.round(offset - lead))
-    }
-    frame = schedule(place)
-    return function () {
-      cancelled = true
-      unschedule(frame)
-    }
   }, [props.open])
 
   useEffect(function () {
@@ -161,6 +163,7 @@ function QueuePanel(props) {
       if (
         target.closest('.mpv3-queue') ||
         target.closest('.mpv3-queue-btn') ||
+        (props.hasPlayerBar && target.closest('.mpv3-player-center,.mpv3-player-seek,.mpv3-player-right')) ||
         target.closest('.mp-pb-queue-wrap') ||
         target.closest('.mp-composer-cluster')
       ) return
@@ -170,48 +173,34 @@ function QueuePanel(props) {
     }
     document.addEventListener('pointerdown', onDown, true)
     return function () { document.removeEventListener('pointerdown', onDown, true) }
-  }, [props.open, props.onClose])
+  }, [props.open, props.onClose, props.hasPlayerBar])
 
   if (!props.open) return null
-
-  // Folia's queue shows the queue in its own order: a shuffled queue IS the play order.
-  var order = snap.queue.map(function (_, index) { return index })
 
   function selectQueue(index) {
     if (dragFrom.current !== null) return
     player.select(snap.queue, index)
   }
 
-  function removeAt(index) {
-    player.removeQueueAt(index)
-  }
-
   function dropAt(position) {
     var from = dragFrom.current
     dragFrom.current = null
     if (from === null || from === position) return
-    var indices = order.slice()
+    var indices = snap.queue.map(function (_, index) { return index })
     var moved = indices.splice(from, 1)[0]
     indices.splice(position, 0, moved)
     player.reorderQueue(indices)
   }
 
-  function row(track, index, position, isCurrent) {
+  function row(position) {
+    var track = snap.queue[position]
+    if (!track) return null
+    var isCurrent = position === snap.index
     return h('div', {
-      key: track.path + ':' + index,
-      ref: isCurrent ? currentRowRef : undefined,
-      role: 'button',
-      tabIndex: 0,
+      key: track.path + ':' + position,
       draggable: true,
       className: cx('mpv3-queue-row', isCurrent && 'is-cur'),
-      'aria-current': isCurrent ? 'true' : undefined,
-      onClick: function () { selectQueue(index) },
-      onKeyDown: function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          selectQueue(index)
-        }
-      },
+      onPointerDown: function () { dragFrom.current = null },
       onDragStart: function (event) {
         dragFrom.current = position
         if (event.dataTransfer) {
@@ -223,27 +212,32 @@ function QueuePanel(props) {
         if (dragFrom.current === null) return
         event.preventDefault()
         if (event.dataTransfer) event.dataTransfer.dropEffect = 'move'
+        if (position !== dragFrom.current) event.currentTarget.dataset.drop = position < dragFrom.current ? 'before' : 'after'
+      },
+      onDragLeave: function (event) {
+        if (!event.currentTarget.contains(event.relatedTarget)) delete event.currentTarget.dataset.drop
       },
       onDrop: function (event) {
+        delete event.currentTarget.dataset.drop
         event.preventDefault()
         dropAt(position)
       },
       onDragEnd: function () { dragFrom.current = null },
     },
-      h('span', { className: 'mpv3-queue-idx' }, isCurrent ? h(QueueWave, { playing: snap.playing }) : String(position + 1)),
-      h('span', { className: 'mpv3-queue-cover' }, h(Cover, { src: trackCoverSrc(track), iconSize: 12 })),
-      h('span', { className: 'mpv3-queue-main' }, h('span', { className: 'mpv3-queue-name' }, trackTitleOf(track)), h('span', { className: 'mpv3-queue-artist' }, trackArtistOf(track))),
-      h('span', { className: 'mpv3-queue-time' }, fmtClock(track.durationSec || 0)),
-      h(IconButton, {
-        icon: 'x',
-        size: 13,
-        title: t('p3.removeFromQueue'),
-        className: 'mpv3-queue-remove',
-        onClick: function (event) {
-          event.stopPropagation()
-          removeAt(index)
-        },
+      h(QueueTrackInfo, {
+        track: track, active: isCurrent, playing: snap.playing, index: position,
+        onSelect: function () { selectQueue(position) },
       }),
+      h('div', { className: 'mpv3-queue-actions' },
+        !isCurrent && position !== snap.index + 1 ? h(IconButton, {
+          icon: 'playNext', size: 17, title: t('p3.playNext'), className: 'mpv3-queue-next',
+          onClick: function () { player.playNext(position) },
+        }) : null,
+        h(IconButton, {
+          icon: 'x', size: 16, title: t('p3.removeFromQueue'), className: 'mpv3-queue-remove',
+          onClick: function () { player.removeQueueAt(position) },
+        }),
+      ),
     )
   }
 
@@ -254,27 +248,25 @@ function QueuePanel(props) {
     'aria-label': t('page.queue'),
   },
     h('div', { className: 'mpv3-queue-head' },
-      h('strong', null, t('page.queue')),
-      h('span', null, snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))),
-      h('span', { className: 'mpv3-grow' }),
-        h(QueueManagerButton, { snap: snap }),
+      h(QueueHeading, { snap: snap }),
+      h(QueueManagerButton, { snap: snap }),
       snap.queue.length > 0 ? h(IconButton, {
         icon: 'trash',
-        size: 15,
+        size: 17,
         className: 'mpv3-queue-clear',
         title: t('p3.clearQueue'),
         onClick: function () { setClearArmed(true) },
       }) : null,
       h(IconButton, {
         icon: playModeIcon(playModeOf(snap)),
-        size: 15,
+        size: 17,
         className: 'mpv3-queue-mode',
         active: playModeOf(snap) !== 'sequence',
         title: t('p3.playMode') + ': ' + playModeLabel(playModeOf(snap)),
         onClick: function () { cyclePlayMode(snap) },
       }),
-      h(IconButton, { icon: 'target', size: 15, title: t('page.locateCurrent'), onClick: function () { props.onLocate() } }),
-      h(IconButton, { icon: 'x', size: 15, title: t('page.close'), onClick: props.onClose }),
+      h(IconButton, { icon: 'target', size: 17, title: t('page.locateCurrent'), onClick: function () { props.onLocate() } }),
+      h(IconButton, { icon: 'x', size: 17, title: t('page.close'), onClick: props.onClose }),
     ),
     radioState.active ? h(P3RadioStrip, { radioState: radioState, compact: true }) : null,
     clearArmed
@@ -290,17 +282,11 @@ function QueuePanel(props) {
           ),
         )
       : null,
-    h('div', { className: 'mpv3-queue-list', ref: listRef },
-      // The whole queue, in play order, the playing row marked where it stands — the list
-      // used to drop everything before the current track, so nothing already played was left.
-      order.map(function (index, position) {
-        var track = snap.queue[index]
-        if (!track) return null
-        return row(track, index, position, index === snap.index)
-      }),
-      snap.queue.length === 0 ? h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty'))) : null,
-    ),
-    h('div', { className: 'mpv3-queue-foot' },
+    snap.queue.length
+      ? h(QueueVirtualList, { listRef: listRef, count: snap.queue.length, initialIndex: snap.index, renderRow: row })
+      : h('div', { className: 'mpv3-queue-empty' }, icon('playlist', 24), h('span', null, t('p3.queueEmpty'))),
+    // 主面板下方已有完整底栏。独立浮层保留播放控制。
+    props.hasPlayerBar ? null : h('div', { className: 'mpv3-queue-foot' },
       h('div', { className: 'mpv3-queue-transport' },
         h(IconButton, {
           icon: 'prev',
@@ -309,13 +295,12 @@ function QueuePanel(props) {
           disabled: snap.queue.length === 0,
           onClick: function () { player.prev() },
         }),
-        h(IconButton, {
-          icon: snap.playing ? 'pause' : 'play',
-          size: 16,
+        h(Button, {
+          variant: 'primary', className: 'mpv3-queue-play',
           title: snap.playing ? t('page.pause') : t('page.play'),
-          className: 'mpv3-queue-play',
-          onClick: function () { player.toggle() },
-        }),
+          'aria-label': snap.playing ? t('page.pause') : t('page.play'),
+          disabled: !current, onClick: function () { player.toggle() },
+        }, icon(snap.playing ? 'pauseSolid' : 'playSolid', 17)),
         h(IconButton, {
           icon: 'next',
           size: 16,

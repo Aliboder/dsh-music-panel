@@ -1,7 +1,7 @@
 function QueueManagerButton(props) {
   var [open, setOpen] = useState(false)
   return h(React.Fragment, null,
-    h(IconButton, { icon: 'search', title: t('batch.open'), size: 15, disabled: !props.snap.queue.length,
+    h(IconButton, { icon: 'search', title: t('batch.open'), size: 17, disabled: !props.snap.queue.length,
       onClick: function () { setOpen(true) } }),
     open ? h(QueueManager, { snap: props.snap, onClose: function () { setOpen(false) } }) : null)
 }

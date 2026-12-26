@@ -12,7 +12,7 @@ import { i18nText } from './helpers/i18n-dict.mjs'
 const ROOT = join(import.meta.dirname, '..', '..')
 const shell = p3ShellSrc()
 const queueSrc = readFileSync(join(ROOT, 'src/client/panel-v3/shell/queue.js'), 'utf8')
-const styles = readFileSync(join(ROOT, 'src/client/panel-v3/p3-styles.js'), 'utf8')
+const styles = readFileSync(join(ROOT, 'src/client/panel-v3/ui/queue-styles.js'), 'utf8')
 const strings = i18nText()
 
 test('clear queue confirms inside the queue panel', () => {
@@ -52,7 +52,7 @@ test('the 「词」 toggle sits left of the volume in the composer queue footer 
   assert.doesNotMatch(foot, /showValue: true/, 'no percentage beside the volume in the footer')
   const head = shell.slice(shell.indexOf("className: 'mpv3-queue-head'"), footStart)
   assert.doesNotMatch(head, /QueueLyricToggle/, 'the header no longer carries it')
-  assert.match(styles, /\.mpv3-queue-lyric\{/, 'the text button has footer-icon geometry')
+  assert.match(styles, /\.mpv3-queue-lyric \{/, 'the text button has footer-icon geometry')
   assert.match(strings, /'page\.composerLyricsToggle': '词'/, 'zh and en both carry the glyph')
   const composer = readFileSync(join(ROOT, 'src/client/components/ui/composer/cluster.js'), 'utf8')
   assert.match(composer, /lyricToggle: true/, 'the composer queue opts in')
