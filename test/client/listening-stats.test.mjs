@@ -323,3 +323,37 @@ test('歌曲榜和日志按相同的歌曲标识传递封面，点播后队列�
   transient.tick(5)
   assert.equal(transient.posts[0].coverUrl, undefined)
 })
+
+test('缺图统计按账号读取 Folia 最近播放，旧平台记录仅查缓存，不借用当前私有库', () => {
+  const reads = []
+  const api = {
+    API: '/music/', onlineStreamUrl: () => 'stream', p3PlayList(queue) { api.queue = queue },
+    mpPlaysAccountOf: provider => provider + '-owner',
+    mpRecentPlaysOf(provider, account) {
+      reads.push(account)
+      return provider === 'navidrome' ? [{ id: '1', coverArtId: 'mf-same' }]
+        : [{ id: 1, coverUrl: 'https://p1.music.126.net/a.jpg' }]
+    },
+    mpReplayedSongsOf: () => [{ id: 2, coverUrl: 'https://p1.music.126.net/b.jpg' }],
+  }
+  runInNewContext(source('services/api/online-shape.js') + '\n' + source('panel-v3/model/stats.js'), api)
+  const rows = api.p3LocalStats({ stats: {
+    'online:netease:1': { playSeconds: 60 },
+    'online:netease:2': { playSeconds: 50 },
+    'online:netease:3': { playSeconds: 40 },
+    'legacy:online:netease:1': { playSeconds: 30 },
+    'online:navidrome:1': { playSeconds: 20 },
+    'legacy:online:navidrome:1': { playSeconds: 10 },
+  } })
+  assert.deepEqual(reads, ['netease-owner', 'navidrome-owner'])
+  assert.equal(rows[0].track.coverUrl, 'https://p1.music.126.net/a.jpg')
+  assert.equal(rows[1].track.coverUrl, 'https://p1.music.126.net/b.jpg')
+  assert.equal(rows[4].track.coverArtId, 'mf-same')
+  assert.equal(rows[5].track.coverArtId, '')
+  api.p3PlayStats(rows)
+  assert.equal(api.queue.length, 5)
+  for (const [i, address] of [[2, '3&lookup=song'], [3, '1&lookup=cache']]) {
+    assert.equal(api.trackCoverSrc(rows[i].track), '/music/online/cover?provider=netease&id=' + address)
+    assert.equal(api.trackCoverSrc(api.queue[i]), api.trackCoverSrc(rows[i].track))
+  }
+})

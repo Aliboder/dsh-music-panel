@@ -132,6 +132,7 @@ test('长随机队列往返保持原次序、同名重复行、播客和歌手�
   const {sanitizePlayback}=await import('../../src/host/services/playback/playback.js')
   const {state,api,sent}=harness()
   const base=Array.from({length:1500},(_,i)=>({path:'p'+(i%1499),onlineProvider:'netease',onlineId:String(i%1499+1),title:String(i),albumId:'a',artistsDetail:[{name:'n',id:'1'}]}))
+  base.at(-1).statsCover='cache'
   state.queue=base.slice().reverse()
   state.baseQueue=base
   state.playMode='random'
@@ -143,6 +144,7 @@ test('长随机队列往返保持原次序、同名重复行、播客和歌手�
   assert.equal(restored.state.queue[0],restored.state.baseQueue[1499])
   assert.equal(restored.state.queue[0].artistsDetail[0].id,'1')
   assert.equal(restored.state.queue[0].albumId,'a')
+  assert.equal(restored.state.queue[0].statsCover,'cache')
   assert.equal(restored.state.baseQueue.map(t=>t.title).join(),base.map(t=>t.title).join())
   state.queue=state.baseQueue=[{...base[1],kind:'podcast',podcastProgramId:'12',podcastChannelId:'23'}]
   state.podcastMode=true

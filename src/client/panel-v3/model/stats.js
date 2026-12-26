@@ -7,6 +7,32 @@ function p3Duration(seconds) {
   return minutes + ' ' + t('p3.minute') + (value % 60 ? ' ' + (value % 60) + ' ' + t('p3.second') : '')
 }
 
+// Folia 的最近播放保留了当时的封面。每个账号只读一次，避免长榜单逐行扫描历史。
+function p3StatsArtwork(track, legacy, byProvider) {
+  var provider = track.onlineProvider
+  if (!legacy && typeof mpPlaysAccountOf === 'function') {
+    if (!byProvider.has(provider)) {
+      var account = mpPlaysAccountOf(provider)
+      var songs = new Map()
+      if (account != null) {
+        mpRecentPlaysOf(provider, account).concat(mpReplayedSongsOf(provider, account)).forEach(function (song) {
+          var id = String(song.id)
+          if (!songs.has(id) && (song.coverUrl || song.coverArtId)) songs.set(id, song)
+        })
+      }
+      byProvider.set(provider, songs)
+    }
+    var song = byProvider.get(provider).get(track.onlineId)
+    if (song) {
+      track.coverUrl = song.coverUrl || ''
+      track.coverArtId = song.coverArtId || ''
+      return
+    }
+  }
+  // 旧记录无法确定账号，只查本地缓存。私有库不能拿当前服务器猜封面。
+  if (provider !== 'navidrome' && provider !== 'fnmusic') track.statsCover = legacy ? 'cache' : 'song'
+}
+
 function p3StatsTrack(path, entry) {
   if (path.startsWith('legacy:online:')) path = path.slice(7)
   var online = /^online:([^:]+):(.+)$/.exec(path)
@@ -24,6 +50,7 @@ function p3LocalStats(library) {
   var stats = library.stats || {}
   var local = new Map((library.tracks || []).map(function (track) { return [track.path, track] }))
   var entries = []
+  var artwork = new Map()
   Object.keys(stats).forEach(function (path) {
     var entry = stats[path]
     if (!entry) return
@@ -35,6 +62,7 @@ function p3LocalStats(library) {
     if (library.statsSource && library.statsSource !== 'all' && library.statsSource !== source) return
     // 旧私有库的同一个 ID 在另一台服务器上可能对应完全不同的歌曲。
     var privateHistory = legacy && (provider === 'navidrome' || provider === 'fnmusic')
+    if (provider && !track.coverUrl && !track.coverArtId) p3StatsArtwork(track, legacy, artwork)
     entries.push({
       source: source,
       path: path,

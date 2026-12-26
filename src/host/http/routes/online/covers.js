@@ -110,10 +110,24 @@ export async function handleCoversRoutes(ctx, req, res, route) {
             'content-length': cachedCover.size,
           })
           createReadStream(cachedCover.file).pipe(res)
-  return true
+          return true
         }
       }
-      const target = (params.get('url') || '').trim()
+      let target = mediaUrl.trim()
+      const lookup = params.get('lookup')
+      if (!target && (lookup === 'cache' || lookup === 'song')) {
+        // 只在旧统计行的图片实际加载且未命中缓存时查询。无账号的旧记录不外发。
+        if (lookup === 'song' && !kind && id && id.length <= 512 && isOnlineSource(provider)
+            && provider !== 'navidrome' && provider !== 'fnmusic') {
+          try {
+            const song = await ctx.readSongDetail(provider, id)
+            if (song && String(song.id) === id && (!song.provider || song.provider === provider)) {
+              target = song.coverUrl || ''
+            }
+          } catch { /* 没有可恢复的封面，保留音符占位。 */ }
+        }
+        if (!target) return err(res, 404, 'NO_COVER', '没有封面')
+      }
       let parsed = null
       try {
         parsed = new URL(target)

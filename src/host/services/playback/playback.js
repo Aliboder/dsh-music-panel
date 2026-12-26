@@ -91,6 +91,7 @@ function sanitizeQueueEntry(value) {
     album: textField(value.album, 512),
     durationSec: Math.max(0, numberField(value.durationSec)),
     coverUrl: textField(value.coverUrl, 2048),
+    ...(value.statsCover === 'cache' || value.statsCover === 'song' ? { statsCover: value.statsCover } : {}),
     hasCover: value.hasCover === true,
     // Artwork for a self-hosted provider is addressed by id, not URL; without
     // it a restored queue shows blank covers.

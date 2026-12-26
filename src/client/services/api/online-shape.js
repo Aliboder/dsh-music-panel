@@ -27,6 +27,10 @@ function trackCoverSrc(track, size) {
         encodeURIComponent(track.coverUrl)
       )
     }
+    if (track.statsCover && track.onlineId) {
+      return API + 'online/cover?provider=' + encodeURIComponent(track.onlineProvider) +
+        '&id=' + encodeURIComponent(track.onlineId) + '&lookup=' + encodeURIComponent(track.statsCover)
+    }
     return ''
   }
   if (track.hasCover === true && track.path) {
@@ -63,6 +67,7 @@ function onlineTrackOf(result) {
     durationSec: result.durationSec,
     hasCover: false,
     coverUrl: result.coverUrl || '',
+    ...(result.statsCover ? { statsCover: result.statsCover } : {}),
     // Navidrome identifies artwork by id (`mf-…` song art, `al-…` album art),
     // which trackCoverSrc resolves through the host proxy.
     coverArtId: result.coverArtId || '',

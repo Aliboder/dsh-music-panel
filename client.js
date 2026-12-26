@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "4a6ab6f35ed4"
+    var CLIENT_BUILD = "25d1a806732a"
 
     // ── src/client/app/runtime.js
     /**
@@ -20738,6 +20738,10 @@ window.__ModuleLoader__.load({
             encodeURIComponent(track.coverUrl)
           )
         }
+        if (track.statsCover && track.onlineId) {
+          return API + 'online/cover?provider=' + encodeURIComponent(track.onlineProvider) +
+            '&id=' + encodeURIComponent(track.onlineId) + '&lookup=' + encodeURIComponent(track.statsCover)
+        }
         return ''
       }
       if (track.hasCover === true && track.path) {
@@ -20774,6 +20778,7 @@ window.__ModuleLoader__.load({
         durationSec: result.durationSec,
         hasCover: false,
         coverUrl: result.coverUrl || '',
+        ...(result.statsCover ? { statsCover: result.statsCover } : {}),
         // Navidrome identifies artwork by id (`mf-…` song art, `al-…` album art),
         // which trackCoverSrc resolves through the host proxy.
         coverArtId: result.coverArtId || '',
@@ -32835,6 +32840,7 @@ window.__ModuleLoader__.load({
           albumId: track.albumId || '',
           durationSec: Number(track.durationSec) || 0,
           coverUrl: track.coverUrl || '',
+          ...(track.statsCover ? { statsCover: track.statsCover } : {}),
           hasCover: track.hasCover === true,
           // Self-hosted artwork is addressed by id; persisting it keeps the
           // restored queue's covers intact.
@@ -32976,6 +32982,7 @@ window.__ModuleLoader__.load({
             durationSec: Number(entry.durationSec) || 0,
             hasCover: entry.hasCover === true,
             coverUrl: entry.coverUrl || '',
+            ...(entry.statsCover ? { statsCover: entry.statsCover } : {}),
             coverArtId: entry.coverArtId || '',
             ...(entry.kind === 'podcast' || String(entry.path).startsWith('online:netease:podcast:') ? {
               kind: 'podcast', podcastProgramId: entry.podcastProgramId || entry.path.split(':').pop(),
@@ -58122,6 +58129,32 @@ window.__ModuleLoader__.load({
       return minutes + ' ' + t('p3.minute') + (value % 60 ? ' ' + (value % 60) + ' ' + t('p3.second') : '')
     }
 
+    // Folia 的最近播放保留了当时的封面。每个账号只读一次，避免长榜单逐行扫描历史。
+    function p3StatsArtwork(track, legacy, byProvider) {
+      var provider = track.onlineProvider
+      if (!legacy && typeof mpPlaysAccountOf === 'function') {
+        if (!byProvider.has(provider)) {
+          var account = mpPlaysAccountOf(provider)
+          var songs = new Map()
+          if (account != null) {
+            mpRecentPlaysOf(provider, account).concat(mpReplayedSongsOf(provider, account)).forEach(function (song) {
+              var id = String(song.id)
+              if (!songs.has(id) && (song.coverUrl || song.coverArtId)) songs.set(id, song)
+            })
+          }
+          byProvider.set(provider, songs)
+        }
+        var song = byProvider.get(provider).get(track.onlineId)
+        if (song) {
+          track.coverUrl = song.coverUrl || ''
+          track.coverArtId = song.coverArtId || ''
+          return
+        }
+      }
+      // 旧记录无法确定账号，只查本地缓存。私有库不能拿当前服务器猜封面。
+      if (provider !== 'navidrome' && provider !== 'fnmusic') track.statsCover = legacy ? 'cache' : 'song'
+    }
+
     function p3StatsTrack(path, entry) {
       if (path.startsWith('legacy:online:')) path = path.slice(7)
       var online = /^online:([^:]+):(.+)$/.exec(path)
@@ -58139,6 +58172,7 @@ window.__ModuleLoader__.load({
       var stats = library.stats || {}
       var local = new Map((library.tracks || []).map(function (track) { return [track.path, track] }))
       var entries = []
+      var artwork = new Map()
       Object.keys(stats).forEach(function (path) {
         var entry = stats[path]
         if (!entry) return
@@ -58150,6 +58184,7 @@ window.__ModuleLoader__.load({
         if (library.statsSource && library.statsSource !== 'all' && library.statsSource !== source) return
         // 旧私有库的同一个 ID 在另一台服务器上可能对应完全不同的歌曲。
         var privateHistory = legacy && (provider === 'navidrome' || provider === 'fnmusic')
+        if (provider && !track.coverUrl && !track.coverArtId) p3StatsArtwork(track, legacy, artwork)
         entries.push({
           source: source,
           path: path,

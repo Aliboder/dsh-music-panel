@@ -5,6 +5,8 @@
 
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
+import { PassThrough } from 'node:stream'
+import { handleCoversRoutes } from '../../src/host/http/routes/online/covers.js'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createMediaCache, MIN_CACHEABLE_AUDIO_BYTES } from '../../src/host/stores/media-cache.js'
@@ -109,6 +111,52 @@ await cache.writeCover({ provider: PROVIDER, id: ID, mime: 'image/png', ext: 'pn
 const cover = await cache.coverFile(PROVIDER, ID)
 assert.ok(cover && cover.mime === 'image/png')
 assert.ok(await cache.hasCover(PROVIDER, ID))
+
+// 旧统计只知道歌曲 ID。先读既有缓存，未绑定账号的历史不能用新账号请求歌曲详情。
+{
+  const reads = []
+  const downloads = []
+  const ctx = {
+    mediaCache: cache, storageId: (_, id) => id, isOnlineSource: () => true,
+    async readSongDetail(provider, id) {
+      reads.push(id)
+      if (id === 'offline') throw new Error('offline')
+      return { provider, id: id === 'wrong' ? 'another' : id,
+        coverUrl: id === 'bad' ? 'http://localhost/file' : 'https://p1.music.126.net/example.jpg' }
+    },
+  }
+  async function load(id, lookup = 'song', provider = PROVIDER) {
+    const res = new PassThrough()
+    res.writeHead = status => { res.status = status }
+    await handleCoversRoutes(ctx, {}, res, {
+      pathname: '/online/cover', method: 'GET', params: new URLSearchParams({ provider, id, lookup }),
+    })
+    const chunks = []
+    for await (const chunk of res) chunks.push(chunk)
+    return { status: res.status, body: Buffer.concat(chunks) }
+  }
+  const previous = globalThis.fetch
+  globalThis.fetch = async url => {
+    downloads.push(url)
+    return new Response('cover', { headers: { 'content-type': 'image/jpeg' } })
+  }
+  try {
+    assert.deepEqual((await load(ID, 'cache')).body, audioBytes(4096))
+    assert.equal((await load('missing', 'cache')).status, 404)
+    for (const provider of ['navidrome', 'fnmusic']) assert.equal((await load('private', 'song', provider)).status, 404)
+    assert.deepEqual(reads, [])
+    assert.equal((await load('offline')).status, 404)
+    assert.equal((await load('wrong')).status, 404)
+    assert.equal((await load('bad')).status, 400)
+    assert.deepEqual(downloads, [])
+    assert.equal((await load('123')).body.toString(), 'cover')
+    assert.equal((await load('123')).body.toString(), 'cover')
+    assert.deepEqual(reads, ['offline', 'wrong', 'bad', '123'])
+    assert.deepEqual(downloads, ['https://p1.music.126.net/example.jpg'])
+  } finally {
+    globalThis.fetch = previous
+  }
+}
 
 // Covers without audio are covered by the same ceiling: a cover-only entry is pruned
 // by age instead of growing the cache without limit.

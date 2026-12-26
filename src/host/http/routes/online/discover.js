@@ -141,11 +141,7 @@ export async function handleDiscoverRoutes(ctx, req, res, route) {
       if (!isOnlineSource(provider)) return err(res, 400, 'BAD_PROVIDER', '未知平台')
       if (id === '') return err(res, 400, 'BAD_ID', '缺少歌曲 id')
       try {
-        const caps = omni.capabilities(provider)
-        if (caps.songDetail !== true) return ok(res, 200, { ok: true, provider, song: null })
-        const session = providerStore === undefined ? {} : await providerStore.session(provider)
-        const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-        const song = await omni.songDetail(provider, { cookie, session }, id)
+        const song = await ctx.readSongDetail(provider, id)
         return ok(res, 200, { ok: true, provider, song })
       } catch (error) {
         return err(res, 502, 'SONG_DETAIL_FAILED', error instanceof Error ? error.message : '单曲详情获取失败')

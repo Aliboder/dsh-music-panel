@@ -416,6 +416,13 @@ export function createOnlineRoutes(deps) {
     submission: createReportGate({ maxPerWindow: 360, minGapMs: 300 }) }
   const onlineCtx = { storageId, accountScope, nasReports, localLyricMatcher: deps.localLyricMatcher, getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamCache, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
 
+  // 详情页和缺封面的统计行共用 Folia songs@1.getSong，只按平台曲目 ID 查询。
+  onlineCtx.readSongDetail = async (provider, id) => {
+    if (omni.capabilities(provider).songDetail !== true) return null
+    const session = providerStore === undefined ? {} : await providerStore.session(provider)
+    const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
+    return omni.songDetail(provider, { cookie, session }, id)
+  }
   onlineCtx.desktopMedia = desktopMedia
   onlineCtx.invalidateProviderCaches = (provider) => {
     dropStreams(provider)

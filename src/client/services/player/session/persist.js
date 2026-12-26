@@ -55,6 +55,7 @@ function createPlaybackPersistence(deps) {
       albumId: track.albumId || '',
       durationSec: Number(track.durationSec) || 0,
       coverUrl: track.coverUrl || '',
+      ...(track.statsCover ? { statsCover: track.statsCover } : {}),
       hasCover: track.hasCover === true,
       // Self-hosted artwork is addressed by id; persisting it keeps the
       // restored queue's covers intact.
@@ -196,6 +197,7 @@ function createPlaybackPersistence(deps) {
         durationSec: Number(entry.durationSec) || 0,
         hasCover: entry.hasCover === true,
         coverUrl: entry.coverUrl || '',
+        ...(entry.statsCover ? { statsCover: entry.statsCover } : {}),
         coverArtId: entry.coverArtId || '',
         ...(entry.kind === 'podcast' || String(entry.path).startsWith('online:netease:podcast:') ? {
           kind: 'podcast', podcastProgramId: entry.podcastProgramId || entry.path.split(':').pop(),
