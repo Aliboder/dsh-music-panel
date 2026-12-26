@@ -339,3 +339,27 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 console.log('lyric-loader.test.mjs ok')
+
+{
+  const song = {onlineProvider:'qq',onlineId:'request-generation'}
+  loader.invalidate()
+  let count=0
+  responder=async url => {
+    if (url.includes('chorus')) return {}
+    if (++count === 1) throw new TypeError('offline')
+    return {pureMusic:true,source:'imported'}
+  }
+  await loader.load(song)
+  assert.equal((await loader.load(song)).source,'imported','临时错误不能缓存成无歌词')
+  loader.invalidate()
+  let release
+  responder=async url => url.includes('chorus') ? {} : new Promise(r=>{release=r})
+  const old=loader.load(song)
+  loader.invalidate(loader.keyOf(song))
+  responder=async()=>({pureMusic:true,source:'imported'})
+  const fresh=loader.load(song)
+  assert.notEqual(old,fresh)
+  release({pureMusic:true,source:'online'})
+  await Promise.all([old,fresh])
+  assert.equal((await loader.load(song)).source,'imported')
+}

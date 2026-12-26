@@ -373,7 +373,7 @@ export function createOnlineRoutes(deps) {
       }))
     })
     try {
-      return await findBestLyrics(wantedTrack, {
+      const io = {
         // Folia keeps the song's own platform in the order: a word-level own lyric can win.
         order: only !== '' && isLyricSource(only)
           ? [only]
@@ -399,7 +399,11 @@ export function createOnlineRoutes(deps) {
             return {}
           }
         },
-      })
+      }
+      const gate = deps.localLyricMatcher?.gate
+      return await findBestLyrics(wantedTrack, gate
+        ? gate.wrap(io, params.get('warm') === '1' ? 'prefetch' : 'foreground', 'online')
+        : io)
     } catch (error) {
       return null
     }
@@ -439,6 +443,7 @@ export function createOnlineRoutes(deps) {
     }
     fail(res, 404, 'NOT_FOUND', '接口不存在')
   }
+  handle.storageId = storageId
   handle.clearDesktopMedia = function () {
     desktopMedia.clear()
     streamCache.clear()

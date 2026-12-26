@@ -28,6 +28,11 @@ export async function resolveOnlineLyric(deps, target) {
 
     const lyricKey = await onlineLyricKey(provider, id)
     const record = await lyricRecords.get(lyricKey)
+    const unchanged = async () => {
+      const current = await lyricRecords.get(lyricKey)
+      return current?.updatedAt === record?.updatedAt && current?.source === record?.source &&
+        !current?.markedPureMusic && !current?.noAutoMatch && (deps.active?.() ?? true)
+    }
     let payload = record === null ? null : await lyricRecords.readPayload(lyricKey)
     // A record written before the payload kept word timing can carry matched.wordLevel
     // but only line text. Re-read that same source once, the way Folia repairs an
@@ -40,7 +45,7 @@ export async function resolveOnlineLyric(deps, target) {
       && String(record.matched.id ?? '') !== '') {
       try {
         const restored = await fetchLyricSource(record.matched.source, String(record.matched.id))
-        if (restored !== null
+        if (restored !== null && await unchanged()
           && Array.isArray(restored.lines)
           && restored.lines.some((line) => Array.isArray(line.words) && line.words.length > 0)) {
           await lyricRecords.writePayload(lyricKey, {
@@ -114,7 +119,7 @@ export async function resolveOnlineLyric(deps, target) {
     const lyric = await omni.lyric(provider, id, { cookie, session })
     // Cache the platform lyric with the song record (Folia's `lyric_<key>`). The
     // optional cross-source upgrade is a separate request, after this is on screen.
-    if (lyric.lrc !== '') {
+    if (lyric.lrc !== '' && await unchanged()) {
       await lyricRecords.writePayload(lyricKey, {
         text: lyric.lrc,
         formatHint: lyric.formatHint || '',

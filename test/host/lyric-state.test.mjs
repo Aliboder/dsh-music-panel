@@ -430,3 +430,40 @@ assert.equal(answer.body.source, null)
 assert.equal(answer.body.needsAutoMatch, true)
 
 console.log('lyric-state.test.mjs ok')
+
+{
+  const {createMatchGate} = await import('../../src/host/services/lyrics/fallback-gate.js')
+  const gate = createMatchGate({spacingMs:0,pauseMs:100})
+  let called=0
+  const worker = gate.wrap({ search:async(_,q)=>{
+    called++
+    if(q==='denied')throw Object.assign(new Error('rate'),{status:429})
+    return []
+  }},'foreground','local')
+  await Promise.all([worker.search('demo','x',1),worker.search('demo','x',1)])
+  assert.equal(called,1)
+  await assert.rejects(worker.search('demo','denied',1))
+  await assert.rejects(worker.search('demo','new',1))
+  assert.equal(called,2)
+  gate.clear()
+  await assert.rejects(worker.search('demo','x',1))
+}
+{
+  const {nextLyricSearchMisses,isLyricSearchStoppedFor} = await import('../../src/host/vendor/local-library-folia/scan.bundle.mjs')
+  const ask = {inputs:'demo',sources:['qq'],bestLyric:false}
+  const key='demo-local'
+  let row=await store.patch(key,{lyricSearchMisses:nextLyricSearchMisses({},ask,1000)})
+  assert.equal(nextLyricSearchMisses(row,ask,8000),undefined)
+  row=await store.patch(key,{lyricSearchMisses:nextLyricSearchMisses(row,ask,1801000)})
+  assert.equal(isLyricSearchStoppedFor(await createLyricState({dir:dataDir}).get(key),ask),true)
+  assert.equal(isLyricSearchStoppedFor(row,{...ask,sources:['qq','netease']}),false)
+  assert.equal(isLyricSearchStoppedFor(row,{...ask,inputs:'changed'}),false)
+  assert.equal(isLyricSearchStoppedFor(row,{...ask,bestLyric:true}),false)
+  await store.patch(key,{noAutoMatch:false})
+  assert.equal(await store.get(key),null)
+  const failed = createLocalLyricMatcher({lyricState:store,amllClient:null,log(){},omni:{
+    searchPage:async()=>{throw new TypeError('offline')},
+  }})
+  await failed.match(matchAudio)
+  assert.ok(!(await store.get(matchAudio))?.lyricSearchMisses)
+}

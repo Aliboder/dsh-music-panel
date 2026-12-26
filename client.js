@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "b3513efdc508"
+    var CLIENT_BUILD = "ff3d86513fb6"
 
     // ── src/client/app/runtime.js
     /**
@@ -8415,6 +8415,22 @@ window.__ModuleLoader__.load({
 
       var cache = new Map()
       var inflight = new Map()
+      var controllers = new Map()
+      var expiry = new WeakMap()
+      function begin(key) {
+        if (typeof AbortController !== 'function') return {}
+        var controller = new AbortController()
+        controllers.set(key, controller)
+        return { signal: controller.signal }
+      }
+      function cached(key) {
+        var hit = cache.get(key)
+        if (hit && expiry.get(hit) <= Date.now()) {
+          cache.delete(key)
+          return undefined
+        }
+        return hit
+      }
       /** key -> Set of listeners waiting for the upgrade that replaces the first lyric. */
       var listeners = new Map()
 
@@ -8447,11 +8463,16 @@ window.__ModuleLoader__.load({
       }
 
       function remember(key, result) {
+        if (!result.pureMusic && result.source !== 'imported') {
+          expiry.set(result, Date.now() + (result.lyrics.length ? 30 : 10) * 60000)
+        }
         cache.set(key, result)
         while (cache.size > CACHE_LIMIT) {
           var oldest = cache.keys().next().value
           if (oldest === undefined) break
           cache.delete(oldest)
+          controllers.get(oldest)?.abort()
+          controllers.delete(oldest)
         }
       }
 
@@ -8467,16 +8488,16 @@ window.__ModuleLoader__.load({
         return {}
       }
 
-      async function loadOnline(track) {
+      async function loadOnline(track, request) {
         var key = keyOf(track)
         var wanted = lyricPrefs()
         var query = MPLyricUrls.onlineLyric(track, wanted)
         // The hook lines are part of the display pass (Folia marks them with the provider's
         // own ranges), so the chorus window is asked alongside the lyric.
-        var chorusPromise = getJson(MPLyricUrls.onlineChorus(track)).catch(function () {
+        var chorusPromise = getJson(MPLyricUrls.onlineChorus(track), request).catch(function () {
           return null
         })
-        var body = await getJson(query)
+        var body = await getJson(query, request)
         var chorusRanges = mpChorusRanges(await chorusPromise)
         var result = emptyResult(key)
         result.chorusRanges = chorusRanges
@@ -8530,20 +8551,22 @@ window.__ModuleLoader__.load({
         return parsed
       }
 
-      async function loadLocal(track) {
+      async function loadLocal(track, request) {
         var key = keyOf(track)
         var wanted = lyricPrefs()
         var url = MPLyricUrls.local(track, wanted)
-        var body = await getJson(url)
+        var body = await getJson(url, request)
         var matchedUpdated = false
+        var transient = false
         // Folia's `matchLyrics`: none of the file's own lyrics is usable (or the listener chose
         // online) — ask once, then read the resolved lyric again.
         if (body.needsAutoMatch === true) {
-          var auto = await getJson(MPLyricUrls.autoMatch(track, wanted, 'play')).catch(function () {
+          var auto = await getJson(MPLyricUrls.autoMatch(track, wanted, 'play'), request).catch(function () {
             return null
           })
+          transient = !auto || auto.unreached === true
           if (auto !== null && auto.matched) {
-            body = await getJson(url)
+            body = await getJson(url, request)
             matchedUpdated = true
           }
         }
@@ -8558,6 +8581,7 @@ window.__ModuleLoader__.load({
           offsetMs: Number(body.offsetMs) || readSavedLyricOffset(key),
           chorusRanges: [],
           matchedUpdated: matchedUpdated,
+          transient: transient,
         }
       }
 
@@ -8570,21 +8594,25 @@ window.__ModuleLoader__.load({
           if (!track.lyricResult) track.lyricResult = externalLyricResult(track).catch(function () { return emptyResult(key) })
           return track.lyricResult
         }
-        var hit = cache.get(key)
+        var hit = cached(key)
         if (hit !== undefined) return Promise.resolve(hit)
         var running = inflight.get(key)
         if (running !== undefined) return running
-        var promise = (track.onlineProvider ? loadOnline(track) : loadLocal(track))
-          .catch(function () {
-            return emptyResult(key)
-          })
+        var request = begin(key)
+        var promise = (track.onlineProvider ? loadOnline(track, request) : loadLocal(track, request))
           .then(function (result) {
-            inflight.delete(key)
-            remember(key, result)
-            // Folia asks another source for better timing once the first lyric is on its way;
-            // the surfaces are told when a match replaces it.
-            maybeUpgrade(track, result)
+            if (inflight.get(key) !== promise) return emptyResult(key)
+            if (!result.transient) {
+              remember(key, result)
+              maybeUpgrade(track, result)
+            }
             return result
+          }).catch(function () {
+            // 网络错误不是来源的空答复。下次加载允许重试。
+            return emptyResult(key)
+          }).finally(function () {
+            if (inflight.get(key) === promise) inflight.delete(key)
+            if (!cache.has(key) && controllers.get(key)?.signal === request.signal) controllers.delete(key)
           })
         inflight.set(key, promise)
         return promise
@@ -8596,12 +8624,14 @@ window.__ModuleLoader__.load({
        */
       var nextMatchTimer = null
       var nextMatchKey = ''
+      var warmController = null
       function prematch(next, current) {
         if (nextMatchTimer !== null) clearTimeout(nextMatchTimer)
         var wanted = lyricPrefs()
         var nav = next && next.onlineProvider === 'navidrome' && wanted.autoUseBestLyric !== false
         var local = next && !next.onlineProvider && next.path && !isPodcastTrack(next)
         if (!nav && !local && !nextMatchKey) return
+        if (warmController) warmController.abort()
         nextMatchKey = nav || local ? keyOf(next) : ''
         // Skip transient selections while the user is paging through the queue.
         nextMatchTimer = setTimeout(function () {
@@ -8609,7 +8639,8 @@ window.__ModuleLoader__.load({
           var url = nav ? MPLyricUrls.bestLyric(next, wanted) + '&warm=1'
             : local ? MPLyricUrls.autoMatch(next, wanted, 'warm')
             : API + 'lyrics/prematch?path='
-          getJson(url + '&current=' + encodeURIComponent(keyOf(current))).catch(function () {})
+          warmController = typeof AbortController === 'function' ? new AbortController() : null
+          getJson(url + '&current=' + encodeURIComponent(keyOf(current)), { signal: warmController?.signal }).catch(function () {})
         }, 400)
       }
 
@@ -8636,7 +8667,8 @@ window.__ModuleLoader__.load({
         var wanted = lyricPrefs()
         var opts = options !== null && typeof options === 'object' ? options : {}
         try {
-          var answer = await getJson(MPLyricUrls.bestLyric(track, wanted, opts))
+          var answer = await getJson(MPLyricUrls.bestLyric(track, wanted, opts), { signal: controllers.get(key)?.signal })
+          if (cache.get(key) !== base) return null
           var match = answer && answer.match !== null && typeof answer.match === 'object' ? answer.match : null
           if (match === null) return null
           // The switch may have been turned off while the search was in flight; the answer must
@@ -8665,6 +8697,7 @@ window.__ModuleLoader__.load({
               wordLevel: match.wordLevel === true,
             },
           })
+          if (cache.get(key) !== base || lyricPrefs().autoUseBestLyric === false) return null
           remember(key, next)
           notify(key, next)
           return next
@@ -8723,7 +8756,7 @@ window.__ModuleLoader__.load({
           listeners.set(id, set)
         }
         set.add(listener)
-        var current = cache.get(id)
+        var current = cached(id)
         if (current !== undefined && current.upgraded !== undefined) {
           try {
             listener(current)
@@ -8751,8 +8784,8 @@ window.__ModuleLoader__.load({
         // for the lyric surfaces without putting network latency on the audio path.
         if (timeoutMs === undefined && track && track.path && !track.onlineProvider
             && !track.externalLyric && !isPodcastTrack(track)) {
-          var cached = cache.get(keyOf(track))
-          if (cached !== undefined) return Promise.resolve(cached)
+          var ready = cached(keyOf(track))
+          if (ready !== undefined) return Promise.resolve(ready)
           load(track).catch(function () {})
           return Promise.resolve(null)
         }
@@ -8786,18 +8819,34 @@ window.__ModuleLoader__.load({
 
       /** Forget one song's resolved lyric (after the listener changes its source), or all. */
       function invalidate(key) {
+        if ((key === undefined || key === nextMatchKey) && warmController) {
+          warmController.abort()
+          warmController = null
+        }
         if (key === undefined) {
           if (nextMatchTimer !== null) clearTimeout(nextMatchTimer)
           nextMatchTimer = null
           nextMatchKey = ''
+          controllers.forEach(function (controller) { controller.abort() })
+          controllers.clear()
+          inflight.clear()
           cache.clear()
           return
         }
-        cache.delete(String(key))
+        key = String(key)
+        if (nextMatchKey === key) {
+          if (nextMatchTimer !== null) clearTimeout(nextMatchTimer)
+          nextMatchKey = ''
+          nextMatchTimer = null
+        }
+        controllers.get(key)?.abort()
+        controllers.delete(key)
+        inflight.delete(key)
+        cache.delete(key)
       }
 
       function cachedLines(track) {
-        var result = cache.get(keyOf(track))
+        var result = cached(keyOf(track))
         var lines = result && (result.document ? result.document.lines : result.lyrics)
         return Array.isArray(lines) && lines.every(function (line) { return typeof line.fullText === 'string' }) ? lines : null
       }

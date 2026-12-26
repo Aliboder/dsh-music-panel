@@ -67,6 +67,11 @@ function sanitizeRecord(raw) {
   const record = {
     source: SOURCES.has(raw.source) ? raw.source : null,
     noAutoMatch: raw.noAutoMatch === true,
+    lyricSearchMisses: typeof raw.lyricSearchMisses?.inputs === 'string' && raw.lyricSearchMisses.count > 0
+      ? { inputs: raw.lyricSearchMisses.inputs, count: Math.min(2, Math.floor(raw.lyricSearchMisses.count)),
+        at: finiteOr(raw.lyricSearchMisses.at, 0), bestLyric: raw.lyricSearchMisses.bestLyric === true,
+        sources: Array.isArray(raw.lyricSearchMisses.sources) ? raw.lyricSearchMisses.sources.filter(x => typeof x === 'string') : [] }
+      : null,
     markedPureMusic: raw.markedPureMusic === true,
     pureMusic: raw.pureMusic === true,
     matched: sanitizeMatch(raw.matched),
@@ -86,6 +91,7 @@ function sanitizeRecord(raw) {
   // A record of nothing is no record: the caller then falls back to the file's own lyric.
   if (
     record.source === null
+    && !record.lyricSearchMisses
     && !record.noAutoMatch
     && !record.markedPureMusic
     && !record.pureMusic
@@ -178,6 +184,7 @@ export function createLyricState({ dir }) {
       const previous = tracks[id] ?? {
         source: null,
         noAutoMatch: false,
+        lyricSearchMisses: null,
         markedPureMusic: false,
         pureMusic: false,
         matched: null,
@@ -191,6 +198,9 @@ export function createLyricState({ dir }) {
       const merged = { ...previous }
       for (const [field, value] of Object.entries(patch ?? {})) {
         if (field in merged) merged[field] = value
+      }
+      if (patch?.matched || patch?.imported || patch?.source !== undefined || patch?.noAutoMatch === false) {
+        merged.lyricSearchMisses = null
       }
       merged.updatedAt = Date.now()
       const record = sanitizeRecord(merged)

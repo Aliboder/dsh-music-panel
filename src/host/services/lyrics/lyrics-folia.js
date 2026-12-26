@@ -165,6 +165,7 @@ export async function findBestLyricsViaFolia(track, io) {
   const preferred = Array.isArray(io.order) && io.order.length > 0 ? io.order[0] : undefined
   const result = await autoMatchBestLyric(title, String(track?.artist ?? ''), Number(track?.durationMs) || 0, {
     ...(track?.album ? { album: String(track.album) } : {}),
+    onOutcome: io.onOutcome,
     // 上游允许把非平台源（AMLL）设为偏好：它会在轮到它时先找网易云候选再探测 AMLL。
     ...(preferred ? { preferredSource: preferred } : {}),
     // 上游的别名重试把 title/artist 原样交给搜索：别名只给 title 时 artist 会是 undefined，

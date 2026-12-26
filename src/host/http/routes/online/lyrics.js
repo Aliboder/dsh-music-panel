@@ -75,8 +75,10 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
         // platform would answer now — an imported lyric, a matched override, an
         // "instrumental" verdict, then the platform lyric cached by the last play.
         // 解析顺序（记录 > 导入 > 匹配 > 缓存 > 平台）在 app/online-lyric-resolver.js。
+        const epoch = ctx.localLyricMatcher?.generation
         return ok(res, 200, await resolveOnlineLyric(
           { lyricRecords, providerStore, omni, fetchLyricSource, payloadHasWords,
+            active: () => !req.aborted && !res.destroyed && epoch === ctx.localLyricMatcher?.generation,
             onlineLyricKey: async (source, key) => onlineLyricKey(source, await ctx.storageId(source, key)) },
           { provider, id },
         ))
@@ -104,7 +106,9 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       const matchable = (params.get('title') || '').trim() !== ''
       try {
         const library = provider === 'navidrome' && ctx.localLyricMatcher
-        const generation = library?.generation
+        const generation = ctx.localLyricMatcher?.generation
+        const recordKey = onlineLyricKey(provider, await ctx.storageId(provider, id))
+        const before = params.get('persist') === '1' ? await lyricRecords.get(recordKey) : null
         const key = 'online:' + provider + ':' + id
         const fingerprint = JSON.stringify(['title','artist','album','duration','preferred','only','requireWordLevel'].map(k => params.get(k)))
         const run = () => findMatchedLyric(provider, id, params)
@@ -119,7 +123,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
           return ok(res, 200, { ok: true })
         }
         const matched = library ? await library.prematches.take(key, fingerprint, run) : await run()
-        if (library && generation !== library.generation) return ok(res, 200, { ok: true, match: null })
+        if (generation !== ctx.localLyricMatcher?.generation) return ok(res, 200, { ok: true, match: null })
         const match =
           matched === null
             ? null
@@ -149,7 +153,13 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
           // A line-level answer must not be remembered when word timing was asked for.
           && (params.get('requireWordLevel') !== '1' || match.wordLevel === true)
         if (persist) {
-          const lyricKey = onlineLyricKey(provider, await ctx.storageId(provider, id))
+          const lyricKey = recordKey
+          const latest = await lyricRecords.get(lyricKey)
+          if (req.aborted || res.destroyed || generation !== ctx.localLyricMatcher?.generation ||
+              latest?.updatedAt !== before?.updatedAt || latest?.source === 'imported' ||
+              latest?.noAutoMatch || latest?.markedPureMusic || latest?.matched) {
+            return ok(res, 200, { ok: true, match: null })
+          }
           await lyricRecords.writePayload(lyricKey, {
             text: match.lrc,
             formatHint: '',

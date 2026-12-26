@@ -207,7 +207,8 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       const lrc = typeof body?.lrc === 'string' ? body.lrc : ''
       const provider = String(body?.provider ?? '')
       const songId = String(body?.id ?? '')
-      const recordKey = onlineKey !== '' ? onlineKey : file
+      const nasKey = /^online:(navidrome|fnmusic):(.+)$/.exec(onlineKey)
+      const recordKey = nasKey ? 'online:' + nasKey[1] + ':' + await online.storageId(nasKey[1], nasKey[2]) : onlineKey || file
       let lyricsApplied = false
       let lyricsEmbedded = false
       let embedWarning = ''
