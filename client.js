@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "0a9722490e8a"
+    var CLIENT_BUILD = "2d1d5bf82d23"
 
     // ── src/client/app/runtime.js
     /**
@@ -57858,8 +57858,7 @@ window.__ModuleLoader__.load({
 
     function p3UnavailableText(track, badge) {
       if (track && track.unavailableLabel) return track.unavailableLabel
-      if (track && track.onlineProvider) return
-        t(track.unavailableReason === 'taken-down' ? 'online.takenDown' : 'online.unplayable')
+      if (track && track.onlineProvider) return t(track.unavailableReason === 'taken-down' ? 'online.takenDown' : 'online.unplayable')
       return t(badge ? 'index.offline' : 'index.reconnect')
     }
 
