@@ -110,7 +110,7 @@ function P3OnlineArtistsPage(props) {
             ),
             h('span', { className: 'mpv3-entity-main' },
               h('span', { className: 'mpv3-entity-title' }, artist.name),
-              h('span', { className: 'mpv3-entity-sub' }, artist.albumCount ? artist.albumCount + ' ' + t('p3.unitAlbum') : ''),
+              h('span', { className: 'mpv3-entity-sub' }, artist.albumCount ? p3CountText(artist.albumCount, 'p3.unitAlbum') : ''),
             ),
             icon('right', 16),
           )

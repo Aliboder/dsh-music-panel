@@ -34,51 +34,51 @@ function p3PageMeta(state, library, online, prefs) {
     if (source === 'local') {
       var songs = p3CurrentTracks(route, library, online, prefs)
       title = t('v2.allSongs')
-      count = songs.length + ' ' + t('p3.unitSong')
+      count = p3CountText(songs.length)
       var status = library.phase === 'error' ? '' : libraryScanText(library)
       if (status) count = songs.length ? count + ' · ' + status : status
     } else {
       title = t('v2.allSongs')
-      count = (onlineStore.get().songsTotal || 0) + ' ' + t('p3.unitSong')
+      count = p3CountText(onlineStore.get().songsTotal || 0)
     }
   } else if (page === 'favorites') {
     var favorites = p3CurrentTracks(route, library, online, prefs)
-    count = favorites.length + ' ' + t('p3.unitSong')
+    count = p3CountText(favorites.length)
   } else if (page === 'albums') {
     count = source === 'local'
-      ? p3LocalAlbums(library, prefs).length + ' ' + t('p3.unitAlbum')
-      : (onlineStore.get().browseAlbumsTotal || 0) + ' ' + t('p3.unitAlbum')
+      ? p3CountText(p3LocalAlbums(library, prefs).length, 'p3.unitAlbum')
+      : p3CountText(onlineStore.get().browseAlbumsTotal || 0, 'p3.unitAlbum')
   } else if (page === 'artists') {
     count = source === 'local'
-      ? p3LocalArtists(library, prefs).length + ' ' + t('p3.unitArtist')
-      : (onlineStore.get().browseArtistsTotal || 0) + ' ' + t('p3.unitArtist')
+      ? p3CountText(p3LocalArtists(library, prefs).length, 'p3.unitArtist')
+      : p3CountText(onlineStore.get().browseArtistsTotal || 0, 'p3.unitArtist')
   } else if (page === 'folders') {
-    count = p3LocalFolders(library).length + ' ' + t('p3.unitFolder')
+    count = p3CountText(p3LocalFolders(library).length, 'p3.unitFolder')
   } else if (page === 'playlists') {
     var lists = source === 'local' ? library.playlists : myPlaylistsFor(online, source)
-    if (lists && (source === 'local' || online.playlistsPhase === 'ready')) count = lists.length + ' ' + t('p3.unitPlaylist')
+    if (lists && (source === 'local' || online.playlistsPhase === 'ready')) count = p3CountText(lists.length, 'p3.unitPlaylist')
   } else if (page === 'stats') {
     count = ''
   } else if (page === 'recent') {
     var recent = p3OnlineHistory(source)
-    count = recent.length + ' ' + t('p3.unitSong')
+    count = p3CountText(recent.length)
   } else if (page === 'album') {
     var album = p3CurrentAlbum(source)
     title = album ? album.name : t('v2.album')
-    count = album && album.tracks ? album.tracks.length + ' ' + t('p3.unitSong') : ''
+    count = album && album.tracks ? p3CountText(album.tracks.length) : ''
   } else if (page === 'artist') {
     var artist = p3CurrentArtist(source)
     title = artist ? artist.name : t('v2.artist')
-    count = artist && artist.tracks ? artist.tracks.length + ' ' + t('p3.unitSong') : ''
+    count = artist && artist.tracks ? p3CountText(artist.tracks.length) : ''
   } else if (page === 'artistSongs') {
     var songsLayer = p3Collection.get().artistSongs
     title = songsLayer ? songsLayer.name : t('p3.allSongs')
-    count = (Number(onlineStore.get().artistAllTotal) || 0) + ' ' + t('p3.unitSong')
+    count = p3CountText(Number(onlineStore.get().artistAllTotal) || 0)
   } else if (page === 'playlist') {
     var playlist = p3CurrentPlaylist(source)
     title = playlist ? playlist.name : t('v2.playlist')
     var playlistCount = playlist ? (playlist.trackPaths ? playlist.trackPaths.length : (playlist.ids || []).length) : 0
-    count = playlist ? playlistCount + ' ' + t('p3.unitSong') : ''
+    count = playlist ? p3CountText(playlistCount) : ''
   } else if (page === 'search') {
     title = route.query ? t('p3.searchTitle', { q: route.query }) : t('page.search')
     count = ''

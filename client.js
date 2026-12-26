@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.53.0"
-    var CLIENT_BUILD = "2bf3c18f39a6"
+    var CLIENT_BUILD = "536534f49dd3"
 
     // ── src/client/app/runtime.js
     /**
@@ -2676,6 +2676,11 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_ZH_PANEL = {
+        'p3.oneAlbum': "1 张专辑",
+        'p3.oneArtist': "1 位歌手",
+        'p3.oneFolder': "1 个文件夹",
+        'p3.onePlaylist': "1 个歌单",
+        'p3.oneResult': "1 个结果",
         'p3.albumsFailed': "专辑加载失败",
         'settings.find': "搜索设置",
         'settings.findCount': "{n} 项结果",
@@ -5371,6 +5376,11 @@ window.__ModuleLoader__.load({
      */
 
     var MP_I18N_EN_PANEL = {
+        'p3.oneAlbum': "1 album",
+        'p3.oneArtist': "1 artist",
+        'p3.oneFolder': "1 folder",
+        'p3.onePlaylist': "1 playlist",
+        'p3.oneResult': "1 result",
         'p3.albumsFailed': "Couldn’t load albums",
         'settings.find': "Search settings",
         'settings.findCount': "{n} results",
@@ -7115,6 +7125,21 @@ window.__ModuleLoader__.load({
         })
       }
       return text
+    }
+
+    // Folia 的 one/other 由 i18next 处理。DSH 字典使用独立键，单数沿用统计页的完整文案。
+    function p3CountText(count, unit = 'p3.unitSong') {
+      if (Number(count) === 1) {
+        switch (unit) {
+          case 'p3.unitSong': return t('stats.oneSong')
+          case 'p3.unitAlbum': return t('p3.oneAlbum')
+          case 'p3.unitArtist': return t('p3.oneArtist')
+          case 'p3.unitFolder': return t('p3.oneFolder')
+          case 'p3.unitPlaylist': return t('p3.onePlaylist')
+          case 'p3.unitResult': return t('p3.oneResult')
+        }
+      }
+      return count + ' ' + t(unit)
     }
 
     // The vendored Folia login tree translates through this, so it says what the panel says.
@@ -44513,6 +44538,7 @@ window.__ModuleLoader__.load({
       '.mp-folder-error button{flex:none}',
       '.mp-folder-filter{width:100%;min-width:0;box-sizing:border-box}',
       '.mp-folder-note{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}',
+      '.mp-sheet,.mp-folder-picker{font-family:var(--dsw-font-family,system-ui,sans-serif)}',
       '.mp-folder-picker .mp-d-body{display:flex;flex-direction:column;gap:12px}',
       '.mp-root-add .mp-folder-note{grid-column:1/-1}',
 
@@ -61033,7 +61059,7 @@ window.__ModuleLoader__.load({
         key: 'collection:' + String(collection.source || '') + ':' + String(collection.id || ''),
         kind: type,
         title: String(collection.name || ''),
-        subtitle: String(item.subtitle || collection.description || collection.creator || (Number(collection.trackCount) > 0 ? collection.trackCount + ' ' + t('p3.unitSong') : '')),
+        subtitle: String(item.subtitle || collection.description || collection.creator || (Number(collection.trackCount) > 0 ? p3CountText(collection.trackCount) : '')),
         cover: String(collection.cover || ''),
         durationMs: 0,
         wide: typeof item.wideCoverUrl === 'string' && item.wideCoverUrl !== '',
@@ -61329,51 +61355,51 @@ window.__ModuleLoader__.load({
         if (source === 'local') {
           var songs = p3CurrentTracks(route, library, online, prefs)
           title = t('v2.allSongs')
-          count = songs.length + ' ' + t('p3.unitSong')
+          count = p3CountText(songs.length)
           var status = library.phase === 'error' ? '' : libraryScanText(library)
           if (status) count = songs.length ? count + ' · ' + status : status
         } else {
           title = t('v2.allSongs')
-          count = (onlineStore.get().songsTotal || 0) + ' ' + t('p3.unitSong')
+          count = p3CountText(onlineStore.get().songsTotal || 0)
         }
       } else if (page === 'favorites') {
         var favorites = p3CurrentTracks(route, library, online, prefs)
-        count = favorites.length + ' ' + t('p3.unitSong')
+        count = p3CountText(favorites.length)
       } else if (page === 'albums') {
         count = source === 'local'
-          ? p3LocalAlbums(library, prefs).length + ' ' + t('p3.unitAlbum')
-          : (onlineStore.get().browseAlbumsTotal || 0) + ' ' + t('p3.unitAlbum')
+          ? p3CountText(p3LocalAlbums(library, prefs).length, 'p3.unitAlbum')
+          : p3CountText(onlineStore.get().browseAlbumsTotal || 0, 'p3.unitAlbum')
       } else if (page === 'artists') {
         count = source === 'local'
-          ? p3LocalArtists(library, prefs).length + ' ' + t('p3.unitArtist')
-          : (onlineStore.get().browseArtistsTotal || 0) + ' ' + t('p3.unitArtist')
+          ? p3CountText(p3LocalArtists(library, prefs).length, 'p3.unitArtist')
+          : p3CountText(onlineStore.get().browseArtistsTotal || 0, 'p3.unitArtist')
       } else if (page === 'folders') {
-        count = p3LocalFolders(library).length + ' ' + t('p3.unitFolder')
+        count = p3CountText(p3LocalFolders(library).length, 'p3.unitFolder')
       } else if (page === 'playlists') {
         var lists = source === 'local' ? library.playlists : myPlaylistsFor(online, source)
-        if (lists && (source === 'local' || online.playlistsPhase === 'ready')) count = lists.length + ' ' + t('p3.unitPlaylist')
+        if (lists && (source === 'local' || online.playlistsPhase === 'ready')) count = p3CountText(lists.length, 'p3.unitPlaylist')
       } else if (page === 'stats') {
         count = ''
       } else if (page === 'recent') {
         var recent = p3OnlineHistory(source)
-        count = recent.length + ' ' + t('p3.unitSong')
+        count = p3CountText(recent.length)
       } else if (page === 'album') {
         var album = p3CurrentAlbum(source)
         title = album ? album.name : t('v2.album')
-        count = album && album.tracks ? album.tracks.length + ' ' + t('p3.unitSong') : ''
+        count = album && album.tracks ? p3CountText(album.tracks.length) : ''
       } else if (page === 'artist') {
         var artist = p3CurrentArtist(source)
         title = artist ? artist.name : t('v2.artist')
-        count = artist && artist.tracks ? artist.tracks.length + ' ' + t('p3.unitSong') : ''
+        count = artist && artist.tracks ? p3CountText(artist.tracks.length) : ''
       } else if (page === 'artistSongs') {
         var songsLayer = p3Collection.get().artistSongs
         title = songsLayer ? songsLayer.name : t('p3.allSongs')
-        count = (Number(onlineStore.get().artistAllTotal) || 0) + ' ' + t('p3.unitSong')
+        count = p3CountText(Number(onlineStore.get().artistAllTotal) || 0)
       } else if (page === 'playlist') {
         var playlist = p3CurrentPlaylist(source)
         title = playlist ? playlist.name : t('v2.playlist')
         var playlistCount = playlist ? (playlist.trackPaths ? playlist.trackPaths.length : (playlist.ids || []).length) : 0
-        count = playlist ? playlistCount + ' ' + t('p3.unitSong') : ''
+        count = playlist ? p3CountText(playlistCount) : ''
       } else if (page === 'search') {
         title = route.query ? t('p3.searchTitle', { q: route.query }) : t('page.search')
         count = ''
@@ -61728,7 +61754,7 @@ window.__ModuleLoader__.load({
             eyebrow: t('v2.playlist'),
             title: playlist.name,
             coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(cover, 320)),
-            meta: h('span', null, items.length + ' ' + t('p3.unitSong')),
+            meta: h('span', null, p3CountText(items.length)),
             actions: h('div', { className: 'mpv3-hero-actions' },
               h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
               h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
@@ -61780,7 +61806,7 @@ window.__ModuleLoader__.load({
               p3PushCollection(p3LocalArtistDescriptor({ id: items[0]?.artistEntityIds?.[0], name: names.length > 0 ? names[0] : album.artist }))
             } }, album.artist),
             album.year ? h('span', null, '· ' + album.year) : null,
-            h('span', null, '· ' + items.length + ' ' + t('p3.unitSong')),
+            h('span', null, '· ' + p3CountText(items.length)),
           ),
           actions: h('div', { className: 'mpv3-hero-actions' },
             h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
@@ -61822,7 +61848,7 @@ window.__ModuleLoader__.load({
             title: artist.name,
             coverSrc: artist.coverTrack ? trackCoverSrc(artist.coverTrack, 320) : '',
             round: true,
-            meta: h('span', null, albums.length + ' ' + t('p3.unitAlbum') + ' · ' + items.length + ' ' + t('p3.unitSong')),
+            meta: h('span', null, p3CountText(albums.length, 'p3.unitAlbum') + ' · ' + p3CountText(items.length)),
             actions: h('div', { className: 'mpv3-hero-actions' },
               h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
               h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
@@ -61910,7 +61936,7 @@ window.__ModuleLoader__.load({
         return {
           id: playlist.id,
           name: playlist.name,
-          subtitle: tracks.length + ' ' + t('p3.unitSong'),
+          subtitle: p3CountText(tracks.length),
           coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(tracks.find(function (row) { return row.hasCover || row.onlineProvider }), 320)),
           glyph: playlistGlyph(playlist),
           playlist: playlist,
@@ -61919,7 +61945,7 @@ window.__ModuleLoader__.load({
         return {
           id: playlist.id,
           name: playlist.name || '',
-          subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
+          subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : p3CountText(playlist.trackCount || 0),
           coverSrc: playlist.listeningRank ? (playlist.cover ? API + 'online/cover?url=' + encodeURIComponent(playlist.cover) : '') : p3OnlineCover(playlist, source, 'playlist'),
           glyph: playlistGlyph(playlist),
           playlist: playlist,
@@ -62037,7 +62063,7 @@ window.__ModuleLoader__.load({
               return {
                 key: String(album.id || album.name || ''),
                 name: String(album.name || ''),
-                subtitle: [String(album.artist || ''), Number(album.trackCount) > 0 ? album.trackCount + ' ' + t('p3.unitSong') : ''].filter(Boolean).join(' · '),
+                subtitle: [String(album.artist || ''), Number(album.trackCount) > 0 ? p3CountText(album.trackCount) : ''].filter(Boolean).join(' · '),
                 coverSrc: p3OnlineCover({ coverUrl: String(album.cover || ''), id: String(album.id || '') }, source, 'album'),
                 albumId: String(album.id || ''),
                 cover: String(album.cover || ''),
@@ -62100,7 +62126,7 @@ window.__ModuleLoader__.load({
                 ),
                 h('span', { className: 'mpv3-entity-main' },
                   h('span', { className: 'mpv3-entity-title' }, artist.name),
-                  h('span', { className: 'mpv3-entity-sub' }, artist.albumCount + ' ' + t('p3.unitAlbum') + ' · ' + artist.tracks.length + ' ' + t('p3.unitSong')),
+                  h('span', { className: 'mpv3-entity-sub' }, p3CountText(artist.albumCount, 'p3.unitAlbum') + ' · ' + p3CountText(artist.tracks.length)),
                 ),
                 icon('right', 16),
               )
@@ -62138,7 +62164,7 @@ window.__ModuleLoader__.load({
             image ? h('span', { className: 'mpv3-folder-image' }, h(P3Artwork, { src: image, glyph: 'folder', size: 16 })) : null,
             h(Button, { variant: 'ghost', className: 'mpv3-entity-main', title: folder.path, disabled: !folder.totalTrackCount,
               onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } }) },
-            }, h('span', { className: 'mpv3-folder-name' }, folder.name), h('span', { className: 'mpv3-folder-count' }, folder.totalTrackCount + ' ' + t('p3.unitSong'))),
+            }, h('span', { className: 'mpv3-folder-name' }, folder.name), h('span', { className: 'mpv3-folder-count' }, p3CountText(folder.totalTrackCount))),
             !folder.ignored ? h(Button, { variant: 'ghost', disabled: disabled, onClick: editArtwork, icon: 'disc', title: t('page.replaceCover'), 'aria-label': t('page.replaceCover') }, h('span', { className: 'mpv3-folder-action' }, t('page.replaceCover'))) : null,
             folder.depth ? h(Button, { variant: 'ghost', disabled: disabled, onClick: function () { void toggle(folder) } },
               t(folder.ignored ? 'library.restoreFolder' : 'library.ignoreFolder'))
@@ -62237,10 +62263,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function p3StatsSongCount(n) {
-      return n === 1 ? t('stats.oneSong') : n + ' ' + t('p3.unitSong')
-    }
-
     function P3StatsSummary(props) {
       var rows = props.entries
       var seconds = rows.reduce(function (sum, row) { return sum + row.seconds }, 0)
@@ -62259,7 +62281,7 @@ window.__ModuleLoader__.load({
       return h('section', { className: 'mpv3-stats-overview' },
         h('div', { className: 'mpv3-stats-metrics' },
           metric('clock', t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint', { source: p3StatsSourceName(props.source) })),
-          metric('play', t('p3.totalPlays'), String(plays), p3StatsSongCount(rows.length)),
+          metric('play', t('p3.totalPlays'), String(plays), p3CountText(rows.length)),
           metric('user', t('p3.topArtist'), first ? first.name : '—', first ? p3Duration(first.seconds) : '—'),
         ),
         props.source === 'all' || props.source.startsWith('legacy:')
@@ -62278,7 +62300,7 @@ window.__ModuleLoader__.load({
       var playing = current && props.playing
       var title = track ? trackTitleOf(track) : row.name
       var date = log ? p3StatsDate(log.startedAt) : ''
-      var subtitle = track ? trackArtistOf(track) : p3StatsSongCount(row.songs)
+      var subtitle = track ? trackArtistOf(track) : p3CountText(row.songs)
       if (track && (log || props.showSource)) subtitle += ' · ' + p3StatsSourceName(row.source)
       if (track && !row.available) subtitle += ' · ' + t('stats.unavailable')
       var duration = p3Duration(log ? log.seconds : row.seconds)
@@ -62524,7 +62546,7 @@ window.__ModuleLoader__.load({
         key: key,
         kind: radio ? 'radio' : type,
         name: String((collection && collection.name) || ''),
-        sub: String((collection && (collection.description || collection.creator)) || (Number(collection && collection.trackCount) > 0 ? collection.trackCount + ' ' + t('p3.unitSong') : '')),
+        sub: String((collection && (collection.description || collection.creator)) || (Number(collection && collection.trackCount) > 0 ? p3CountText(collection.trackCount) : '')),
         cover: cover,
         coverId: radio ? p3CoverUrlContentId(cover) : key,
         coverKind: radio ? 'radio' : 'playlist',
@@ -62761,7 +62783,7 @@ window.__ModuleLoader__.load({
             key: 'daily',
             kind: 'daily',
             name: t('p3.dailyRecommendations'),
-            sub: state.songs.length + ' ' + t('p3.unitSong'),
+            sub: p3CountText(state.songs.length),
             cover: String((state.songs[0] && state.songs[0].coverUrl) || ''),
             coverId: dailyCover.id,
             coverKind: dailyCover.kind,
@@ -62939,7 +62961,7 @@ window.__ModuleLoader__.load({
       return h(P3List, {
         items: songs,
         header: h('div', null,
-          h(P3PageHead, { title: t('p3.dailyRecommendations'), count: songs.length + ' ' + t('p3.unitSong') }),
+          h(P3PageHead, { title: t('p3.dailyRecommendations'), count: p3CountText(songs.length) }),
           toolbar,
         ),
         currentPath: props.currentPath,
@@ -63130,7 +63152,7 @@ window.__ModuleLoader__.load({
                 ),
                 h('span', { className: 'mpv3-entity-main' },
                   h('span', { className: 'mpv3-entity-title' }, artist.name),
-                  h('span', { className: 'mpv3-entity-sub' }, artist.albumCount ? artist.albumCount + ' ' + t('p3.unitAlbum') : ''),
+                  h('span', { className: 'mpv3-entity-sub' }, artist.albumCount ? p3CountText(artist.albumCount, 'p3.unitAlbum') : ''),
                 ),
                 icon('right', 16),
               )
@@ -63415,7 +63437,7 @@ window.__ModuleLoader__.load({
             coverSrc: String(collection?.id).startsWith('listening-rank-') && items.some(function (row) { return row.coverUrl })
               ? trackCoverSrc(items.find(function (row) { return row.coverUrl }))
               : collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
-            meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
+            meta: h('span', null, p3CountText(totalCount)),
             actions: h('div', { className: 'mpv3-hero-actions' },
               h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
               h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
@@ -63486,7 +63508,7 @@ window.__ModuleLoader__.load({
           eyebrow: t('v2.album'),
           title: props.online.albumName || (collection && collection.album) || t('v2.album'),
           coverSrc: p3OnlineCover({ coverUrl: props.online.albumCover || (collection && collection.coverUrl) || '', id: collection && collection.albumId, coverArtId: collection && collection.coverArtId }, props.route.source, 'album'),
-          meta: h('span', null, (props.online.albumArtist || '') + (items.length ? ' · ' + items.length + ' ' + t('p3.unitSong') : '')),
+          meta: h('span', null, (props.online.albumArtist || '') + (items.length ? ' · ' + p3CountText(items.length) : '')),
           actions: h('div', { className: 'mpv3-hero-actions' },
             h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
             h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
@@ -63591,7 +63613,7 @@ window.__ModuleLoader__.load({
         title: artistName,
         coverSrc: p3OnlineCover(collection, props.route.source, 'artist'),
         round: true,
-        meta: h('span', null, (albums.length ? albums.length + ' ' + t('p3.unitAlbum') + ' · ' : '') + total + ' ' + t('p3.unitSong')),
+        meta: h('span', null, (albums.length ? p3CountText(albums.length, 'p3.unitAlbum') + ' · ' : '') + p3CountText(total)),
         actions: h('div', { className: 'mpv3-hero-actions' },
           h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
           h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
@@ -63631,7 +63653,7 @@ window.__ModuleLoader__.load({
             hasMoreSongs
               ? h('div', { className: 'mpv3-more' },
                   h(Button, { variant: 'ghost', icon: 'list', onClick: openAllSongs },
-                    t('p3.allSongs') + (total > 0 ? ' · ' + total + ' ' + t('p3.unitSong') : '')))
+                    t('p3.allSongs') + (total > 0 ? ' · ' + p3CountText(total) : '')))
               : null,
           ) : null,
           detail && detail.albumSync && detail.albumSync.state === 'interrupted'
@@ -63718,7 +63740,7 @@ window.__ModuleLoader__.load({
           title: title,
           coverSrc: p3OnlineCover(collection, target.provider, 'artist'),
           round: true,
-          meta: h('span', null, total + ' ' + t('p3.unitSong')),
+          meta: h('span', null, p3CountText(total)),
           actions: h('div', { className: 'mpv3-hero-actions' },
             h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
             h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
@@ -63865,7 +63887,7 @@ window.__ModuleLoader__.load({
     }
 
     function p3SearchGridHead(query, count, unit) {
-      return h(P3PageHead, { title: t('p3.searchTitle', { q: query }), count: count + ' ' + t(unit) })
+      return h(P3PageHead, { title: t('p3.searchTitle', { q: query }), count: p3CountText(count, unit) })
     }
 
     function p3SearchNoMatch(glyph) {
@@ -64004,7 +64026,7 @@ window.__ModuleLoader__.load({
         (props.online.phase === 'ready' && !tracks.length && canAlbums && (albumState.phase === 'loading' || albumState.phase === 'idle')))
       var pageHead = h(P3PageHead, {
         title: query ? t('p3.searchTitle', { q: query }) : t('page.search'),
-        count: query && !waiting ? resultCount + ' ' + t('p3.unitResult') : '',
+        count: query && !waiting ? p3CountText(resultCount, 'p3.unitResult') : '',
       })
 
       function goBackFromSearch() {
@@ -64046,7 +64068,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.artist'))),
         h(P3SearchMatch, {
           name: bestArtist.name, round: true, cover: artistCover,
-          subtitle: artistCount + ' ' + t('p3.unitSong'),
+          subtitle: p3CountText(artistCount),
           onClick: function () {
             if (local) p3PushCollection(p3LocalArtistDescriptor(bestArtist))
             else p3PushCollection(p3OnlineArtistDescriptor(source, bestArtist))
@@ -64187,7 +64209,7 @@ window.__ModuleLoader__.load({
 
       var head = h(P3PageHead, {
         title: playlists ? t('p3.searchTitle', { q: query }) : t('p3.searchAlbumsTitle', { q: query }),
-        count: state.phase !== 'ready' ? '' : (Number(state.total) || state.items.length) + ' ' + (playlists ? t('p3.unitPlaylist') : t('p3.unitAlbum')),
+        count: state.phase !== 'ready' ? '' : p3CountText(Number(state.total) || state.items.length, playlists ? 'p3.unitPlaylist' : 'p3.unitAlbum'),
       })
 
       if (state.phase === 'loading') {
@@ -65291,7 +65313,7 @@ window.__ModuleLoader__.load({
           }),
           h(Button, {
             variant: 'ghost', className: cx('mpv3-queue-btn', props.queueOpen && 'is-on'),
-            title: t('page.queue'), 'aria-label': t('page.queue') + ' · ' + snap.queue.length + ' ' + t('p3.unitSong'),
+            title: t('page.queue'), 'aria-label': t('page.queue') + ' · ' + p3CountText(snap.queue.length),
             'aria-expanded': props.queueOpen, disabled: !snap.queue.length, onClick: props.onToggleQueue,
           }, icon('playlist', 20), h('span', { className: 'mpv3-player-total' }, snap.queue.length)),
           h(IconButton, { icon: 'chevronUp', size: 18, className: 'mpv3-player-expand', disabled: !current,
@@ -65954,7 +65976,7 @@ window.__ModuleLoader__.load({
 
     function QueueHeading(props) {
       var snap = props.snap
-      var summary = snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))
+      var summary = p3CountText(snap.queue.length) + ' · ' + playModeLabel(playModeOf(snap))
       return h('div', { className: 'mpv3-queue-heading' },
         h('strong', null, t('page.queue')),
         h('span', { title: summary }, summary),

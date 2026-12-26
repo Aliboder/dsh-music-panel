@@ -144,6 +144,7 @@ var MP_THEME_CSS_RESPONSIVE = [
   '.mp-folder-error button{flex:none}',
   '.mp-folder-filter{width:100%;min-width:0;box-sizing:border-box}',
   '.mp-folder-note{font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere}',
+  '.mp-sheet,.mp-folder-picker{font-family:var(--dsw-font-family,system-ui,sans-serif)}',
   '.mp-folder-picker .mp-d-body{display:flex;flex-direction:column;gap:12px}',
   '.mp-root-add .mp-folder-note{grid-column:1/-1}',
 

@@ -59,10 +59,6 @@ function P3StatsHours(props) {
   )
 }
 
-function p3StatsSongCount(n) {
-  return n === 1 ? t('stats.oneSong') : n + ' ' + t('p3.unitSong')
-}
-
 function P3StatsSummary(props) {
   var rows = props.entries
   var seconds = rows.reduce(function (sum, row) { return sum + row.seconds }, 0)
@@ -81,7 +77,7 @@ function P3StatsSummary(props) {
   return h('section', { className: 'mpv3-stats-overview' },
     h('div', { className: 'mpv3-stats-metrics' },
       metric('clock', t('p3.totalTime'), p3Duration(seconds), t('stats.sourceHint', { source: p3StatsSourceName(props.source) })),
-      metric('play', t('p3.totalPlays'), String(plays), p3StatsSongCount(rows.length)),
+      metric('play', t('p3.totalPlays'), String(plays), p3CountText(rows.length)),
       metric('user', t('p3.topArtist'), first ? first.name : '—', first ? p3Duration(first.seconds) : '—'),
     ),
     props.source === 'all' || props.source.startsWith('legacy:')
@@ -100,7 +96,7 @@ function P3StatsRow(props) {
   var playing = current && props.playing
   var title = track ? trackTitleOf(track) : row.name
   var date = log ? p3StatsDate(log.startedAt) : ''
-  var subtitle = track ? trackArtistOf(track) : p3StatsSongCount(row.songs)
+  var subtitle = track ? trackArtistOf(track) : p3CountText(row.songs)
   if (track && (log || props.showSource)) subtitle += ' · ' + p3StatsSourceName(row.source)
   if (track && !row.available) subtitle += ' · ' + t('stats.unavailable')
   var duration = p3Duration(log ? log.seconds : row.seconds)

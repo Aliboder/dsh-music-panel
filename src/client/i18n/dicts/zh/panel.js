@@ -5,6 +5,11 @@
  */
 
 var MP_I18N_ZH_PANEL = {
+    'p3.oneAlbum': "1 张专辑",
+    'p3.oneArtist': "1 位歌手",
+    'p3.oneFolder': "1 个文件夹",
+    'p3.onePlaylist': "1 个歌单",
+    'p3.oneResult': "1 个结果",
     'p3.albumsFailed': "专辑加载失败",
     'settings.find': "搜索设置",
     'settings.findCount': "{n} 项结果",

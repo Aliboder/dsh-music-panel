@@ -84,7 +84,7 @@ function P3PlayerBar(props) {
       }),
       h(Button, {
         variant: 'ghost', className: cx('mpv3-queue-btn', props.queueOpen && 'is-on'),
-        title: t('page.queue'), 'aria-label': t('page.queue') + ' · ' + snap.queue.length + ' ' + t('p3.unitSong'),
+        title: t('page.queue'), 'aria-label': t('page.queue') + ' · ' + p3CountText(snap.queue.length),
         'aria-expanded': props.queueOpen, disabled: !snap.queue.length, onClick: props.onToggleQueue,
       }, icon('playlist', 20), h('span', { className: 'mpv3-player-total' }, snap.queue.length)),
       h(IconButton, { icon: 'chevronUp', size: 18, className: 'mpv3-player-expand', disabled: !current,

@@ -125,7 +125,7 @@ function P3SearchMatch(props) {
 }
 
 function p3SearchGridHead(query, count, unit) {
-  return h(P3PageHead, { title: t('p3.searchTitle', { q: query }), count: count + ' ' + t(unit) })
+  return h(P3PageHead, { title: t('p3.searchTitle', { q: query }), count: p3CountText(count, unit) })
 }
 
 function p3SearchNoMatch(glyph) {
@@ -264,7 +264,7 @@ function P3SearchPage(props) {
     (props.online.phase === 'ready' && !tracks.length && canAlbums && (albumState.phase === 'loading' || albumState.phase === 'idle')))
   var pageHead = h(P3PageHead, {
     title: query ? t('p3.searchTitle', { q: query }) : t('page.search'),
-    count: query && !waiting ? resultCount + ' ' + t('p3.unitResult') : '',
+    count: query && !waiting ? p3CountText(resultCount, 'p3.unitResult') : '',
   })
 
   function goBackFromSearch() {
@@ -306,7 +306,7 @@ function P3SearchPage(props) {
     h('div', { className: 'mpv3-section-head' }, h('strong', null, t('v2.artist'))),
     h(P3SearchMatch, {
       name: bestArtist.name, round: true, cover: artistCover,
-      subtitle: artistCount + ' ' + t('p3.unitSong'),
+      subtitle: p3CountText(artistCount),
       onClick: function () {
         if (local) p3PushCollection(p3LocalArtistDescriptor(bestArtist))
         else p3PushCollection(p3OnlineArtistDescriptor(source, bestArtist))
@@ -447,7 +447,7 @@ function P3SearchAlbumsPage(props) {
 
   var head = h(P3PageHead, {
     title: playlists ? t('p3.searchTitle', { q: query }) : t('p3.searchAlbumsTitle', { q: query }),
-    count: state.phase !== 'ready' ? '' : (Number(state.total) || state.items.length) + ' ' + (playlists ? t('p3.unitPlaylist') : t('p3.unitAlbum')),
+    count: state.phase !== 'ready' ? '' : p3CountText(Number(state.total) || state.items.length, playlists ? 'p3.unitPlaylist' : 'p3.unitAlbum'),
   })
 
   if (state.phase === 'loading') {

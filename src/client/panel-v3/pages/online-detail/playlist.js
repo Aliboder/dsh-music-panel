@@ -207,7 +207,7 @@ function P3OnlinePlaylistPage(props) {
         coverSrc: String(collection?.id).startsWith('listening-rank-') && items.some(function (row) { return row.coverUrl })
           ? trackCoverSrc(items.find(function (row) { return row.coverUrl }))
           : collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
-        meta: h('span', null, totalCount + ' ' + t('p3.unitSong')),
+        meta: h('span', null, p3CountText(totalCount)),
         actions: h('div', { className: 'mpv3-hero-actions' },
           h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
           h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),

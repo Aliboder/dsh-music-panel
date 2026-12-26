@@ -42,7 +42,7 @@ function P3PlaylistsPage(props) {
     return {
       id: playlist.id,
       name: playlist.name,
-      subtitle: tracks.length + ' ' + t('p3.unitSong'),
+      subtitle: p3CountText(tracks.length),
       coverSrc: p3CollectionImage('playlist', playlist.id, trackCoverSrc(tracks.find(function (row) { return row.hasCover || row.onlineProvider }), 320)),
       glyph: playlistGlyph(playlist),
       playlist: playlist,
@@ -51,7 +51,7 @@ function P3PlaylistsPage(props) {
     return {
       id: playlist.id,
       name: playlist.name || '',
-      subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : (playlist.trackCount || 0) + ' ' + t('p3.unitSong'),
+      subtitle: playlist.listeningRank && playlist.trackCount == null ? playlist.creator : p3CountText(playlist.trackCount || 0),
       coverSrc: playlist.listeningRank ? (playlist.cover ? API + 'online/cover?url=' + encodeURIComponent(playlist.cover) : '') : p3OnlineCover(playlist, source, 'playlist'),
       glyph: playlistGlyph(playlist),
       playlist: playlist,
@@ -169,7 +169,7 @@ function P3UserAlbumsPage(props) {
           return {
             key: String(album.id || album.name || ''),
             name: String(album.name || ''),
-            subtitle: [String(album.artist || ''), Number(album.trackCount) > 0 ? album.trackCount + ' ' + t('p3.unitSong') : ''].filter(Boolean).join(' · '),
+            subtitle: [String(album.artist || ''), Number(album.trackCount) > 0 ? p3CountText(album.trackCount) : ''].filter(Boolean).join(' · '),
             coverSrc: p3OnlineCover({ coverUrl: String(album.cover || ''), id: String(album.id || '') }, source, 'album'),
             albumId: String(album.id || ''),
             cover: String(album.cover || ''),
@@ -232,7 +232,7 @@ function P3ArtistsPage(props) {
             ),
             h('span', { className: 'mpv3-entity-main' },
               h('span', { className: 'mpv3-entity-title' }, artist.name),
-              h('span', { className: 'mpv3-entity-sub' }, artist.albumCount + ' ' + t('p3.unitAlbum') + ' · ' + artist.tracks.length + ' ' + t('p3.unitSong')),
+              h('span', { className: 'mpv3-entity-sub' }, p3CountText(artist.albumCount, 'p3.unitAlbum') + ' · ' + p3CountText(artist.tracks.length)),
             ),
             icon('right', 16),
           )
@@ -270,7 +270,7 @@ function P3FoldersPage(props) {
         image ? h('span', { className: 'mpv3-folder-image' }, h(P3Artwork, { src: image, glyph: 'folder', size: 16 })) : null,
         h(Button, { variant: 'ghost', className: 'mpv3-entity-main', title: folder.path, disabled: !folder.totalTrackCount,
           onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } }) },
-        }, h('span', { className: 'mpv3-folder-name' }, folder.name), h('span', { className: 'mpv3-folder-count' }, folder.totalTrackCount + ' ' + t('p3.unitSong'))),
+        }, h('span', { className: 'mpv3-folder-name' }, folder.name), h('span', { className: 'mpv3-folder-count' }, p3CountText(folder.totalTrackCount))),
         !folder.ignored ? h(Button, { variant: 'ghost', disabled: disabled, onClick: editArtwork, icon: 'disc', title: t('page.replaceCover'), 'aria-label': t('page.replaceCover') }, h('span', { className: 'mpv3-folder-action' }, t('page.replaceCover'))) : null,
         folder.depth ? h(Button, { variant: 'ghost', disabled: disabled, onClick: function () { void toggle(folder) } },
           t(folder.ignored ? 'library.restoreFolder' : 'library.ignoreFolder'))

@@ -8,7 +8,7 @@ function harness(...files) {
   const localStorage = { setItem: (k,v) => storage.set(k,v), getItem: k => storage.get(k) ?? null }
   const ctx = createContext({
     API: '/music/', localStorage, window: { localStorage, innerWidth: 800, innerHeight: 600 },
-    t: k => k, onlineStreamUrl: () => '/mock', p3ActivePlaylistContext: () => null, setNav() {},
+    t: k => k, p3CountText: String, onlineStreamUrl: () => '/mock', p3ActivePlaylistContext: () => null, setNav() {},
     useStore: () => ({}), useEffect() {}, useState: x => [x, () => {}], useRef: current => ({ current }),
     h: (id, props, ...children) => ({ id, props, children }), icon: () => null, showToast() {},
     P3TransferAction: 'transfer', P3List: 'list', P3Hero: 'hero', P3Skeleton: 'loading', P3Empty: 'empty', P3PageHeadFor: 'head',

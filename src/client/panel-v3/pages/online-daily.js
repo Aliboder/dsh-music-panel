@@ -105,7 +105,7 @@ function P3DailyPage(props) {
   return h(P3List, {
     items: songs,
     header: h('div', null,
-      h(P3PageHead, { title: t('p3.dailyRecommendations'), count: songs.length + ' ' + t('p3.unitSong') }),
+      h(P3PageHead, { title: t('p3.dailyRecommendations'), count: p3CountText(songs.length) }),
       toolbar,
     ),
     currentPath: props.currentPath,

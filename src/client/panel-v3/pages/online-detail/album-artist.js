@@ -34,7 +34,7 @@ function P3OnlineAlbumPage(props) {
       eyebrow: t('v2.album'),
       title: props.online.albumName || (collection && collection.album) || t('v2.album'),
       coverSrc: p3OnlineCover({ coverUrl: props.online.albumCover || (collection && collection.coverUrl) || '', id: collection && collection.albumId, coverArtId: collection && collection.coverArtId }, props.route.source, 'album'),
-      meta: h('span', null, (props.online.albumArtist || '') + (items.length ? ' · ' + items.length + ' ' + t('p3.unitSong') : '')),
+      meta: h('span', null, (props.online.albumArtist || '') + (items.length ? ' · ' + p3CountText(items.length) : '')),
       actions: h('div', { className: 'mpv3-hero-actions' },
         h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
         h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
@@ -139,7 +139,7 @@ function P3OnlineArtistPage(props) {
     title: artistName,
     coverSrc: p3OnlineCover(collection, props.route.source, 'artist'),
     round: true,
-    meta: h('span', null, (albums.length ? albums.length + ' ' + t('p3.unitAlbum') + ' · ' : '') + total + ' ' + t('p3.unitSong')),
+    meta: h('span', null, (albums.length ? p3CountText(albums.length, 'p3.unitAlbum') + ' · ' : '') + p3CountText(total)),
     actions: h('div', { className: 'mpv3-hero-actions' },
       h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
       h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
@@ -179,7 +179,7 @@ function P3OnlineArtistPage(props) {
         hasMoreSongs
           ? h('div', { className: 'mpv3-more' },
               h(Button, { variant: 'ghost', icon: 'list', onClick: openAllSongs },
-                t('p3.allSongs') + (total > 0 ? ' · ' + total + ' ' + t('p3.unitSong') : '')))
+                t('p3.allSongs') + (total > 0 ? ' · ' + p3CountText(total) : '')))
           : null,
       ) : null,
       detail && detail.albumSync && detail.albumSync.state === 'interrupted'
@@ -266,7 +266,7 @@ function P3OnlineArtistSongsPage(props) {
       title: title,
       coverSrc: p3OnlineCover(collection, target.provider, 'artist'),
       round: true,
-      meta: h('span', null, total + ' ' + t('p3.unitSong')),
+      meta: h('span', null, p3CountText(total)),
       actions: h('div', { className: 'mpv3-hero-actions' },
         h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
         h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),

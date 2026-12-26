@@ -18,6 +18,23 @@ const prefs = prefsSrc()
 const strings = i18nText()
 const styles = read('src/client/panel-v3/p3-styles.js')
 
+test('搜索和曲库的数量文案区分英文单复数，中文保留量词', () => {
+  const count = lang => runInNewContext(strings + '\np3CountText', {
+    document: { documentElement: { getAttribute: () => lang } },
+  })
+  const en = count('en')
+  const zh = count('zh-CN')
+  for (const name of ['Song', 'Playlist', 'Album', 'Result', 'Artist', 'Folder']) {
+    const unit = 'p3.unit' + name
+    assert.equal(en('1', unit), '1 ' + name.toLowerCase())
+    for (const n of [0, 2]) assert.equal(en(n, unit), n + ' ' + name.toLowerCase() + 's')
+  }
+  assert.equal(en(1), '1 song')
+  assert.equal(zh(1), '1 首歌')
+  assert.equal(zh(1, 'p3.unitAlbum'), '1 张专辑')
+  assert.equal(zh(2, 'p3.unitResult'), '2 个结果')
+})
+
 test('typing no longer commits a search', () => {
   const handler = shell.slice(shell.indexOf('function onChangeSearch'), shell.indexOf('function onSearchKey'))
   assert.doesNotMatch(handler, /p3SetSearchQuery\(value\)/)

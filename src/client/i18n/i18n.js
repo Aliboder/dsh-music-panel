@@ -77,6 +77,21 @@ function t(key, vars) {
   return text
 }
 
+// Folia 的 one/other 由 i18next 处理。DSH 字典使用独立键，单数沿用统计页的完整文案。
+function p3CountText(count, unit = 'p3.unitSong') {
+  if (Number(count) === 1) {
+    switch (unit) {
+      case 'p3.unitSong': return t('stats.oneSong')
+      case 'p3.unitAlbum': return t('p3.oneAlbum')
+      case 'p3.unitArtist': return t('p3.oneArtist')
+      case 'p3.unitFolder': return t('p3.oneFolder')
+      case 'p3.unitPlaylist': return t('p3.onePlaylist')
+      case 'p3.unitResult': return t('p3.oneResult')
+    }
+  }
+  return count + ' ' + t(unit)
+}
+
 // The vendored Folia login tree translates through this, so it says what the panel says.
 globalThis.MP_LOGIN_T = t
 // The ported Folia lyric styles read their labels through this. A key the dictionary does

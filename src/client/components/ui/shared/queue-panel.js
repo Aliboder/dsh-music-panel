@@ -105,7 +105,7 @@ function queueAnchorStyle(rect, fallbackBottom) {
 
 function QueueHeading(props) {
   var snap = props.snap
-  var summary = snap.queue.length + ' ' + t('p3.unitSong') + ' · ' + playModeLabel(playModeOf(snap))
+  var summary = p3CountText(snap.queue.length) + ' · ' + playModeLabel(playModeOf(snap))
   return h('div', { className: 'mpv3-queue-heading' },
     h('strong', null, t('page.queue')),
     h('span', { title: summary }, summary),

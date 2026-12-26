@@ -5,6 +5,11 @@
  */
 
 var MP_I18N_EN_PANEL = {
+    'p3.oneAlbum': "1 album",
+    'p3.oneArtist': "1 artist",
+    'p3.oneFolder': "1 folder",
+    'p3.onePlaylist': "1 playlist",
+    'p3.oneResult': "1 result",
     'p3.albumsFailed': "Couldn’t load albums",
     'settings.find': "Search settings",
     'settings.findCount': "{n} results",

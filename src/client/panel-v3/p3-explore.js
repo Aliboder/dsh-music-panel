@@ -35,7 +35,7 @@ function p3ExploreFace(item) {
     key: 'collection:' + String(collection.source || '') + ':' + String(collection.id || ''),
     kind: type,
     title: String(collection.name || ''),
-    subtitle: String(item.subtitle || collection.description || collection.creator || (Number(collection.trackCount) > 0 ? collection.trackCount + ' ' + t('p3.unitSong') : '')),
+    subtitle: String(item.subtitle || collection.description || collection.creator || (Number(collection.trackCount) > 0 ? p3CountText(collection.trackCount) : '')),
     cover: String(collection.cover || ''),
     durationMs: 0,
     wide: typeof item.wideCoverUrl === 'string' && item.wideCoverUrl !== '',
