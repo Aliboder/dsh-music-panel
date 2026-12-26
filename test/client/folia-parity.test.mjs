@@ -11,7 +11,7 @@ function harness(...files) {
     t: k => k, onlineStreamUrl: () => '/mock', p3ActivePlaylistContext: () => null, setNav() {},
     useStore: () => ({}), useEffect() {}, useState: x => [x, () => {}], useRef: current => ({ current }),
     h: (id, props, ...children) => ({ id, props, children }), icon: () => null, showToast() {},
-    P3List: 'list', P3Hero: 'hero', P3Skeleton: 'loading', P3Empty: 'empty', P3PageHeadFor: 'head',
+    P3TransferAction: 'transfer', P3List: 'list', P3Hero: 'hero', P3Skeleton: 'loading', P3Empty: 'empty', P3PageHeadFor: 'head',
     p3PlaylistSearchRow() {}, Button: 'button', P3SubscribeButton: 'sub', p3LocateStore: {},
     selectedPathSet: () => ({}), selectionStore: { get: () => ({}) }, likeStateOf: () => ({}),
     onlineLikeUser: row => row?.accountId || '', forgetOnlineLikes() {}, errorText: String, clearTimeout,
@@ -219,4 +219,48 @@ test('落盘与重启保持混合顺序，过期编辑和不完整排列均被�
   const [saved] = await createPlaylists({dir}).list()
   assert.deepEqual(saved.trackPaths,order)
   assert.equal(saved.onlineEntries.length,1)
+})
+
+function transferHarness() {
+  const ctx = libraryHarness('components/library/portable','components/ui/shared/queue-manager','components/library/transfer')
+  ctx.onlineStore.set({providers:{netease:{loggedIn:true,statsScope:'netease:'+'f'.repeat(64)}}})
+  return ctx
+}
+test('转存保留原歌身份，刷新保留手工项、替代音源和原歌单删掉的歌曲', async t => {
+  const ctx = transferHarness()
+  const songs = ['21','22','23'].map(id=>ctx.onlineTrackOf({provider:'netease',id,title:'Track '+id}))
+  assert.equal(ctx.mpLxTransferChoice(songs[0],['tx']),null)
+  const lx = ctx.mpLxTransferChoice(songs[0],['wy'])
+  assert.equal(lx.onlineId,'wy:21')
+  const map = new Map([[songs[0].path,lx]])
+  const first = ctx.mpTransferDraft(songs.slice(0,2),null,[],map)
+  assert.equal(first.counts.swapped,1)
+  const dir = await mkdtemp(join(tmpdir(),'music-origin-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const store = createPlaylists({dir})
+  const created = await store.create('copy',first.trackPaths,first.onlineEntries,
+    {provider:'netease',id:'32',scope:ctx.mpTransferScope('netease'),imported:first.imported,links:first.links,token:'private'})
+  await store.update(created.id,{add:['manual']})
+  const [list] = await createPlaylists({dir}).list()
+  assert.equal(list.origin.token,undefined)
+  const draft = ctx.mpTransferDraft([songs[0],songs[2]],list,[lx,songs[1],{path:'manual'}],new Map())
+  assert.deepEqual([...draft.trackPaths],[lx.path,songs[1].path,'manual',songs[2].path])
+  assert.equal(draft.counts.detached,1)
+  assert.equal(draft.counts.added,1)
+  assert.equal(draft.links[0].key,songs[0].path)
+})
+test('转存遇到空歌单、残页、账号变更或超过容量时不提交，版本不同不能换源', async () => {
+  const ctx = transferHarness()
+  const song = {provider:'qq',id:'1',title:'Sample',artist:'Singer',durationSec:200}
+  ctx.fetchPlaylistPage = async () => ({songs:[],trackCount:0})
+  const read = () => ctx.mpReadTransfer('qq','1',()=>false,()=>{})
+  await assert.rejects(read,/partialPlaylist/)
+  ctx.fetchPlaylistPage = async () => ({songs:[song],trackCount:2})
+  await assert.rejects(read,/partialPlaylist/)
+  assert.equal(await ctx.mpReadTransfer('qq','1',()=>true,()=>{}),null)
+  ctx.fetchPlaylistPage = async () => ({songs:[song],trackCount:5001})
+  await assert.rejects(read,/limit/)
+  assert.equal(ctx.mpSameRecording(song,{...song,title:'Sample (Live)'}),false)
+  assert.equal(ctx.mpSameRecording(song,{...song,durationSec:210}),false)
+  assert.equal(ctx.mpSameRecording(song,{...song,durationSec:201}),true)
 })

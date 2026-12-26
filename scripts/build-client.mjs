@@ -373,6 +373,7 @@ ${body}
           // Local theme generation (folia-local-theme.js): pure build + store.
           mpRecordHeard,
           P3OnlineArtistPage,
+          P3TransferAction, P3FoldersPage, P3PlaylistEditor,
           mpChangeImages, mpBackupImagePrefs, mpRestoreImagePrefs, mpClearImages, mpImageBytes,
           mpClearVisualThemes, mpEnsureLocalTheme,
           mpBuildLocalTheme: typeof mpBuildLocalTheme === 'function' ? mpBuildLocalTheme : null,

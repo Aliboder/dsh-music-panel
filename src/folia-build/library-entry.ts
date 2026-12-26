@@ -22,3 +22,5 @@ export { compareLocalAlbumSongs, compareLocalFolderSongs, formatLocalAlbumTrackL
 export { buildLocalLibraryDirectoryTrees } from '../../folia/src/services/localLibraryDirectoryTree'
 export { createArtistResource } from '../../folia/src/library/core/artist/artistResource.service'
 export { appendFoliaPlaylistEntries } from '../../folia/src/utils/foliaPlaylistEntries'
+export { buildFoliaTransferEntries, refreshFoliaPlaylistEntries } from '../../folia/src/utils/foliaPlaylistTransfer'
+export { counterpartOf, counterpartSourcesOf } from '../../folia/sources/lxmusic/client/lxCounterparts'

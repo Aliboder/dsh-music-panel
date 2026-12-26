@@ -220,6 +220,8 @@ function P3PlaylistPage(props) {
         actions: h('div', { className: 'mpv3-hero-actions' },
           h(Button, { variant: 'primary', icon: 'play', onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
           h(Button, { variant: 'ghost', icon: 'shuffle', onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+          playlist.origin ? h(P3TransferAction, { provider: playlist.origin.provider, id: playlist.origin.id,
+            name: playlist.name, playlist: playlist, items: items }) : null,
           items.length ? h(Button, { variant: 'ghost', onClick: function () { setEditing(true) } }, t('library.editList')) : null,
           batch.length ? h(Button, { variant: 'ghost', onClick: function () { removeRows(batch) } }, t('p3.removeFromPlaylist') + ' · ' + batch.length) : null,
           missing.length ? h(Button, { variant: 'ghost', disabled: props.library.scanning || props.library.phase !== 'ready',

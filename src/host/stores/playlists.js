@@ -53,7 +53,13 @@ function sourceOf(origin, paths) {
       typeof scope !== 'string' || (scope !== 'guest' && !/^[a-f0-9]{64}$/.test(scope))) return {}
   const local = new Set(paths)
   const imported = normalizeTrackPaths(origin.imported).filter(path => local.has(path))
-  return { origin: { provider, id, scope, imported } }
+  const links = []
+  const prefix = (provider === 'navidrome' ? 'navidrome' : 'online:' + provider) + ':'
+  for (const row of Array.isArray(origin.links) ? origin.links.slice(0, MAX_TRACKS) : []) {
+    if (local.has(row?.path) && typeof row.key === 'string' && row.key.startsWith(prefix) &&
+        row.key.length <= prefix.length + 512 && !/[\x00-\x1f?#]|:\/\//.test(row.key)) links.push({ path: row.path, key: row.key })
+  }
+  return { origin: { provider, id, scope, imported, links } }
 }
 
 function cleanName(value) {
@@ -169,7 +175,8 @@ export function createPlaylists({ dir }) {
       else delete playlist.onlineEntries
       if (playlist.origin) {
         const imported = Array.isArray(patch.imported) && Array.isArray(patch.replacePaths) ? patch.imported : playlist.origin.imported
-        Object.assign(playlist, sourceOf({ ...playlist.origin, imported }, playlist.trackPaths))
+        const links = Array.isArray(patch.links) && Array.isArray(patch.replacePaths) ? patch.links : playlist.origin.links
+        Object.assign(playlist, sourceOf({ ...playlist.origin, imported, links }, playlist.trackPaths))
       }
       playlist.updatedAt = Math.max(Date.now(), playlist.updatedAt + 1)
       const next = rows.slice()

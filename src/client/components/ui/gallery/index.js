@@ -24,6 +24,7 @@ function ComponentGallery(props) {
   var inputValue = inputPair[0]
   var setInputValue = inputPair[1]
 
+  var [transferVia, setTransferVia] = useState('')
   var [statsSource, setStatsSource] = useState('local')
   var selectPair = useState('a')
   var selectValue = selectPair[0]
@@ -212,6 +213,10 @@ function ComponentGallery(props) {
             onChange: setSelectValue,
           }),
         ),
+        h(GalleryCase, {
+            title: t('library.playVia'), adapter: 'P3TransferSelect',
+            code: "h(P3TransferSelect, { value, sources, onChange, disabled })",
+          }, h(P3TransferSelect, { value: transferVia, sources: ['local','qq'], onChange: setTransferVia })),
         h(GalleryCase, {
             title: t('stats.source'), adapter: 'P3StatsSourceSelect',
             code: "h(P3StatsSourceSelect, { value, onChange, legacy })",

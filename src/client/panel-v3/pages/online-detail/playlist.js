@@ -208,6 +208,8 @@ function P3OnlinePlaylistPage(props) {
           h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
           h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
           h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true, props.route.source) } }, t('p3.reload')),
+          collection && items.length && String(props.online.playlistId) === String(collection.id)
+            ? h(P3TransferAction, { provider: props.route.source, id: String(collection.id), name: props.online.playlistName || collection.name }) : null,
           canRemove && batch.length ? h(Button, { variant: 'ghost', disabled: pending.size > 0, onClick: confirmBatch },
             removeTrack.label + ' · ' + batch.length) : null,
           props.online.playlistPageError ? h(Button, { variant: 'ghost', disabled: !!props.online.playlistLoadingMore,

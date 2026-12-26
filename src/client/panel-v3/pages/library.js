@@ -256,9 +256,9 @@ function P3FoldersPage(props) {
     var disabled = busy || props.library.scanning
     return h('div', { key: folder.id },
       h('div', { className: 'mpv3-entity-row', style: { paddingInlineStart: Math.min(12, folder.depth) * 16 } },
-        folder.children.length ? h(Button, { variant: 'ghost', 'aria-expanded': !shut, 'aria-label': folder.name,
+        folder.children.length ? h(IconButton, { title: folder.name, expanded: !shut, icon: shut ? 'right' : 'down', size: 15,
           onClick: function () { setCollapsed(Object.assign({}, collapsed, { [folder.id]: !shut })) },
-        }, icon(shut ? 'right' : 'down', 15)) : icon('folder', 15),
+        }) : icon('folder', 15),
         h(Button, { variant: 'ghost', className: 'mpv3-entity-main', title: folder.path, disabled: !folder.totalTrackCount,
           onClick: function () { p3SelectBrowseTab('songs', { filter: { kind: 'folder', value: folder.path } }) },
         }, folder.name, ' · ', folder.totalTrackCount + ' ' + t('p3.unitSong')),

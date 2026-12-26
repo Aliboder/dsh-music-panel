@@ -156,7 +156,7 @@ export async function checkPanelControls(page) {
       .map(song => ({ name: 'Sample' + song.id, provider: 'netease', artist: 'Artist', ...song }))
     controlRoot.render(React.createElement(panel.P3OnlineArtistPage, {
       route: { source: 'netease', param: 'netease:Artist' },
-      online: { artistSongs: list, artistName: 'Artist', artistPhase: 'ready' },
+      online: { artistProvider: 'netease', artistSongs: list, artistName: 'Artist', artistPhase: 'ready' },
       favoriteSet: new Set(),
     }))
   })
@@ -168,6 +168,7 @@ export async function checkPanelControls(page) {
   })
   assert.deepEqual(state, [[1, 3], false])
   console.log('热门歌曲批量入队、去重和跳过不可用曲目通过')
+  await checkLibraryControls(page)
   await checkStatsControls(page)
 }
 
@@ -244,4 +245,48 @@ async function checkStatsControls(page) {
   await expectRows('Local sample')
   assert.deepEqual(requests.at(-1), ['local', 'week', 0])
   console.log('收听统计来源、旧记录、账号切换、日期、翻页和后台刷新通过')
+}
+
+async function checkLibraryControls(page) {
+  const button = name => page.getByRole('button', { name, exact:true })
+  for (const colorScheme of ['light','dark']) {
+    await page.emulateMedia({ colorScheme })
+    await page.evaluate(s => {
+      document.documentElement.style.colorScheme = s
+      const items = [{path:'/music/A/1.mp3',title:'Sample',libraryRoot:'/music',name:'1.mp3'}]
+      panel.libraryStore.set({ tracks:items, roots:['/music'], config:{ignoredFolders:['/music/ignored']} })
+      panel.onlineStore.set({ providersPhase:'ready', providers:{qq:{enabled:true, loggedIn:false}} })
+      controlRoot.render(React.createElement(panel.P3FoldersPage, { library:panel.libraryStore.get(),
+        route:{source:'local',page:'folders'}, prefs:{}, online:panel.onlineStore.get() }))
+    },colorScheme)
+    await button('恢复扫描').waitFor()
+    await button('/music').press('Enter')
+    await button('恢复扫描').waitFor({state:'hidden'})
+    await button('/music').press('Space')
+    await button('恢复扫描').waitFor()
+    await page.evaluate(() => {
+      const tracks = panel.libraryStore.get().tracks
+      controlRoot.render(React.createElement(panel.P3PlaylistEditor, {
+        playlist:{trackPaths:tracks.map(row=>row.path)},items:tracks,tracks,onClose() {},
+      }))
+    })
+    await page.getByText('调整顺序与修复',{exact:true}).first().waitFor()
+    assert.equal(await button('保存').isDisabled(),true)
+    const gate = Promise.withResolvers()
+    await page.route('**/music/online/playlist-songs?*', async route => {
+      await gate.promise
+      await route.fulfill({json:{ok:true,trackCount:1,songs:[{provider:'qq',id:'1',title:'Sample'}]}})
+    })
+    await page.evaluate(() => controlRoot.render(React.createElement(panel.P3TransferAction, {provider:'qq',id:'2',name:'Test'})))
+    await button('转存为本地歌单').press('Enter')
+    try {
+      await page.getByText(/正在读取歌单/).waitFor()
+      assert.equal(await button('保存').isDisabled(),true)
+    } finally { gate.resolve() }
+    await page.getByText(/共 1 首，新增 1 首/).waitFor()
+    assert.equal(await button('保存').isEnabled(),true)
+    await page.keyboard.press('Escape')
+    await page.unroute('**/music/online/playlist-songs?*')
+    console.log('文件夹树、顺序编辑与转存预览通过', colorScheme)
+  }
 }
