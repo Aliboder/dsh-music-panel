@@ -67,7 +67,7 @@ test('emitError 把失败信息交给错误订阅者', () => {
   assert.equal(seen[0].streak, 2)
   assert.equal(seen[0].reason, '坏了')
 })
-test('一万首队列只构造当前窗口并在确认版本后仅发进度，版本丢失补全', async () => {
+test('一万首队列只保存一份歌曲并在确认版本后仅发进度，版本丢失补全', async () => {
   let count = 0
   const sent = []
   const { createPlaybackPersistence } = loadFragment('src/client/services/player/session/persist.js', {
@@ -84,11 +84,87 @@ test('一万首队列只构造当前窗口并在确认版本后仅发进度，�
   api.savePlaybackState()
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(sent[0].queue[sent[0].index].path, 'test-7600')
-  assert.equal(count, 1000)
+  assert.equal(sent[0].queue.length, 10000)
+  assert.ok(count <= queue.length)
   api.savePlaybackState()
   assert.equal(sent[1].queue, undefined)
   assert.equal(sent[1].progressOnly, true)
   api.savePlaybackState()
   await new Promise(resolve => setImmediate(resolve))
-  assert.equal(sent[3].queue.length, 500)
+  assert.equal(sent[3].queue.length, 10000)
+})
+
+function harness() {
+  const sent = []
+  let saved
+  const state = { queue: [], baseQueue: [], index: -1, playMode: 'sequence', duration: 0, currentTime: 0 }
+  const { createPlaybackPersistence } = loadFragment('src/client/services/player/session/persist.js', {
+    API: '', TextEncoder, trackTitleOf: t => t.title, trackArtistOf: () => '',
+    onlineStreamUrl: () => 'mock', storedPlayMode: s => s.playMode || 'sequence',
+    readPrefs: () => ({resumeOnStart:true,autoResume:true}), LOOP_OF_MODE: {},
+    getJson: async url => url === 'state' ? {state: saved} : {tracks:[{path:'a'}]},
+    postJson: async (_url, body) => {sent.push(body); return {revision:'r'}}
+  })
+  const api = createPlaybackPersistence({ getState: () => state,
+    currentItem: () => state.queue[state.index] || null, isLeader: () => true,
+    patch: p => Object.assign(state,p), getMedia:()=>({syncMediaSession(){}}),resetSession(){},
+    setPendingResume: n => {state.pending=n}, load: i => {state.loaded=i} })
+  return {sent,state,api,read:s=>{saved=s;api.tryRestore()}}
+}
+test('原歌曲缺失时保留剩余曲目，不转移进度或自动播放', () => {
+  const {state,api}=harness()
+  api.restorePlayback({queue:['a','b'],index:1,positionSec:42,durationSec:150},[{path:'a'}])
+  assert.equal(state.queue.length,1)
+  assert.equal(state.currentTime,0)
+  assert.equal(state.loaded,undefined)
+  assert.ok(!state.pending)
+})
+test('队列清空写回空快照，启动期间换队列使旧的读取失效', async () => {
+  const {state,api,read,sent}=harness()
+  read({queue:['a'],index:0})
+  state.queue=[]
+  api.savePlaybackState(true)
+  await new Promise(r=>setImmediate(r))
+  assert.equal(sent.at(-1).queue.length,0)
+  assert.equal(state.queue.length,0)
+})
+test('长随机队列往返保持原次序、同名重复行、播客和歌手信息', async () => {
+  const {sanitizePlayback}=await import('../../src/host/services/playback/playback.js')
+  const {state,api,sent}=harness()
+  const base=Array.from({length:1500},(_,i)=>({path:'p'+(i%1499),onlineProvider:'netease',onlineId:String(i%1499+1),title:String(i),albumId:'a',artistsDetail:[{name:'n',id:'1'}]}))
+  state.queue=base.slice().reverse()
+  state.baseQueue=base
+  state.playMode='random'
+  state.index=0
+  api.savePlaybackState()
+  const restored=harness()
+  restored.api.restorePlayback(sanitizePlayback(sent[0]),[])
+  assert.equal(restored.state.queue.length,1500)
+  assert.equal(restored.state.queue[0],restored.state.baseQueue[1499])
+  assert.equal(restored.state.queue[0].artistsDetail[0].id,'1')
+  assert.equal(restored.state.queue[0].albumId,'a')
+  assert.equal(restored.state.baseQueue.map(t=>t.title).join(),base.map(t=>t.title).join())
+  state.queue=state.baseQueue=[{...base[1],kind:'podcast',podcastProgramId:'12',podcastChannelId:'23'}]
+  state.podcastMode=true
+  api.savePlaybackState()
+  const pod=harness()
+  pod.api.restorePlayback(sanitizePlayback(sent[1]),[])
+  assert.equal(pod.state.podcastMode,true)
+  assert.equal(pod.state.queue[0].podcastProgramId,'12')
+})
+
+test('节目按节目 ID 分别续听，听完删除断点，清理覆盖播放记录', () => {
+  const saved = new Map()
+  const {createPlaybackPersistence} = loadFragment('src/client/services/player/session/persist.js', {
+    storageGet:(k, d)=>saved.get(k) || d, storageSet:(k,v)=>saved.set(k,v)
+  })
+  const {episodePosition} = createPlaybackPersistence({})
+  const episode = id => ({kind:'podcast', podcastProgramId:id, durationSec:10800})
+  episodePosition(episode('A'),4321)
+  episodePosition(episode('B'),340)
+  assert.equal(episodePosition(episode('A')),4321)
+  episodePosition(episode('A'),10799)
+  assert.equal(episodePosition(episode('A')),0)
+  assert.equal(episodePosition(episode('B')),340)
+  assert.equal([...saved.keys()][0],'music.podcastPositions')
 })

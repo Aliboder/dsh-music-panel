@@ -117,3 +117,13 @@ console.log('playback.test.mjs ok')
   assert.equal(await createPlayback({ dir }).read(), null)
   await assert.rejects(readFile(join(dir, 'playback-progress.json')), { code: 'ENOENT' })
 }
+
+{
+  const latest = createPlayback({dir})
+  const start = await latest.sync({format:2,queue:['a','b'],index:0,writer:'one',serial:1})
+  await latest.sync({progressOnly:true,revision:start.revision,index:1,positionSec:9,writer:'one',serial:2})
+  assert.equal((await createPlayback({dir}).read()).index,1)
+  await latest.sync({format:2,queue:[],index:-1,writer:'one',serial:4})
+  assert.equal((await latest.sync({queue:['old'],writer:'one',serial:3})).stale,true)
+  assert.equal((await createPlayback({dir}).read()).queue.length,0)
+}

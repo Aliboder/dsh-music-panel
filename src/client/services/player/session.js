@@ -25,6 +25,8 @@ function createPlayerSession(deps) {
     getMedia: deps.getMedia,
     load: deps.load,
     setPendingResume: deps.setPendingResume,
+    musicSession: deps.musicSession,
+    restoreMusic: deps.restoreMusic,
     resetSession: stats.resetSession,
     sessionPath: function () { return stats.get().path },
   })
@@ -87,6 +89,8 @@ function createPlayerSession(deps) {
     trackFromSaved: persistence.trackFromSaved,
     restorePlayback: persistence.restorePlayback,
     tryRestore: persistence.tryRestore,
+    episodePosition: persistence.episodePosition,
+    invalidateRestore: persistence.invalidateRestore,
     flushOnHide: flushOnHide,
   }
 }

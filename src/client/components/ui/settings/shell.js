@@ -267,6 +267,7 @@ function SettingsSheet(props) {
         resetOnlineAccountData()
         player.clearOnlineRequests()
         player.exitRadio()
+        player.clear()
         clearListeningStats()
         clearPluginLocalStorage()
         setResetBusy(false)

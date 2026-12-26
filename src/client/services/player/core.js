@@ -443,6 +443,8 @@ var mseFallbackToken = -1
     currentItem: currentItem,
     getMedia: function () { return media },
     load: load,
+    musicSession: function () { return savedPodcastPlayback },
+    restoreMusic: function (value) { savedPodcastPlayback = value },
     setPendingResume: function (value) { pendingResumeSeconds = value; pendingResumePath = null },
     isLeader: function () { return leaderElection.isLeader() },
   })
@@ -473,7 +475,8 @@ var mseFallbackToken = -1
   function restoreBaseOrder(nextMode) {
     var canonical = state.baseQueue.length > 0 ? state.baseQueue.slice() : state.queue.slice()
     var current = currentItem()
-    var at = queueIndexOf(canonical, current)
+    var at = canonical.indexOf(current)
+    if (at < 0) at = queueIndexOf(canonical, current)
     if (at < 0 && canonical.length > 0) at = Math.min(Math.max(state.index, 0), canonical.length - 1)
     return {
       queue: canonical,
@@ -2003,6 +2006,9 @@ var mseFallbackToken = -1
     if (!item) return
     // A cancelled resume must not seek a different song to the previous position.
     if (pendingResumePath !== null && pendingResumePath !== item.path) pendingResumeSeconds = null
+    if (item.kind === 'podcast' && pendingResumeSeconds === null) {
+      pendingResumeSeconds = sessionApi.episodePosition(item) || null
+    }
     pendingResumePath = pendingResumeSeconds === null ? null : item.path
     // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」与排队中的电台续批作废。
     cancelFailureSkip()
@@ -3099,6 +3105,7 @@ var mseFallbackToken = -1
       if (radioSession !== null) leaveRadio('podcast')
       if (savedPodcastPlayback === null) {
         savedPodcastPlayback = {
+          currentTime: state.currentTime, duration: state.duration, playing: actualPlaying(),
           baseQueue: state.baseQueue.slice(),
           queue: state.queue.slice(),
           index: state.index,
@@ -3117,8 +3124,15 @@ var mseFallbackToken = -1
         emit()
         return
       }
-      state = playbackState.merge({ podcastMode: false, playMode: saved.playMode, loop: saved.loop })
-      api.playList(saved.queue, Math.max(0, saved.index))
+      sessionApi.flushSessionPosition()
+      if (saved.index < 0 || !saved.queue[saved.index]) {
+        api.clearQueue()
+        state = playbackState.merge(saved)
+      } else {
+        pendingResumeSeconds = saved.currentTime || null
+        pendingResumePath = saved.queue[saved.index].path
+        commitLoad(saved.index, saved.playing === true, Object.assign({}, saved, { podcastMode: false }))
+      }
       emit()
     },
     /** Insert one track immediately after the current one, without interrupting playback. */
@@ -3177,6 +3191,9 @@ var mseFallbackToken = -1
     },
     clearQueue: function () {
       if (radioSession !== null) leaveRadio('cleared')
+      sessionApi.flushSessionPosition()
+      savedPodcastPlayback = null
+      pendingResumeSeconds = pendingResumePath = null
       api.clearOnlineRequests()
       loadToken += 1
       stopOnlineMse()
@@ -3186,14 +3203,14 @@ var mseFallbackToken = -1
       if (mpHifiActive()) mpHifiStop()
       if (audio !== null) audio.pause()
       state = playbackState.merge({
-        queue: [],
+        queue: [], podcastMode: false, buffered: 0,
         baseQueue: [],
         index: -1,
         currentTime: 0,
         duration: 0,
       })
       emit()
-      sessionApi.savePlaybackState()
+      sessionApi.savePlaybackState(true)
     },
     moveQueue: function (from, to) {
       // 列表与位置的算术都在 player/engine/queue-ops.js，这里只落状态。
@@ -3579,6 +3596,9 @@ var mseFallbackToken = -1
     },
     clear: function () {
       if (radioSession !== null) leaveRadio('cleared')
+      sessionApi.invalidateRestore()
+      savedPodcastPlayback = null
+      pendingResumeSeconds = pendingResumePath = null
       api.clearOnlineRequests()
       loadToken += 1
       stopOnlineMse()
@@ -3594,7 +3614,7 @@ var mseFallbackToken = -1
         audio.load()
       }
       state = playbackState.merge({
-        queue: [],
+        queue: [], podcastMode: false,
         baseQueue: [],
         index: -1,
         currentTime: 0,

@@ -97,6 +97,16 @@ function sanitizeQueueEntry(value) {
   }
   // Locate-in-source-playlist provenance must survive a plugin restart; the host
   // used to drop this before writing playback.json.
+  if (value.albumId) entry.albumId = textField(String(value.albumId), 256)
+  if (Array.isArray(value.artistsDetail)) entry.artistsDetail = value.artistsDetail.slice(0, 64)
+    .filter(a => a && a.name).map(a => ({ id: textField(String(a.id ?? ''), 256), name: textField(a.name, 512) }))
+  if (value.kind === 'podcast') {
+    entry.kind = 'podcast'
+    entry.podcastProgramId = textField(value.podcastProgramId, 256)
+    entry.podcastChannelId = textField(value.podcastChannelId, 256)
+    entry.podcastChannelName = textField(value.podcastChannelName, 512)
+    entry.podcastPaid = value.podcastPaid === true
+  }
   const sourcePlaylist = sanitizeSourcePlaylist(value.sourcePlaylist, value.onlineProvider)
   if (sourcePlaylist !== null) entry.sourcePlaylist = sourcePlaylist
   return entry
@@ -108,17 +118,26 @@ function sanitizeQueueEntry(value) {
  * @param {unknown} raw
  * @returns {{queue: (string | object)[], baseQueue: (string | object)[], index: number, positionSec: number, durationSec: number, loop: string, order: string, playMode: string, updatedAt: number} | null}
  */
-export function sanitizePlayback(raw) {
+export function sanitizePlayback(raw, nested = false) {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null
-  const queue = Array.isArray(raw.queue)
-    ? raw.queue.map(sanitizeQueueEntry).filter((entry) => entry !== null && entry !== '').slice(0, MAX_QUEUE)
-    : []
-  const baseQueue = Array.isArray(raw.baseQueue)
-    ? raw.baseQueue.map(sanitizeQueueEntry).filter((entry) => entry !== null && entry !== '').slice(0, MAX_QUEUE)
-    : queue.slice()
+  const compact = raw.format === 2
+  const limit = compact ? 50000 : MAX_QUEUE
+  if (compact && (!Array.isArray(raw.queue) || raw.queue.length > limit)) return null
+  const rows = (list) => list.slice(0, limit).map(sanitizeQueueEntry).filter(Boolean)
+  const queue = Array.isArray(raw.queue) ? rows(raw.queue) : []
+  if (compact && queue.length !== raw.queue.length) return null
+  const baseQueue = !compact && Array.isArray(raw.baseQueue) ? rows(raw.baseQueue) : []
+  const permutation = raw.baseOrder
+  const arrangement = compact ? {
+    format: 2,
+    ...(Array.isArray(permutation) && permutation.length === queue.length && new Set(permutation).size === queue.length &&
+      permutation.every(i => Number.isInteger(i) && i >= 0 && i < queue.length) ? { baseOrder: permutation } : {}),
+    podcastMode: !nested && raw.podcastMode === true,
+    ...(!nested && raw.podcastMode && raw.music ? { music: sanitizePlayback(raw.music, true) } : {}),
+  } : { baseQueue: baseQueue.length ? baseQueue : queue.slice() }
   const durationSec = Math.max(0, finiteOr(raw.durationSec, 0))
   const positionSec = clamp(Math.max(0, finiteOr(raw.positionSec, 0)), 0, durationSec > 0 ? durationSec : Number.MAX_SAFE_INTEGER)
-  const index = queue.length === 0
+  const index = queue.length === 0 || (compact && raw.index === -1)
     ? -1
     : clamp(Math.floor(finiteOr(raw.index, 0)), 0, queue.length - 1)
   const playMode = playModeOf(raw)
@@ -126,7 +145,7 @@ export function sanitizePlayback(raw) {
   const order = ORDERS.has(raw.order) ? raw.order : 'list'
   return {
     queue,
-    baseQueue: baseQueue.length > 0 ? baseQueue : queue.slice(),
+    ...arrangement,
     index,
     positionSec: Math.round(positionSec * 10) / 10,
     durationSec,
@@ -144,6 +163,8 @@ export function createPlayback({ dir }) {
   const file = join(dir, 'playback.json')
   const progressFile = join(dir, 'playback-progress.json')
   let revision = ''
+  // 同一窗口的两个请求可能倒序到达，旧快照不能在清空之后写回。
+  const writers = new Map()
   let pending = Promise.resolve()
   /** `undefined` = not read yet, `null` = no usable file. */
   let cache
@@ -155,7 +176,7 @@ export function createPlayback({ dir }) {
     revision = typeof parsed?.revision === 'string' ? parsed.revision : ''
     const progress = revision ? await readJsonWithBackup(progressFile) : null
     cache = progress?.revision === revision && revision && state
-      ? sanitizePlayback({ ...state, positionSec: progress.positionSec, durationSec: progress.durationSec, updatedAt: progress.updatedAt })
+      ? sanitizePlayback({ ...state, index: progress.index ?? state.index, positionSec: progress.positionSec, durationSec: progress.durationSec, updatedAt: progress.updatedAt })
       : state
     return cache
   }
@@ -183,12 +204,18 @@ export function createPlayback({ dir }) {
     write: raw => enqueue(() => write(raw)),
     // 只有相同队列、相同索引的进度可覆盖。清空、换歌和窗口切换会让旧版本失效。
     sync: raw => enqueue(async () => {
+      if (typeof raw.writer === 'string' && raw.writer.length <= 80 && Number.isSafeInteger(raw.serial)) {
+        if ((writers.get(raw.writer) || 0) >= raw.serial) return { stale: true }
+        writers.set(raw.writer, raw.serial)
+        if (writers.size > 32) writers.delete(writers.keys().next().value)
+      }
       if (raw.progressOnly === true) {
         const current = await read()
         if (!current || !revision || raw.revision !== revision) return { needsSnapshot: true }
         const durationSec = Math.max(0, finiteOr(raw.durationSec, 0))
         const positionSec = clamp(finiteOr(raw.positionSec, 0), 0, durationSec || Number.MAX_SAFE_INTEGER)
-        const patch = { positionSec: Math.round(positionSec * 10) / 10, durationSec, updatedAt: Date.now() }
+        const index = Number.isInteger(raw.index) && raw.index >= 0 && raw.index < current.queue.length ? raw.index : current.index
+        const patch = { index, positionSec: Math.round(positionSec * 10) / 10, durationSec, updatedAt: Date.now() }
         await writeJsonAtomic(progressFile, { revision, ...patch })
         cache = { ...current, ...patch }
       } else {
@@ -198,6 +225,7 @@ export function createPlayback({ dir }) {
       return { revision }
     }),
     invalidate() {
+      writers.clear()
       revision = ''
       cache = undefined
     },

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.52.0"
-    var CLIENT_BUILD = "4f7d483ae47b"
+    var CLIENT_BUILD = "388e87395045"
 
     // ── src/client/app/runtime.js
     /**
@@ -32688,8 +32688,30 @@ window.__ModuleLoader__.load({
       var restoreAttempted = false
       var committed = null
       var writeId = 0
+      var writer = Date.now().toString(36) + Math.random().toString(36).slice(2)
+
+      function episodePosition(item, seconds) {
+        if (!item || item.kind !== 'podcast' || typeof storageGet !== 'function') return 0
+        var id = String(item.podcastProgramId || item.path)
+        var key = 'music.podcastPositions'
+        var list = storageGet(key, [])
+        if (!Array.isArray(list)) list = []
+        if (seconds === undefined) {
+          var row = list.find(function (entry) { return entry && entry.id === id })
+          return row && Number.isFinite(row.at) && row.at > 0 ? row.at : 0
+        }
+        if (!(seconds > 0)) return
+        list = list.filter(function (entry) { return entry && entry.id !== id })
+        if (!item.durationSec || seconds < item.durationSec - 3) list.unshift({ id: id, at: seconds })
+        storageSet(key, list.slice(0, 200))
+      }
 
       function flushSessionPosition() {
+        var current = deps.currentItem()
+        if (current && current.kind === 'podcast' && current.path === deps.sessionPath()) {
+          episodePosition(current, deps.getState().currentTime)
+          return
+        }
         if (deps.sessionPath() === '' || deps.sessionPath().indexOf('online:') === 0 || readPrefs().rememberPerTrack !== true) return
         var item = deps.currentItem()
         if (item === null || item.path !== deps.sessionPath()) return
@@ -32723,41 +32745,83 @@ window.__ModuleLoader__.load({
         }
         // 来源歌单跟着队列持久化：重启后「定位歌曲」仍能回到那张歌单。
         if (track.sourcePlaylist && typeof track.sourcePlaylist === 'object') snapshot.sourcePlaylist = track.sourcePlaylist
+        if (track.kind === 'podcast') {
+          snapshot.kind = 'podcast'
+          snapshot.podcastProgramId = track.podcastProgramId
+          snapshot.podcastChannelId = track.podcastChannelId
+          snapshot.podcastChannelName = track.podcastChannelName
+          snapshot.podcastPaid = track.podcastPaid === true
+        }
         return snapshot
       }
 
-      function savePlaybackState() {
+      // 每一行只保存一次。对象引用区分重复行，路径用于兼容旧快照。
+      function orderOf(queue, base) {
+        var refs = new Map(), paths = new Map()
+        function add(map, key, index) {
+          if (!map.has(key)) map.set(key, [])
+          map.get(key).push(index)
+        }
+        for (var i = queue.length - 1; i >= 0; i--) {
+          add(refs, queue[i], i)
+          add(paths, queue[i].path, i)
+        }
+        var used = new Set(), order = []
+        function take(rows) {
+          while (rows && rows.length) {
+            var index = rows.pop()
+            if (!used.has(index)) { used.add(index); order.push(index); return true }
+          }
+          return false
+        }
+        base.forEach(function (row) { take(refs.get(row)) || take(paths.get(row.path)) })
+        queue.forEach(function (_, n) { if (!used.has(n)) order.push(n) })
+        return order
+      }
+
+      function pack(state) {
+        var data = { format: 2, index: state.index, positionSec: state.currentTime, durationSec: state.duration }
+        data.playMode = state.playMode
+        data.loop = state.loop
+        data.podcastMode = state.podcastMode === true
+        data.queue = state.queue.map(function (row) {
+          if (!row.onlineProvider && !row.sourcePlaylist) return { path: row.path, title: row.title }
+          var saved = playbackTrackSnapshot(row)
+          Object.keys(saved).forEach(function (key) {
+            var value = saved[key]
+            if (value === '' || value === false || (Array.isArray(value) && !value.length)) delete saved[key]
+          })
+          return saved
+        })
+        if (state.playMode === 'random') data.baseOrder = orderOf(state.queue, state.baseQueue)
+        return data
+      }
+
+      function savePlaybackState(explicit) {
         if (!deps.isLeader()) return
         var item = deps.currentItem()
-        if (item === null) return
-        var duration = deps.getState().duration > 0 ? deps.getState().duration : item.durationSec || 0
+        if (!item && explicit !== true) return
         var state = deps.getState()
         var ticket = ++writeId
-        var data = { compact: true, positionSec: state.currentTime, durationSec: duration }
         var same = committed && committed.queue === state.queue && committed.base === state.baseQueue &&
-          committed.index === state.index && committed.mode === state.playMode && committed.loop === state.loop &&
-          committed.item === item && committed.length === state.queue.length
+          committed.mode === state.playMode && committed.loop === state.loop && committed.length === state.queue.length
+        var data
         if (same) {
-          data.revision = committed.revision
-          data.progressOnly = true
+          data = { revision: committed.revision, progressOnly: true, index: state.index }
         } else {
           committed = null
-          data.playMode = state.playMode
-          data.loop = state.loop
-          var base = state.baseQueue
-          var baseAt = base[state.index] === item ? state.index : Math.max(0, queueIndexOf(base, item))
-          var cap = 500
-          // 先选窗口再做快照。超长在线元数据按实际字节数收窄窗口，始终带上当前歌曲。
-          do {
-            var start = Math.max(0, Math.min(state.index - Math.floor(cap / 2), state.queue.length - cap))
-            data.index = state.index - start
-            data.queue = state.queue.slice(start, start + cap).map(playbackTrackSnapshot)
-            var baseStart = Math.max(0, Math.min(baseAt - Math.floor(cap / 2), base.length - cap))
-            data.baseQueue = base.slice(baseStart, baseStart + cap).map(playbackTrackSnapshot)
-            if (cap === 1 || typeof TextEncoder === 'undefined' || new TextEncoder().encode(JSON.stringify(data)).length < 1024 * 1024) break
-            cap = Math.max(1, Math.floor(cap / 2))
-          } while (true)
+          data = pack(state)
+          if (state.podcastMode && deps.musicSession) {
+            var music = deps.musicSession()
+            if (music) data.music = pack(music)
+          }
         }
+        data.compact = true
+        data.writer = writer
+        data.serial = ticket
+        data.durationSec = state.duration > 0 ? state.duration : item && item.durationSec || 0
+        data.positionSec = state.currentTime
+        if (item && item.kind === 'podcast') episodePosition(item, state.currentTime)
         var snapshot = { queue: state.queue, base: state.baseQueue, index: state.index, length: state.queue.length,
           item: item, mode: state.playMode, loop: state.loop }
         postJson(API + 'state', data).then(function (result) {
@@ -32786,6 +32850,11 @@ window.__ModuleLoader__.load({
             hasCover: entry.hasCover === true,
             coverUrl: entry.coverUrl || '',
             coverArtId: entry.coverArtId || '',
+            ...(entry.kind === 'podcast' || String(entry.path).startsWith('online:netease:podcast:') ? {
+              kind: 'podcast', podcastProgramId: entry.podcastProgramId || entry.path.split(':').pop(),
+              podcastChannelId: entry.podcastChannelId || '', podcastChannelName: entry.podcastChannelName || entry.artist,
+              podcastPaid: entry.podcastPaid === true,
+            } : {}),
             onlineUrl: onlineStreamUrl(entry.onlineProvider, entry.onlineId),
             onlineProvider: entry.onlineProvider,
             onlineId: entry.onlineId,
@@ -32810,51 +32879,36 @@ window.__ModuleLoader__.load({
         ;(Array.isArray(tracks) ? tracks : []).forEach(function (track) {
           byPath[track.path] = track
         })
-        function tracksFrom(entries) {
-          var list = []
-          ;(Array.isArray(entries) ? entries : []).forEach(function (entry) {
-            var track = trackFromSaved(entry, byPath)
-            if (track !== null && typeof track.path === 'string' && track.path !== '') list.push(track)
+        function unpack(record) {
+          var mode = storedPlayMode(record)
+          var rows = record.queue.map(function (entry) {
+            var row = trackFromSaved(entry, byPath)
+            return row ? Object.assign({}, row) : null
           })
-          return list
-        }
-        var activeQueue = tracksFrom(saved.queue)
-        if (activeQueue.length === 0) return false
-        // Older saves had no baseQueue (their queue was the only order); older still had no
-        // playMode (their loop/order pair is migrated by storedPlayMode).
-        var savedMode = storedPlayMode(saved)
-        var baseQueue = tracksFrom(saved.baseQueue)
-        if (baseQueue.length === 0) baseQueue = activeQueue.slice()
-        // 随机模式保留上次那张随机表；其它模式按原顺序开始。
-        var queue = savedMode === 'random' ? activeQueue : baseQueue
-        var wanted = saved.queue[saved.index]
-        var wantedPath = typeof wanted === 'string' ? wanted : wanted && wanted.path ? wanted.path : ''
-        var exact = queue[saved.index] && queue[saved.index].path === wantedPath
-        var index = exact ? saved.index : 0
-        for (var i = 0; !exact && i < queue.length; i += 1) {
-          if (wantedPath !== '' && queue[i].path === wantedPath) {
-            index = i
-            break
+          var active = rows.filter(Boolean)
+          var base = active.slice()
+          if (mode === 'random') {
+            var old = Array.isArray(record.baseOrder)
+              ? record.baseOrder.map(function (at) { return rows[at] }).filter(Boolean)
+              : (record.baseQueue || []).map(function (entry) { return trackFromSaved(entry, byPath) }).filter(Boolean)
+            base = orderOf(active, old).map(function (at) { return active[at] })
           }
+          var item = rows[record.index]
+          return { queue: active, baseQueue: base, index: item ? active.indexOf(item) : -1,
+            playMode: mode, loop: LOOP_OF_MODE[mode], playing: false,
+            podcastMode: record.podcastMode === true || !!(item && item.kind === 'podcast'),
+            currentTime: item && record.positionSec > 0 ? record.positionSec : 0,
+            duration: item && record.durationSec > 0 ? record.durationSec : 0 }
         }
-        // `patch` merges and notifies once; the old inline assignment stopped being valid
-        // when the closure moved out of `createPlayer` (it must not write the state object).
-        deps.patch({
-          queue: queue,
-          baseQueue: baseQueue,
-          index: index,
-          playMode: savedMode,
-          loop: LOOP_OF_MODE[savedMode],
-          currentTime: saved.positionSec > 0 ? saved.positionSec : 0,
-          duration: saved.durationSec > 0 ? saved.durationSec : 0,
-          playing: false,
-        })
+        var restored = unpack(saved)
+        if (!restored.queue.length) return false
+        if (deps.restoreMusic) deps.restoreMusic(restored.podcastMode && saved.music ? unpack(saved.music) : null)
+        deps.patch(restored)
         deps.getMedia().syncMediaSession()
-        deps.resetSession(queue[index])
-        deps.setPendingResume(saved.positionSec > 0 ? saved.positionSec : null)
-        // Paused by default (NetEase/Spotify behaviour); the setting can ask
-        // for playback to start right after restore.
-        deps.load(index, readPrefs().autoResume === true)
+        deps.setPendingResume(restored.currentTime || null)
+        if (restored.index < 0) return true
+        deps.resetSession(restored.queue[restored.index])
+        deps.load(restored.index, readPrefs().autoResume === true)
         return true
       }
 
@@ -32863,16 +32917,19 @@ window.__ModuleLoader__.load({
         restoreAttempted = true
         if (readPrefs().resumeOnStart !== true) return
         var beforeRestore = deps.currentItem()
+        var beforeQueue = deps.getState().queue
+        var beforeWrite = writeId
         getJson(API + 'state')
           .then(async function (result) {
             var saved = result && result.state
             if (!saved || !Array.isArray(saved.queue) || !saved.queue.length) return
-            var needsLibrary = saved.queue.concat(saved.baseQueue || []).some(function (row) {
+            var needsLibrary = saved.queue.concat(saved.baseQueue || [], saved.music ? saved.music.queue : []).some(function (row) {
               return typeof row === 'string' || (row && !(row.onlineId && row.onlineProvider))
             })
             var current = typeof libraryStore !== 'undefined' && libraryStore.get()
             var body = !needsLibrary ? null : current && current.phase === 'ready' ? current : await getJson(API + 'library')
-            if (deps.currentItem() === beforeRestore) restorePlayback(saved, body && body.tracks)
+            if (writeId === beforeWrite && deps.getState().queue === beforeQueue &&
+                deps.currentItem() === beforeRestore) restorePlayback(saved, body && body.tracks)
           })
           .catch(function () {
             // Resume is best effort.
@@ -32886,6 +32943,8 @@ window.__ModuleLoader__.load({
         trackFromSaved: trackFromSaved,
         restorePlayback: restorePlayback,
         tryRestore: tryRestore,
+        episodePosition: episodePosition,
+        invalidateRestore: function () { writeId++; committed = null },
       }
     }
 
@@ -32917,6 +32976,8 @@ window.__ModuleLoader__.load({
         getMedia: deps.getMedia,
         load: deps.load,
         setPendingResume: deps.setPendingResume,
+        musicSession: deps.musicSession,
+        restoreMusic: deps.restoreMusic,
         resetSession: stats.resetSession,
         sessionPath: function () { return stats.get().path },
       })
@@ -32979,6 +33040,8 @@ window.__ModuleLoader__.load({
         trackFromSaved: persistence.trackFromSaved,
         restorePlayback: persistence.restorePlayback,
         tryRestore: persistence.tryRestore,
+        episodePosition: persistence.episodePosition,
+        invalidateRestore: persistence.invalidateRestore,
         flushOnHide: flushOnHide,
       }
     }
@@ -34231,6 +34294,8 @@ window.__ModuleLoader__.load({
         currentItem: currentItem,
         getMedia: function () { return media },
         load: load,
+        musicSession: function () { return savedPodcastPlayback },
+        restoreMusic: function (value) { savedPodcastPlayback = value },
         setPendingResume: function (value) { pendingResumeSeconds = value; pendingResumePath = null },
         isLeader: function () { return leaderElection.isLeader() },
       })
@@ -34261,7 +34326,8 @@ window.__ModuleLoader__.load({
       function restoreBaseOrder(nextMode) {
         var canonical = state.baseQueue.length > 0 ? state.baseQueue.slice() : state.queue.slice()
         var current = currentItem()
-        var at = queueIndexOf(canonical, current)
+        var at = canonical.indexOf(current)
+        if (at < 0) at = queueIndexOf(canonical, current)
         if (at < 0 && canonical.length > 0) at = Math.min(Math.max(state.index, 0), canonical.length - 1)
         return {
           queue: canonical,
@@ -35791,6 +35857,9 @@ window.__ModuleLoader__.load({
         if (!item) return
         // A cancelled resume must not seek a different song to the previous position.
         if (pendingResumePath !== null && pendingResumePath !== item.path) pendingResumeSeconds = null
+        if (item.kind === 'podcast' && pendingResumeSeconds === null) {
+          pendingResumeSeconds = sessionApi.episodePosition(item) || null
+        }
         pendingResumePath = pendingResumeSeconds === null ? null : item.path
         // 新的加载（无论手动还是失败后排队的那次）让旧的「失败后跳曲」与排队中的电台续批作废。
         cancelFailureSkip()
@@ -36887,6 +36956,7 @@ window.__ModuleLoader__.load({
           if (radioSession !== null) leaveRadio('podcast')
           if (savedPodcastPlayback === null) {
             savedPodcastPlayback = {
+              currentTime: state.currentTime, duration: state.duration, playing: actualPlaying(),
               baseQueue: state.baseQueue.slice(),
               queue: state.queue.slice(),
               index: state.index,
@@ -36905,8 +36975,15 @@ window.__ModuleLoader__.load({
             emit()
             return
           }
-          state = playbackState.merge({ podcastMode: false, playMode: saved.playMode, loop: saved.loop })
-          api.playList(saved.queue, Math.max(0, saved.index))
+          sessionApi.flushSessionPosition()
+          if (saved.index < 0 || !saved.queue[saved.index]) {
+            api.clearQueue()
+            state = playbackState.merge(saved)
+          } else {
+            pendingResumeSeconds = saved.currentTime || null
+            pendingResumePath = saved.queue[saved.index].path
+            commitLoad(saved.index, saved.playing === true, Object.assign({}, saved, { podcastMode: false }))
+          }
           emit()
         },
         /** Insert one track immediately after the current one, without interrupting playback. */
@@ -36965,6 +37042,9 @@ window.__ModuleLoader__.load({
         },
         clearQueue: function () {
           if (radioSession !== null) leaveRadio('cleared')
+          sessionApi.flushSessionPosition()
+          savedPodcastPlayback = null
+          pendingResumeSeconds = pendingResumePath = null
           api.clearOnlineRequests()
           loadToken += 1
           stopOnlineMse()
@@ -36974,14 +37054,14 @@ window.__ModuleLoader__.load({
           if (mpHifiActive()) mpHifiStop()
           if (audio !== null) audio.pause()
           state = playbackState.merge({
-            queue: [],
+            queue: [], podcastMode: false, buffered: 0,
             baseQueue: [],
             index: -1,
             currentTime: 0,
             duration: 0,
           })
           emit()
-          sessionApi.savePlaybackState()
+          sessionApi.savePlaybackState(true)
         },
         moveQueue: function (from, to) {
           // 列表与位置的算术都在 player/engine/queue-ops.js，这里只落状态。
@@ -37367,6 +37447,9 @@ window.__ModuleLoader__.load({
         },
         clear: function () {
           if (radioSession !== null) leaveRadio('cleared')
+          sessionApi.invalidateRestore()
+          savedPodcastPlayback = null
+          pendingResumeSeconds = pendingResumePath = null
           api.clearOnlineRequests()
           loadToken += 1
           stopOnlineMse()
@@ -37382,7 +37465,7 @@ window.__ModuleLoader__.load({
             audio.load()
           }
           state = playbackState.merge({
-            queue: [],
+            queue: [], podcastMode: false,
             baseQueue: [],
             index: -1,
             currentTime: 0,
@@ -53396,6 +53479,7 @@ window.__ModuleLoader__.load({
             resetOnlineAccountData()
             player.clearOnlineRequests()
             player.exitRadio()
+            player.clear()
             clearListeningStats()
             clearPluginLocalStorage()
             setResetBusy(false)

@@ -67,9 +67,9 @@ export async function handlePlaylistsRoutes(ctx, req, res, route) {
       if (playback === undefined) return err(res, 503, 'UNAVAILABLE', '播放状态持久化未启用')
       let body
       try {
-        // A full 500-track queue with online metadata is larger than the
-        // tiny config-body cap used by the other routes.
-        body = await readJson(req, 1024 * 1024)
+        // 格式 2 保存一份曲目列表和原顺序行号。限制总字节数，拒绝静默截断。
+      try {
+        body = await readJson(req, 16 * 1024 * 1024)
       } catch {
         return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
       }
