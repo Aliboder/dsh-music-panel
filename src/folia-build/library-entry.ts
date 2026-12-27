@@ -45,3 +45,4 @@ export { normalizeSearchHistoryQuery, sanitizeSearchHistory, withSearchHistoryQu
 export { resolveGridRestoreIndex } from '../../folia/src/library/suites/grid/shared/gridViewRestore'
 export { createLocalAlbumCoverLookup } from '../../folia/src/library/core/collection/cover/localAlbumCoverFallback'
 export { resolveTrackClickQueue } from '../../folia/src/library/core/collection/collectionView'
+export { applyQueueAddBehavior } from '../../folia/src/utils/queueAddBehavior'

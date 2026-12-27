@@ -2905,6 +2905,45 @@ var mseFallbackToken = -1
     },
   })
 
+  // Folia 只移动此次点选的曲目。用单独的行标识区分原歌单里重复的当前曲目。
+  function addToMusicQueue(tracks, behavior) {
+    if (!api.canAppendMusic()) return 0
+    var songs = tracks.filter(function (row) {
+      return row && row.path && row.kind !== 'podcast' && !row.podcastProgramId && mpCanPlayTrack(row)
+    }).map(asSong)
+    if (!songs.length) return 0
+    function asSong(row) {
+      return { id: row.path, providerId: 'queue', track: row }
+    }
+    var current = currentItem()
+    function plan(rows, at) {
+      var queue = rows.map(function (row, i) {
+        if (i !== at && current && current.path === row.path) {
+          return { id: i, providerId: 'duplicate', track: row }
+        }
+        return asSong(row)
+      })
+      return mpLibraryTools().applyQueueAddBehavior({
+        queue: queue, currentSong: queue[at] || null, songs: songs,
+        behavior: at >= 0 && behavior === 'next' ? 'next' : 'append',
+      })
+    }
+    function unwrap(song) { return song.track }
+    var result = plan(state.queue, state.index)
+    if (!result.changed) return 0
+    var list = result.nextQueue.map(unwrap)
+    var index = current ? result.nextQueue.findIndex(function (row) { return row.providerId === 'queue' && row.id === current.path }) : -1
+    var base = state.playMode === 'random'
+      ? plan(state.baseQueue, current ? queueIndexOf(state.baseQueue, current) : -1).nextQueue.map(unwrap)
+      : list.slice()
+    if (xfadeActive && !xfadeAdopted) abortCrossfade()
+    state = playbackState.merge({ queue: list, index: index, baseQueue: base })
+    emit()
+    sessionApi.savePlaybackState(true)
+    if (current) sessionApi.prefetchLyricsAround()
+    return result.affectedSongs.length
+  }
+
   var api = {
     subscribe: function (fn) {
       return playbackState.subscribe(fn)
@@ -3231,64 +3270,10 @@ var mseFallbackToken = -1
       }
       emit()
     },
-    /** Insert one track immediately after the current one, without interrupting playback. */
-    enqueueNext: function (track) {
-      if (!mpCanPlayTrack(track)) return
-      if (track === null || track === undefined || typeof track.path !== 'string' || track.path === '') return
-      if (state.queue.length === 0 || state.index < 0) {
-        api.playList([track], 0)
-        return
-      }
-      var at = Math.min(state.index + 1, state.queue.length)
-      var queue = state.queue.slice()
-      queue.splice(at, 0, track)
-      // The original order gains the song right after the current one there too.
-      var base = state.baseQueue.slice()
-      var baseAt = queueIndexOf(base, currentItem())
-      base.splice(baseAt < 0 ? base.length : baseAt + 1, 0, track)
-      state = playbackState.merge({ queue: queue, baseQueue: base })
-      emit()
-      sessionApi.savePlaybackState()
-    },
+    enqueueNext: function (track) { return addToMusicQueue([track], 'next') },
     canAppendMusic: function () { return !state.podcastMode && radioSession === null },
-    enqueueMany: function (tracks) {
-      if (!api.canAppendMusic()) return 0
-      var seen = new Set(state.queue.map(function (row) { return row.path }))
-      var added = tracks.filter(function (row) {
-        if (!row || !row.path || !mpCanPlayTrack(row) || seen.has(row.path)) return false
-        seen.add(row.path)
-        return true
-      })
-      if (!added.length) return 0
-      var next = state.index >= 0 && readPrefs().queueAddBehavior === 'next'
-      function insert(list, at) {
-        if (!next || at < 0) return list.concat(added)
-        return list.slice(0, at + 1).concat(added, list.slice(at + 1))
-      }
-      state = playbackState.merge({
-        queue: insert(state.queue, state.index),
-        baseQueue: insert(state.baseQueue, next ? queueIndexOf(state.baseQueue, currentItem()) : -1),
-      })
-      emit()
-      sessionApi.savePlaybackState(true)
-      return added.length
-    },
-    /** Append one track to the queue without interrupting playback. */
-    enqueue: function (track) {
-      if (!mpCanPlayTrack(track)) return
-      if (track === null || track === undefined || typeof track.path !== 'string' || track.path === '') return
-      if (state.queue.length === 0) {
-        api.playList([track], 0)
-        return
-      }
-      state = playbackState.merge({
-        queue: state.queue.concat([track]),
-        baseQueue: state.baseQueue.concat([track]),
-        index: state.index < 0 ? 0 : state.index,
-      })
-      emit()
-      sessionApi.savePlaybackState()
-    },
+    enqueueMany: function (tracks) { return addToMusicQueue(tracks, readPrefs().queueAddBehavior) },
+    enqueue: function (track) { return addToMusicQueue([track], 'append') },
     select: function (list, at) {
       if (!list || list.length === 0 || at < 0) return
       if (at === state.index && sameQueue(list, state.queue)) {

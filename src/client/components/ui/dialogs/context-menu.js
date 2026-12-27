@@ -51,24 +51,23 @@ function p3SingleTrackActions(layer, track) {
       else player.playList([track], 0)
     },
   })
-  if (!track.unavailable) items.push({
+  var canQueue = !track.unavailable && track.kind !== 'podcast' && !track.podcastProgramId && player.canAppendMusic()
+  if (canQueue) items.push({
     key: 'next',
     icon: 'list',
     label: t('page.next'),
     run: function () {
-      player.enqueueNext(track)
-      showToast(t('page.addedNext'))
+      if (player.enqueueNext(track)) showToast(t('page.addedNext'))
     },
   })
-  if (!track.unavailable) items.push({
+  if (canQueue) items.push({
     key: 'queue',
     icon: 'plus',
     label: t('page.addToQueue'),
     run: function () {
       // Folia's queueDefaultBehavior decides where 「加入队列」 puts it.
-      if (readPrefs().queueAddBehavior === 'next') player.enqueueNext(track)
-      else player.enqueue(track)
-      showToast(t('page.addedToQueue'))
+      var changed = readPrefs().queueAddBehavior === 'next' ? player.enqueueNext(track) : player.enqueue(track)
+      if (changed) showToast(t('page.addedToQueue'))
     },
   })
   if (online) {
