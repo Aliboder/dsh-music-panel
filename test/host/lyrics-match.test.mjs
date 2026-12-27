@@ -4,6 +4,9 @@
  */
 
 import assert from 'node:assert/strict'
+import { Converter } from 'opencc-js'
+import { toRomaji } from 'wanakana'
+import { traditionalToSimplified, toRomaji as bundledRomaji } from '../../src/host/vendor/lyrics-folia/match.bundle.mjs'
 import {
   AUTO_MATCH_COMPONENT_MISS_SCORE_CAP,
   AUTO_MATCH_MIN_SCORE,
@@ -24,6 +27,12 @@ assert.equal(AUTO_MATCH_COMPONENT_MISS_SCORE_CAP, 74)
 
 // ── normalisation: OpenCC + wanakana + punctuation ──────────────────────────
 
+// 与曾经直接加载的完整发行包比较，避免裁剪运行依赖改变匹配结果。
+const fullT2S = Converter({ from: 't', to: 'cn' })
+for (const input of ['獨立音樂與樂團', '髮型與發行', '桜と実、沢', 'ティータイム', 'カタカナとひらがな', 'B面 / 風の聲 ②']) {
+  assert.equal(traditionalToSimplified(input), fullT2S(input))
+  assert.equal(bundledRomaji(input), toRomaji(input))
+}
 assert.equal(normalizeLyricMatchText('周傑倫'), '周杰伦', 'traditional → simplified')
 assert.equal(normalizeLyricMatchText('ヨルニカケル'), 'yorunikakeru', 'kana → romaji')
 assert.equal(normalizeLyricMatchText('晴天！'), '晴天')

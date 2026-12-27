@@ -12,6 +12,8 @@
  * @module dsh-music-panel/folia-build/lyrics-match-host-entry
  */
 import { resolveFoliumSourceLyricsResult } from '../../folia/src/mods/folium/lyricsSource'
+export { traditionalToSimplified } from '../../folia/src/utils/lyrics/matchSimilarity'
+export { toRomaji } from 'wanakana'
 export { withLyricContext } from '../folia-adapters/lyrics-match-context'
 import { configureAmllDb } from '../folia-adapters/utils/lyrics/providers/amllDbProvider'
 import { setLyricsMatchParticipants } from '../folia-adapters/services/onlineMusic/crossSource'

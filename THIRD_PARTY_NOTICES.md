@@ -99,6 +99,10 @@ Folia 的在线层架构。
 | `qishui-music-api` | 0.2.2 | MIT | 汽水音乐：Host 侧已注册为在线平台，提供扫码登录、搜索、播放地址、歌词、歌单与喜欢 |
 | `kugoumusicapi` | 1.6.0（vendored in `src/host/vendor/kugoumusicapi/`） | MIT，全文见该目录 `LICENSE` | 酷狗：Host 侧的全部平台请求（扫码登录、搜索、取链、歌词、歌单、云盘、排行、写入），由移植的 Folia 音源模块调用；版本与上游 `sources/kugou/package.json` 一致 |
 
+## OpenCC.js and WanaKana
+
+The lyrics matching bundle includes the t2cn converter from opencc-js 1.4.2 (MIT), dictionary data from opencc-data (Apache-2.0), and WanaKana 5.3.1 (MIT). The distributed license texts are in [opencc-js/LICENSE](src/host/vendor/lyrics-folia/opencc-js/LICENSE), [opencc-js/THIRD_PARTY_LICENSES.md](src/host/vendor/lyrics-folia/opencc-js/THIRD_PARTY_LICENSES.md) and [wanakana/LICENSE](src/host/vendor/lyrics-folia/wanakana/LICENSE).
+
 ## Playwright
 
 - [playwright-core](https://github.com/microsoft/playwright) 1.66.1（Apache-2.0）。洛雪音源通过它驱动本机浏览器的独立沙箱，不随插件分发浏览器。

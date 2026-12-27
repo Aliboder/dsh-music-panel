@@ -12,12 +12,11 @@
  * @module dsh-music-panel/lyrics-match
  */
 
-import * as OpenCC from 'opencc-js'
-import * as wanakana from 'wanakana'
-
-const t2sConverter = OpenCC.Converter({ from: 't', to: 'cn' })
-
-import { calculateMatchScoreDetails as calculateFoliaMatchScoreDetails } from '../../vendor/lyrics-folia/match.bundle.mjs'
+import {
+  calculateMatchScoreDetails as calculateFoliaMatchScoreDetails,
+  toRomaji,
+  traditionalToSimplified,
+} from '../../vendor/lyrics-folia/match.bundle.mjs'
 import { songResultOf } from './lyrics-folia.js'
 
 export const SCORE_WEIGHTS = { title: 45, artist: 25, album: 30 }
@@ -29,8 +28,8 @@ const VERSION_MARKER = /(instrumental|inst|off\s*vocal|karaoke|remix|mix|version
 
 /** Lower-case, kana→romaji, traditional→simplified, punctuation removed. */
 export function normalizeLyricMatchText(value) {
-  const romajiValue = wanakana.toRomaji(String(value ?? ''))
-  const simpValue = t2sConverter(romajiValue)
+  const romajiValue = toRomaji(String(value ?? ''))
+  const simpValue = traditionalToSimplified(romajiValue)
   return simpValue
     .toLowerCase()
     .replace(/[\p{P}\p{S}]/gu, '')

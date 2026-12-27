@@ -57,8 +57,12 @@ const PLATFORMS = {
   lyrics: {
     entry: 'src/folia-build/lyrics-match-host-entry.ts',
     out: 'src/host/vendor/lyrics-folia/match.bundle.mjs',
-    // 上游匹配链要的宿主接口，用插件侧替身；两个 npm 依赖留到运行时解析。
-    external: ['wanakana', 'opencc-js/t2cn'],
+    // 直接打入 Folia 使用的 t2cn 与假名转换，避免安装完整双向词典及多套模块格式。
+    files: [
+      ['node_modules/opencc-js/LICENSE', 'src/host/vendor/lyrics-folia/opencc-js/LICENSE'],
+      ['node_modules/opencc-js/THIRD_PARTY_LICENSES.md', 'src/host/vendor/lyrics-folia/opencc-js/THIRD_PARTY_LICENSES.md'],
+      ['node_modules/wanakana/LICENSE', 'src/host/vendor/lyrics-folia/wanakana/LICENSE'],
+    ],
     alias: {
       // 替身与上游同相对路径：src/folia-adapters/<上游相对路径>。
       '../../services/onlineMusic/providerRegistry': 'src/folia-adapters/services/onlineMusic/providerRegistry.ts',
@@ -131,6 +135,8 @@ const bundleOf = async (id) => {
     format: 'esm',
     platform: 'node',
     target: ['node20'],
+    // 词典直接用 UTF-8，避免每个汉字扩展成六字节的转义序列。
+    charset: id === 'lyrics' ? 'utf8' : 'ascii',
     minify: false,
     sourcemap: false,
     logLevel: 'silent',

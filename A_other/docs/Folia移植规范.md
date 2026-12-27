@@ -97,8 +97,8 @@
 - **alias**：把上游的宿主 import 指到替身（`'../../services/onlineMusic/providerRegistry'` → `src/folia-adapters/…`；
   `@/utils/...` 这类别名同样处理）。
 - **define**：`import.meta.env.DEV/PROD/MODE/SSR`（上游用 Vite 约定）。
-- **external**：npm 依赖外置（如 `wanakana`、`opencc-js/t2cn`），
-  运行时装到 profile，由 `package.json` 的 dependencies 保证。
+- **external**：需要运行时文件的依赖（如 `playwright-core`）装到 profile，由 `package.json` 的 dependencies 保证。
+  歌词匹配直接打包上游使用的 `opencc-js/t2cn` 和 `wanakana`，由同一个 bundle 导出给宿主复用。两者固定在 devDependencies 中，许可随产物复制。
 - **real files**：上游按磁盘路径找 Worker / `.cjs` 兄弟文件的，构建脚本要把它们拷到 bundle 旁边并在 `--check` 里比对；
   ESM 产物没有 `__dirname`，用 banner 补。
 - **`@folia/source-deps`** 用 `createRequire` 从网易云 bundle 旁的 `api/package.json` 解析同名包。

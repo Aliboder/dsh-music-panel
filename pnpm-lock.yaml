@@ -62,9 +62,6 @@ importers:
       node-forge:
         specifier: 1.4.3
         version: 1.4.3
-      opencc-js:
-        specifier: ^1.4.2
-        version: 1.4.2
       pac-proxy-agent:
         specifier: 7.2.0
         version: 7.2.0(supports-color@5.5.0)
@@ -92,9 +89,6 @@ importers:
       tunnel:
         specifier: 0.0.6
         version: 0.0.6
-      wanakana:
-        specifier: ^5.3.1
-        version: 5.3.1
       xml2js:
         specifier: 0.6.2
         version: 0.6.2
@@ -132,6 +126,9 @@ importers:
       node-id3:
         specifier: ^0.2.9
         version: 0.2.9
+      opencc-js:
+        specifier: 1.4.2
+        version: 1.4.2
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -147,6 +144,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      wanakana:
+        specifier: 5.3.1
+        version: 5.3.1
 
 packages:
 

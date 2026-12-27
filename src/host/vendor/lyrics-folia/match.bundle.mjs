@@ -11,8 +11,8 @@ var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJS = (cb, mod) => function __require() {
   try {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
-  } catch (e) {
-    throw mod = 0, e;
+  } catch (e2) {
+    throw mod = 0, e2;
   }
 };
 var __copyProps = (to, from, except, desc) => {
@@ -43,10 +43,10 @@ var require_conventions = __commonJS({
       if (list && typeof ac.find === "function") {
         return ac.find.call(list, predicate);
       }
-      for (var i = 0; i < list.length; i++) {
-        if (hasOwn(list, i)) {
-          var item = list[i];
-          if (predicate.call(void 0, item, i, list)) {
+      for (var i2 = 0; i2 < list.length; i2++) {
+        if (hasOwn(list, i2)) {
+          var item = list[i2];
+          if (predicate.call(void 0, item, i2, list)) {
             return item;
           }
         }
@@ -380,12 +380,12 @@ var require_errors = __commonJS({
       DATA_CLONE_ERR: 25
     };
     var entries = Object.entries(ExceptionCode);
-    for (i = 0; i < entries.length; i++) {
-      key = entries[i][0];
-      DOMException[key] = entries[i][1];
+    for (i2 = 0; i2 < entries.length; i2++) {
+      key = entries[i2][0];
+      DOMException[key] = entries[i2][1];
     }
     var key;
-    var i;
+    var i2;
     function ParseError(message, locator, cause) {
       this.message = message;
       this.locator = locator;
@@ -409,7 +409,7 @@ var require_grammar = __commonJS({
         if (typeof RegExpImpl !== "function") {
           RegExpImpl = RegExp;
         }
-        var match = new RegExpImpl("\u{1D306}", "u").exec("\u{1D306}");
+        var match = new RegExpImpl("𝌆", "u").exec("𝌆");
         return !!match && match[0].length === 2;
       } catch (error) {
       }
@@ -456,7 +456,7 @@ var require_grammar = __commonJS({
       }
       return reg.apply(regg, ["(?:"].concat(Array.prototype.slice.call(arguments), [")"]));
     }
-    var UNICODE_REPLACEMENT_CHARACTER = "\uFFFD";
+    var UNICODE_REPLACEMENT_CHARACTER = "�";
     var Char = /[-\x09\x0A\x0D\x20-\x2C\x2E-\uD7FF\uE000-\uFFFD]/;
     if (UNICODE_SUPPORT) {
       Char = reg("[", chars(Char), "\\u{10000}-\\u{10FFFF}", "]");
@@ -624,7 +624,7 @@ var require_dom = __commonJS({
     var errors = require_errors();
     var DOMException = errors.DOMException;
     var DOMExceptionName = errors.DOMExceptionName;
-    var g = require_grammar();
+    var g2 = require_grammar();
     function checkSymbol(symbol) {
       if (symbol !== PDC) {
         throw new TypeError("Illegal constructor");
@@ -653,7 +653,7 @@ var require_dom = __commonJS({
       };
     }
     function validateQualifiedName(qualifiedName) {
-      if (!g.QName_exact.test(qualifiedName)) {
+      if (!g2.QName_exact.test(qualifiedName)) {
         throw new DOMException(DOMException.INVALID_CHARACTER_ERR, 'invalid character in qualified name "' + qualifiedName + '"');
       }
     }
@@ -688,21 +688,21 @@ var require_dom = __commonJS({
       return [namespace, prefix, localName];
     }
     function copy(src, dest) {
-      for (var p in src) {
-        if (hasOwn(src, p)) {
-          dest[p] = src[p];
+      for (var p2 in src) {
+        if (hasOwn(src, p2)) {
+          dest[p2] = src[p2];
         }
       }
     }
     function _extends(Class, Super) {
       var pt = Class.prototype;
       if (!(pt instanceof Super)) {
-        let t = function() {
+        let t2 = function() {
         };
-        t.prototype = Super.prototype;
-        t = new t();
-        copy(pt, t);
-        Class.prototype = pt = t;
+        t2.prototype = Super.prototype;
+        t2 = new t2();
+        copy(pt, t2);
+        Class.prototype = pt = t2;
       }
       if (pt.constructor != Class) {
         if (typeof Class != "function") {
@@ -732,12 +732,12 @@ var require_dom = __commonJS({
       DOCUMENT_POSITION_CONTAINED_BY: 16,
       DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC: 32
     });
-    function commonAncestor(a, b) {
-      if (b.length < a.length) return commonAncestor(b, a);
+    function commonAncestor(a2, b) {
+      if (b.length < a2.length) return commonAncestor(b, a2);
       var c = null;
-      for (var n in a) {
-        if (a[n] !== b[n]) return c;
-        c = a[n];
+      for (var n2 in a2) {
+        if (a2[n2] !== b[n2]) return c;
+        c = a2[n2];
       }
       return c;
     }
@@ -794,8 +794,8 @@ var require_dom = __commonJS({
         } else {
           opts = { requireWellFormed: false, splitCDATASections: true, nodeFilter: null };
         }
-        for (var buf = [], i = 0; i < this.length; i++) {
-          serializeToString(this[i], buf, null, opts);
+        for (var buf = [], i2 = 0; i2 < this.length; i2++) {
+          serializeToString(this[i2], buf, null, opts);
         }
         return buf.join("");
       },
@@ -859,9 +859,9 @@ var require_dom = __commonJS({
         var ls = list._refresh(list._node);
         __set__(list, "length", ls.length);
         if (!list.$$length || ls.length < list.$$length) {
-          for (var i = ls.length; i in list; i++) {
-            if (hasOwn(list, i)) {
-              delete list[i];
+          for (var i2 = ls.length; i2 in list; i2++) {
+            if (hasOwn(list, i2)) {
+              delete list[i2];
             }
           }
         }
@@ -869,9 +869,9 @@ var require_dom = __commonJS({
         list._inc = inc;
       }
     }
-    LiveNodeList.prototype.item = function(i) {
+    LiveNodeList.prototype.item = function(i2) {
       _updateLiveList(this);
-      return this[i] || null;
+      return this[i2] || null;
     };
     _extends(LiveNodeList, NodeList);
     function NamedNodeMap() {
@@ -879,12 +879,12 @@ var require_dom = __commonJS({
       this._noNsIndex = /* @__PURE__ */ Object.create(null);
     }
     function _findNodeIndex(list, node) {
-      var i = 0;
-      while (i < list.length) {
-        if (list[i] === node) {
-          return i;
+      var i2 = 0;
+      while (i2 < list.length) {
+        if (list[i2] === node) {
+          return i2;
         }
-        i++;
+        i2++;
       }
     }
     function _nnmBucket(map, namespaceURI, create) {
@@ -929,11 +929,11 @@ var require_dom = __commonJS({
       }
     }
     function _removeNamedNode(el, list, attr) {
-      var i = _findNodeIndex(list, attr);
-      if (i >= 0) {
+      var i2 = _findNodeIndex(list, attr);
+      if (i2 >= 0) {
         var lastIndex = list.length - 1;
-        while (i <= lastIndex) {
-          list[i] = list[++i];
+        while (i2 <= lastIndex) {
+          list[i2] = list[++i2];
         }
         list.length = lastIndex;
         _nnmIndexRemove(list, attr);
@@ -963,13 +963,13 @@ var require_dom = __commonJS({
         if (this._ownerElement && this._ownerElement._isInHTMLDocumentAndNamespace()) {
           localName = localName.toLowerCase();
         }
-        var i = 0;
-        while (i < this.length) {
-          var attr = this[i];
+        var i2 = 0;
+        while (i2 < this.length) {
+          var attr = this[i2];
           if (attr.nodeName === localName) {
             return attr;
           }
-          i++;
+          i2++;
         }
         return null;
       },
@@ -1077,13 +1077,13 @@ var require_dom = __commonJS({
         if (!namespaceURI) {
           namespaceURI = null;
         }
-        var i = 0;
-        while (i < this.length) {
-          var node = this[i];
+        var i2 = 0;
+        while (i2 < this.length) {
+          var node = this[i2];
           if (node.localName === localName && node.namespaceURI === namespaceURI) {
             return node;
           }
-          i++;
+          i2++;
         }
         return null;
       }
@@ -1325,10 +1325,10 @@ var require_dom = __commonJS({
         return doc;
       }
     };
-    function Node(symbol) {
+    function Node2(symbol) {
       checkSymbol(symbol);
     }
-    Node.prototype = {
+    Node2.prototype = {
       /**
        * The first child of this node.
        *
@@ -1494,8 +1494,8 @@ var require_dom = __commonJS({
               if (node.prefix !== other.prefix) return false;
               if (node.localName !== other.localName) return false;
               if (node.attributes.length !== other.attributes.length) return false;
-              for (var i = 0; i < node.attributes.length; i++) {
-                var attr = node.attributes.item(i);
+              for (var i2 = 0; i2 < node.attributes.length; i2++) {
+                var attr = node.attributes.item(i2);
                 var otherAttr = other.getAttributeNodeNS(attr.namespaceURI, attr.localName);
                 if (!otherAttr) return false;
                 stack.push({ node: attr, other: otherAttr });
@@ -1516,8 +1516,8 @@ var require_dom = __commonJS({
               break;
           }
           if (node.childNodes.length !== other.childNodes.length) return false;
-          for (var i = node.childNodes.length - 1; i >= 0; i--) {
-            stack.push({ node: node.childNodes[i], other: other.childNodes[i] });
+          for (var i2 = node.childNodes.length - 1; i2 >= 0; i2--) {
+            stack.push({ node: node.childNodes[i2], other: other.childNodes[i2] });
           }
         }
         return true;
@@ -1727,9 +1727,9 @@ var require_dom = __commonJS({
         while (el) {
           var map = el._nsMap;
           if (map) {
-            for (var n in map) {
-              if (hasOwn(map, n) && map[n] === namespaceURI) {
-                return n;
+            for (var n2 in map) {
+              if (hasOwn(map, n2) && map[n2] === namespaceURI) {
+                return n2;
               }
             }
           }
@@ -1819,7 +1819,7 @@ var require_dom = __commonJS({
           attr2 = node2;
           node2 = attr2.ownerElement;
           if (attr1 && node1 && node2 === node1) {
-            for (var i = 0, attr; attr = node2.attributes[i]; i++) {
+            for (var i2 = 0, attr; attr = node2.attributes[i2]; i2++) {
               if (attr === attr1)
                 return DocumentPosition.DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC + DocumentPosition.DOCUMENT_POSITION_PRECEDING;
               if (attr === attr2)
@@ -1857,8 +1857,8 @@ var require_dom = __commonJS({
         }
         chain2.reverse();
         var ca = commonAncestor(chain1, chain2);
-        for (var n in ca.childNodes) {
-          var child = ca.childNodes[n];
+        for (var n2 in ca.childNodes) {
+          var child = ca.childNodes[n2];
           if (child === node2) return DocumentPosition.DOCUMENT_POSITION_FOLLOWING;
           if (child === node1) return DocumentPosition.DOCUMENT_POSITION_PRECEDING;
           if (chain2.indexOf(child) >= 0) return DocumentPosition.DOCUMENT_POSITION_FOLLOWING;
@@ -1870,14 +1870,14 @@ var require_dom = __commonJS({
     function _xmlEncoder(c) {
       return c == "<" && "&lt;" || c == ">" && "&gt;" || c == "&" && "&amp;" || c == '"' && "&quot;" || "&#" + c.charCodeAt() + ";";
     }
-    copy(NodeType, Node);
-    copy(NodeType, Node.prototype);
-    copy(DocumentPosition, Node);
-    copy(DocumentPosition, Node.prototype);
+    copy(NodeType, Node2);
+    copy(NodeType, Node2.prototype);
+    copy(DocumentPosition, Node2);
+    copy(DocumentPosition, Node2.prototype);
     function _visitNode(node, callback) {
       walkDOM(node, null, {
-        enter: function(n) {
-          return callback(n) ? walkDOM.STOP : true;
+        enter: function(n2) {
+          return callback(n2) ? walkDOM.STOP : true;
         }
       });
     }
@@ -1938,12 +1938,12 @@ var require_dom = __commonJS({
           childNodes[childNodes.length++] = newChild;
         } else {
           var child = parent.firstChild;
-          var i = 0;
+          var i2 = 0;
           while (child) {
-            childNodes[i++] = child;
+            childNodes[i2++] = child;
             child = child.nextSibling;
           }
-          childNodes.length = i;
+          childNodes.length = i2;
           delete childNodes[childNodes.length];
         }
       }
@@ -1971,19 +1971,19 @@ var require_dom = __commonJS({
       return child;
     }
     function hasValidParentNodeType(node) {
-      return node && (node.nodeType === Node.DOCUMENT_NODE || node.nodeType === Node.DOCUMENT_FRAGMENT_NODE || node.nodeType === Node.ELEMENT_NODE);
+      return node && (node.nodeType === Node2.DOCUMENT_NODE || node.nodeType === Node2.DOCUMENT_FRAGMENT_NODE || node.nodeType === Node2.ELEMENT_NODE);
     }
     function hasInsertableNodeType(node) {
-      return node && (node.nodeType === Node.CDATA_SECTION_NODE || node.nodeType === Node.COMMENT_NODE || node.nodeType === Node.DOCUMENT_FRAGMENT_NODE || node.nodeType === Node.DOCUMENT_TYPE_NODE || node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.PROCESSING_INSTRUCTION_NODE || node.nodeType === Node.TEXT_NODE);
+      return node && (node.nodeType === Node2.CDATA_SECTION_NODE || node.nodeType === Node2.COMMENT_NODE || node.nodeType === Node2.DOCUMENT_FRAGMENT_NODE || node.nodeType === Node2.DOCUMENT_TYPE_NODE || node.nodeType === Node2.ELEMENT_NODE || node.nodeType === Node2.PROCESSING_INSTRUCTION_NODE || node.nodeType === Node2.TEXT_NODE);
     }
     function isDocTypeNode(node) {
-      return node && node.nodeType === Node.DOCUMENT_TYPE_NODE;
+      return node && node.nodeType === Node2.DOCUMENT_TYPE_NODE;
     }
     function isElementNode(node) {
-      return node && node.nodeType === Node.ELEMENT_NODE;
+      return node && node.nodeType === Node2.ELEMENT_NODE;
     }
     function isTextNode(node) {
-      return node && node.nodeType === Node.TEXT_NODE;
+      return node && node.nodeType === Node2.TEXT_NODE;
     }
     function isElementInsertionPossible(doc, child) {
       var parentChildNodes = doc.childNodes || [];
@@ -2017,7 +2017,7 @@ var require_dom = __commonJS({
         // the sax parser currently adds top level text nodes, this will be fixed in 0.9.0
         // || (node.nodeType === Node.TEXT_NODE && parent.nodeType === Node.DOCUMENT_NODE)
         // or `node` is a doctype and `parent` is not a document, then throw a "HierarchyRequestError" DOMException.
-        isDocTypeNode(node) && parent.nodeType !== Node.DOCUMENT_NODE
+        isDocTypeNode(node) && parent.nodeType !== Node2.DOCUMENT_NODE
       ) {
         throw new DOMException(
           DOMException.HIERARCHY_REQUEST_ERR,
@@ -2028,7 +2028,7 @@ var require_dom = __commonJS({
     function assertPreInsertionValidityInDocument(parent, node, child) {
       var parentChildNodes = parent.childNodes || [];
       var nodeChildNodes = node.childNodes || [];
-      if (node.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+      if (node.nodeType === Node2.DOCUMENT_FRAGMENT_NODE) {
         var nodeChildElements = nodeChildNodes.filter(isElementNode);
         if (nodeChildElements.length > 1 || find(nodeChildNodes, isTextNode)) {
           throw new DOMException(DOMException.HIERARCHY_REQUEST_ERR, "More than one element or text in fragment");
@@ -2058,7 +2058,7 @@ var require_dom = __commonJS({
     function assertPreReplacementValidityInDocument(parent, node, child) {
       var parentChildNodes = parent.childNodes || [];
       var nodeChildNodes = node.childNodes || [];
-      if (node.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
+      if (node.nodeType === Node2.DOCUMENT_FRAGMENT_NODE) {
         var nodeChildElements = nodeChildNodes.filter(isElementNode);
         if (nodeChildElements.length > 1 || find(nodeChildNodes, isTextNode)) {
           throw new DOMException(DOMException.HIERARCHY_REQUEST_ERR, "More than one element or text in fragment");
@@ -2087,7 +2087,7 @@ var require_dom = __commonJS({
     }
     function _insertBefore(parent, node, child, _inDocumentAssertion) {
       assertPreInsertionValidity1to5(parent, node, child);
-      if (parent.nodeType === Node.DOCUMENT_NODE) {
+      if (parent.nodeType === Node2.DOCUMENT_NODE) {
         (_inDocumentAssertion || assertPreInsertionValidityInDocument)(parent, node, child);
       }
       var cp = node.parentNode;
@@ -2349,7 +2349,7 @@ var require_dom = __commonJS({
        * @see https://dom.spec.whatwg.org/#dom-document-createattribute
        */
       createAttribute: function(name) {
-        if (!g.QName_exact.test(name)) {
+        if (!g2.QName_exact.test(name)) {
           throw new DOMException(DOMException.INVALID_CHARACTER_ERR, 'invalid character in name "' + name + '"');
         }
         if (this.type === "html") {
@@ -2394,7 +2394,7 @@ var require_dom = __commonJS({
        * @see https://www.w3.org/TR/DOM-Level-3-Core/core.html#ID-392B75AE
        */
       createEntityReference: function(name) {
-        if (!g.Name_exact.test(name)) {
+        if (!g2.Name_exact.test(name)) {
           throw new DOMException(DOMException.INVALID_CHARACTER_ERR, 'not a valid xml name "' + name + '"');
         }
         if (this.type === "html") {
@@ -2446,7 +2446,7 @@ var require_dom = __commonJS({
         return node;
       }
     };
-    _extends(Document, Node);
+    _extends(Document, Node2);
     function Element(symbol) {
       checkSymbol(symbol);
       this._nsMap = /* @__PURE__ */ Object.create(null);
@@ -2675,7 +2675,7 @@ var require_dom = __commonJS({
     Document.prototype.getElementsByClassName = Element.prototype.getElementsByClassName;
     Document.prototype.getElementsByTagName = Element.prototype.getElementsByTagName;
     Document.prototype.getElementsByTagNameNS = Element.prototype.getElementsByTagNameNS;
-    _extends(Element, Node);
+    _extends(Element, Node2);
     function Attr(symbol) {
       checkSymbol(symbol);
       this.namespaceURI = null;
@@ -2683,7 +2683,7 @@ var require_dom = __commonJS({
       this.ownerElement = null;
     }
     Attr.prototype.nodeType = ATTRIBUTE_NODE;
-    _extends(Attr, Node);
+    _extends(Attr, Node2);
     function CharacterData(symbol) {
       checkSymbol(symbol);
     }
@@ -2711,7 +2711,7 @@ var require_dom = __commonJS({
         this.length = text.length;
       }
     };
-    _extends(CharacterData, Node);
+    _extends(CharacterData, Node2);
     function Text(symbol) {
       checkSymbol(symbol);
     }
@@ -2752,28 +2752,28 @@ var require_dom = __commonJS({
       checkSymbol(symbol);
     }
     DocumentType.prototype.nodeType = DOCUMENT_TYPE_NODE;
-    _extends(DocumentType, Node);
+    _extends(DocumentType, Node2);
     function Notation(symbol) {
       checkSymbol(symbol);
     }
     Notation.prototype.nodeType = NOTATION_NODE;
-    _extends(Notation, Node);
+    _extends(Notation, Node2);
     function Entity(symbol) {
       checkSymbol(symbol);
     }
     Entity.prototype.nodeType = ENTITY_NODE;
-    _extends(Entity, Node);
+    _extends(Entity, Node2);
     function EntityReference(symbol) {
       checkSymbol(symbol);
     }
     EntityReference.prototype.nodeType = ENTITY_REFERENCE_NODE;
-    _extends(EntityReference, Node);
+    _extends(EntityReference, Node2);
     function DocumentFragment(symbol) {
       checkSymbol(symbol);
     }
     DocumentFragment.prototype.nodeName = "#document-fragment";
     DocumentFragment.prototype.nodeType = DOCUMENT_FRAGMENT_NODE;
-    _extends(DocumentFragment, Node);
+    _extends(DocumentFragment, Node2);
     function ProcessingInstruction(symbol) {
       checkSymbol(symbol);
     }
@@ -2784,7 +2784,7 @@ var require_dom = __commonJS({
     XMLSerializer2.prototype.serializeToString = function(node, options) {
       return nodeSerializeToString.call(node, options);
     };
-    Node.prototype.toString = nodeSerializeToString;
+    Node2.prototype.toString = nodeSerializeToString;
     function nodeSerializeToString(options) {
       var opts;
       if (typeof options === "function") {
@@ -2823,9 +2823,9 @@ var require_dom = __commonJS({
       if (prefix === "xml" && uri === NAMESPACE.XML || uri === NAMESPACE.XMLNS) {
         return false;
       }
-      var i = visibleNamespaces.length;
-      while (i--) {
-        var ns = visibleNamespaces[i];
+      var i2 = visibleNamespaces.length;
+      while (i2--) {
+        var ns = visibleNamespaces[i2];
         if (ns.prefix === prefix) {
           return ns.namespace !== uri;
         }
@@ -2833,7 +2833,7 @@ var require_dom = __commonJS({
       return true;
     }
     function addSerializedAttribute(buf, qualifiedName, value, requireWellFormed) {
-      if (requireWellFormed && !g.QName_exact.test(qualifiedName)) {
+      if (requireWellFormed && !g2.QName_exact.test(qualifiedName)) {
         throw new DOMException(
           'The attribute name "' + qualifiedName + '" is not a valid XML QName',
           DOMExceptionName.InvalidStateError
@@ -2854,26 +2854,26 @@ var require_dom = __commonJS({
         node,
         { ns: visibleNamespaces },
         {
-          enter: function(n, ctx) {
+          enter: function(n2, ctx) {
             var namespaces = ctx.ns;
             if (nodeFilter) {
-              n = nodeFilter(n);
-              if (n) {
-                if (typeof n == "string") {
-                  buf.push(n);
+              n2 = nodeFilter(n2);
+              if (n2) {
+                if (typeof n2 == "string") {
+                  buf.push(n2);
                   return null;
                 }
               } else {
                 return null;
               }
             }
-            switch (n.nodeType) {
+            switch (n2.nodeType) {
               case ELEMENT_NODE:
-                var attrs = n.attributes;
+                var attrs = n2.attributes;
                 var len = attrs.length;
-                var nodeName = n.tagName;
+                var nodeName = n2.tagName;
                 var prefixedNodeName = nodeName;
-                if (!isHTML && !n.prefix && n.namespaceURI) {
+                if (!isHTML && !n2.prefix && n2.namespaceURI) {
                   var defaultNS;
                   for (var ai = 0; ai < attrs.length; ai++) {
                     if (attrs.item(ai).name === "xmlns") {
@@ -2884,16 +2884,16 @@ var require_dom = __commonJS({
                   if (!defaultNS) {
                     for (var nsi = namespaces.length - 1; nsi >= 0; nsi--) {
                       var nsEntry = namespaces[nsi];
-                      if (nsEntry.prefix === "" && nsEntry.namespace === n.namespaceURI) {
+                      if (nsEntry.prefix === "" && nsEntry.namespace === n2.namespaceURI) {
                         defaultNS = nsEntry.namespace;
                         break;
                       }
                     }
                   }
-                  if (defaultNS !== n.namespaceURI) {
+                  if (defaultNS !== n2.namespaceURI) {
                     for (var nsi = namespaces.length - 1; nsi >= 0; nsi--) {
                       var nsEntry = namespaces[nsi];
-                      if (nsEntry.namespace === n.namespaceURI) {
+                      if (nsEntry.namespace === n2.namespaceURI) {
                         if (nsEntry.prefix) {
                           prefixedNodeName = nsEntry.prefix + ":" + nodeName;
                         }
@@ -2902,7 +2902,7 @@ var require_dom = __commonJS({
                     }
                   }
                 }
-                if (requireWellFormed && !g.QName_exact.test(prefixedNodeName)) {
+                if (requireWellFormed && !g2.QName_exact.test(prefixedNodeName)) {
                   throw new DOMException(
                     'The element name "' + prefixedNodeName + '" is not a valid XML QName',
                     DOMExceptionName.InvalidStateError
@@ -2910,8 +2910,8 @@ var require_dom = __commonJS({
                 }
                 buf.push("<", prefixedNodeName);
                 var childNamespaces = namespaces.slice();
-                for (var i = 0; i < len; i++) {
-                  var attr = attrs.item(i);
+                for (var i2 = 0; i2 < len; i2++) {
+                  var attr = attrs.item(i2);
                   if (attr.prefix == "xmlns") {
                     childNamespaces.push({
                       prefix: attr.localName,
@@ -2921,8 +2921,8 @@ var require_dom = __commonJS({
                     childNamespaces.push({ prefix: "", namespace: attr.value });
                   }
                 }
-                for (var i = 0; i < len; i++) {
-                  var attr = attrs.item(i);
+                for (var i2 = 0; i2 < len; i2++) {
+                  var attr = attrs.item(i2);
                   if (needNamespaceDefine(attr, isHTML, childNamespaces)) {
                     var attrPrefix = attr.prefix || "";
                     var uri = attr.namespaceURI;
@@ -2938,14 +2938,14 @@ var require_dom = __commonJS({
                     }
                   }
                 }
-                if (nodeName === prefixedNodeName && needNamespaceDefine(n, isHTML, childNamespaces)) {
-                  var nodePrefix = n.prefix || "";
-                  var uri = n.namespaceURI;
+                if (nodeName === prefixedNodeName && needNamespaceDefine(n2, isHTML, childNamespaces)) {
+                  var nodePrefix = n2.prefix || "";
+                  var uri = n2.namespaceURI;
                   addSerializedAttribute(buf, nodePrefix ? "xmlns:" + nodePrefix : "xmlns", uri, requireWellFormed);
                   childNamespaces.push({ prefix: nodePrefix, namespace: uri });
                 }
-                var canCloseTag = !n.firstChild;
-                if (canCloseTag && (isHTML || n.namespaceURI === NAMESPACE.HTML)) {
+                var canCloseTag = !n2.firstChild;
+                if (canCloseTag && (isHTML || n2.namespaceURI === NAMESPACE.HTML)) {
                   canCloseTag = isHTMLVoidElement(nodeName);
                 }
                 if (canCloseTag) {
@@ -2954,7 +2954,7 @@ var require_dom = __commonJS({
                 }
                 buf.push(">");
                 if (isHTML && isHTMLRawTextElement(nodeName)) {
-                  var child = n.firstChild;
+                  var child = n2.firstChild;
                   while (child) {
                     if (child.data) {
                       buf.push(child.data);
@@ -2969,120 +2969,120 @@ var require_dom = __commonJS({
                 return { ns: childNamespaces, tag: prefixedNodeName };
               case DOCUMENT_NODE:
               case DOCUMENT_FRAGMENT_NODE:
-                if (requireWellFormed && n.nodeType === DOCUMENT_NODE && n.documentElement == null) {
+                if (requireWellFormed && n2.nodeType === DOCUMENT_NODE && n2.documentElement == null) {
                   throw new DOMException("The Document has no documentElement", DOMExceptionName.InvalidStateError);
                 }
                 return { ns: namespaces };
               case ATTRIBUTE_NODE:
-                addSerializedAttribute(buf, n.name, n.value, requireWellFormed);
+                addSerializedAttribute(buf, n2.name, n2.value, requireWellFormed);
                 return null;
               case TEXT_NODE:
-                if (requireWellFormed && g.InvalidChar.test(n.data)) {
+                if (requireWellFormed && g2.InvalidChar.test(n2.data)) {
                   throw new DOMException(
                     "The Text node data contains characters outside the XML Char production",
                     DOMExceptionName.InvalidStateError
                   );
                 }
-                buf.push(n.data.replace(/[<&>]/g, _xmlEncoder));
+                buf.push(n2.data.replace(/[<&>]/g, _xmlEncoder));
                 return null;
               case CDATA_SECTION_NODE:
-                if (requireWellFormed && n.data.indexOf("]]>") !== -1) {
+                if (requireWellFormed && n2.data.indexOf("]]>") !== -1) {
                   throw new DOMException('The CDATASection data contains "]]>"', DOMExceptionName.InvalidStateError);
                 }
                 if (splitCDATASections) {
-                  buf.push(g.CDATA_START, n.data.replace(/]]>/g, "]]]]><![CDATA[>"), g.CDATA_END);
+                  buf.push(g2.CDATA_START, n2.data.replace(/]]>/g, "]]]]><![CDATA[>"), g2.CDATA_END);
                 } else {
-                  buf.push(g.CDATA_START, n.data, g.CDATA_END);
+                  buf.push(g2.CDATA_START, n2.data, g2.CDATA_END);
                 }
                 return null;
               case COMMENT_NODE:
                 if (requireWellFormed) {
-                  if (g.InvalidChar.test(n.data)) {
+                  if (g2.InvalidChar.test(n2.data)) {
                     throw new DOMException(
                       "The comment node data contains characters outside the XML Char production",
                       DOMExceptionName.InvalidStateError
                     );
                   }
-                  if (n.data.indexOf("--") !== -1 || n.data[n.data.length - 1] === "-") {
+                  if (n2.data.indexOf("--") !== -1 || n2.data[n2.data.length - 1] === "-") {
                     throw new DOMException(
                       'The comment node data contains "--" or ends with "-"',
                       DOMExceptionName.InvalidStateError
                     );
                   }
                 }
-                buf.push(g.COMMENT_START, n.data, g.COMMENT_END);
+                buf.push(g2.COMMENT_START, n2.data, g2.COMMENT_END);
                 return null;
               case DOCUMENT_TYPE_NODE:
-                var pubid = n.publicId;
-                var sysid = n.systemId;
+                var pubid = n2.publicId;
+                var sysid = n2.systemId;
                 if (requireWellFormed) {
-                  if (!g.Name_exact.test(n.name)) {
+                  if (!g2.Name_exact.test(n2.name)) {
                     throw new DOMException(
-                      'The doctype name "' + n.name + '" is not a valid XML Name',
+                      'The doctype name "' + n2.name + '" is not a valid XML Name',
                       DOMExceptionName.InvalidStateError
                     );
                   }
-                  if (pubid && !g.PubidLiteral_match.test(pubid)) {
+                  if (pubid && !g2.PubidLiteral_match.test(pubid)) {
                     throw new DOMException("DocumentType publicId is not a valid PubidLiteral", DOMExceptionName.InvalidStateError);
                   }
-                  if (sysid && sysid !== "." && !g.SystemLiteral_match.test(sysid)) {
+                  if (sysid && sysid !== "." && !g2.SystemLiteral_match.test(sysid)) {
                     throw new DOMException("DocumentType systemId is not a valid SystemLiteral", DOMExceptionName.InvalidStateError);
                   }
-                  if (n.internalSubset && n.internalSubset.indexOf("]>") !== -1) {
+                  if (n2.internalSubset && n2.internalSubset.indexOf("]>") !== -1) {
                     throw new DOMException('DocumentType internalSubset contains "]>"', DOMExceptionName.InvalidStateError);
                   }
                 }
-                buf.push(g.DOCTYPE_DECL_START, " ", n.name);
+                buf.push(g2.DOCTYPE_DECL_START, " ", n2.name);
                 if (pubid) {
-                  buf.push(" ", g.PUBLIC, " ", pubid);
+                  buf.push(" ", g2.PUBLIC, " ", pubid);
                   if (sysid && sysid !== ".") {
                     buf.push(" ", sysid);
                   }
                 } else if (sysid && sysid !== ".") {
-                  buf.push(" ", g.SYSTEM, " ", sysid);
+                  buf.push(" ", g2.SYSTEM, " ", sysid);
                 }
-                if (n.internalSubset) {
-                  buf.push(" [", n.internalSubset, "]");
+                if (n2.internalSubset) {
+                  buf.push(" [", n2.internalSubset, "]");
                 }
                 buf.push(">");
                 return null;
               case PROCESSING_INSTRUCTION_NODE:
                 if (requireWellFormed) {
-                  if (!g.NCName_exact.test(n.target) || n.target.toLowerCase() === "xml") {
+                  if (!g2.NCName_exact.test(n2.target) || n2.target.toLowerCase() === "xml") {
                     throw new DOMException(
-                      'The processing instruction target "' + n.target + '" is not a valid XML NCName or is reserved',
+                      'The processing instruction target "' + n2.target + '" is not a valid XML NCName or is reserved',
                       DOMExceptionName.InvalidStateError
                     );
                   }
-                  if (g.InvalidChar.test(n.data)) {
+                  if (g2.InvalidChar.test(n2.data)) {
                     throw new DOMException(
                       "The ProcessingInstruction data contains characters outside the XML Char production",
                       DOMExceptionName.InvalidStateError
                     );
                   }
-                  if (n.data.indexOf("?>") !== -1) {
+                  if (n2.data.indexOf("?>") !== -1) {
                     throw new DOMException('The ProcessingInstruction data contains "?>"', DOMExceptionName.InvalidStateError);
                   }
                 }
-                buf.push("<?", n.target, " ", n.data, "?>");
+                buf.push("<?", n2.target, " ", n2.data, "?>");
                 return null;
               case ENTITY_REFERENCE_NODE:
-                if (requireWellFormed && !g.Name_exact.test(n.nodeName)) {
+                if (requireWellFormed && !g2.Name_exact.test(n2.nodeName)) {
                   throw new DOMException(
-                    'The entity reference name "' + n.nodeName + '" is not a valid XML Name',
+                    'The entity reference name "' + n2.nodeName + '" is not a valid XML Name',
                     DOMExceptionName.InvalidStateError
                   );
                 }
-                buf.push("&", n.nodeName, ";");
+                buf.push("&", n2.nodeName, ";");
                 return null;
               //case ENTITY_NODE:
               //case NOTATION_NODE:
               default:
-                buf.push("??", n.nodeName);
+                buf.push("??", n2.nodeName);
                 return null;
             }
           },
-          exit: function(n, childCtx) {
+          exit: function(n2, childCtx) {
             if (childCtx && childCtx.tag) {
               buf.push("</", childCtx.tag, ">");
             }
@@ -3113,12 +3113,12 @@ var require_dom = __commonJS({
       walkDOM(node, null, {
         enter: function(srcNode, destParent) {
           var destNode = new srcNode.constructor(PDC);
-          for (var n in srcNode) {
-            if (hasOwn(srcNode, n)) {
-              var v = srcNode[n];
-              if (typeof v != "object") {
-                if (v != destNode[n]) {
-                  destNode[n] = v;
+          for (var n2 in srcNode) {
+            if (hasOwn(srcNode, n2)) {
+              var v2 = srcNode[n2];
+              if (typeof v2 != "object") {
+                if (v2 != destNode[n2]) {
+                  destNode[n2] = v2;
                 }
               }
             }
@@ -3134,8 +3134,8 @@ var require_dom = __commonJS({
               var attrs2 = destNode.attributes = new NamedNodeMap();
               var len = attrs.length;
               attrs2._ownerElement = destNode;
-              for (var i = 0; i < len; i++) {
-                destNode.setAttributeNode(cloneNode(doc, attrs.item(i), true));
+              for (var i2 = 0; i2 < len; i2++) {
+                destNode.setAttributeNode(cloneNode(doc, attrs.item(i2), true));
               }
               break;
             case ATTRIBUTE_NODE:
@@ -3173,19 +3173,19 @@ var require_dom = __commonJS({
             return this.$$length;
           }
         });
-        Object.defineProperty(Node.prototype, "textContent", {
+        Object.defineProperty(Node2.prototype, "textContent", {
           get: function() {
             if (this.nodeType === ELEMENT_NODE || this.nodeType === DOCUMENT_FRAGMENT_NODE) {
               var buf = [];
               walkDOM(this, null, {
-                enter: function(n) {
-                  if (n.nodeType === ELEMENT_NODE || n.nodeType === DOCUMENT_FRAGMENT_NODE) {
+                enter: function(n2) {
+                  if (n2.nodeType === ELEMENT_NODE || n2.nodeType === DOCUMENT_FRAGMENT_NODE) {
                     return true;
                   }
-                  if (n.nodeType === PROCESSING_INSTRUCTION_NODE || n.nodeType === COMMENT_NODE) {
+                  if (n2.nodeType === PROCESSING_INSTRUCTION_NODE || n2.nodeType === COMMENT_NODE) {
                     return null;
                   }
-                  buf.push(n.nodeValue);
+                  buf.push(n2.nodeValue);
                 }
               });
               return buf.join("");
@@ -3214,17 +3214,17 @@ var require_dom = __commonJS({
           get: function() {
             return this._data != null ? this._data : "";
           },
-          set: function(v) {
-            this._data = v;
-            this.length = typeof v === "string" ? v.length : 0;
+          set: function(v2) {
+            this._data = v2;
+            this.length = typeof v2 === "string" ? v2.length : 0;
           }
         });
         Object.defineProperty(CharacterData.prototype, "nodeValue", {
           get: function() {
             return this.data;
           },
-          set: function(v) {
-            this.data = v;
+          set: function(v2) {
+            this.data = v2;
           },
           enumerable: true,
           configurable: true
@@ -3248,7 +3248,7 @@ var require_dom = __commonJS({
           object["$$" + key] = value;
         };
       }
-    } catch (e) {
+    } catch (e2) {
     }
     exports._updateLiveList = _updateLiveList;
     exports.Attr = Attr;
@@ -3264,7 +3264,7 @@ var require_dom = __commonJS({
     exports.EntityReference = EntityReference;
     exports.LiveNodeList = LiveNodeList;
     exports.NamedNodeMap = NamedNodeMap;
-    exports.Node = Node;
+    exports.Node = Node2;
     exports.NodeList = NodeList;
     exports.Notation = Notation;
     exports.Text = Text;
@@ -3287,2131 +3287,2131 @@ var require_entities = __commonJS({
       quot: '"'
     });
     exports.HTML_ENTITIES = freeze({
-      Aacute: "\xC1",
-      aacute: "\xE1",
-      Abreve: "\u0102",
-      abreve: "\u0103",
-      ac: "\u223E",
-      acd: "\u223F",
-      acE: "\u223E\u0333",
-      Acirc: "\xC2",
-      acirc: "\xE2",
-      acute: "\xB4",
-      Acy: "\u0410",
-      acy: "\u0430",
-      AElig: "\xC6",
-      aelig: "\xE6",
-      af: "\u2061",
-      Afr: "\u{1D504}",
-      afr: "\u{1D51E}",
-      Agrave: "\xC0",
-      agrave: "\xE0",
-      alefsym: "\u2135",
-      aleph: "\u2135",
-      Alpha: "\u0391",
-      alpha: "\u03B1",
-      Amacr: "\u0100",
-      amacr: "\u0101",
-      amalg: "\u2A3F",
+      Aacute: "Á",
+      aacute: "á",
+      Abreve: "Ă",
+      abreve: "ă",
+      ac: "∾",
+      acd: "∿",
+      acE: "∾̳",
+      Acirc: "Â",
+      acirc: "â",
+      acute: "´",
+      Acy: "А",
+      acy: "а",
+      AElig: "Æ",
+      aelig: "æ",
+      af: "⁡",
+      Afr: "𝔄",
+      afr: "𝔞",
+      Agrave: "À",
+      agrave: "à",
+      alefsym: "ℵ",
+      aleph: "ℵ",
+      Alpha: "Α",
+      alpha: "α",
+      Amacr: "Ā",
+      amacr: "ā",
+      amalg: "⨿",
       AMP: "&",
       amp: "&",
-      And: "\u2A53",
-      and: "\u2227",
-      andand: "\u2A55",
-      andd: "\u2A5C",
-      andslope: "\u2A58",
-      andv: "\u2A5A",
-      ang: "\u2220",
-      ange: "\u29A4",
-      angle: "\u2220",
-      angmsd: "\u2221",
-      angmsdaa: "\u29A8",
-      angmsdab: "\u29A9",
-      angmsdac: "\u29AA",
-      angmsdad: "\u29AB",
-      angmsdae: "\u29AC",
-      angmsdaf: "\u29AD",
-      angmsdag: "\u29AE",
-      angmsdah: "\u29AF",
-      angrt: "\u221F",
-      angrtvb: "\u22BE",
-      angrtvbd: "\u299D",
-      angsph: "\u2222",
-      angst: "\xC5",
-      angzarr: "\u237C",
-      Aogon: "\u0104",
-      aogon: "\u0105",
-      Aopf: "\u{1D538}",
-      aopf: "\u{1D552}",
-      ap: "\u2248",
-      apacir: "\u2A6F",
-      apE: "\u2A70",
-      ape: "\u224A",
-      apid: "\u224B",
+      And: "⩓",
+      and: "∧",
+      andand: "⩕",
+      andd: "⩜",
+      andslope: "⩘",
+      andv: "⩚",
+      ang: "∠",
+      ange: "⦤",
+      angle: "∠",
+      angmsd: "∡",
+      angmsdaa: "⦨",
+      angmsdab: "⦩",
+      angmsdac: "⦪",
+      angmsdad: "⦫",
+      angmsdae: "⦬",
+      angmsdaf: "⦭",
+      angmsdag: "⦮",
+      angmsdah: "⦯",
+      angrt: "∟",
+      angrtvb: "⊾",
+      angrtvbd: "⦝",
+      angsph: "∢",
+      angst: "Å",
+      angzarr: "⍼",
+      Aogon: "Ą",
+      aogon: "ą",
+      Aopf: "𝔸",
+      aopf: "𝕒",
+      ap: "≈",
+      apacir: "⩯",
+      apE: "⩰",
+      ape: "≊",
+      apid: "≋",
       apos: "'",
-      ApplyFunction: "\u2061",
-      approx: "\u2248",
-      approxeq: "\u224A",
-      Aring: "\xC5",
-      aring: "\xE5",
-      Ascr: "\u{1D49C}",
-      ascr: "\u{1D4B6}",
-      Assign: "\u2254",
+      ApplyFunction: "⁡",
+      approx: "≈",
+      approxeq: "≊",
+      Aring: "Å",
+      aring: "å",
+      Ascr: "𝒜",
+      ascr: "𝒶",
+      Assign: "≔",
       ast: "*",
-      asymp: "\u2248",
-      asympeq: "\u224D",
-      Atilde: "\xC3",
-      atilde: "\xE3",
-      Auml: "\xC4",
-      auml: "\xE4",
-      awconint: "\u2233",
-      awint: "\u2A11",
-      backcong: "\u224C",
-      backepsilon: "\u03F6",
-      backprime: "\u2035",
-      backsim: "\u223D",
-      backsimeq: "\u22CD",
-      Backslash: "\u2216",
-      Barv: "\u2AE7",
-      barvee: "\u22BD",
-      Barwed: "\u2306",
-      barwed: "\u2305",
-      barwedge: "\u2305",
-      bbrk: "\u23B5",
-      bbrktbrk: "\u23B6",
-      bcong: "\u224C",
-      Bcy: "\u0411",
-      bcy: "\u0431",
-      bdquo: "\u201E",
-      becaus: "\u2235",
-      Because: "\u2235",
-      because: "\u2235",
-      bemptyv: "\u29B0",
-      bepsi: "\u03F6",
-      bernou: "\u212C",
-      Bernoullis: "\u212C",
-      Beta: "\u0392",
-      beta: "\u03B2",
-      beth: "\u2136",
-      between: "\u226C",
-      Bfr: "\u{1D505}",
-      bfr: "\u{1D51F}",
-      bigcap: "\u22C2",
-      bigcirc: "\u25EF",
-      bigcup: "\u22C3",
-      bigodot: "\u2A00",
-      bigoplus: "\u2A01",
-      bigotimes: "\u2A02",
-      bigsqcup: "\u2A06",
-      bigstar: "\u2605",
-      bigtriangledown: "\u25BD",
-      bigtriangleup: "\u25B3",
-      biguplus: "\u2A04",
-      bigvee: "\u22C1",
-      bigwedge: "\u22C0",
-      bkarow: "\u290D",
-      blacklozenge: "\u29EB",
-      blacksquare: "\u25AA",
-      blacktriangle: "\u25B4",
-      blacktriangledown: "\u25BE",
-      blacktriangleleft: "\u25C2",
-      blacktriangleright: "\u25B8",
-      blank: "\u2423",
-      blk12: "\u2592",
-      blk14: "\u2591",
-      blk34: "\u2593",
-      block: "\u2588",
-      bne: "=\u20E5",
-      bnequiv: "\u2261\u20E5",
-      bNot: "\u2AED",
-      bnot: "\u2310",
-      Bopf: "\u{1D539}",
-      bopf: "\u{1D553}",
-      bot: "\u22A5",
-      bottom: "\u22A5",
-      bowtie: "\u22C8",
-      boxbox: "\u29C9",
-      boxDL: "\u2557",
-      boxDl: "\u2556",
-      boxdL: "\u2555",
-      boxdl: "\u2510",
-      boxDR: "\u2554",
-      boxDr: "\u2553",
-      boxdR: "\u2552",
-      boxdr: "\u250C",
-      boxH: "\u2550",
-      boxh: "\u2500",
-      boxHD: "\u2566",
-      boxHd: "\u2564",
-      boxhD: "\u2565",
-      boxhd: "\u252C",
-      boxHU: "\u2569",
-      boxHu: "\u2567",
-      boxhU: "\u2568",
-      boxhu: "\u2534",
-      boxminus: "\u229F",
-      boxplus: "\u229E",
-      boxtimes: "\u22A0",
-      boxUL: "\u255D",
-      boxUl: "\u255C",
-      boxuL: "\u255B",
-      boxul: "\u2518",
-      boxUR: "\u255A",
-      boxUr: "\u2559",
-      boxuR: "\u2558",
-      boxur: "\u2514",
-      boxV: "\u2551",
-      boxv: "\u2502",
-      boxVH: "\u256C",
-      boxVh: "\u256B",
-      boxvH: "\u256A",
-      boxvh: "\u253C",
-      boxVL: "\u2563",
-      boxVl: "\u2562",
-      boxvL: "\u2561",
-      boxvl: "\u2524",
-      boxVR: "\u2560",
-      boxVr: "\u255F",
-      boxvR: "\u255E",
-      boxvr: "\u251C",
-      bprime: "\u2035",
-      Breve: "\u02D8",
-      breve: "\u02D8",
-      brvbar: "\xA6",
-      Bscr: "\u212C",
-      bscr: "\u{1D4B7}",
-      bsemi: "\u204F",
-      bsim: "\u223D",
-      bsime: "\u22CD",
+      asymp: "≈",
+      asympeq: "≍",
+      Atilde: "Ã",
+      atilde: "ã",
+      Auml: "Ä",
+      auml: "ä",
+      awconint: "∳",
+      awint: "⨑",
+      backcong: "≌",
+      backepsilon: "϶",
+      backprime: "‵",
+      backsim: "∽",
+      backsimeq: "⋍",
+      Backslash: "∖",
+      Barv: "⫧",
+      barvee: "⊽",
+      Barwed: "⌆",
+      barwed: "⌅",
+      barwedge: "⌅",
+      bbrk: "⎵",
+      bbrktbrk: "⎶",
+      bcong: "≌",
+      Bcy: "Б",
+      bcy: "б",
+      bdquo: "„",
+      becaus: "∵",
+      Because: "∵",
+      because: "∵",
+      bemptyv: "⦰",
+      bepsi: "϶",
+      bernou: "ℬ",
+      Bernoullis: "ℬ",
+      Beta: "Β",
+      beta: "β",
+      beth: "ℶ",
+      between: "≬",
+      Bfr: "𝔅",
+      bfr: "𝔟",
+      bigcap: "⋂",
+      bigcirc: "◯",
+      bigcup: "⋃",
+      bigodot: "⨀",
+      bigoplus: "⨁",
+      bigotimes: "⨂",
+      bigsqcup: "⨆",
+      bigstar: "★",
+      bigtriangledown: "▽",
+      bigtriangleup: "△",
+      biguplus: "⨄",
+      bigvee: "⋁",
+      bigwedge: "⋀",
+      bkarow: "⤍",
+      blacklozenge: "⧫",
+      blacksquare: "▪",
+      blacktriangle: "▴",
+      blacktriangledown: "▾",
+      blacktriangleleft: "◂",
+      blacktriangleright: "▸",
+      blank: "␣",
+      blk12: "▒",
+      blk14: "░",
+      blk34: "▓",
+      block: "█",
+      bne: "=⃥",
+      bnequiv: "≡⃥",
+      bNot: "⫭",
+      bnot: "⌐",
+      Bopf: "𝔹",
+      bopf: "𝕓",
+      bot: "⊥",
+      bottom: "⊥",
+      bowtie: "⋈",
+      boxbox: "⧉",
+      boxDL: "╗",
+      boxDl: "╖",
+      boxdL: "╕",
+      boxdl: "┐",
+      boxDR: "╔",
+      boxDr: "╓",
+      boxdR: "╒",
+      boxdr: "┌",
+      boxH: "═",
+      boxh: "─",
+      boxHD: "╦",
+      boxHd: "╤",
+      boxhD: "╥",
+      boxhd: "┬",
+      boxHU: "╩",
+      boxHu: "╧",
+      boxhU: "╨",
+      boxhu: "┴",
+      boxminus: "⊟",
+      boxplus: "⊞",
+      boxtimes: "⊠",
+      boxUL: "╝",
+      boxUl: "╜",
+      boxuL: "╛",
+      boxul: "┘",
+      boxUR: "╚",
+      boxUr: "╙",
+      boxuR: "╘",
+      boxur: "└",
+      boxV: "║",
+      boxv: "│",
+      boxVH: "╬",
+      boxVh: "╫",
+      boxvH: "╪",
+      boxvh: "┼",
+      boxVL: "╣",
+      boxVl: "╢",
+      boxvL: "╡",
+      boxvl: "┤",
+      boxVR: "╠",
+      boxVr: "╟",
+      boxvR: "╞",
+      boxvr: "├",
+      bprime: "‵",
+      Breve: "˘",
+      breve: "˘",
+      brvbar: "¦",
+      Bscr: "ℬ",
+      bscr: "𝒷",
+      bsemi: "⁏",
+      bsim: "∽",
+      bsime: "⋍",
       bsol: "\\",
-      bsolb: "\u29C5",
-      bsolhsub: "\u27C8",
-      bull: "\u2022",
-      bullet: "\u2022",
-      bump: "\u224E",
-      bumpE: "\u2AAE",
-      bumpe: "\u224F",
-      Bumpeq: "\u224E",
-      bumpeq: "\u224F",
-      Cacute: "\u0106",
-      cacute: "\u0107",
-      Cap: "\u22D2",
-      cap: "\u2229",
-      capand: "\u2A44",
-      capbrcup: "\u2A49",
-      capcap: "\u2A4B",
-      capcup: "\u2A47",
-      capdot: "\u2A40",
-      CapitalDifferentialD: "\u2145",
-      caps: "\u2229\uFE00",
-      caret: "\u2041",
-      caron: "\u02C7",
-      Cayleys: "\u212D",
-      ccaps: "\u2A4D",
-      Ccaron: "\u010C",
-      ccaron: "\u010D",
-      Ccedil: "\xC7",
-      ccedil: "\xE7",
-      Ccirc: "\u0108",
-      ccirc: "\u0109",
-      Cconint: "\u2230",
-      ccups: "\u2A4C",
-      ccupssm: "\u2A50",
-      Cdot: "\u010A",
-      cdot: "\u010B",
-      cedil: "\xB8",
-      Cedilla: "\xB8",
-      cemptyv: "\u29B2",
-      cent: "\xA2",
-      CenterDot: "\xB7",
-      centerdot: "\xB7",
-      Cfr: "\u212D",
-      cfr: "\u{1D520}",
-      CHcy: "\u0427",
-      chcy: "\u0447",
-      check: "\u2713",
-      checkmark: "\u2713",
-      Chi: "\u03A7",
-      chi: "\u03C7",
-      cir: "\u25CB",
-      circ: "\u02C6",
-      circeq: "\u2257",
-      circlearrowleft: "\u21BA",
-      circlearrowright: "\u21BB",
-      circledast: "\u229B",
-      circledcirc: "\u229A",
-      circleddash: "\u229D",
-      CircleDot: "\u2299",
-      circledR: "\xAE",
-      circledS: "\u24C8",
-      CircleMinus: "\u2296",
-      CirclePlus: "\u2295",
-      CircleTimes: "\u2297",
-      cirE: "\u29C3",
-      cire: "\u2257",
-      cirfnint: "\u2A10",
-      cirmid: "\u2AEF",
-      cirscir: "\u29C2",
-      ClockwiseContourIntegral: "\u2232",
-      CloseCurlyDoubleQuote: "\u201D",
-      CloseCurlyQuote: "\u2019",
-      clubs: "\u2663",
-      clubsuit: "\u2663",
-      Colon: "\u2237",
+      bsolb: "⧅",
+      bsolhsub: "⟈",
+      bull: "•",
+      bullet: "•",
+      bump: "≎",
+      bumpE: "⪮",
+      bumpe: "≏",
+      Bumpeq: "≎",
+      bumpeq: "≏",
+      Cacute: "Ć",
+      cacute: "ć",
+      Cap: "⋒",
+      cap: "∩",
+      capand: "⩄",
+      capbrcup: "⩉",
+      capcap: "⩋",
+      capcup: "⩇",
+      capdot: "⩀",
+      CapitalDifferentialD: "ⅅ",
+      caps: "∩︀",
+      caret: "⁁",
+      caron: "ˇ",
+      Cayleys: "ℭ",
+      ccaps: "⩍",
+      Ccaron: "Č",
+      ccaron: "č",
+      Ccedil: "Ç",
+      ccedil: "ç",
+      Ccirc: "Ĉ",
+      ccirc: "ĉ",
+      Cconint: "∰",
+      ccups: "⩌",
+      ccupssm: "⩐",
+      Cdot: "Ċ",
+      cdot: "ċ",
+      cedil: "¸",
+      Cedilla: "¸",
+      cemptyv: "⦲",
+      cent: "¢",
+      CenterDot: "·",
+      centerdot: "·",
+      Cfr: "ℭ",
+      cfr: "𝔠",
+      CHcy: "Ч",
+      chcy: "ч",
+      check: "✓",
+      checkmark: "✓",
+      Chi: "Χ",
+      chi: "χ",
+      cir: "○",
+      circ: "ˆ",
+      circeq: "≗",
+      circlearrowleft: "↺",
+      circlearrowright: "↻",
+      circledast: "⊛",
+      circledcirc: "⊚",
+      circleddash: "⊝",
+      CircleDot: "⊙",
+      circledR: "®",
+      circledS: "Ⓢ",
+      CircleMinus: "⊖",
+      CirclePlus: "⊕",
+      CircleTimes: "⊗",
+      cirE: "⧃",
+      cire: "≗",
+      cirfnint: "⨐",
+      cirmid: "⫯",
+      cirscir: "⧂",
+      ClockwiseContourIntegral: "∲",
+      CloseCurlyDoubleQuote: "”",
+      CloseCurlyQuote: "’",
+      clubs: "♣",
+      clubsuit: "♣",
+      Colon: "∷",
       colon: ":",
-      Colone: "\u2A74",
-      colone: "\u2254",
-      coloneq: "\u2254",
+      Colone: "⩴",
+      colone: "≔",
+      coloneq: "≔",
       comma: ",",
       commat: "@",
-      comp: "\u2201",
-      compfn: "\u2218",
-      complement: "\u2201",
-      complexes: "\u2102",
-      cong: "\u2245",
-      congdot: "\u2A6D",
-      Congruent: "\u2261",
-      Conint: "\u222F",
-      conint: "\u222E",
-      ContourIntegral: "\u222E",
-      Copf: "\u2102",
-      copf: "\u{1D554}",
-      coprod: "\u2210",
-      Coproduct: "\u2210",
-      COPY: "\xA9",
-      copy: "\xA9",
-      copysr: "\u2117",
-      CounterClockwiseContourIntegral: "\u2233",
-      crarr: "\u21B5",
-      Cross: "\u2A2F",
-      cross: "\u2717",
-      Cscr: "\u{1D49E}",
-      cscr: "\u{1D4B8}",
-      csub: "\u2ACF",
-      csube: "\u2AD1",
-      csup: "\u2AD0",
-      csupe: "\u2AD2",
-      ctdot: "\u22EF",
-      cudarrl: "\u2938",
-      cudarrr: "\u2935",
-      cuepr: "\u22DE",
-      cuesc: "\u22DF",
-      cularr: "\u21B6",
-      cularrp: "\u293D",
-      Cup: "\u22D3",
-      cup: "\u222A",
-      cupbrcap: "\u2A48",
-      CupCap: "\u224D",
-      cupcap: "\u2A46",
-      cupcup: "\u2A4A",
-      cupdot: "\u228D",
-      cupor: "\u2A45",
-      cups: "\u222A\uFE00",
-      curarr: "\u21B7",
-      curarrm: "\u293C",
-      curlyeqprec: "\u22DE",
-      curlyeqsucc: "\u22DF",
-      curlyvee: "\u22CE",
-      curlywedge: "\u22CF",
-      curren: "\xA4",
-      curvearrowleft: "\u21B6",
-      curvearrowright: "\u21B7",
-      cuvee: "\u22CE",
-      cuwed: "\u22CF",
-      cwconint: "\u2232",
-      cwint: "\u2231",
-      cylcty: "\u232D",
-      Dagger: "\u2021",
-      dagger: "\u2020",
-      daleth: "\u2138",
-      Darr: "\u21A1",
-      dArr: "\u21D3",
-      darr: "\u2193",
-      dash: "\u2010",
-      Dashv: "\u2AE4",
-      dashv: "\u22A3",
-      dbkarow: "\u290F",
-      dblac: "\u02DD",
-      Dcaron: "\u010E",
-      dcaron: "\u010F",
-      Dcy: "\u0414",
-      dcy: "\u0434",
-      DD: "\u2145",
-      dd: "\u2146",
-      ddagger: "\u2021",
-      ddarr: "\u21CA",
-      DDotrahd: "\u2911",
-      ddotseq: "\u2A77",
-      deg: "\xB0",
-      Del: "\u2207",
-      Delta: "\u0394",
-      delta: "\u03B4",
-      demptyv: "\u29B1",
-      dfisht: "\u297F",
-      Dfr: "\u{1D507}",
-      dfr: "\u{1D521}",
-      dHar: "\u2965",
-      dharl: "\u21C3",
-      dharr: "\u21C2",
-      DiacriticalAcute: "\xB4",
-      DiacriticalDot: "\u02D9",
-      DiacriticalDoubleAcute: "\u02DD",
+      comp: "∁",
+      compfn: "∘",
+      complement: "∁",
+      complexes: "ℂ",
+      cong: "≅",
+      congdot: "⩭",
+      Congruent: "≡",
+      Conint: "∯",
+      conint: "∮",
+      ContourIntegral: "∮",
+      Copf: "ℂ",
+      copf: "𝕔",
+      coprod: "∐",
+      Coproduct: "∐",
+      COPY: "©",
+      copy: "©",
+      copysr: "℗",
+      CounterClockwiseContourIntegral: "∳",
+      crarr: "↵",
+      Cross: "⨯",
+      cross: "✗",
+      Cscr: "𝒞",
+      cscr: "𝒸",
+      csub: "⫏",
+      csube: "⫑",
+      csup: "⫐",
+      csupe: "⫒",
+      ctdot: "⋯",
+      cudarrl: "⤸",
+      cudarrr: "⤵",
+      cuepr: "⋞",
+      cuesc: "⋟",
+      cularr: "↶",
+      cularrp: "⤽",
+      Cup: "⋓",
+      cup: "∪",
+      cupbrcap: "⩈",
+      CupCap: "≍",
+      cupcap: "⩆",
+      cupcup: "⩊",
+      cupdot: "⊍",
+      cupor: "⩅",
+      cups: "∪︀",
+      curarr: "↷",
+      curarrm: "⤼",
+      curlyeqprec: "⋞",
+      curlyeqsucc: "⋟",
+      curlyvee: "⋎",
+      curlywedge: "⋏",
+      curren: "¤",
+      curvearrowleft: "↶",
+      curvearrowright: "↷",
+      cuvee: "⋎",
+      cuwed: "⋏",
+      cwconint: "∲",
+      cwint: "∱",
+      cylcty: "⌭",
+      Dagger: "‡",
+      dagger: "†",
+      daleth: "ℸ",
+      Darr: "↡",
+      dArr: "⇓",
+      darr: "↓",
+      dash: "‐",
+      Dashv: "⫤",
+      dashv: "⊣",
+      dbkarow: "⤏",
+      dblac: "˝",
+      Dcaron: "Ď",
+      dcaron: "ď",
+      Dcy: "Д",
+      dcy: "д",
+      DD: "ⅅ",
+      dd: "ⅆ",
+      ddagger: "‡",
+      ddarr: "⇊",
+      DDotrahd: "⤑",
+      ddotseq: "⩷",
+      deg: "°",
+      Del: "∇",
+      Delta: "Δ",
+      delta: "δ",
+      demptyv: "⦱",
+      dfisht: "⥿",
+      Dfr: "𝔇",
+      dfr: "𝔡",
+      dHar: "⥥",
+      dharl: "⇃",
+      dharr: "⇂",
+      DiacriticalAcute: "´",
+      DiacriticalDot: "˙",
+      DiacriticalDoubleAcute: "˝",
       DiacriticalGrave: "`",
-      DiacriticalTilde: "\u02DC",
-      diam: "\u22C4",
-      Diamond: "\u22C4",
-      diamond: "\u22C4",
-      diamondsuit: "\u2666",
-      diams: "\u2666",
-      die: "\xA8",
-      DifferentialD: "\u2146",
-      digamma: "\u03DD",
-      disin: "\u22F2",
-      div: "\xF7",
-      divide: "\xF7",
-      divideontimes: "\u22C7",
-      divonx: "\u22C7",
-      DJcy: "\u0402",
-      djcy: "\u0452",
-      dlcorn: "\u231E",
-      dlcrop: "\u230D",
+      DiacriticalTilde: "˜",
+      diam: "⋄",
+      Diamond: "⋄",
+      diamond: "⋄",
+      diamondsuit: "♦",
+      diams: "♦",
+      die: "¨",
+      DifferentialD: "ⅆ",
+      digamma: "ϝ",
+      disin: "⋲",
+      div: "÷",
+      divide: "÷",
+      divideontimes: "⋇",
+      divonx: "⋇",
+      DJcy: "Ђ",
+      djcy: "ђ",
+      dlcorn: "⌞",
+      dlcrop: "⌍",
       dollar: "$",
-      Dopf: "\u{1D53B}",
-      dopf: "\u{1D555}",
-      Dot: "\xA8",
-      dot: "\u02D9",
-      DotDot: "\u20DC",
-      doteq: "\u2250",
-      doteqdot: "\u2251",
-      DotEqual: "\u2250",
-      dotminus: "\u2238",
-      dotplus: "\u2214",
-      dotsquare: "\u22A1",
-      doublebarwedge: "\u2306",
-      DoubleContourIntegral: "\u222F",
-      DoubleDot: "\xA8",
-      DoubleDownArrow: "\u21D3",
-      DoubleLeftArrow: "\u21D0",
-      DoubleLeftRightArrow: "\u21D4",
-      DoubleLeftTee: "\u2AE4",
-      DoubleLongLeftArrow: "\u27F8",
-      DoubleLongLeftRightArrow: "\u27FA",
-      DoubleLongRightArrow: "\u27F9",
-      DoubleRightArrow: "\u21D2",
-      DoubleRightTee: "\u22A8",
-      DoubleUpArrow: "\u21D1",
-      DoubleUpDownArrow: "\u21D5",
-      DoubleVerticalBar: "\u2225",
-      DownArrow: "\u2193",
-      Downarrow: "\u21D3",
-      downarrow: "\u2193",
-      DownArrowBar: "\u2913",
-      DownArrowUpArrow: "\u21F5",
-      DownBreve: "\u0311",
-      downdownarrows: "\u21CA",
-      downharpoonleft: "\u21C3",
-      downharpoonright: "\u21C2",
-      DownLeftRightVector: "\u2950",
-      DownLeftTeeVector: "\u295E",
-      DownLeftVector: "\u21BD",
-      DownLeftVectorBar: "\u2956",
-      DownRightTeeVector: "\u295F",
-      DownRightVector: "\u21C1",
-      DownRightVectorBar: "\u2957",
-      DownTee: "\u22A4",
-      DownTeeArrow: "\u21A7",
-      drbkarow: "\u2910",
-      drcorn: "\u231F",
-      drcrop: "\u230C",
-      Dscr: "\u{1D49F}",
-      dscr: "\u{1D4B9}",
-      DScy: "\u0405",
-      dscy: "\u0455",
-      dsol: "\u29F6",
-      Dstrok: "\u0110",
-      dstrok: "\u0111",
-      dtdot: "\u22F1",
-      dtri: "\u25BF",
-      dtrif: "\u25BE",
-      duarr: "\u21F5",
-      duhar: "\u296F",
-      dwangle: "\u29A6",
-      DZcy: "\u040F",
-      dzcy: "\u045F",
-      dzigrarr: "\u27FF",
-      Eacute: "\xC9",
-      eacute: "\xE9",
-      easter: "\u2A6E",
-      Ecaron: "\u011A",
-      ecaron: "\u011B",
-      ecir: "\u2256",
-      Ecirc: "\xCA",
-      ecirc: "\xEA",
-      ecolon: "\u2255",
-      Ecy: "\u042D",
-      ecy: "\u044D",
-      eDDot: "\u2A77",
-      Edot: "\u0116",
-      eDot: "\u2251",
-      edot: "\u0117",
-      ee: "\u2147",
-      efDot: "\u2252",
-      Efr: "\u{1D508}",
-      efr: "\u{1D522}",
-      eg: "\u2A9A",
-      Egrave: "\xC8",
-      egrave: "\xE8",
-      egs: "\u2A96",
-      egsdot: "\u2A98",
-      el: "\u2A99",
-      Element: "\u2208",
-      elinters: "\u23E7",
-      ell: "\u2113",
-      els: "\u2A95",
-      elsdot: "\u2A97",
-      Emacr: "\u0112",
-      emacr: "\u0113",
-      empty: "\u2205",
-      emptyset: "\u2205",
-      EmptySmallSquare: "\u25FB",
-      emptyv: "\u2205",
-      EmptyVerySmallSquare: "\u25AB",
-      emsp: "\u2003",
-      emsp13: "\u2004",
-      emsp14: "\u2005",
-      ENG: "\u014A",
-      eng: "\u014B",
-      ensp: "\u2002",
-      Eogon: "\u0118",
-      eogon: "\u0119",
-      Eopf: "\u{1D53C}",
-      eopf: "\u{1D556}",
-      epar: "\u22D5",
-      eparsl: "\u29E3",
-      eplus: "\u2A71",
-      epsi: "\u03B5",
-      Epsilon: "\u0395",
-      epsilon: "\u03B5",
-      epsiv: "\u03F5",
-      eqcirc: "\u2256",
-      eqcolon: "\u2255",
-      eqsim: "\u2242",
-      eqslantgtr: "\u2A96",
-      eqslantless: "\u2A95",
-      Equal: "\u2A75",
+      Dopf: "𝔻",
+      dopf: "𝕕",
+      Dot: "¨",
+      dot: "˙",
+      DotDot: "⃜",
+      doteq: "≐",
+      doteqdot: "≑",
+      DotEqual: "≐",
+      dotminus: "∸",
+      dotplus: "∔",
+      dotsquare: "⊡",
+      doublebarwedge: "⌆",
+      DoubleContourIntegral: "∯",
+      DoubleDot: "¨",
+      DoubleDownArrow: "⇓",
+      DoubleLeftArrow: "⇐",
+      DoubleLeftRightArrow: "⇔",
+      DoubleLeftTee: "⫤",
+      DoubleLongLeftArrow: "⟸",
+      DoubleLongLeftRightArrow: "⟺",
+      DoubleLongRightArrow: "⟹",
+      DoubleRightArrow: "⇒",
+      DoubleRightTee: "⊨",
+      DoubleUpArrow: "⇑",
+      DoubleUpDownArrow: "⇕",
+      DoubleVerticalBar: "∥",
+      DownArrow: "↓",
+      Downarrow: "⇓",
+      downarrow: "↓",
+      DownArrowBar: "⤓",
+      DownArrowUpArrow: "⇵",
+      DownBreve: "̑",
+      downdownarrows: "⇊",
+      downharpoonleft: "⇃",
+      downharpoonright: "⇂",
+      DownLeftRightVector: "⥐",
+      DownLeftTeeVector: "⥞",
+      DownLeftVector: "↽",
+      DownLeftVectorBar: "⥖",
+      DownRightTeeVector: "⥟",
+      DownRightVector: "⇁",
+      DownRightVectorBar: "⥗",
+      DownTee: "⊤",
+      DownTeeArrow: "↧",
+      drbkarow: "⤐",
+      drcorn: "⌟",
+      drcrop: "⌌",
+      Dscr: "𝒟",
+      dscr: "𝒹",
+      DScy: "Ѕ",
+      dscy: "ѕ",
+      dsol: "⧶",
+      Dstrok: "Đ",
+      dstrok: "đ",
+      dtdot: "⋱",
+      dtri: "▿",
+      dtrif: "▾",
+      duarr: "⇵",
+      duhar: "⥯",
+      dwangle: "⦦",
+      DZcy: "Џ",
+      dzcy: "џ",
+      dzigrarr: "⟿",
+      Eacute: "É",
+      eacute: "é",
+      easter: "⩮",
+      Ecaron: "Ě",
+      ecaron: "ě",
+      ecir: "≖",
+      Ecirc: "Ê",
+      ecirc: "ê",
+      ecolon: "≕",
+      Ecy: "Э",
+      ecy: "э",
+      eDDot: "⩷",
+      Edot: "Ė",
+      eDot: "≑",
+      edot: "ė",
+      ee: "ⅇ",
+      efDot: "≒",
+      Efr: "𝔈",
+      efr: "𝔢",
+      eg: "⪚",
+      Egrave: "È",
+      egrave: "è",
+      egs: "⪖",
+      egsdot: "⪘",
+      el: "⪙",
+      Element: "∈",
+      elinters: "⏧",
+      ell: "ℓ",
+      els: "⪕",
+      elsdot: "⪗",
+      Emacr: "Ē",
+      emacr: "ē",
+      empty: "∅",
+      emptyset: "∅",
+      EmptySmallSquare: "◻",
+      emptyv: "∅",
+      EmptyVerySmallSquare: "▫",
+      emsp: " ",
+      emsp13: " ",
+      emsp14: " ",
+      ENG: "Ŋ",
+      eng: "ŋ",
+      ensp: " ",
+      Eogon: "Ę",
+      eogon: "ę",
+      Eopf: "𝔼",
+      eopf: "𝕖",
+      epar: "⋕",
+      eparsl: "⧣",
+      eplus: "⩱",
+      epsi: "ε",
+      Epsilon: "Ε",
+      epsilon: "ε",
+      epsiv: "ϵ",
+      eqcirc: "≖",
+      eqcolon: "≕",
+      eqsim: "≂",
+      eqslantgtr: "⪖",
+      eqslantless: "⪕",
+      Equal: "⩵",
       equals: "=",
-      EqualTilde: "\u2242",
-      equest: "\u225F",
-      Equilibrium: "\u21CC",
-      equiv: "\u2261",
-      equivDD: "\u2A78",
-      eqvparsl: "\u29E5",
-      erarr: "\u2971",
-      erDot: "\u2253",
-      Escr: "\u2130",
-      escr: "\u212F",
-      esdot: "\u2250",
-      Esim: "\u2A73",
-      esim: "\u2242",
-      Eta: "\u0397",
-      eta: "\u03B7",
-      ETH: "\xD0",
-      eth: "\xF0",
-      Euml: "\xCB",
-      euml: "\xEB",
-      euro: "\u20AC",
+      EqualTilde: "≂",
+      equest: "≟",
+      Equilibrium: "⇌",
+      equiv: "≡",
+      equivDD: "⩸",
+      eqvparsl: "⧥",
+      erarr: "⥱",
+      erDot: "≓",
+      Escr: "ℰ",
+      escr: "ℯ",
+      esdot: "≐",
+      Esim: "⩳",
+      esim: "≂",
+      Eta: "Η",
+      eta: "η",
+      ETH: "Ð",
+      eth: "ð",
+      Euml: "Ë",
+      euml: "ë",
+      euro: "€",
       excl: "!",
-      exist: "\u2203",
-      Exists: "\u2203",
-      expectation: "\u2130",
-      ExponentialE: "\u2147",
-      exponentiale: "\u2147",
-      fallingdotseq: "\u2252",
-      Fcy: "\u0424",
-      fcy: "\u0444",
-      female: "\u2640",
-      ffilig: "\uFB03",
-      fflig: "\uFB00",
-      ffllig: "\uFB04",
-      Ffr: "\u{1D509}",
-      ffr: "\u{1D523}",
-      filig: "\uFB01",
-      FilledSmallSquare: "\u25FC",
-      FilledVerySmallSquare: "\u25AA",
+      exist: "∃",
+      Exists: "∃",
+      expectation: "ℰ",
+      ExponentialE: "ⅇ",
+      exponentiale: "ⅇ",
+      fallingdotseq: "≒",
+      Fcy: "Ф",
+      fcy: "ф",
+      female: "♀",
+      ffilig: "ﬃ",
+      fflig: "ﬀ",
+      ffllig: "ﬄ",
+      Ffr: "𝔉",
+      ffr: "𝔣",
+      filig: "ﬁ",
+      FilledSmallSquare: "◼",
+      FilledVerySmallSquare: "▪",
       fjlig: "fj",
-      flat: "\u266D",
-      fllig: "\uFB02",
-      fltns: "\u25B1",
-      fnof: "\u0192",
-      Fopf: "\u{1D53D}",
-      fopf: "\u{1D557}",
-      ForAll: "\u2200",
-      forall: "\u2200",
-      fork: "\u22D4",
-      forkv: "\u2AD9",
-      Fouriertrf: "\u2131",
-      fpartint: "\u2A0D",
-      frac12: "\xBD",
-      frac13: "\u2153",
-      frac14: "\xBC",
-      frac15: "\u2155",
-      frac16: "\u2159",
-      frac18: "\u215B",
-      frac23: "\u2154",
-      frac25: "\u2156",
-      frac34: "\xBE",
-      frac35: "\u2157",
-      frac38: "\u215C",
-      frac45: "\u2158",
-      frac56: "\u215A",
-      frac58: "\u215D",
-      frac78: "\u215E",
-      frasl: "\u2044",
-      frown: "\u2322",
-      Fscr: "\u2131",
-      fscr: "\u{1D4BB}",
-      gacute: "\u01F5",
-      Gamma: "\u0393",
-      gamma: "\u03B3",
-      Gammad: "\u03DC",
-      gammad: "\u03DD",
-      gap: "\u2A86",
-      Gbreve: "\u011E",
-      gbreve: "\u011F",
-      Gcedil: "\u0122",
-      Gcirc: "\u011C",
-      gcirc: "\u011D",
-      Gcy: "\u0413",
-      gcy: "\u0433",
-      Gdot: "\u0120",
-      gdot: "\u0121",
-      gE: "\u2267",
-      ge: "\u2265",
-      gEl: "\u2A8C",
-      gel: "\u22DB",
-      geq: "\u2265",
-      geqq: "\u2267",
-      geqslant: "\u2A7E",
-      ges: "\u2A7E",
-      gescc: "\u2AA9",
-      gesdot: "\u2A80",
-      gesdoto: "\u2A82",
-      gesdotol: "\u2A84",
-      gesl: "\u22DB\uFE00",
-      gesles: "\u2A94",
-      Gfr: "\u{1D50A}",
-      gfr: "\u{1D524}",
-      Gg: "\u22D9",
-      gg: "\u226B",
-      ggg: "\u22D9",
-      gimel: "\u2137",
-      GJcy: "\u0403",
-      gjcy: "\u0453",
-      gl: "\u2277",
-      gla: "\u2AA5",
-      glE: "\u2A92",
-      glj: "\u2AA4",
-      gnap: "\u2A8A",
-      gnapprox: "\u2A8A",
-      gnE: "\u2269",
-      gne: "\u2A88",
-      gneq: "\u2A88",
-      gneqq: "\u2269",
-      gnsim: "\u22E7",
-      Gopf: "\u{1D53E}",
-      gopf: "\u{1D558}",
+      flat: "♭",
+      fllig: "ﬂ",
+      fltns: "▱",
+      fnof: "ƒ",
+      Fopf: "𝔽",
+      fopf: "𝕗",
+      ForAll: "∀",
+      forall: "∀",
+      fork: "⋔",
+      forkv: "⫙",
+      Fouriertrf: "ℱ",
+      fpartint: "⨍",
+      frac12: "½",
+      frac13: "⅓",
+      frac14: "¼",
+      frac15: "⅕",
+      frac16: "⅙",
+      frac18: "⅛",
+      frac23: "⅔",
+      frac25: "⅖",
+      frac34: "¾",
+      frac35: "⅗",
+      frac38: "⅜",
+      frac45: "⅘",
+      frac56: "⅚",
+      frac58: "⅝",
+      frac78: "⅞",
+      frasl: "⁄",
+      frown: "⌢",
+      Fscr: "ℱ",
+      fscr: "𝒻",
+      gacute: "ǵ",
+      Gamma: "Γ",
+      gamma: "γ",
+      Gammad: "Ϝ",
+      gammad: "ϝ",
+      gap: "⪆",
+      Gbreve: "Ğ",
+      gbreve: "ğ",
+      Gcedil: "Ģ",
+      Gcirc: "Ĝ",
+      gcirc: "ĝ",
+      Gcy: "Г",
+      gcy: "г",
+      Gdot: "Ġ",
+      gdot: "ġ",
+      gE: "≧",
+      ge: "≥",
+      gEl: "⪌",
+      gel: "⋛",
+      geq: "≥",
+      geqq: "≧",
+      geqslant: "⩾",
+      ges: "⩾",
+      gescc: "⪩",
+      gesdot: "⪀",
+      gesdoto: "⪂",
+      gesdotol: "⪄",
+      gesl: "⋛︀",
+      gesles: "⪔",
+      Gfr: "𝔊",
+      gfr: "𝔤",
+      Gg: "⋙",
+      gg: "≫",
+      ggg: "⋙",
+      gimel: "ℷ",
+      GJcy: "Ѓ",
+      gjcy: "ѓ",
+      gl: "≷",
+      gla: "⪥",
+      glE: "⪒",
+      glj: "⪤",
+      gnap: "⪊",
+      gnapprox: "⪊",
+      gnE: "≩",
+      gne: "⪈",
+      gneq: "⪈",
+      gneqq: "≩",
+      gnsim: "⋧",
+      Gopf: "𝔾",
+      gopf: "𝕘",
       grave: "`",
-      GreaterEqual: "\u2265",
-      GreaterEqualLess: "\u22DB",
-      GreaterFullEqual: "\u2267",
-      GreaterGreater: "\u2AA2",
-      GreaterLess: "\u2277",
-      GreaterSlantEqual: "\u2A7E",
-      GreaterTilde: "\u2273",
-      Gscr: "\u{1D4A2}",
-      gscr: "\u210A",
-      gsim: "\u2273",
-      gsime: "\u2A8E",
-      gsiml: "\u2A90",
-      Gt: "\u226B",
+      GreaterEqual: "≥",
+      GreaterEqualLess: "⋛",
+      GreaterFullEqual: "≧",
+      GreaterGreater: "⪢",
+      GreaterLess: "≷",
+      GreaterSlantEqual: "⩾",
+      GreaterTilde: "≳",
+      Gscr: "𝒢",
+      gscr: "ℊ",
+      gsim: "≳",
+      gsime: "⪎",
+      gsiml: "⪐",
+      Gt: "≫",
       GT: ">",
       gt: ">",
-      gtcc: "\u2AA7",
-      gtcir: "\u2A7A",
-      gtdot: "\u22D7",
-      gtlPar: "\u2995",
-      gtquest: "\u2A7C",
-      gtrapprox: "\u2A86",
-      gtrarr: "\u2978",
-      gtrdot: "\u22D7",
-      gtreqless: "\u22DB",
-      gtreqqless: "\u2A8C",
-      gtrless: "\u2277",
-      gtrsim: "\u2273",
-      gvertneqq: "\u2269\uFE00",
-      gvnE: "\u2269\uFE00",
-      Hacek: "\u02C7",
-      hairsp: "\u200A",
-      half: "\xBD",
-      hamilt: "\u210B",
-      HARDcy: "\u042A",
-      hardcy: "\u044A",
-      hArr: "\u21D4",
-      harr: "\u2194",
-      harrcir: "\u2948",
-      harrw: "\u21AD",
+      gtcc: "⪧",
+      gtcir: "⩺",
+      gtdot: "⋗",
+      gtlPar: "⦕",
+      gtquest: "⩼",
+      gtrapprox: "⪆",
+      gtrarr: "⥸",
+      gtrdot: "⋗",
+      gtreqless: "⋛",
+      gtreqqless: "⪌",
+      gtrless: "≷",
+      gtrsim: "≳",
+      gvertneqq: "≩︀",
+      gvnE: "≩︀",
+      Hacek: "ˇ",
+      hairsp: " ",
+      half: "½",
+      hamilt: "ℋ",
+      HARDcy: "Ъ",
+      hardcy: "ъ",
+      hArr: "⇔",
+      harr: "↔",
+      harrcir: "⥈",
+      harrw: "↭",
       Hat: "^",
-      hbar: "\u210F",
-      Hcirc: "\u0124",
-      hcirc: "\u0125",
-      hearts: "\u2665",
-      heartsuit: "\u2665",
-      hellip: "\u2026",
-      hercon: "\u22B9",
-      Hfr: "\u210C",
-      hfr: "\u{1D525}",
-      HilbertSpace: "\u210B",
-      hksearow: "\u2925",
-      hkswarow: "\u2926",
-      hoarr: "\u21FF",
-      homtht: "\u223B",
-      hookleftarrow: "\u21A9",
-      hookrightarrow: "\u21AA",
-      Hopf: "\u210D",
-      hopf: "\u{1D559}",
-      horbar: "\u2015",
-      HorizontalLine: "\u2500",
-      Hscr: "\u210B",
-      hscr: "\u{1D4BD}",
-      hslash: "\u210F",
-      Hstrok: "\u0126",
-      hstrok: "\u0127",
-      HumpDownHump: "\u224E",
-      HumpEqual: "\u224F",
-      hybull: "\u2043",
-      hyphen: "\u2010",
-      Iacute: "\xCD",
-      iacute: "\xED",
-      ic: "\u2063",
-      Icirc: "\xCE",
-      icirc: "\xEE",
-      Icy: "\u0418",
-      icy: "\u0438",
-      Idot: "\u0130",
-      IEcy: "\u0415",
-      iecy: "\u0435",
-      iexcl: "\xA1",
-      iff: "\u21D4",
-      Ifr: "\u2111",
-      ifr: "\u{1D526}",
-      Igrave: "\xCC",
-      igrave: "\xEC",
-      ii: "\u2148",
-      iiiint: "\u2A0C",
-      iiint: "\u222D",
-      iinfin: "\u29DC",
-      iiota: "\u2129",
-      IJlig: "\u0132",
-      ijlig: "\u0133",
-      Im: "\u2111",
-      Imacr: "\u012A",
-      imacr: "\u012B",
-      image: "\u2111",
-      ImaginaryI: "\u2148",
-      imagline: "\u2110",
-      imagpart: "\u2111",
-      imath: "\u0131",
-      imof: "\u22B7",
-      imped: "\u01B5",
-      Implies: "\u21D2",
-      in: "\u2208",
-      incare: "\u2105",
-      infin: "\u221E",
-      infintie: "\u29DD",
-      inodot: "\u0131",
-      Int: "\u222C",
-      int: "\u222B",
-      intcal: "\u22BA",
-      integers: "\u2124",
-      Integral: "\u222B",
-      intercal: "\u22BA",
-      Intersection: "\u22C2",
-      intlarhk: "\u2A17",
-      intprod: "\u2A3C",
-      InvisibleComma: "\u2063",
-      InvisibleTimes: "\u2062",
-      IOcy: "\u0401",
-      iocy: "\u0451",
-      Iogon: "\u012E",
-      iogon: "\u012F",
-      Iopf: "\u{1D540}",
-      iopf: "\u{1D55A}",
-      Iota: "\u0399",
-      iota: "\u03B9",
-      iprod: "\u2A3C",
-      iquest: "\xBF",
-      Iscr: "\u2110",
-      iscr: "\u{1D4BE}",
-      isin: "\u2208",
-      isindot: "\u22F5",
-      isinE: "\u22F9",
-      isins: "\u22F4",
-      isinsv: "\u22F3",
-      isinv: "\u2208",
-      it: "\u2062",
-      Itilde: "\u0128",
-      itilde: "\u0129",
-      Iukcy: "\u0406",
-      iukcy: "\u0456",
-      Iuml: "\xCF",
-      iuml: "\xEF",
-      Jcirc: "\u0134",
-      jcirc: "\u0135",
-      Jcy: "\u0419",
-      jcy: "\u0439",
-      Jfr: "\u{1D50D}",
-      jfr: "\u{1D527}",
-      jmath: "\u0237",
-      Jopf: "\u{1D541}",
-      jopf: "\u{1D55B}",
-      Jscr: "\u{1D4A5}",
-      jscr: "\u{1D4BF}",
-      Jsercy: "\u0408",
-      jsercy: "\u0458",
-      Jukcy: "\u0404",
-      jukcy: "\u0454",
-      Kappa: "\u039A",
-      kappa: "\u03BA",
-      kappav: "\u03F0",
-      Kcedil: "\u0136",
-      kcedil: "\u0137",
-      Kcy: "\u041A",
-      kcy: "\u043A",
-      Kfr: "\u{1D50E}",
-      kfr: "\u{1D528}",
-      kgreen: "\u0138",
-      KHcy: "\u0425",
-      khcy: "\u0445",
-      KJcy: "\u040C",
-      kjcy: "\u045C",
-      Kopf: "\u{1D542}",
-      kopf: "\u{1D55C}",
-      Kscr: "\u{1D4A6}",
-      kscr: "\u{1D4C0}",
-      lAarr: "\u21DA",
-      Lacute: "\u0139",
-      lacute: "\u013A",
-      laemptyv: "\u29B4",
-      lagran: "\u2112",
-      Lambda: "\u039B",
-      lambda: "\u03BB",
-      Lang: "\u27EA",
-      lang: "\u27E8",
-      langd: "\u2991",
-      langle: "\u27E8",
-      lap: "\u2A85",
-      Laplacetrf: "\u2112",
-      laquo: "\xAB",
-      Larr: "\u219E",
-      lArr: "\u21D0",
-      larr: "\u2190",
-      larrb: "\u21E4",
-      larrbfs: "\u291F",
-      larrfs: "\u291D",
-      larrhk: "\u21A9",
-      larrlp: "\u21AB",
-      larrpl: "\u2939",
-      larrsim: "\u2973",
-      larrtl: "\u21A2",
-      lat: "\u2AAB",
-      lAtail: "\u291B",
-      latail: "\u2919",
-      late: "\u2AAD",
-      lates: "\u2AAD\uFE00",
-      lBarr: "\u290E",
-      lbarr: "\u290C",
-      lbbrk: "\u2772",
+      hbar: "ℏ",
+      Hcirc: "Ĥ",
+      hcirc: "ĥ",
+      hearts: "♥",
+      heartsuit: "♥",
+      hellip: "…",
+      hercon: "⊹",
+      Hfr: "ℌ",
+      hfr: "𝔥",
+      HilbertSpace: "ℋ",
+      hksearow: "⤥",
+      hkswarow: "⤦",
+      hoarr: "⇿",
+      homtht: "∻",
+      hookleftarrow: "↩",
+      hookrightarrow: "↪",
+      Hopf: "ℍ",
+      hopf: "𝕙",
+      horbar: "―",
+      HorizontalLine: "─",
+      Hscr: "ℋ",
+      hscr: "𝒽",
+      hslash: "ℏ",
+      Hstrok: "Ħ",
+      hstrok: "ħ",
+      HumpDownHump: "≎",
+      HumpEqual: "≏",
+      hybull: "⁃",
+      hyphen: "‐",
+      Iacute: "Í",
+      iacute: "í",
+      ic: "⁣",
+      Icirc: "Î",
+      icirc: "î",
+      Icy: "И",
+      icy: "и",
+      Idot: "İ",
+      IEcy: "Е",
+      iecy: "е",
+      iexcl: "¡",
+      iff: "⇔",
+      Ifr: "ℑ",
+      ifr: "𝔦",
+      Igrave: "Ì",
+      igrave: "ì",
+      ii: "ⅈ",
+      iiiint: "⨌",
+      iiint: "∭",
+      iinfin: "⧜",
+      iiota: "℩",
+      IJlig: "Ĳ",
+      ijlig: "ĳ",
+      Im: "ℑ",
+      Imacr: "Ī",
+      imacr: "ī",
+      image: "ℑ",
+      ImaginaryI: "ⅈ",
+      imagline: "ℐ",
+      imagpart: "ℑ",
+      imath: "ı",
+      imof: "⊷",
+      imped: "Ƶ",
+      Implies: "⇒",
+      in: "∈",
+      incare: "℅",
+      infin: "∞",
+      infintie: "⧝",
+      inodot: "ı",
+      Int: "∬",
+      int: "∫",
+      intcal: "⊺",
+      integers: "ℤ",
+      Integral: "∫",
+      intercal: "⊺",
+      Intersection: "⋂",
+      intlarhk: "⨗",
+      intprod: "⨼",
+      InvisibleComma: "⁣",
+      InvisibleTimes: "⁢",
+      IOcy: "Ё",
+      iocy: "ё",
+      Iogon: "Į",
+      iogon: "į",
+      Iopf: "𝕀",
+      iopf: "𝕚",
+      Iota: "Ι",
+      iota: "ι",
+      iprod: "⨼",
+      iquest: "¿",
+      Iscr: "ℐ",
+      iscr: "𝒾",
+      isin: "∈",
+      isindot: "⋵",
+      isinE: "⋹",
+      isins: "⋴",
+      isinsv: "⋳",
+      isinv: "∈",
+      it: "⁢",
+      Itilde: "Ĩ",
+      itilde: "ĩ",
+      Iukcy: "І",
+      iukcy: "і",
+      Iuml: "Ï",
+      iuml: "ï",
+      Jcirc: "Ĵ",
+      jcirc: "ĵ",
+      Jcy: "Й",
+      jcy: "й",
+      Jfr: "𝔍",
+      jfr: "𝔧",
+      jmath: "ȷ",
+      Jopf: "𝕁",
+      jopf: "𝕛",
+      Jscr: "𝒥",
+      jscr: "𝒿",
+      Jsercy: "Ј",
+      jsercy: "ј",
+      Jukcy: "Є",
+      jukcy: "є",
+      Kappa: "Κ",
+      kappa: "κ",
+      kappav: "ϰ",
+      Kcedil: "Ķ",
+      kcedil: "ķ",
+      Kcy: "К",
+      kcy: "к",
+      Kfr: "𝔎",
+      kfr: "𝔨",
+      kgreen: "ĸ",
+      KHcy: "Х",
+      khcy: "х",
+      KJcy: "Ќ",
+      kjcy: "ќ",
+      Kopf: "𝕂",
+      kopf: "𝕜",
+      Kscr: "𝒦",
+      kscr: "𝓀",
+      lAarr: "⇚",
+      Lacute: "Ĺ",
+      lacute: "ĺ",
+      laemptyv: "⦴",
+      lagran: "ℒ",
+      Lambda: "Λ",
+      lambda: "λ",
+      Lang: "⟪",
+      lang: "⟨",
+      langd: "⦑",
+      langle: "⟨",
+      lap: "⪅",
+      Laplacetrf: "ℒ",
+      laquo: "«",
+      Larr: "↞",
+      lArr: "⇐",
+      larr: "←",
+      larrb: "⇤",
+      larrbfs: "⤟",
+      larrfs: "⤝",
+      larrhk: "↩",
+      larrlp: "↫",
+      larrpl: "⤹",
+      larrsim: "⥳",
+      larrtl: "↢",
+      lat: "⪫",
+      lAtail: "⤛",
+      latail: "⤙",
+      late: "⪭",
+      lates: "⪭︀",
+      lBarr: "⤎",
+      lbarr: "⤌",
+      lbbrk: "❲",
       lbrace: "{",
       lbrack: "[",
-      lbrke: "\u298B",
-      lbrksld: "\u298F",
-      lbrkslu: "\u298D",
-      Lcaron: "\u013D",
-      lcaron: "\u013E",
-      Lcedil: "\u013B",
-      lcedil: "\u013C",
-      lceil: "\u2308",
+      lbrke: "⦋",
+      lbrksld: "⦏",
+      lbrkslu: "⦍",
+      Lcaron: "Ľ",
+      lcaron: "ľ",
+      Lcedil: "Ļ",
+      lcedil: "ļ",
+      lceil: "⌈",
       lcub: "{",
-      Lcy: "\u041B",
-      lcy: "\u043B",
-      ldca: "\u2936",
-      ldquo: "\u201C",
-      ldquor: "\u201E",
-      ldrdhar: "\u2967",
-      ldrushar: "\u294B",
-      ldsh: "\u21B2",
-      lE: "\u2266",
-      le: "\u2264",
-      LeftAngleBracket: "\u27E8",
-      LeftArrow: "\u2190",
-      Leftarrow: "\u21D0",
-      leftarrow: "\u2190",
-      LeftArrowBar: "\u21E4",
-      LeftArrowRightArrow: "\u21C6",
-      leftarrowtail: "\u21A2",
-      LeftCeiling: "\u2308",
-      LeftDoubleBracket: "\u27E6",
-      LeftDownTeeVector: "\u2961",
-      LeftDownVector: "\u21C3",
-      LeftDownVectorBar: "\u2959",
-      LeftFloor: "\u230A",
-      leftharpoondown: "\u21BD",
-      leftharpoonup: "\u21BC",
-      leftleftarrows: "\u21C7",
-      LeftRightArrow: "\u2194",
-      Leftrightarrow: "\u21D4",
-      leftrightarrow: "\u2194",
-      leftrightarrows: "\u21C6",
-      leftrightharpoons: "\u21CB",
-      leftrightsquigarrow: "\u21AD",
-      LeftRightVector: "\u294E",
-      LeftTee: "\u22A3",
-      LeftTeeArrow: "\u21A4",
-      LeftTeeVector: "\u295A",
-      leftthreetimes: "\u22CB",
-      LeftTriangle: "\u22B2",
-      LeftTriangleBar: "\u29CF",
-      LeftTriangleEqual: "\u22B4",
-      LeftUpDownVector: "\u2951",
-      LeftUpTeeVector: "\u2960",
-      LeftUpVector: "\u21BF",
-      LeftUpVectorBar: "\u2958",
-      LeftVector: "\u21BC",
-      LeftVectorBar: "\u2952",
-      lEg: "\u2A8B",
-      leg: "\u22DA",
-      leq: "\u2264",
-      leqq: "\u2266",
-      leqslant: "\u2A7D",
-      les: "\u2A7D",
-      lescc: "\u2AA8",
-      lesdot: "\u2A7F",
-      lesdoto: "\u2A81",
-      lesdotor: "\u2A83",
-      lesg: "\u22DA\uFE00",
-      lesges: "\u2A93",
-      lessapprox: "\u2A85",
-      lessdot: "\u22D6",
-      lesseqgtr: "\u22DA",
-      lesseqqgtr: "\u2A8B",
-      LessEqualGreater: "\u22DA",
-      LessFullEqual: "\u2266",
-      LessGreater: "\u2276",
-      lessgtr: "\u2276",
-      LessLess: "\u2AA1",
-      lesssim: "\u2272",
-      LessSlantEqual: "\u2A7D",
-      LessTilde: "\u2272",
-      lfisht: "\u297C",
-      lfloor: "\u230A",
-      Lfr: "\u{1D50F}",
-      lfr: "\u{1D529}",
-      lg: "\u2276",
-      lgE: "\u2A91",
-      lHar: "\u2962",
-      lhard: "\u21BD",
-      lharu: "\u21BC",
-      lharul: "\u296A",
-      lhblk: "\u2584",
-      LJcy: "\u0409",
-      ljcy: "\u0459",
-      Ll: "\u22D8",
-      ll: "\u226A",
-      llarr: "\u21C7",
-      llcorner: "\u231E",
-      Lleftarrow: "\u21DA",
-      llhard: "\u296B",
-      lltri: "\u25FA",
-      Lmidot: "\u013F",
-      lmidot: "\u0140",
-      lmoust: "\u23B0",
-      lmoustache: "\u23B0",
-      lnap: "\u2A89",
-      lnapprox: "\u2A89",
-      lnE: "\u2268",
-      lne: "\u2A87",
-      lneq: "\u2A87",
-      lneqq: "\u2268",
-      lnsim: "\u22E6",
-      loang: "\u27EC",
-      loarr: "\u21FD",
-      lobrk: "\u27E6",
-      LongLeftArrow: "\u27F5",
-      Longleftarrow: "\u27F8",
-      longleftarrow: "\u27F5",
-      LongLeftRightArrow: "\u27F7",
-      Longleftrightarrow: "\u27FA",
-      longleftrightarrow: "\u27F7",
-      longmapsto: "\u27FC",
-      LongRightArrow: "\u27F6",
-      Longrightarrow: "\u27F9",
-      longrightarrow: "\u27F6",
-      looparrowleft: "\u21AB",
-      looparrowright: "\u21AC",
-      lopar: "\u2985",
-      Lopf: "\u{1D543}",
-      lopf: "\u{1D55D}",
-      loplus: "\u2A2D",
-      lotimes: "\u2A34",
-      lowast: "\u2217",
+      Lcy: "Л",
+      lcy: "л",
+      ldca: "⤶",
+      ldquo: "“",
+      ldquor: "„",
+      ldrdhar: "⥧",
+      ldrushar: "⥋",
+      ldsh: "↲",
+      lE: "≦",
+      le: "≤",
+      LeftAngleBracket: "⟨",
+      LeftArrow: "←",
+      Leftarrow: "⇐",
+      leftarrow: "←",
+      LeftArrowBar: "⇤",
+      LeftArrowRightArrow: "⇆",
+      leftarrowtail: "↢",
+      LeftCeiling: "⌈",
+      LeftDoubleBracket: "⟦",
+      LeftDownTeeVector: "⥡",
+      LeftDownVector: "⇃",
+      LeftDownVectorBar: "⥙",
+      LeftFloor: "⌊",
+      leftharpoondown: "↽",
+      leftharpoonup: "↼",
+      leftleftarrows: "⇇",
+      LeftRightArrow: "↔",
+      Leftrightarrow: "⇔",
+      leftrightarrow: "↔",
+      leftrightarrows: "⇆",
+      leftrightharpoons: "⇋",
+      leftrightsquigarrow: "↭",
+      LeftRightVector: "⥎",
+      LeftTee: "⊣",
+      LeftTeeArrow: "↤",
+      LeftTeeVector: "⥚",
+      leftthreetimes: "⋋",
+      LeftTriangle: "⊲",
+      LeftTriangleBar: "⧏",
+      LeftTriangleEqual: "⊴",
+      LeftUpDownVector: "⥑",
+      LeftUpTeeVector: "⥠",
+      LeftUpVector: "↿",
+      LeftUpVectorBar: "⥘",
+      LeftVector: "↼",
+      LeftVectorBar: "⥒",
+      lEg: "⪋",
+      leg: "⋚",
+      leq: "≤",
+      leqq: "≦",
+      leqslant: "⩽",
+      les: "⩽",
+      lescc: "⪨",
+      lesdot: "⩿",
+      lesdoto: "⪁",
+      lesdotor: "⪃",
+      lesg: "⋚︀",
+      lesges: "⪓",
+      lessapprox: "⪅",
+      lessdot: "⋖",
+      lesseqgtr: "⋚",
+      lesseqqgtr: "⪋",
+      LessEqualGreater: "⋚",
+      LessFullEqual: "≦",
+      LessGreater: "≶",
+      lessgtr: "≶",
+      LessLess: "⪡",
+      lesssim: "≲",
+      LessSlantEqual: "⩽",
+      LessTilde: "≲",
+      lfisht: "⥼",
+      lfloor: "⌊",
+      Lfr: "𝔏",
+      lfr: "𝔩",
+      lg: "≶",
+      lgE: "⪑",
+      lHar: "⥢",
+      lhard: "↽",
+      lharu: "↼",
+      lharul: "⥪",
+      lhblk: "▄",
+      LJcy: "Љ",
+      ljcy: "љ",
+      Ll: "⋘",
+      ll: "≪",
+      llarr: "⇇",
+      llcorner: "⌞",
+      Lleftarrow: "⇚",
+      llhard: "⥫",
+      lltri: "◺",
+      Lmidot: "Ŀ",
+      lmidot: "ŀ",
+      lmoust: "⎰",
+      lmoustache: "⎰",
+      lnap: "⪉",
+      lnapprox: "⪉",
+      lnE: "≨",
+      lne: "⪇",
+      lneq: "⪇",
+      lneqq: "≨",
+      lnsim: "⋦",
+      loang: "⟬",
+      loarr: "⇽",
+      lobrk: "⟦",
+      LongLeftArrow: "⟵",
+      Longleftarrow: "⟸",
+      longleftarrow: "⟵",
+      LongLeftRightArrow: "⟷",
+      Longleftrightarrow: "⟺",
+      longleftrightarrow: "⟷",
+      longmapsto: "⟼",
+      LongRightArrow: "⟶",
+      Longrightarrow: "⟹",
+      longrightarrow: "⟶",
+      looparrowleft: "↫",
+      looparrowright: "↬",
+      lopar: "⦅",
+      Lopf: "𝕃",
+      lopf: "𝕝",
+      loplus: "⨭",
+      lotimes: "⨴",
+      lowast: "∗",
       lowbar: "_",
-      LowerLeftArrow: "\u2199",
-      LowerRightArrow: "\u2198",
-      loz: "\u25CA",
-      lozenge: "\u25CA",
-      lozf: "\u29EB",
+      LowerLeftArrow: "↙",
+      LowerRightArrow: "↘",
+      loz: "◊",
+      lozenge: "◊",
+      lozf: "⧫",
       lpar: "(",
-      lparlt: "\u2993",
-      lrarr: "\u21C6",
-      lrcorner: "\u231F",
-      lrhar: "\u21CB",
-      lrhard: "\u296D",
-      lrm: "\u200E",
-      lrtri: "\u22BF",
-      lsaquo: "\u2039",
-      Lscr: "\u2112",
-      lscr: "\u{1D4C1}",
-      Lsh: "\u21B0",
-      lsh: "\u21B0",
-      lsim: "\u2272",
-      lsime: "\u2A8D",
-      lsimg: "\u2A8F",
+      lparlt: "⦓",
+      lrarr: "⇆",
+      lrcorner: "⌟",
+      lrhar: "⇋",
+      lrhard: "⥭",
+      lrm: "‎",
+      lrtri: "⊿",
+      lsaquo: "‹",
+      Lscr: "ℒ",
+      lscr: "𝓁",
+      Lsh: "↰",
+      lsh: "↰",
+      lsim: "≲",
+      lsime: "⪍",
+      lsimg: "⪏",
       lsqb: "[",
-      lsquo: "\u2018",
-      lsquor: "\u201A",
-      Lstrok: "\u0141",
-      lstrok: "\u0142",
-      Lt: "\u226A",
+      lsquo: "‘",
+      lsquor: "‚",
+      Lstrok: "Ł",
+      lstrok: "ł",
+      Lt: "≪",
       LT: "<",
       lt: "<",
-      ltcc: "\u2AA6",
-      ltcir: "\u2A79",
-      ltdot: "\u22D6",
-      lthree: "\u22CB",
-      ltimes: "\u22C9",
-      ltlarr: "\u2976",
-      ltquest: "\u2A7B",
-      ltri: "\u25C3",
-      ltrie: "\u22B4",
-      ltrif: "\u25C2",
-      ltrPar: "\u2996",
-      lurdshar: "\u294A",
-      luruhar: "\u2966",
-      lvertneqq: "\u2268\uFE00",
-      lvnE: "\u2268\uFE00",
-      macr: "\xAF",
-      male: "\u2642",
-      malt: "\u2720",
-      maltese: "\u2720",
-      Map: "\u2905",
-      map: "\u21A6",
-      mapsto: "\u21A6",
-      mapstodown: "\u21A7",
-      mapstoleft: "\u21A4",
-      mapstoup: "\u21A5",
-      marker: "\u25AE",
-      mcomma: "\u2A29",
-      Mcy: "\u041C",
-      mcy: "\u043C",
-      mdash: "\u2014",
-      mDDot: "\u223A",
-      measuredangle: "\u2221",
-      MediumSpace: "\u205F",
-      Mellintrf: "\u2133",
-      Mfr: "\u{1D510}",
-      mfr: "\u{1D52A}",
-      mho: "\u2127",
-      micro: "\xB5",
-      mid: "\u2223",
+      ltcc: "⪦",
+      ltcir: "⩹",
+      ltdot: "⋖",
+      lthree: "⋋",
+      ltimes: "⋉",
+      ltlarr: "⥶",
+      ltquest: "⩻",
+      ltri: "◃",
+      ltrie: "⊴",
+      ltrif: "◂",
+      ltrPar: "⦖",
+      lurdshar: "⥊",
+      luruhar: "⥦",
+      lvertneqq: "≨︀",
+      lvnE: "≨︀",
+      macr: "¯",
+      male: "♂",
+      malt: "✠",
+      maltese: "✠",
+      Map: "⤅",
+      map: "↦",
+      mapsto: "↦",
+      mapstodown: "↧",
+      mapstoleft: "↤",
+      mapstoup: "↥",
+      marker: "▮",
+      mcomma: "⨩",
+      Mcy: "М",
+      mcy: "м",
+      mdash: "—",
+      mDDot: "∺",
+      measuredangle: "∡",
+      MediumSpace: " ",
+      Mellintrf: "ℳ",
+      Mfr: "𝔐",
+      mfr: "𝔪",
+      mho: "℧",
+      micro: "µ",
+      mid: "∣",
       midast: "*",
-      midcir: "\u2AF0",
-      middot: "\xB7",
-      minus: "\u2212",
-      minusb: "\u229F",
-      minusd: "\u2238",
-      minusdu: "\u2A2A",
-      MinusPlus: "\u2213",
-      mlcp: "\u2ADB",
-      mldr: "\u2026",
-      mnplus: "\u2213",
-      models: "\u22A7",
-      Mopf: "\u{1D544}",
-      mopf: "\u{1D55E}",
-      mp: "\u2213",
-      Mscr: "\u2133",
-      mscr: "\u{1D4C2}",
-      mstpos: "\u223E",
-      Mu: "\u039C",
-      mu: "\u03BC",
-      multimap: "\u22B8",
-      mumap: "\u22B8",
-      nabla: "\u2207",
-      Nacute: "\u0143",
-      nacute: "\u0144",
-      nang: "\u2220\u20D2",
-      nap: "\u2249",
-      napE: "\u2A70\u0338",
-      napid: "\u224B\u0338",
-      napos: "\u0149",
-      napprox: "\u2249",
-      natur: "\u266E",
-      natural: "\u266E",
-      naturals: "\u2115",
-      nbsp: "\xA0",
-      nbump: "\u224E\u0338",
-      nbumpe: "\u224F\u0338",
-      ncap: "\u2A43",
-      Ncaron: "\u0147",
-      ncaron: "\u0148",
-      Ncedil: "\u0145",
-      ncedil: "\u0146",
-      ncong: "\u2247",
-      ncongdot: "\u2A6D\u0338",
-      ncup: "\u2A42",
-      Ncy: "\u041D",
-      ncy: "\u043D",
-      ndash: "\u2013",
-      ne: "\u2260",
-      nearhk: "\u2924",
-      neArr: "\u21D7",
-      nearr: "\u2197",
-      nearrow: "\u2197",
-      nedot: "\u2250\u0338",
-      NegativeMediumSpace: "\u200B",
-      NegativeThickSpace: "\u200B",
-      NegativeThinSpace: "\u200B",
-      NegativeVeryThinSpace: "\u200B",
-      nequiv: "\u2262",
-      nesear: "\u2928",
-      nesim: "\u2242\u0338",
-      NestedGreaterGreater: "\u226B",
-      NestedLessLess: "\u226A",
+      midcir: "⫰",
+      middot: "·",
+      minus: "−",
+      minusb: "⊟",
+      minusd: "∸",
+      minusdu: "⨪",
+      MinusPlus: "∓",
+      mlcp: "⫛",
+      mldr: "…",
+      mnplus: "∓",
+      models: "⊧",
+      Mopf: "𝕄",
+      mopf: "𝕞",
+      mp: "∓",
+      Mscr: "ℳ",
+      mscr: "𝓂",
+      mstpos: "∾",
+      Mu: "Μ",
+      mu: "μ",
+      multimap: "⊸",
+      mumap: "⊸",
+      nabla: "∇",
+      Nacute: "Ń",
+      nacute: "ń",
+      nang: "∠⃒",
+      nap: "≉",
+      napE: "⩰̸",
+      napid: "≋̸",
+      napos: "ŉ",
+      napprox: "≉",
+      natur: "♮",
+      natural: "♮",
+      naturals: "ℕ",
+      nbsp: " ",
+      nbump: "≎̸",
+      nbumpe: "≏̸",
+      ncap: "⩃",
+      Ncaron: "Ň",
+      ncaron: "ň",
+      Ncedil: "Ņ",
+      ncedil: "ņ",
+      ncong: "≇",
+      ncongdot: "⩭̸",
+      ncup: "⩂",
+      Ncy: "Н",
+      ncy: "н",
+      ndash: "–",
+      ne: "≠",
+      nearhk: "⤤",
+      neArr: "⇗",
+      nearr: "↗",
+      nearrow: "↗",
+      nedot: "≐̸",
+      NegativeMediumSpace: "​",
+      NegativeThickSpace: "​",
+      NegativeThinSpace: "​",
+      NegativeVeryThinSpace: "​",
+      nequiv: "≢",
+      nesear: "⤨",
+      nesim: "≂̸",
+      NestedGreaterGreater: "≫",
+      NestedLessLess: "≪",
       NewLine: "\n",
-      nexist: "\u2204",
-      nexists: "\u2204",
-      Nfr: "\u{1D511}",
-      nfr: "\u{1D52B}",
-      ngE: "\u2267\u0338",
-      nge: "\u2271",
-      ngeq: "\u2271",
-      ngeqq: "\u2267\u0338",
-      ngeqslant: "\u2A7E\u0338",
-      nges: "\u2A7E\u0338",
-      nGg: "\u22D9\u0338",
-      ngsim: "\u2275",
-      nGt: "\u226B\u20D2",
-      ngt: "\u226F",
-      ngtr: "\u226F",
-      nGtv: "\u226B\u0338",
-      nhArr: "\u21CE",
-      nharr: "\u21AE",
-      nhpar: "\u2AF2",
-      ni: "\u220B",
-      nis: "\u22FC",
-      nisd: "\u22FA",
-      niv: "\u220B",
-      NJcy: "\u040A",
-      njcy: "\u045A",
-      nlArr: "\u21CD",
-      nlarr: "\u219A",
-      nldr: "\u2025",
-      nlE: "\u2266\u0338",
-      nle: "\u2270",
-      nLeftarrow: "\u21CD",
-      nleftarrow: "\u219A",
-      nLeftrightarrow: "\u21CE",
-      nleftrightarrow: "\u21AE",
-      nleq: "\u2270",
-      nleqq: "\u2266\u0338",
-      nleqslant: "\u2A7D\u0338",
-      nles: "\u2A7D\u0338",
-      nless: "\u226E",
-      nLl: "\u22D8\u0338",
-      nlsim: "\u2274",
-      nLt: "\u226A\u20D2",
-      nlt: "\u226E",
-      nltri: "\u22EA",
-      nltrie: "\u22EC",
-      nLtv: "\u226A\u0338",
-      nmid: "\u2224",
-      NoBreak: "\u2060",
-      NonBreakingSpace: "\xA0",
-      Nopf: "\u2115",
-      nopf: "\u{1D55F}",
-      Not: "\u2AEC",
-      not: "\xAC",
-      NotCongruent: "\u2262",
-      NotCupCap: "\u226D",
-      NotDoubleVerticalBar: "\u2226",
-      NotElement: "\u2209",
-      NotEqual: "\u2260",
-      NotEqualTilde: "\u2242\u0338",
-      NotExists: "\u2204",
-      NotGreater: "\u226F",
-      NotGreaterEqual: "\u2271",
-      NotGreaterFullEqual: "\u2267\u0338",
-      NotGreaterGreater: "\u226B\u0338",
-      NotGreaterLess: "\u2279",
-      NotGreaterSlantEqual: "\u2A7E\u0338",
-      NotGreaterTilde: "\u2275",
-      NotHumpDownHump: "\u224E\u0338",
-      NotHumpEqual: "\u224F\u0338",
-      notin: "\u2209",
-      notindot: "\u22F5\u0338",
-      notinE: "\u22F9\u0338",
-      notinva: "\u2209",
-      notinvb: "\u22F7",
-      notinvc: "\u22F6",
-      NotLeftTriangle: "\u22EA",
-      NotLeftTriangleBar: "\u29CF\u0338",
-      NotLeftTriangleEqual: "\u22EC",
-      NotLess: "\u226E",
-      NotLessEqual: "\u2270",
-      NotLessGreater: "\u2278",
-      NotLessLess: "\u226A\u0338",
-      NotLessSlantEqual: "\u2A7D\u0338",
-      NotLessTilde: "\u2274",
-      NotNestedGreaterGreater: "\u2AA2\u0338",
-      NotNestedLessLess: "\u2AA1\u0338",
-      notni: "\u220C",
-      notniva: "\u220C",
-      notnivb: "\u22FE",
-      notnivc: "\u22FD",
-      NotPrecedes: "\u2280",
-      NotPrecedesEqual: "\u2AAF\u0338",
-      NotPrecedesSlantEqual: "\u22E0",
-      NotReverseElement: "\u220C",
-      NotRightTriangle: "\u22EB",
-      NotRightTriangleBar: "\u29D0\u0338",
-      NotRightTriangleEqual: "\u22ED",
-      NotSquareSubset: "\u228F\u0338",
-      NotSquareSubsetEqual: "\u22E2",
-      NotSquareSuperset: "\u2290\u0338",
-      NotSquareSupersetEqual: "\u22E3",
-      NotSubset: "\u2282\u20D2",
-      NotSubsetEqual: "\u2288",
-      NotSucceeds: "\u2281",
-      NotSucceedsEqual: "\u2AB0\u0338",
-      NotSucceedsSlantEqual: "\u22E1",
-      NotSucceedsTilde: "\u227F\u0338",
-      NotSuperset: "\u2283\u20D2",
-      NotSupersetEqual: "\u2289",
-      NotTilde: "\u2241",
-      NotTildeEqual: "\u2244",
-      NotTildeFullEqual: "\u2247",
-      NotTildeTilde: "\u2249",
-      NotVerticalBar: "\u2224",
-      npar: "\u2226",
-      nparallel: "\u2226",
-      nparsl: "\u2AFD\u20E5",
-      npart: "\u2202\u0338",
-      npolint: "\u2A14",
-      npr: "\u2280",
-      nprcue: "\u22E0",
-      npre: "\u2AAF\u0338",
-      nprec: "\u2280",
-      npreceq: "\u2AAF\u0338",
-      nrArr: "\u21CF",
-      nrarr: "\u219B",
-      nrarrc: "\u2933\u0338",
-      nrarrw: "\u219D\u0338",
-      nRightarrow: "\u21CF",
-      nrightarrow: "\u219B",
-      nrtri: "\u22EB",
-      nrtrie: "\u22ED",
-      nsc: "\u2281",
-      nsccue: "\u22E1",
-      nsce: "\u2AB0\u0338",
-      Nscr: "\u{1D4A9}",
-      nscr: "\u{1D4C3}",
-      nshortmid: "\u2224",
-      nshortparallel: "\u2226",
-      nsim: "\u2241",
-      nsime: "\u2244",
-      nsimeq: "\u2244",
-      nsmid: "\u2224",
-      nspar: "\u2226",
-      nsqsube: "\u22E2",
-      nsqsupe: "\u22E3",
-      nsub: "\u2284",
-      nsubE: "\u2AC5\u0338",
-      nsube: "\u2288",
-      nsubset: "\u2282\u20D2",
-      nsubseteq: "\u2288",
-      nsubseteqq: "\u2AC5\u0338",
-      nsucc: "\u2281",
-      nsucceq: "\u2AB0\u0338",
-      nsup: "\u2285",
-      nsupE: "\u2AC6\u0338",
-      nsupe: "\u2289",
-      nsupset: "\u2283\u20D2",
-      nsupseteq: "\u2289",
-      nsupseteqq: "\u2AC6\u0338",
-      ntgl: "\u2279",
-      Ntilde: "\xD1",
-      ntilde: "\xF1",
-      ntlg: "\u2278",
-      ntriangleleft: "\u22EA",
-      ntrianglelefteq: "\u22EC",
-      ntriangleright: "\u22EB",
-      ntrianglerighteq: "\u22ED",
-      Nu: "\u039D",
-      nu: "\u03BD",
+      nexist: "∄",
+      nexists: "∄",
+      Nfr: "𝔑",
+      nfr: "𝔫",
+      ngE: "≧̸",
+      nge: "≱",
+      ngeq: "≱",
+      ngeqq: "≧̸",
+      ngeqslant: "⩾̸",
+      nges: "⩾̸",
+      nGg: "⋙̸",
+      ngsim: "≵",
+      nGt: "≫⃒",
+      ngt: "≯",
+      ngtr: "≯",
+      nGtv: "≫̸",
+      nhArr: "⇎",
+      nharr: "↮",
+      nhpar: "⫲",
+      ni: "∋",
+      nis: "⋼",
+      nisd: "⋺",
+      niv: "∋",
+      NJcy: "Њ",
+      njcy: "њ",
+      nlArr: "⇍",
+      nlarr: "↚",
+      nldr: "‥",
+      nlE: "≦̸",
+      nle: "≰",
+      nLeftarrow: "⇍",
+      nleftarrow: "↚",
+      nLeftrightarrow: "⇎",
+      nleftrightarrow: "↮",
+      nleq: "≰",
+      nleqq: "≦̸",
+      nleqslant: "⩽̸",
+      nles: "⩽̸",
+      nless: "≮",
+      nLl: "⋘̸",
+      nlsim: "≴",
+      nLt: "≪⃒",
+      nlt: "≮",
+      nltri: "⋪",
+      nltrie: "⋬",
+      nLtv: "≪̸",
+      nmid: "∤",
+      NoBreak: "⁠",
+      NonBreakingSpace: " ",
+      Nopf: "ℕ",
+      nopf: "𝕟",
+      Not: "⫬",
+      not: "¬",
+      NotCongruent: "≢",
+      NotCupCap: "≭",
+      NotDoubleVerticalBar: "∦",
+      NotElement: "∉",
+      NotEqual: "≠",
+      NotEqualTilde: "≂̸",
+      NotExists: "∄",
+      NotGreater: "≯",
+      NotGreaterEqual: "≱",
+      NotGreaterFullEqual: "≧̸",
+      NotGreaterGreater: "≫̸",
+      NotGreaterLess: "≹",
+      NotGreaterSlantEqual: "⩾̸",
+      NotGreaterTilde: "≵",
+      NotHumpDownHump: "≎̸",
+      NotHumpEqual: "≏̸",
+      notin: "∉",
+      notindot: "⋵̸",
+      notinE: "⋹̸",
+      notinva: "∉",
+      notinvb: "⋷",
+      notinvc: "⋶",
+      NotLeftTriangle: "⋪",
+      NotLeftTriangleBar: "⧏̸",
+      NotLeftTriangleEqual: "⋬",
+      NotLess: "≮",
+      NotLessEqual: "≰",
+      NotLessGreater: "≸",
+      NotLessLess: "≪̸",
+      NotLessSlantEqual: "⩽̸",
+      NotLessTilde: "≴",
+      NotNestedGreaterGreater: "⪢̸",
+      NotNestedLessLess: "⪡̸",
+      notni: "∌",
+      notniva: "∌",
+      notnivb: "⋾",
+      notnivc: "⋽",
+      NotPrecedes: "⊀",
+      NotPrecedesEqual: "⪯̸",
+      NotPrecedesSlantEqual: "⋠",
+      NotReverseElement: "∌",
+      NotRightTriangle: "⋫",
+      NotRightTriangleBar: "⧐̸",
+      NotRightTriangleEqual: "⋭",
+      NotSquareSubset: "⊏̸",
+      NotSquareSubsetEqual: "⋢",
+      NotSquareSuperset: "⊐̸",
+      NotSquareSupersetEqual: "⋣",
+      NotSubset: "⊂⃒",
+      NotSubsetEqual: "⊈",
+      NotSucceeds: "⊁",
+      NotSucceedsEqual: "⪰̸",
+      NotSucceedsSlantEqual: "⋡",
+      NotSucceedsTilde: "≿̸",
+      NotSuperset: "⊃⃒",
+      NotSupersetEqual: "⊉",
+      NotTilde: "≁",
+      NotTildeEqual: "≄",
+      NotTildeFullEqual: "≇",
+      NotTildeTilde: "≉",
+      NotVerticalBar: "∤",
+      npar: "∦",
+      nparallel: "∦",
+      nparsl: "⫽⃥",
+      npart: "∂̸",
+      npolint: "⨔",
+      npr: "⊀",
+      nprcue: "⋠",
+      npre: "⪯̸",
+      nprec: "⊀",
+      npreceq: "⪯̸",
+      nrArr: "⇏",
+      nrarr: "↛",
+      nrarrc: "⤳̸",
+      nrarrw: "↝̸",
+      nRightarrow: "⇏",
+      nrightarrow: "↛",
+      nrtri: "⋫",
+      nrtrie: "⋭",
+      nsc: "⊁",
+      nsccue: "⋡",
+      nsce: "⪰̸",
+      Nscr: "𝒩",
+      nscr: "𝓃",
+      nshortmid: "∤",
+      nshortparallel: "∦",
+      nsim: "≁",
+      nsime: "≄",
+      nsimeq: "≄",
+      nsmid: "∤",
+      nspar: "∦",
+      nsqsube: "⋢",
+      nsqsupe: "⋣",
+      nsub: "⊄",
+      nsubE: "⫅̸",
+      nsube: "⊈",
+      nsubset: "⊂⃒",
+      nsubseteq: "⊈",
+      nsubseteqq: "⫅̸",
+      nsucc: "⊁",
+      nsucceq: "⪰̸",
+      nsup: "⊅",
+      nsupE: "⫆̸",
+      nsupe: "⊉",
+      nsupset: "⊃⃒",
+      nsupseteq: "⊉",
+      nsupseteqq: "⫆̸",
+      ntgl: "≹",
+      Ntilde: "Ñ",
+      ntilde: "ñ",
+      ntlg: "≸",
+      ntriangleleft: "⋪",
+      ntrianglelefteq: "⋬",
+      ntriangleright: "⋫",
+      ntrianglerighteq: "⋭",
+      Nu: "Ν",
+      nu: "ν",
       num: "#",
-      numero: "\u2116",
-      numsp: "\u2007",
-      nvap: "\u224D\u20D2",
-      nVDash: "\u22AF",
-      nVdash: "\u22AE",
-      nvDash: "\u22AD",
-      nvdash: "\u22AC",
-      nvge: "\u2265\u20D2",
-      nvgt: ">\u20D2",
-      nvHarr: "\u2904",
-      nvinfin: "\u29DE",
-      nvlArr: "\u2902",
-      nvle: "\u2264\u20D2",
-      nvlt: "<\u20D2",
-      nvltrie: "\u22B4\u20D2",
-      nvrArr: "\u2903",
-      nvrtrie: "\u22B5\u20D2",
-      nvsim: "\u223C\u20D2",
-      nwarhk: "\u2923",
-      nwArr: "\u21D6",
-      nwarr: "\u2196",
-      nwarrow: "\u2196",
-      nwnear: "\u2927",
-      Oacute: "\xD3",
-      oacute: "\xF3",
-      oast: "\u229B",
-      ocir: "\u229A",
-      Ocirc: "\xD4",
-      ocirc: "\xF4",
-      Ocy: "\u041E",
-      ocy: "\u043E",
-      odash: "\u229D",
-      Odblac: "\u0150",
-      odblac: "\u0151",
-      odiv: "\u2A38",
-      odot: "\u2299",
-      odsold: "\u29BC",
-      OElig: "\u0152",
-      oelig: "\u0153",
-      ofcir: "\u29BF",
-      Ofr: "\u{1D512}",
-      ofr: "\u{1D52C}",
-      ogon: "\u02DB",
-      Ograve: "\xD2",
-      ograve: "\xF2",
-      ogt: "\u29C1",
-      ohbar: "\u29B5",
-      ohm: "\u03A9",
-      oint: "\u222E",
-      olarr: "\u21BA",
-      olcir: "\u29BE",
-      olcross: "\u29BB",
-      oline: "\u203E",
-      olt: "\u29C0",
-      Omacr: "\u014C",
-      omacr: "\u014D",
-      Omega: "\u03A9",
-      omega: "\u03C9",
-      Omicron: "\u039F",
-      omicron: "\u03BF",
-      omid: "\u29B6",
-      ominus: "\u2296",
-      Oopf: "\u{1D546}",
-      oopf: "\u{1D560}",
-      opar: "\u29B7",
-      OpenCurlyDoubleQuote: "\u201C",
-      OpenCurlyQuote: "\u2018",
-      operp: "\u29B9",
-      oplus: "\u2295",
-      Or: "\u2A54",
-      or: "\u2228",
-      orarr: "\u21BB",
-      ord: "\u2A5D",
-      order: "\u2134",
-      orderof: "\u2134",
-      ordf: "\xAA",
-      ordm: "\xBA",
-      origof: "\u22B6",
-      oror: "\u2A56",
-      orslope: "\u2A57",
-      orv: "\u2A5B",
-      oS: "\u24C8",
-      Oscr: "\u{1D4AA}",
-      oscr: "\u2134",
-      Oslash: "\xD8",
-      oslash: "\xF8",
-      osol: "\u2298",
-      Otilde: "\xD5",
-      otilde: "\xF5",
-      Otimes: "\u2A37",
-      otimes: "\u2297",
-      otimesas: "\u2A36",
-      Ouml: "\xD6",
-      ouml: "\xF6",
-      ovbar: "\u233D",
-      OverBar: "\u203E",
-      OverBrace: "\u23DE",
-      OverBracket: "\u23B4",
-      OverParenthesis: "\u23DC",
-      par: "\u2225",
-      para: "\xB6",
-      parallel: "\u2225",
-      parsim: "\u2AF3",
-      parsl: "\u2AFD",
-      part: "\u2202",
-      PartialD: "\u2202",
-      Pcy: "\u041F",
-      pcy: "\u043F",
+      numero: "№",
+      numsp: " ",
+      nvap: "≍⃒",
+      nVDash: "⊯",
+      nVdash: "⊮",
+      nvDash: "⊭",
+      nvdash: "⊬",
+      nvge: "≥⃒",
+      nvgt: ">⃒",
+      nvHarr: "⤄",
+      nvinfin: "⧞",
+      nvlArr: "⤂",
+      nvle: "≤⃒",
+      nvlt: "<⃒",
+      nvltrie: "⊴⃒",
+      nvrArr: "⤃",
+      nvrtrie: "⊵⃒",
+      nvsim: "∼⃒",
+      nwarhk: "⤣",
+      nwArr: "⇖",
+      nwarr: "↖",
+      nwarrow: "↖",
+      nwnear: "⤧",
+      Oacute: "Ó",
+      oacute: "ó",
+      oast: "⊛",
+      ocir: "⊚",
+      Ocirc: "Ô",
+      ocirc: "ô",
+      Ocy: "О",
+      ocy: "о",
+      odash: "⊝",
+      Odblac: "Ő",
+      odblac: "ő",
+      odiv: "⨸",
+      odot: "⊙",
+      odsold: "⦼",
+      OElig: "Œ",
+      oelig: "œ",
+      ofcir: "⦿",
+      Ofr: "𝔒",
+      ofr: "𝔬",
+      ogon: "˛",
+      Ograve: "Ò",
+      ograve: "ò",
+      ogt: "⧁",
+      ohbar: "⦵",
+      ohm: "Ω",
+      oint: "∮",
+      olarr: "↺",
+      olcir: "⦾",
+      olcross: "⦻",
+      oline: "‾",
+      olt: "⧀",
+      Omacr: "Ō",
+      omacr: "ō",
+      Omega: "Ω",
+      omega: "ω",
+      Omicron: "Ο",
+      omicron: "ο",
+      omid: "⦶",
+      ominus: "⊖",
+      Oopf: "𝕆",
+      oopf: "𝕠",
+      opar: "⦷",
+      OpenCurlyDoubleQuote: "“",
+      OpenCurlyQuote: "‘",
+      operp: "⦹",
+      oplus: "⊕",
+      Or: "⩔",
+      or: "∨",
+      orarr: "↻",
+      ord: "⩝",
+      order: "ℴ",
+      orderof: "ℴ",
+      ordf: "ª",
+      ordm: "º",
+      origof: "⊶",
+      oror: "⩖",
+      orslope: "⩗",
+      orv: "⩛",
+      oS: "Ⓢ",
+      Oscr: "𝒪",
+      oscr: "ℴ",
+      Oslash: "Ø",
+      oslash: "ø",
+      osol: "⊘",
+      Otilde: "Õ",
+      otilde: "õ",
+      Otimes: "⨷",
+      otimes: "⊗",
+      otimesas: "⨶",
+      Ouml: "Ö",
+      ouml: "ö",
+      ovbar: "⌽",
+      OverBar: "‾",
+      OverBrace: "⏞",
+      OverBracket: "⎴",
+      OverParenthesis: "⏜",
+      par: "∥",
+      para: "¶",
+      parallel: "∥",
+      parsim: "⫳",
+      parsl: "⫽",
+      part: "∂",
+      PartialD: "∂",
+      Pcy: "П",
+      pcy: "п",
       percnt: "%",
       period: ".",
-      permil: "\u2030",
-      perp: "\u22A5",
-      pertenk: "\u2031",
-      Pfr: "\u{1D513}",
-      pfr: "\u{1D52D}",
-      Phi: "\u03A6",
-      phi: "\u03C6",
-      phiv: "\u03D5",
-      phmmat: "\u2133",
-      phone: "\u260E",
-      Pi: "\u03A0",
-      pi: "\u03C0",
-      pitchfork: "\u22D4",
-      piv: "\u03D6",
-      planck: "\u210F",
-      planckh: "\u210E",
-      plankv: "\u210F",
+      permil: "‰",
+      perp: "⊥",
+      pertenk: "‱",
+      Pfr: "𝔓",
+      pfr: "𝔭",
+      Phi: "Φ",
+      phi: "φ",
+      phiv: "ϕ",
+      phmmat: "ℳ",
+      phone: "☎",
+      Pi: "Π",
+      pi: "π",
+      pitchfork: "⋔",
+      piv: "ϖ",
+      planck: "ℏ",
+      planckh: "ℎ",
+      plankv: "ℏ",
       plus: "+",
-      plusacir: "\u2A23",
-      plusb: "\u229E",
-      pluscir: "\u2A22",
-      plusdo: "\u2214",
-      plusdu: "\u2A25",
-      pluse: "\u2A72",
-      PlusMinus: "\xB1",
-      plusmn: "\xB1",
-      plussim: "\u2A26",
-      plustwo: "\u2A27",
-      pm: "\xB1",
-      Poincareplane: "\u210C",
-      pointint: "\u2A15",
-      Popf: "\u2119",
-      popf: "\u{1D561}",
-      pound: "\xA3",
-      Pr: "\u2ABB",
-      pr: "\u227A",
-      prap: "\u2AB7",
-      prcue: "\u227C",
-      prE: "\u2AB3",
-      pre: "\u2AAF",
-      prec: "\u227A",
-      precapprox: "\u2AB7",
-      preccurlyeq: "\u227C",
-      Precedes: "\u227A",
-      PrecedesEqual: "\u2AAF",
-      PrecedesSlantEqual: "\u227C",
-      PrecedesTilde: "\u227E",
-      preceq: "\u2AAF",
-      precnapprox: "\u2AB9",
-      precneqq: "\u2AB5",
-      precnsim: "\u22E8",
-      precsim: "\u227E",
-      Prime: "\u2033",
-      prime: "\u2032",
-      primes: "\u2119",
-      prnap: "\u2AB9",
-      prnE: "\u2AB5",
-      prnsim: "\u22E8",
-      prod: "\u220F",
-      Product: "\u220F",
-      profalar: "\u232E",
-      profline: "\u2312",
-      profsurf: "\u2313",
-      prop: "\u221D",
-      Proportion: "\u2237",
-      Proportional: "\u221D",
-      propto: "\u221D",
-      prsim: "\u227E",
-      prurel: "\u22B0",
-      Pscr: "\u{1D4AB}",
-      pscr: "\u{1D4C5}",
-      Psi: "\u03A8",
-      psi: "\u03C8",
-      puncsp: "\u2008",
-      Qfr: "\u{1D514}",
-      qfr: "\u{1D52E}",
-      qint: "\u2A0C",
-      Qopf: "\u211A",
-      qopf: "\u{1D562}",
-      qprime: "\u2057",
-      Qscr: "\u{1D4AC}",
-      qscr: "\u{1D4C6}",
-      quaternions: "\u210D",
-      quatint: "\u2A16",
+      plusacir: "⨣",
+      plusb: "⊞",
+      pluscir: "⨢",
+      plusdo: "∔",
+      plusdu: "⨥",
+      pluse: "⩲",
+      PlusMinus: "±",
+      plusmn: "±",
+      plussim: "⨦",
+      plustwo: "⨧",
+      pm: "±",
+      Poincareplane: "ℌ",
+      pointint: "⨕",
+      Popf: "ℙ",
+      popf: "𝕡",
+      pound: "£",
+      Pr: "⪻",
+      pr: "≺",
+      prap: "⪷",
+      prcue: "≼",
+      prE: "⪳",
+      pre: "⪯",
+      prec: "≺",
+      precapprox: "⪷",
+      preccurlyeq: "≼",
+      Precedes: "≺",
+      PrecedesEqual: "⪯",
+      PrecedesSlantEqual: "≼",
+      PrecedesTilde: "≾",
+      preceq: "⪯",
+      precnapprox: "⪹",
+      precneqq: "⪵",
+      precnsim: "⋨",
+      precsim: "≾",
+      Prime: "″",
+      prime: "′",
+      primes: "ℙ",
+      prnap: "⪹",
+      prnE: "⪵",
+      prnsim: "⋨",
+      prod: "∏",
+      Product: "∏",
+      profalar: "⌮",
+      profline: "⌒",
+      profsurf: "⌓",
+      prop: "∝",
+      Proportion: "∷",
+      Proportional: "∝",
+      propto: "∝",
+      prsim: "≾",
+      prurel: "⊰",
+      Pscr: "𝒫",
+      pscr: "𝓅",
+      Psi: "Ψ",
+      psi: "ψ",
+      puncsp: " ",
+      Qfr: "𝔔",
+      qfr: "𝔮",
+      qint: "⨌",
+      Qopf: "ℚ",
+      qopf: "𝕢",
+      qprime: "⁗",
+      Qscr: "𝒬",
+      qscr: "𝓆",
+      quaternions: "ℍ",
+      quatint: "⨖",
       quest: "?",
-      questeq: "\u225F",
+      questeq: "≟",
       QUOT: '"',
       quot: '"',
-      rAarr: "\u21DB",
-      race: "\u223D\u0331",
-      Racute: "\u0154",
-      racute: "\u0155",
-      radic: "\u221A",
-      raemptyv: "\u29B3",
-      Rang: "\u27EB",
-      rang: "\u27E9",
-      rangd: "\u2992",
-      range: "\u29A5",
-      rangle: "\u27E9",
-      raquo: "\xBB",
-      Rarr: "\u21A0",
-      rArr: "\u21D2",
-      rarr: "\u2192",
-      rarrap: "\u2975",
-      rarrb: "\u21E5",
-      rarrbfs: "\u2920",
-      rarrc: "\u2933",
-      rarrfs: "\u291E",
-      rarrhk: "\u21AA",
-      rarrlp: "\u21AC",
-      rarrpl: "\u2945",
-      rarrsim: "\u2974",
-      Rarrtl: "\u2916",
-      rarrtl: "\u21A3",
-      rarrw: "\u219D",
-      rAtail: "\u291C",
-      ratail: "\u291A",
-      ratio: "\u2236",
-      rationals: "\u211A",
-      RBarr: "\u2910",
-      rBarr: "\u290F",
-      rbarr: "\u290D",
-      rbbrk: "\u2773",
+      rAarr: "⇛",
+      race: "∽̱",
+      Racute: "Ŕ",
+      racute: "ŕ",
+      radic: "√",
+      raemptyv: "⦳",
+      Rang: "⟫",
+      rang: "⟩",
+      rangd: "⦒",
+      range: "⦥",
+      rangle: "⟩",
+      raquo: "»",
+      Rarr: "↠",
+      rArr: "⇒",
+      rarr: "→",
+      rarrap: "⥵",
+      rarrb: "⇥",
+      rarrbfs: "⤠",
+      rarrc: "⤳",
+      rarrfs: "⤞",
+      rarrhk: "↪",
+      rarrlp: "↬",
+      rarrpl: "⥅",
+      rarrsim: "⥴",
+      Rarrtl: "⤖",
+      rarrtl: "↣",
+      rarrw: "↝",
+      rAtail: "⤜",
+      ratail: "⤚",
+      ratio: "∶",
+      rationals: "ℚ",
+      RBarr: "⤐",
+      rBarr: "⤏",
+      rbarr: "⤍",
+      rbbrk: "❳",
       rbrace: "}",
       rbrack: "]",
-      rbrke: "\u298C",
-      rbrksld: "\u298E",
-      rbrkslu: "\u2990",
-      Rcaron: "\u0158",
-      rcaron: "\u0159",
-      Rcedil: "\u0156",
-      rcedil: "\u0157",
-      rceil: "\u2309",
+      rbrke: "⦌",
+      rbrksld: "⦎",
+      rbrkslu: "⦐",
+      Rcaron: "Ř",
+      rcaron: "ř",
+      Rcedil: "Ŗ",
+      rcedil: "ŗ",
+      rceil: "⌉",
       rcub: "}",
-      Rcy: "\u0420",
-      rcy: "\u0440",
-      rdca: "\u2937",
-      rdldhar: "\u2969",
-      rdquo: "\u201D",
-      rdquor: "\u201D",
-      rdsh: "\u21B3",
-      Re: "\u211C",
-      real: "\u211C",
-      realine: "\u211B",
-      realpart: "\u211C",
-      reals: "\u211D",
-      rect: "\u25AD",
-      REG: "\xAE",
-      reg: "\xAE",
-      ReverseElement: "\u220B",
-      ReverseEquilibrium: "\u21CB",
-      ReverseUpEquilibrium: "\u296F",
-      rfisht: "\u297D",
-      rfloor: "\u230B",
-      Rfr: "\u211C",
-      rfr: "\u{1D52F}",
-      rHar: "\u2964",
-      rhard: "\u21C1",
-      rharu: "\u21C0",
-      rharul: "\u296C",
-      Rho: "\u03A1",
-      rho: "\u03C1",
-      rhov: "\u03F1",
-      RightAngleBracket: "\u27E9",
-      RightArrow: "\u2192",
-      Rightarrow: "\u21D2",
-      rightarrow: "\u2192",
-      RightArrowBar: "\u21E5",
-      RightArrowLeftArrow: "\u21C4",
-      rightarrowtail: "\u21A3",
-      RightCeiling: "\u2309",
-      RightDoubleBracket: "\u27E7",
-      RightDownTeeVector: "\u295D",
-      RightDownVector: "\u21C2",
-      RightDownVectorBar: "\u2955",
-      RightFloor: "\u230B",
-      rightharpoondown: "\u21C1",
-      rightharpoonup: "\u21C0",
-      rightleftarrows: "\u21C4",
-      rightleftharpoons: "\u21CC",
-      rightrightarrows: "\u21C9",
-      rightsquigarrow: "\u219D",
-      RightTee: "\u22A2",
-      RightTeeArrow: "\u21A6",
-      RightTeeVector: "\u295B",
-      rightthreetimes: "\u22CC",
-      RightTriangle: "\u22B3",
-      RightTriangleBar: "\u29D0",
-      RightTriangleEqual: "\u22B5",
-      RightUpDownVector: "\u294F",
-      RightUpTeeVector: "\u295C",
-      RightUpVector: "\u21BE",
-      RightUpVectorBar: "\u2954",
-      RightVector: "\u21C0",
-      RightVectorBar: "\u2953",
-      ring: "\u02DA",
-      risingdotseq: "\u2253",
-      rlarr: "\u21C4",
-      rlhar: "\u21CC",
-      rlm: "\u200F",
-      rmoust: "\u23B1",
-      rmoustache: "\u23B1",
-      rnmid: "\u2AEE",
-      roang: "\u27ED",
-      roarr: "\u21FE",
-      robrk: "\u27E7",
-      ropar: "\u2986",
-      Ropf: "\u211D",
-      ropf: "\u{1D563}",
-      roplus: "\u2A2E",
-      rotimes: "\u2A35",
-      RoundImplies: "\u2970",
+      Rcy: "Р",
+      rcy: "р",
+      rdca: "⤷",
+      rdldhar: "⥩",
+      rdquo: "”",
+      rdquor: "”",
+      rdsh: "↳",
+      Re: "ℜ",
+      real: "ℜ",
+      realine: "ℛ",
+      realpart: "ℜ",
+      reals: "ℝ",
+      rect: "▭",
+      REG: "®",
+      reg: "®",
+      ReverseElement: "∋",
+      ReverseEquilibrium: "⇋",
+      ReverseUpEquilibrium: "⥯",
+      rfisht: "⥽",
+      rfloor: "⌋",
+      Rfr: "ℜ",
+      rfr: "𝔯",
+      rHar: "⥤",
+      rhard: "⇁",
+      rharu: "⇀",
+      rharul: "⥬",
+      Rho: "Ρ",
+      rho: "ρ",
+      rhov: "ϱ",
+      RightAngleBracket: "⟩",
+      RightArrow: "→",
+      Rightarrow: "⇒",
+      rightarrow: "→",
+      RightArrowBar: "⇥",
+      RightArrowLeftArrow: "⇄",
+      rightarrowtail: "↣",
+      RightCeiling: "⌉",
+      RightDoubleBracket: "⟧",
+      RightDownTeeVector: "⥝",
+      RightDownVector: "⇂",
+      RightDownVectorBar: "⥕",
+      RightFloor: "⌋",
+      rightharpoondown: "⇁",
+      rightharpoonup: "⇀",
+      rightleftarrows: "⇄",
+      rightleftharpoons: "⇌",
+      rightrightarrows: "⇉",
+      rightsquigarrow: "↝",
+      RightTee: "⊢",
+      RightTeeArrow: "↦",
+      RightTeeVector: "⥛",
+      rightthreetimes: "⋌",
+      RightTriangle: "⊳",
+      RightTriangleBar: "⧐",
+      RightTriangleEqual: "⊵",
+      RightUpDownVector: "⥏",
+      RightUpTeeVector: "⥜",
+      RightUpVector: "↾",
+      RightUpVectorBar: "⥔",
+      RightVector: "⇀",
+      RightVectorBar: "⥓",
+      ring: "˚",
+      risingdotseq: "≓",
+      rlarr: "⇄",
+      rlhar: "⇌",
+      rlm: "‏",
+      rmoust: "⎱",
+      rmoustache: "⎱",
+      rnmid: "⫮",
+      roang: "⟭",
+      roarr: "⇾",
+      robrk: "⟧",
+      ropar: "⦆",
+      Ropf: "ℝ",
+      ropf: "𝕣",
+      roplus: "⨮",
+      rotimes: "⨵",
+      RoundImplies: "⥰",
       rpar: ")",
-      rpargt: "\u2994",
-      rppolint: "\u2A12",
-      rrarr: "\u21C9",
-      Rrightarrow: "\u21DB",
-      rsaquo: "\u203A",
-      Rscr: "\u211B",
-      rscr: "\u{1D4C7}",
-      Rsh: "\u21B1",
-      rsh: "\u21B1",
+      rpargt: "⦔",
+      rppolint: "⨒",
+      rrarr: "⇉",
+      Rrightarrow: "⇛",
+      rsaquo: "›",
+      Rscr: "ℛ",
+      rscr: "𝓇",
+      Rsh: "↱",
+      rsh: "↱",
       rsqb: "]",
-      rsquo: "\u2019",
-      rsquor: "\u2019",
-      rthree: "\u22CC",
-      rtimes: "\u22CA",
-      rtri: "\u25B9",
-      rtrie: "\u22B5",
-      rtrif: "\u25B8",
-      rtriltri: "\u29CE",
-      RuleDelayed: "\u29F4",
-      ruluhar: "\u2968",
-      rx: "\u211E",
-      Sacute: "\u015A",
-      sacute: "\u015B",
-      sbquo: "\u201A",
-      Sc: "\u2ABC",
-      sc: "\u227B",
-      scap: "\u2AB8",
-      Scaron: "\u0160",
-      scaron: "\u0161",
-      sccue: "\u227D",
-      scE: "\u2AB4",
-      sce: "\u2AB0",
-      Scedil: "\u015E",
-      scedil: "\u015F",
-      Scirc: "\u015C",
-      scirc: "\u015D",
-      scnap: "\u2ABA",
-      scnE: "\u2AB6",
-      scnsim: "\u22E9",
-      scpolint: "\u2A13",
-      scsim: "\u227F",
-      Scy: "\u0421",
-      scy: "\u0441",
-      sdot: "\u22C5",
-      sdotb: "\u22A1",
-      sdote: "\u2A66",
-      searhk: "\u2925",
-      seArr: "\u21D8",
-      searr: "\u2198",
-      searrow: "\u2198",
-      sect: "\xA7",
+      rsquo: "’",
+      rsquor: "’",
+      rthree: "⋌",
+      rtimes: "⋊",
+      rtri: "▹",
+      rtrie: "⊵",
+      rtrif: "▸",
+      rtriltri: "⧎",
+      RuleDelayed: "⧴",
+      ruluhar: "⥨",
+      rx: "℞",
+      Sacute: "Ś",
+      sacute: "ś",
+      sbquo: "‚",
+      Sc: "⪼",
+      sc: "≻",
+      scap: "⪸",
+      Scaron: "Š",
+      scaron: "š",
+      sccue: "≽",
+      scE: "⪴",
+      sce: "⪰",
+      Scedil: "Ş",
+      scedil: "ş",
+      Scirc: "Ŝ",
+      scirc: "ŝ",
+      scnap: "⪺",
+      scnE: "⪶",
+      scnsim: "⋩",
+      scpolint: "⨓",
+      scsim: "≿",
+      Scy: "С",
+      scy: "с",
+      sdot: "⋅",
+      sdotb: "⊡",
+      sdote: "⩦",
+      searhk: "⤥",
+      seArr: "⇘",
+      searr: "↘",
+      searrow: "↘",
+      sect: "§",
       semi: ";",
-      seswar: "\u2929",
-      setminus: "\u2216",
-      setmn: "\u2216",
-      sext: "\u2736",
-      Sfr: "\u{1D516}",
-      sfr: "\u{1D530}",
-      sfrown: "\u2322",
-      sharp: "\u266F",
-      SHCHcy: "\u0429",
-      shchcy: "\u0449",
-      SHcy: "\u0428",
-      shcy: "\u0448",
-      ShortDownArrow: "\u2193",
-      ShortLeftArrow: "\u2190",
-      shortmid: "\u2223",
-      shortparallel: "\u2225",
-      ShortRightArrow: "\u2192",
-      ShortUpArrow: "\u2191",
-      shy: "\xAD",
-      Sigma: "\u03A3",
-      sigma: "\u03C3",
-      sigmaf: "\u03C2",
-      sigmav: "\u03C2",
-      sim: "\u223C",
-      simdot: "\u2A6A",
-      sime: "\u2243",
-      simeq: "\u2243",
-      simg: "\u2A9E",
-      simgE: "\u2AA0",
-      siml: "\u2A9D",
-      simlE: "\u2A9F",
-      simne: "\u2246",
-      simplus: "\u2A24",
-      simrarr: "\u2972",
-      slarr: "\u2190",
-      SmallCircle: "\u2218",
-      smallsetminus: "\u2216",
-      smashp: "\u2A33",
-      smeparsl: "\u29E4",
-      smid: "\u2223",
-      smile: "\u2323",
-      smt: "\u2AAA",
-      smte: "\u2AAC",
-      smtes: "\u2AAC\uFE00",
-      SOFTcy: "\u042C",
-      softcy: "\u044C",
+      seswar: "⤩",
+      setminus: "∖",
+      setmn: "∖",
+      sext: "✶",
+      Sfr: "𝔖",
+      sfr: "𝔰",
+      sfrown: "⌢",
+      sharp: "♯",
+      SHCHcy: "Щ",
+      shchcy: "щ",
+      SHcy: "Ш",
+      shcy: "ш",
+      ShortDownArrow: "↓",
+      ShortLeftArrow: "←",
+      shortmid: "∣",
+      shortparallel: "∥",
+      ShortRightArrow: "→",
+      ShortUpArrow: "↑",
+      shy: "­",
+      Sigma: "Σ",
+      sigma: "σ",
+      sigmaf: "ς",
+      sigmav: "ς",
+      sim: "∼",
+      simdot: "⩪",
+      sime: "≃",
+      simeq: "≃",
+      simg: "⪞",
+      simgE: "⪠",
+      siml: "⪝",
+      simlE: "⪟",
+      simne: "≆",
+      simplus: "⨤",
+      simrarr: "⥲",
+      slarr: "←",
+      SmallCircle: "∘",
+      smallsetminus: "∖",
+      smashp: "⨳",
+      smeparsl: "⧤",
+      smid: "∣",
+      smile: "⌣",
+      smt: "⪪",
+      smte: "⪬",
+      smtes: "⪬︀",
+      SOFTcy: "Ь",
+      softcy: "ь",
       sol: "/",
-      solb: "\u29C4",
-      solbar: "\u233F",
-      Sopf: "\u{1D54A}",
-      sopf: "\u{1D564}",
-      spades: "\u2660",
-      spadesuit: "\u2660",
-      spar: "\u2225",
-      sqcap: "\u2293",
-      sqcaps: "\u2293\uFE00",
-      sqcup: "\u2294",
-      sqcups: "\u2294\uFE00",
-      Sqrt: "\u221A",
-      sqsub: "\u228F",
-      sqsube: "\u2291",
-      sqsubset: "\u228F",
-      sqsubseteq: "\u2291",
-      sqsup: "\u2290",
-      sqsupe: "\u2292",
-      sqsupset: "\u2290",
-      sqsupseteq: "\u2292",
-      squ: "\u25A1",
-      Square: "\u25A1",
-      square: "\u25A1",
-      SquareIntersection: "\u2293",
-      SquareSubset: "\u228F",
-      SquareSubsetEqual: "\u2291",
-      SquareSuperset: "\u2290",
-      SquareSupersetEqual: "\u2292",
-      SquareUnion: "\u2294",
-      squarf: "\u25AA",
-      squf: "\u25AA",
-      srarr: "\u2192",
-      Sscr: "\u{1D4AE}",
-      sscr: "\u{1D4C8}",
-      ssetmn: "\u2216",
-      ssmile: "\u2323",
-      sstarf: "\u22C6",
-      Star: "\u22C6",
-      star: "\u2606",
-      starf: "\u2605",
-      straightepsilon: "\u03F5",
-      straightphi: "\u03D5",
-      strns: "\xAF",
-      Sub: "\u22D0",
-      sub: "\u2282",
-      subdot: "\u2ABD",
-      subE: "\u2AC5",
-      sube: "\u2286",
-      subedot: "\u2AC3",
-      submult: "\u2AC1",
-      subnE: "\u2ACB",
-      subne: "\u228A",
-      subplus: "\u2ABF",
-      subrarr: "\u2979",
-      Subset: "\u22D0",
-      subset: "\u2282",
-      subseteq: "\u2286",
-      subseteqq: "\u2AC5",
-      SubsetEqual: "\u2286",
-      subsetneq: "\u228A",
-      subsetneqq: "\u2ACB",
-      subsim: "\u2AC7",
-      subsub: "\u2AD5",
-      subsup: "\u2AD3",
-      succ: "\u227B",
-      succapprox: "\u2AB8",
-      succcurlyeq: "\u227D",
-      Succeeds: "\u227B",
-      SucceedsEqual: "\u2AB0",
-      SucceedsSlantEqual: "\u227D",
-      SucceedsTilde: "\u227F",
-      succeq: "\u2AB0",
-      succnapprox: "\u2ABA",
-      succneqq: "\u2AB6",
-      succnsim: "\u22E9",
-      succsim: "\u227F",
-      SuchThat: "\u220B",
-      Sum: "\u2211",
-      sum: "\u2211",
-      sung: "\u266A",
-      Sup: "\u22D1",
-      sup: "\u2283",
-      sup1: "\xB9",
-      sup2: "\xB2",
-      sup3: "\xB3",
-      supdot: "\u2ABE",
-      supdsub: "\u2AD8",
-      supE: "\u2AC6",
-      supe: "\u2287",
-      supedot: "\u2AC4",
-      Superset: "\u2283",
-      SupersetEqual: "\u2287",
-      suphsol: "\u27C9",
-      suphsub: "\u2AD7",
-      suplarr: "\u297B",
-      supmult: "\u2AC2",
-      supnE: "\u2ACC",
-      supne: "\u228B",
-      supplus: "\u2AC0",
-      Supset: "\u22D1",
-      supset: "\u2283",
-      supseteq: "\u2287",
-      supseteqq: "\u2AC6",
-      supsetneq: "\u228B",
-      supsetneqq: "\u2ACC",
-      supsim: "\u2AC8",
-      supsub: "\u2AD4",
-      supsup: "\u2AD6",
-      swarhk: "\u2926",
-      swArr: "\u21D9",
-      swarr: "\u2199",
-      swarrow: "\u2199",
-      swnwar: "\u292A",
-      szlig: "\xDF",
+      solb: "⧄",
+      solbar: "⌿",
+      Sopf: "𝕊",
+      sopf: "𝕤",
+      spades: "♠",
+      spadesuit: "♠",
+      spar: "∥",
+      sqcap: "⊓",
+      sqcaps: "⊓︀",
+      sqcup: "⊔",
+      sqcups: "⊔︀",
+      Sqrt: "√",
+      sqsub: "⊏",
+      sqsube: "⊑",
+      sqsubset: "⊏",
+      sqsubseteq: "⊑",
+      sqsup: "⊐",
+      sqsupe: "⊒",
+      sqsupset: "⊐",
+      sqsupseteq: "⊒",
+      squ: "□",
+      Square: "□",
+      square: "□",
+      SquareIntersection: "⊓",
+      SquareSubset: "⊏",
+      SquareSubsetEqual: "⊑",
+      SquareSuperset: "⊐",
+      SquareSupersetEqual: "⊒",
+      SquareUnion: "⊔",
+      squarf: "▪",
+      squf: "▪",
+      srarr: "→",
+      Sscr: "𝒮",
+      sscr: "𝓈",
+      ssetmn: "∖",
+      ssmile: "⌣",
+      sstarf: "⋆",
+      Star: "⋆",
+      star: "☆",
+      starf: "★",
+      straightepsilon: "ϵ",
+      straightphi: "ϕ",
+      strns: "¯",
+      Sub: "⋐",
+      sub: "⊂",
+      subdot: "⪽",
+      subE: "⫅",
+      sube: "⊆",
+      subedot: "⫃",
+      submult: "⫁",
+      subnE: "⫋",
+      subne: "⊊",
+      subplus: "⪿",
+      subrarr: "⥹",
+      Subset: "⋐",
+      subset: "⊂",
+      subseteq: "⊆",
+      subseteqq: "⫅",
+      SubsetEqual: "⊆",
+      subsetneq: "⊊",
+      subsetneqq: "⫋",
+      subsim: "⫇",
+      subsub: "⫕",
+      subsup: "⫓",
+      succ: "≻",
+      succapprox: "⪸",
+      succcurlyeq: "≽",
+      Succeeds: "≻",
+      SucceedsEqual: "⪰",
+      SucceedsSlantEqual: "≽",
+      SucceedsTilde: "≿",
+      succeq: "⪰",
+      succnapprox: "⪺",
+      succneqq: "⪶",
+      succnsim: "⋩",
+      succsim: "≿",
+      SuchThat: "∋",
+      Sum: "∑",
+      sum: "∑",
+      sung: "♪",
+      Sup: "⋑",
+      sup: "⊃",
+      sup1: "¹",
+      sup2: "²",
+      sup3: "³",
+      supdot: "⪾",
+      supdsub: "⫘",
+      supE: "⫆",
+      supe: "⊇",
+      supedot: "⫄",
+      Superset: "⊃",
+      SupersetEqual: "⊇",
+      suphsol: "⟉",
+      suphsub: "⫗",
+      suplarr: "⥻",
+      supmult: "⫂",
+      supnE: "⫌",
+      supne: "⊋",
+      supplus: "⫀",
+      Supset: "⋑",
+      supset: "⊃",
+      supseteq: "⊇",
+      supseteqq: "⫆",
+      supsetneq: "⊋",
+      supsetneqq: "⫌",
+      supsim: "⫈",
+      supsub: "⫔",
+      supsup: "⫖",
+      swarhk: "⤦",
+      swArr: "⇙",
+      swarr: "↙",
+      swarrow: "↙",
+      swnwar: "⤪",
+      szlig: "ß",
       Tab: "	",
-      target: "\u2316",
-      Tau: "\u03A4",
-      tau: "\u03C4",
-      tbrk: "\u23B4",
-      Tcaron: "\u0164",
-      tcaron: "\u0165",
-      Tcedil: "\u0162",
-      tcedil: "\u0163",
-      Tcy: "\u0422",
-      tcy: "\u0442",
-      tdot: "\u20DB",
-      telrec: "\u2315",
-      Tfr: "\u{1D517}",
-      tfr: "\u{1D531}",
-      there4: "\u2234",
-      Therefore: "\u2234",
-      therefore: "\u2234",
-      Theta: "\u0398",
-      theta: "\u03B8",
-      thetasym: "\u03D1",
-      thetav: "\u03D1",
-      thickapprox: "\u2248",
-      thicksim: "\u223C",
-      ThickSpace: "\u205F\u200A",
-      thinsp: "\u2009",
-      ThinSpace: "\u2009",
-      thkap: "\u2248",
-      thksim: "\u223C",
-      THORN: "\xDE",
-      thorn: "\xFE",
-      Tilde: "\u223C",
-      tilde: "\u02DC",
-      TildeEqual: "\u2243",
-      TildeFullEqual: "\u2245",
-      TildeTilde: "\u2248",
-      times: "\xD7",
-      timesb: "\u22A0",
-      timesbar: "\u2A31",
-      timesd: "\u2A30",
-      tint: "\u222D",
-      toea: "\u2928",
-      top: "\u22A4",
-      topbot: "\u2336",
-      topcir: "\u2AF1",
-      Topf: "\u{1D54B}",
-      topf: "\u{1D565}",
-      topfork: "\u2ADA",
-      tosa: "\u2929",
-      tprime: "\u2034",
-      TRADE: "\u2122",
-      trade: "\u2122",
-      triangle: "\u25B5",
-      triangledown: "\u25BF",
-      triangleleft: "\u25C3",
-      trianglelefteq: "\u22B4",
-      triangleq: "\u225C",
-      triangleright: "\u25B9",
-      trianglerighteq: "\u22B5",
-      tridot: "\u25EC",
-      trie: "\u225C",
-      triminus: "\u2A3A",
-      TripleDot: "\u20DB",
-      triplus: "\u2A39",
-      trisb: "\u29CD",
-      tritime: "\u2A3B",
-      trpezium: "\u23E2",
-      Tscr: "\u{1D4AF}",
-      tscr: "\u{1D4C9}",
-      TScy: "\u0426",
-      tscy: "\u0446",
-      TSHcy: "\u040B",
-      tshcy: "\u045B",
-      Tstrok: "\u0166",
-      tstrok: "\u0167",
-      twixt: "\u226C",
-      twoheadleftarrow: "\u219E",
-      twoheadrightarrow: "\u21A0",
-      Uacute: "\xDA",
-      uacute: "\xFA",
-      Uarr: "\u219F",
-      uArr: "\u21D1",
-      uarr: "\u2191",
-      Uarrocir: "\u2949",
-      Ubrcy: "\u040E",
-      ubrcy: "\u045E",
-      Ubreve: "\u016C",
-      ubreve: "\u016D",
-      Ucirc: "\xDB",
-      ucirc: "\xFB",
-      Ucy: "\u0423",
-      ucy: "\u0443",
-      udarr: "\u21C5",
-      Udblac: "\u0170",
-      udblac: "\u0171",
-      udhar: "\u296E",
-      ufisht: "\u297E",
-      Ufr: "\u{1D518}",
-      ufr: "\u{1D532}",
-      Ugrave: "\xD9",
-      ugrave: "\xF9",
-      uHar: "\u2963",
-      uharl: "\u21BF",
-      uharr: "\u21BE",
-      uhblk: "\u2580",
-      ulcorn: "\u231C",
-      ulcorner: "\u231C",
-      ulcrop: "\u230F",
-      ultri: "\u25F8",
-      Umacr: "\u016A",
-      umacr: "\u016B",
-      uml: "\xA8",
+      target: "⌖",
+      Tau: "Τ",
+      tau: "τ",
+      tbrk: "⎴",
+      Tcaron: "Ť",
+      tcaron: "ť",
+      Tcedil: "Ţ",
+      tcedil: "ţ",
+      Tcy: "Т",
+      tcy: "т",
+      tdot: "⃛",
+      telrec: "⌕",
+      Tfr: "𝔗",
+      tfr: "𝔱",
+      there4: "∴",
+      Therefore: "∴",
+      therefore: "∴",
+      Theta: "Θ",
+      theta: "θ",
+      thetasym: "ϑ",
+      thetav: "ϑ",
+      thickapprox: "≈",
+      thicksim: "∼",
+      ThickSpace: "  ",
+      thinsp: " ",
+      ThinSpace: " ",
+      thkap: "≈",
+      thksim: "∼",
+      THORN: "Þ",
+      thorn: "þ",
+      Tilde: "∼",
+      tilde: "˜",
+      TildeEqual: "≃",
+      TildeFullEqual: "≅",
+      TildeTilde: "≈",
+      times: "×",
+      timesb: "⊠",
+      timesbar: "⨱",
+      timesd: "⨰",
+      tint: "∭",
+      toea: "⤨",
+      top: "⊤",
+      topbot: "⌶",
+      topcir: "⫱",
+      Topf: "𝕋",
+      topf: "𝕥",
+      topfork: "⫚",
+      tosa: "⤩",
+      tprime: "‴",
+      TRADE: "™",
+      trade: "™",
+      triangle: "▵",
+      triangledown: "▿",
+      triangleleft: "◃",
+      trianglelefteq: "⊴",
+      triangleq: "≜",
+      triangleright: "▹",
+      trianglerighteq: "⊵",
+      tridot: "◬",
+      trie: "≜",
+      triminus: "⨺",
+      TripleDot: "⃛",
+      triplus: "⨹",
+      trisb: "⧍",
+      tritime: "⨻",
+      trpezium: "⏢",
+      Tscr: "𝒯",
+      tscr: "𝓉",
+      TScy: "Ц",
+      tscy: "ц",
+      TSHcy: "Ћ",
+      tshcy: "ћ",
+      Tstrok: "Ŧ",
+      tstrok: "ŧ",
+      twixt: "≬",
+      twoheadleftarrow: "↞",
+      twoheadrightarrow: "↠",
+      Uacute: "Ú",
+      uacute: "ú",
+      Uarr: "↟",
+      uArr: "⇑",
+      uarr: "↑",
+      Uarrocir: "⥉",
+      Ubrcy: "Ў",
+      ubrcy: "ў",
+      Ubreve: "Ŭ",
+      ubreve: "ŭ",
+      Ucirc: "Û",
+      ucirc: "û",
+      Ucy: "У",
+      ucy: "у",
+      udarr: "⇅",
+      Udblac: "Ű",
+      udblac: "ű",
+      udhar: "⥮",
+      ufisht: "⥾",
+      Ufr: "𝔘",
+      ufr: "𝔲",
+      Ugrave: "Ù",
+      ugrave: "ù",
+      uHar: "⥣",
+      uharl: "↿",
+      uharr: "↾",
+      uhblk: "▀",
+      ulcorn: "⌜",
+      ulcorner: "⌜",
+      ulcrop: "⌏",
+      ultri: "◸",
+      Umacr: "Ū",
+      umacr: "ū",
+      uml: "¨",
       UnderBar: "_",
-      UnderBrace: "\u23DF",
-      UnderBracket: "\u23B5",
-      UnderParenthesis: "\u23DD",
-      Union: "\u22C3",
-      UnionPlus: "\u228E",
-      Uogon: "\u0172",
-      uogon: "\u0173",
-      Uopf: "\u{1D54C}",
-      uopf: "\u{1D566}",
-      UpArrow: "\u2191",
-      Uparrow: "\u21D1",
-      uparrow: "\u2191",
-      UpArrowBar: "\u2912",
-      UpArrowDownArrow: "\u21C5",
-      UpDownArrow: "\u2195",
-      Updownarrow: "\u21D5",
-      updownarrow: "\u2195",
-      UpEquilibrium: "\u296E",
-      upharpoonleft: "\u21BF",
-      upharpoonright: "\u21BE",
-      uplus: "\u228E",
-      UpperLeftArrow: "\u2196",
-      UpperRightArrow: "\u2197",
-      Upsi: "\u03D2",
-      upsi: "\u03C5",
-      upsih: "\u03D2",
-      Upsilon: "\u03A5",
-      upsilon: "\u03C5",
-      UpTee: "\u22A5",
-      UpTeeArrow: "\u21A5",
-      upuparrows: "\u21C8",
-      urcorn: "\u231D",
-      urcorner: "\u231D",
-      urcrop: "\u230E",
-      Uring: "\u016E",
-      uring: "\u016F",
-      urtri: "\u25F9",
-      Uscr: "\u{1D4B0}",
-      uscr: "\u{1D4CA}",
-      utdot: "\u22F0",
-      Utilde: "\u0168",
-      utilde: "\u0169",
-      utri: "\u25B5",
-      utrif: "\u25B4",
-      uuarr: "\u21C8",
-      Uuml: "\xDC",
-      uuml: "\xFC",
-      uwangle: "\u29A7",
-      vangrt: "\u299C",
-      varepsilon: "\u03F5",
-      varkappa: "\u03F0",
-      varnothing: "\u2205",
-      varphi: "\u03D5",
-      varpi: "\u03D6",
-      varpropto: "\u221D",
-      vArr: "\u21D5",
-      varr: "\u2195",
-      varrho: "\u03F1",
-      varsigma: "\u03C2",
-      varsubsetneq: "\u228A\uFE00",
-      varsubsetneqq: "\u2ACB\uFE00",
-      varsupsetneq: "\u228B\uFE00",
-      varsupsetneqq: "\u2ACC\uFE00",
-      vartheta: "\u03D1",
-      vartriangleleft: "\u22B2",
-      vartriangleright: "\u22B3",
-      Vbar: "\u2AEB",
-      vBar: "\u2AE8",
-      vBarv: "\u2AE9",
-      Vcy: "\u0412",
-      vcy: "\u0432",
-      VDash: "\u22AB",
-      Vdash: "\u22A9",
-      vDash: "\u22A8",
-      vdash: "\u22A2",
-      Vdashl: "\u2AE6",
-      Vee: "\u22C1",
-      vee: "\u2228",
-      veebar: "\u22BB",
-      veeeq: "\u225A",
-      vellip: "\u22EE",
-      Verbar: "\u2016",
+      UnderBrace: "⏟",
+      UnderBracket: "⎵",
+      UnderParenthesis: "⏝",
+      Union: "⋃",
+      UnionPlus: "⊎",
+      Uogon: "Ų",
+      uogon: "ų",
+      Uopf: "𝕌",
+      uopf: "𝕦",
+      UpArrow: "↑",
+      Uparrow: "⇑",
+      uparrow: "↑",
+      UpArrowBar: "⤒",
+      UpArrowDownArrow: "⇅",
+      UpDownArrow: "↕",
+      Updownarrow: "⇕",
+      updownarrow: "↕",
+      UpEquilibrium: "⥮",
+      upharpoonleft: "↿",
+      upharpoonright: "↾",
+      uplus: "⊎",
+      UpperLeftArrow: "↖",
+      UpperRightArrow: "↗",
+      Upsi: "ϒ",
+      upsi: "υ",
+      upsih: "ϒ",
+      Upsilon: "Υ",
+      upsilon: "υ",
+      UpTee: "⊥",
+      UpTeeArrow: "↥",
+      upuparrows: "⇈",
+      urcorn: "⌝",
+      urcorner: "⌝",
+      urcrop: "⌎",
+      Uring: "Ů",
+      uring: "ů",
+      urtri: "◹",
+      Uscr: "𝒰",
+      uscr: "𝓊",
+      utdot: "⋰",
+      Utilde: "Ũ",
+      utilde: "ũ",
+      utri: "▵",
+      utrif: "▴",
+      uuarr: "⇈",
+      Uuml: "Ü",
+      uuml: "ü",
+      uwangle: "⦧",
+      vangrt: "⦜",
+      varepsilon: "ϵ",
+      varkappa: "ϰ",
+      varnothing: "∅",
+      varphi: "ϕ",
+      varpi: "ϖ",
+      varpropto: "∝",
+      vArr: "⇕",
+      varr: "↕",
+      varrho: "ϱ",
+      varsigma: "ς",
+      varsubsetneq: "⊊︀",
+      varsubsetneqq: "⫋︀",
+      varsupsetneq: "⊋︀",
+      varsupsetneqq: "⫌︀",
+      vartheta: "ϑ",
+      vartriangleleft: "⊲",
+      vartriangleright: "⊳",
+      Vbar: "⫫",
+      vBar: "⫨",
+      vBarv: "⫩",
+      Vcy: "В",
+      vcy: "в",
+      VDash: "⊫",
+      Vdash: "⊩",
+      vDash: "⊨",
+      vdash: "⊢",
+      Vdashl: "⫦",
+      Vee: "⋁",
+      vee: "∨",
+      veebar: "⊻",
+      veeeq: "≚",
+      vellip: "⋮",
+      Verbar: "‖",
       verbar: "|",
-      Vert: "\u2016",
+      Vert: "‖",
       vert: "|",
-      VerticalBar: "\u2223",
+      VerticalBar: "∣",
       VerticalLine: "|",
-      VerticalSeparator: "\u2758",
-      VerticalTilde: "\u2240",
-      VeryThinSpace: "\u200A",
-      Vfr: "\u{1D519}",
-      vfr: "\u{1D533}",
-      vltri: "\u22B2",
-      vnsub: "\u2282\u20D2",
-      vnsup: "\u2283\u20D2",
-      Vopf: "\u{1D54D}",
-      vopf: "\u{1D567}",
-      vprop: "\u221D",
-      vrtri: "\u22B3",
-      Vscr: "\u{1D4B1}",
-      vscr: "\u{1D4CB}",
-      vsubnE: "\u2ACB\uFE00",
-      vsubne: "\u228A\uFE00",
-      vsupnE: "\u2ACC\uFE00",
-      vsupne: "\u228B\uFE00",
-      Vvdash: "\u22AA",
-      vzigzag: "\u299A",
-      Wcirc: "\u0174",
-      wcirc: "\u0175",
-      wedbar: "\u2A5F",
-      Wedge: "\u22C0",
-      wedge: "\u2227",
-      wedgeq: "\u2259",
-      weierp: "\u2118",
-      Wfr: "\u{1D51A}",
-      wfr: "\u{1D534}",
-      Wopf: "\u{1D54E}",
-      wopf: "\u{1D568}",
-      wp: "\u2118",
-      wr: "\u2240",
-      wreath: "\u2240",
-      Wscr: "\u{1D4B2}",
-      wscr: "\u{1D4CC}",
-      xcap: "\u22C2",
-      xcirc: "\u25EF",
-      xcup: "\u22C3",
-      xdtri: "\u25BD",
-      Xfr: "\u{1D51B}",
-      xfr: "\u{1D535}",
-      xhArr: "\u27FA",
-      xharr: "\u27F7",
-      Xi: "\u039E",
-      xi: "\u03BE",
-      xlArr: "\u27F8",
-      xlarr: "\u27F5",
-      xmap: "\u27FC",
-      xnis: "\u22FB",
-      xodot: "\u2A00",
-      Xopf: "\u{1D54F}",
-      xopf: "\u{1D569}",
-      xoplus: "\u2A01",
-      xotime: "\u2A02",
-      xrArr: "\u27F9",
-      xrarr: "\u27F6",
-      Xscr: "\u{1D4B3}",
-      xscr: "\u{1D4CD}",
-      xsqcup: "\u2A06",
-      xuplus: "\u2A04",
-      xutri: "\u25B3",
-      xvee: "\u22C1",
-      xwedge: "\u22C0",
-      Yacute: "\xDD",
-      yacute: "\xFD",
-      YAcy: "\u042F",
-      yacy: "\u044F",
-      Ycirc: "\u0176",
-      ycirc: "\u0177",
-      Ycy: "\u042B",
-      ycy: "\u044B",
-      yen: "\xA5",
-      Yfr: "\u{1D51C}",
-      yfr: "\u{1D536}",
-      YIcy: "\u0407",
-      yicy: "\u0457",
-      Yopf: "\u{1D550}",
-      yopf: "\u{1D56A}",
-      Yscr: "\u{1D4B4}",
-      yscr: "\u{1D4CE}",
-      YUcy: "\u042E",
-      yucy: "\u044E",
-      Yuml: "\u0178",
-      yuml: "\xFF",
-      Zacute: "\u0179",
-      zacute: "\u017A",
-      Zcaron: "\u017D",
-      zcaron: "\u017E",
-      Zcy: "\u0417",
-      zcy: "\u0437",
-      Zdot: "\u017B",
-      zdot: "\u017C",
-      zeetrf: "\u2128",
-      ZeroWidthSpace: "\u200B",
-      Zeta: "\u0396",
-      zeta: "\u03B6",
-      Zfr: "\u2128",
-      zfr: "\u{1D537}",
-      ZHcy: "\u0416",
-      zhcy: "\u0436",
-      zigrarr: "\u21DD",
-      Zopf: "\u2124",
-      zopf: "\u{1D56B}",
-      Zscr: "\u{1D4B5}",
-      zscr: "\u{1D4CF}",
-      zwj: "\u200D",
-      zwnj: "\u200C"
+      VerticalSeparator: "❘",
+      VerticalTilde: "≀",
+      VeryThinSpace: " ",
+      Vfr: "𝔙",
+      vfr: "𝔳",
+      vltri: "⊲",
+      vnsub: "⊂⃒",
+      vnsup: "⊃⃒",
+      Vopf: "𝕍",
+      vopf: "𝕧",
+      vprop: "∝",
+      vrtri: "⊳",
+      Vscr: "𝒱",
+      vscr: "𝓋",
+      vsubnE: "⫋︀",
+      vsubne: "⊊︀",
+      vsupnE: "⫌︀",
+      vsupne: "⊋︀",
+      Vvdash: "⊪",
+      vzigzag: "⦚",
+      Wcirc: "Ŵ",
+      wcirc: "ŵ",
+      wedbar: "⩟",
+      Wedge: "⋀",
+      wedge: "∧",
+      wedgeq: "≙",
+      weierp: "℘",
+      Wfr: "𝔚",
+      wfr: "𝔴",
+      Wopf: "𝕎",
+      wopf: "𝕨",
+      wp: "℘",
+      wr: "≀",
+      wreath: "≀",
+      Wscr: "𝒲",
+      wscr: "𝓌",
+      xcap: "⋂",
+      xcirc: "◯",
+      xcup: "⋃",
+      xdtri: "▽",
+      Xfr: "𝔛",
+      xfr: "𝔵",
+      xhArr: "⟺",
+      xharr: "⟷",
+      Xi: "Ξ",
+      xi: "ξ",
+      xlArr: "⟸",
+      xlarr: "⟵",
+      xmap: "⟼",
+      xnis: "⋻",
+      xodot: "⨀",
+      Xopf: "𝕏",
+      xopf: "𝕩",
+      xoplus: "⨁",
+      xotime: "⨂",
+      xrArr: "⟹",
+      xrarr: "⟶",
+      Xscr: "𝒳",
+      xscr: "𝓍",
+      xsqcup: "⨆",
+      xuplus: "⨄",
+      xutri: "△",
+      xvee: "⋁",
+      xwedge: "⋀",
+      Yacute: "Ý",
+      yacute: "ý",
+      YAcy: "Я",
+      yacy: "я",
+      Ycirc: "Ŷ",
+      ycirc: "ŷ",
+      Ycy: "Ы",
+      ycy: "ы",
+      yen: "¥",
+      Yfr: "𝔜",
+      yfr: "𝔶",
+      YIcy: "Ї",
+      yicy: "ї",
+      Yopf: "𝕐",
+      yopf: "𝕪",
+      Yscr: "𝒴",
+      yscr: "𝓎",
+      YUcy: "Ю",
+      yucy: "ю",
+      Yuml: "Ÿ",
+      yuml: "ÿ",
+      Zacute: "Ź",
+      zacute: "ź",
+      Zcaron: "Ž",
+      zcaron: "ž",
+      Zcy: "З",
+      zcy: "з",
+      Zdot: "Ż",
+      zdot: "ż",
+      zeetrf: "ℨ",
+      ZeroWidthSpace: "​",
+      Zeta: "Ζ",
+      zeta: "ζ",
+      Zfr: "ℨ",
+      zfr: "𝔷",
+      ZHcy: "Ж",
+      zhcy: "ж",
+      zigrarr: "⇝",
+      Zopf: "ℤ",
+      zopf: "𝕫",
+      Zscr: "𝒵",
+      zscr: "𝓏",
+      zwj: "‍",
+      zwnj: "‌"
     });
     exports.entityMap = exports.HTML_ENTITIES;
   }
@@ -5422,7 +5422,7 @@ var require_sax = __commonJS({
   "node_modules/@xmldom/xmldom/lib/sax.js"(exports) {
     "use strict";
     var conventions = require_conventions();
-    var g = require_grammar();
+    var g2 = require_grammar();
     var errors = require_errors();
     var isHTMLEscapableRawTextElement = conventions.isHTMLEscapableRawTextElement;
     var isHTMLMimeType = conventions.isHTMLMimeType;
@@ -5453,7 +5453,7 @@ var require_sax = __commonJS({
     var ENTITY_REG = /&#?\w+;?/g;
     function parse(source, defaultNSMapCopy, entityMap, domBuilder, errorHandler) {
       var isHTML = isHTMLMimeType(domBuilder.mimeType);
-      if (source.indexOf(g.UNICODE_REPLACEMENT_CHARACTER) >= 0) {
+      if (source.indexOf(g2.UNICODE_REPLACEMENT_CHARACTER) >= 0) {
         errorHandler.warning("Unicode replacement character detected, source encoding issues?");
       }
       function fixedFromCharCode(code) {
@@ -5465,16 +5465,16 @@ var require_sax = __commonJS({
           return String.fromCharCode(code);
         }
       }
-      function entityReplacer(a2) {
-        var complete = a2[a2.length - 1] === ";" ? a2 : a2 + ";";
-        if (!isHTML && complete !== a2) {
+      function entityReplacer(a3) {
+        var complete = a3[a3.length - 1] === ";" ? a3 : a3 + ";";
+        if (!isHTML && complete !== a3) {
           errorHandler.error("EntityRef: expecting ;");
-          return a2;
+          return a3;
         }
-        var match = g.Reference.exec(complete);
+        var match = g2.Reference.exec(complete);
         if (!match || match[0].length !== complete.length) {
-          errorHandler.error("entity not matching Reference production: " + a2);
-          return a2;
+          errorHandler.error("entity not matching Reference production: " + a3);
+          return a3;
         }
         var k = complete.slice(1, -1);
         if (hasOwn(entityMap, k)) {
@@ -5482,8 +5482,8 @@ var require_sax = __commonJS({
         } else if (k.charAt(0) === "#") {
           return fixedFromCharCode(parseInt(k.substring(1).replace("x", "0x")));
         } else {
-          errorHandler.error("entity not found:" + a2);
-          return a2;
+          errorHandler.error("entity not found:" + a3);
+          return a3;
         }
       }
       function appendText(end2) {
@@ -5498,13 +5498,13 @@ var require_sax = __commonJS({
       var lineEnd = 0;
       var linePattern = /\r\n?|\n|$/g;
       var locator = domBuilder.locator;
-      function position(p, m) {
-        while (p >= lineEnd && (m = linePattern.exec(source))) {
+      function position(p2, m2) {
+        while (p2 >= lineEnd && (m2 = linePattern.exec(source))) {
           lineStart = lineEnd;
-          lineEnd = m.index + m[0].length;
+          lineEnd = m2.index + m2[0].length;
           locator.lineNumber++;
         }
-        locator.columnNumber = p - lineStart + 1;
+        locator.columnNumber = p2 - lineStart + 1;
       }
       var parseStack = [{ currentNSMap: defaultNSMapCopy }];
       var unclosedTags = [];
@@ -5530,7 +5530,7 @@ var require_sax = __commonJS({
           if (tagStart > start) {
             var fromSource = source.substring(start, tagStart);
             if (!isHTML && unclosedTags.length === 0) {
-              fromSource = fromSource.replace(new RegExp(g.S_OPT.source, "g"), "");
+              fromSource = fromSource.replace(new RegExp(g2.S_OPT.source, "g"), "");
               fromSource && errorHandler.error("Unexpected content outside root element: '" + fromSource + "'");
             }
             appendText(tagStart);
@@ -5542,10 +5542,10 @@ var require_sax = __commonJS({
               if (!tagNameRaw) {
                 return errorHandler.fatalError("end tag name missing");
               }
-              var endTagNameStrict = g.reg("^", g.QName_group, g.S_OPT, "$");
+              var endTagNameStrict = g2.reg("^", g2.QName_group, g2.S_OPT, "$");
               var tagNameMatch = end > 0 && endTagNameStrict.exec(tagNameRaw);
               if (!tagNameMatch) {
-                var leadingTagNameMatch = end > 0 && g.reg("^", g.QName_group).exec(tagNameRaw);
+                var leadingTagNameMatch = end > 0 && g2.reg("^", g2.QName_group).exec(tagNameRaw);
                 if (isHTML && leadingTagNameMatch) {
                   errorHandler.warning('end tag name contains invalid trailing characters: "' + tagNameRaw + '"');
                   tagNameMatch = leadingTagNameMatch;
@@ -5610,10 +5610,10 @@ var require_sax = __commonJS({
               }
               if (locator && len) {
                 var locator2 = copyLocator(locator, {});
-                for (var i = 0; i < len; i++) {
-                  var a = el[i];
-                  position(a.offset);
-                  a.locator = copyLocator(locator, {});
+                for (var i2 = 0; i2 < len; i2++) {
+                  var a2 = el[i2];
+                  position(a2.offset);
+                  a2.locator = copyLocator(locator, {});
                 }
                 domBuilder.locator = locator2;
                 if (appendElement(el, domBuilder, currentNSMap)) {
@@ -5631,13 +5631,13 @@ var require_sax = __commonJS({
                 end++;
               }
           }
-        } catch (e) {
-          if (e instanceof ParseError) {
-            throw e;
-          } else if (e instanceof DOMException) {
-            return errorHandler.fatalError("Error constructing the DOM: " + e.name + ": " + e.message, e);
+        } catch (e2) {
+          if (e2 instanceof ParseError) {
+            throw e2;
+          } else if (e2 instanceof DOMException) {
+            return errorHandler.fatalError("Error constructing the DOM: " + e2.name + ": " + e2.message, e2);
           }
-          errorHandler.error("element parse error: " + e);
+          errorHandler.error("element parse error: " + e2);
           end = -1;
         }
         if (end > start) {
@@ -5647,10 +5647,10 @@ var require_sax = __commonJS({
         }
       }
     }
-    function copyLocator(f, t) {
-      t.lineNumber = f.lineNumber;
-      t.columnNumber = f.columnNumber;
-      return t;
+    function copyLocator(f2, t2) {
+      t2.lineNumber = f2.lineNumber;
+      t2.columnNumber = f2.columnNumber;
+      return t2;
     }
     function parseElementStartPart(source, start, el, currentNSMap, entityReplacer, errorHandler, isHTML) {
       function addAttribute(qname, value2, startIndex) {
@@ -5672,17 +5672,17 @@ var require_sax = __commonJS({
       }
       var attrName;
       var value;
-      var p = ++start;
+      var p2 = ++start;
       var s = S_TAG;
       while (true) {
-        var c = source.charAt(p);
+        var c = source.charAt(p2);
         if (s === S_TAG && c === "<") {
-          throw new Error("unexpected < in tag name: " + source.slice(start, p));
+          throw new Error("unexpected < in tag name: " + source.slice(start, p2));
         }
         switch (c) {
           case "=":
             if (s === S_ATTR) {
-              attrName = source.slice(start, p);
+              attrName = source.slice(start, p2);
               s = S_EQ;
             } else if (s === S_ATTR_SPACE) {
               s = S_EQ;
@@ -5695,22 +5695,22 @@ var require_sax = __commonJS({
             if (s === S_EQ || s === S_ATTR) {
               if (s === S_ATTR) {
                 errorHandler.warning('attribute value must after "="');
-                attrName = source.slice(start, p);
+                attrName = source.slice(start, p2);
               }
-              start = p + 1;
-              p = source.indexOf(c, start);
-              if (p > 0) {
-                value = source.slice(start, p);
+              start = p2 + 1;
+              p2 = source.indexOf(c, start);
+              if (p2 > 0) {
+                value = source.slice(start, p2);
                 addAttribute(attrName, value, start - 1);
                 s = S_ATTR_END;
               } else {
                 throw new Error("attribute value no end '" + c + "' match");
               }
             } else if (s == S_ATTR_NOQUOT_VALUE) {
-              value = source.slice(start, p);
+              value = source.slice(start, p2);
               addAttribute(attrName, value, start);
               errorHandler.warning('attribute "' + attrName + '" missed start quot(' + c + ")!!");
-              start = p + 1;
+              start = p2 + 1;
               s = S_ATTR_END;
             } else {
               throw new Error('attribute value must after "="');
@@ -5719,7 +5719,7 @@ var require_sax = __commonJS({
           case "/":
             switch (s) {
               case S_TAG:
-                el.setTagName(source.slice(start, p));
+                el.setTagName(source.slice(start, p2));
               case S_ATTR_END:
               case S_TAG_SPACE:
               case S_TAG_CLOSE:
@@ -5739,13 +5739,13 @@ var require_sax = __commonJS({
           case "":
             errorHandler.error("unexpected end of input");
             if (s == S_TAG) {
-              el.setTagName(source.slice(start, p));
+              el.setTagName(source.slice(start, p2));
             }
-            return p;
+            return p2;
           case ">":
             switch (s) {
               case S_TAG:
-                el.setTagName(source.slice(start, p));
+                el.setTagName(source.slice(start, p2));
               case S_ATTR_END:
               case S_TAG_SPACE:
               case S_TAG_CLOSE:
@@ -5754,7 +5754,7 @@ var require_sax = __commonJS({
               case S_ATTR_NOQUOT_VALUE:
               //Compatible state
               case S_ATTR:
-                value = source.slice(start, p);
+                value = source.slice(start, p2);
                 if (value.slice(-1) === "/") {
                   el.closed = true;
                   value = value.slice(0, -1);
@@ -5778,23 +5778,23 @@ var require_sax = __commonJS({
                   return errorHandler.fatalError(`AttValue: ' or " expected`);
                 }
             }
-            return p;
+            return p2;
           /*xml space '\x20' | #x9 | #xD | #xA; */
-          case "\x80":
+          case "":
             c = " ";
           default:
             if (c <= " ") {
               switch (s) {
                 case S_TAG:
-                  el.setTagName(source.slice(start, p));
+                  el.setTagName(source.slice(start, p2));
                   s = S_TAG_SPACE;
                   break;
                 case S_ATTR:
-                  attrName = source.slice(start, p);
+                  attrName = source.slice(start, p2);
                   s = S_ATTR_SPACE;
                   break;
                 case S_ATTR_NOQUOT_VALUE:
-                  var value = source.slice(start, p);
+                  var value = source.slice(start, p2);
                   errorHandler.warning('attribute "' + value + '" missed quot(")!!');
                   addAttribute(attrName, value, start);
                 case S_ATTR_END:
@@ -5811,38 +5811,38 @@ var require_sax = __commonJS({
                     errorHandler.warning('attribute "' + attrName + '" missed value!! "' + attrName + '" instead2!!');
                   }
                   addAttribute(attrName, attrName, start);
-                  start = p;
+                  start = p2;
                   s = S_ATTR;
                   break;
                 case S_ATTR_END:
                   errorHandler.warning('attribute space is required"' + attrName + '"!!');
                 case S_TAG_SPACE:
                   s = S_ATTR;
-                  start = p;
+                  start = p2;
                   break;
                 case S_EQ:
                   s = S_ATTR_NOQUOT_VALUE;
-                  start = p;
+                  start = p2;
                   break;
                 case S_TAG_CLOSE:
                   throw new Error("elements closed character '/' and '>' must be connected to");
               }
             }
         }
-        p++;
+        p2++;
       }
     }
     function appendElement(el, domBuilder, currentNSMap) {
       var tagName = el.tagName;
       var localNSMap = null;
-      var i = el.length;
-      while (i--) {
-        var a = el[i];
-        var qName = a.qName;
-        var value = a.value;
+      var i2 = el.length;
+      while (i2--) {
+        var a2 = el[i2];
+        var qName = a2.qName;
+        var value = a2.value;
         var nsp = qName.indexOf(":");
         if (nsp > 0) {
-          var prefix = a.prefix = qName.slice(0, nsp);
+          var prefix = a2.prefix = qName.slice(0, nsp);
           var localName = qName.slice(nsp + 1);
           var nsPrefix = prefix === "xmlns" && localName;
         } else {
@@ -5850,26 +5850,26 @@ var require_sax = __commonJS({
           prefix = null;
           nsPrefix = qName === "xmlns" && "";
         }
-        a.localName = localName;
+        a2.localName = localName;
         if (nsPrefix !== false) {
           if (localNSMap == null) {
             localNSMap = /* @__PURE__ */ Object.create(null);
             currentNSMap = Object.create(currentNSMap);
           }
           currentNSMap[nsPrefix] = localNSMap[nsPrefix] = value;
-          a.uri = NAMESPACE.XMLNS;
+          a2.uri = NAMESPACE.XMLNS;
           domBuilder.startPrefixMapping(nsPrefix, value);
         }
       }
-      var i = el.length;
-      while (i--) {
-        a = el[i];
-        if (a.prefix) {
-          if (a.prefix === "xml") {
-            a.uri = NAMESPACE.XML;
+      var i2 = el.length;
+      while (i2--) {
+        a2 = el[i2];
+        if (a2.prefix) {
+          if (a2.prefix === "xml") {
+            a2.uri = NAMESPACE.XML;
           }
-          if (a.prefix !== "xmlns") {
-            a.uri = currentNSMap[a.prefix];
+          if (a2.prefix !== "xmlns") {
+            a2.uri = currentNSMap[a2.prefix];
           }
         }
       }
@@ -5918,21 +5918,21 @@ var require_sax = __commonJS({
       return elStartEnd + 1;
     }
     function _copy(source, target) {
-      for (var n in source) {
-        if (hasOwn(source, n)) {
-          target[n] = source[n];
+      for (var n2 in source) {
+        if (hasOwn(source, n2)) {
+          target[n2] = source[n2];
         }
       }
     }
     function parseUtils(source, start) {
       var index = start;
-      function char(n) {
-        n = n || 0;
-        return source.charAt(index + n);
+      function char(n2) {
+        n2 = n2 || 0;
+        return source.charAt(index + n2);
       }
-      function skip(n) {
-        n = n || 1;
-        index += n;
+      function skip(n2) {
+        n2 = n2 || 1;
+        index += n2;
       }
       function skipBlanks() {
         var blanks = 0;
@@ -5956,7 +5956,7 @@ var require_sax = __commonJS({
         return source.substring(index, index + text.length).toUpperCase() === text.toUpperCase();
       }
       function getMatch(args) {
-        var expr = g.reg("^", args);
+        var expr = g2.reg("^", args);
         var match = expr.exec(substringFromIndex());
         if (match) {
           skip(match[0].length);
@@ -5980,99 +5980,99 @@ var require_sax = __commonJS({
         substringStartsWithCaseInsensitive
       };
     }
-    function parseDoctypeInternalSubset(p, errorHandler) {
-      function parsePI(p2, errorHandler2) {
-        var match = g.PI.exec(p2.substringFromIndex());
+    function parseDoctypeInternalSubset(p2, errorHandler) {
+      function parsePI(p3, errorHandler2) {
+        var match = g2.PI.exec(p3.substringFromIndex());
         if (!match) {
-          return errorHandler2.fatalError("processing instruction is not well-formed at position " + p2.getIndex());
+          return errorHandler2.fatalError("processing instruction is not well-formed at position " + p3.getIndex());
         }
         if (match[1].toLowerCase() === "xml") {
           return errorHandler2.fatalError(
-            "xml declaration is only allowed at the start of the document, but found at position " + p2.getIndex()
+            "xml declaration is only allowed at the start of the document, but found at position " + p3.getIndex()
           );
         }
-        p2.skip(match[0].length);
+        p3.skip(match[0].length);
         return match[0];
       }
-      var source = p.getSource();
-      if (p.char() === "[") {
-        p.skip(1);
-        var intSubsetStart = p.getIndex();
-        while (p.getIndex() < source.length) {
-          p.skipBlanks();
-          if (p.char() === "]") {
-            var internalSubset = source.substring(intSubsetStart, p.getIndex());
-            p.skip(1);
+      var source = p2.getSource();
+      if (p2.char() === "[") {
+        p2.skip(1);
+        var intSubsetStart = p2.getIndex();
+        while (p2.getIndex() < source.length) {
+          p2.skipBlanks();
+          if (p2.char() === "]") {
+            var internalSubset = source.substring(intSubsetStart, p2.getIndex());
+            p2.skip(1);
             return internalSubset;
           }
           var current = null;
-          if (p.char() === "<" && p.char(1) === "!") {
-            switch (p.char(2)) {
+          if (p2.char() === "<" && p2.char(1) === "!") {
+            switch (p2.char(2)) {
               case "E":
-                if (p.char(3) === "L") {
-                  current = p.getMatch(g.elementdecl);
-                } else if (p.char(3) === "N") {
-                  current = p.getMatch(g.EntityDecl);
+                if (p2.char(3) === "L") {
+                  current = p2.getMatch(g2.elementdecl);
+                } else if (p2.char(3) === "N") {
+                  current = p2.getMatch(g2.EntityDecl);
                 }
                 break;
               case "A":
-                current = p.getMatch(g.AttlistDecl);
+                current = p2.getMatch(g2.AttlistDecl);
                 break;
               case "N":
-                current = p.getMatch(g.NotationDecl);
+                current = p2.getMatch(g2.NotationDecl);
                 break;
               case "-":
-                current = p.getMatch(g.Comment);
+                current = p2.getMatch(g2.Comment);
                 break;
             }
-          } else if (p.char() === "<" && p.char(1) === "?") {
-            current = parsePI(p, errorHandler);
-          } else if (p.char() === "%") {
-            current = p.getMatch(g.PEReference);
+          } else if (p2.char() === "<" && p2.char(1) === "?") {
+            current = parsePI(p2, errorHandler);
+          } else if (p2.char() === "%") {
+            current = p2.getMatch(g2.PEReference);
           } else {
             return errorHandler.fatalError("Error detected in Markup declaration");
           }
           if (!current) {
-            return errorHandler.fatalError("Error in internal subset at position " + p.getIndex());
+            return errorHandler.fatalError("Error in internal subset at position " + p2.getIndex());
           }
         }
         return errorHandler.fatalError("doctype internal subset is not well-formed, missing ]");
       }
     }
     function parseDoctypeCommentOrCData(source, start, domBuilder, errorHandler, isHTML) {
-      var p = parseUtils(source, start);
-      switch (isHTML ? p.char(2).toUpperCase() : p.char(2)) {
+      var p2 = parseUtils(source, start);
+      switch (isHTML ? p2.char(2).toUpperCase() : p2.char(2)) {
         case "-":
-          var comment = p.getMatch(g.Comment);
+          var comment = p2.getMatch(g2.Comment);
           if (comment) {
-            domBuilder.comment(comment, g.COMMENT_START.length, comment.length - g.COMMENT_START.length - g.COMMENT_END.length);
-            return p.getIndex();
+            domBuilder.comment(comment, g2.COMMENT_START.length, comment.length - g2.COMMENT_START.length - g2.COMMENT_END.length);
+            return p2.getIndex();
           } else {
-            return errorHandler.fatalError("comment is not well-formed at position " + p.getIndex());
+            return errorHandler.fatalError("comment is not well-formed at position " + p2.getIndex());
           }
         case "[":
-          var cdata = p.getMatch(g.CDSect);
+          var cdata = p2.getMatch(g2.CDSect);
           if (cdata) {
             if (!isHTML && !domBuilder.currentElement) {
               return errorHandler.fatalError("CDATA outside of element");
             }
             domBuilder.startCDATA();
-            domBuilder.characters(cdata, g.CDATA_START.length, cdata.length - g.CDATA_START.length - g.CDATA_END.length);
+            domBuilder.characters(cdata, g2.CDATA_START.length, cdata.length - g2.CDATA_START.length - g2.CDATA_END.length);
             domBuilder.endCDATA();
-            return p.getIndex();
+            return p2.getIndex();
           } else {
             return errorHandler.fatalError("Invalid CDATA starting at position " + start);
           }
         case "D": {
           if (domBuilder.doc && domBuilder.doc.documentElement) {
-            return errorHandler.fatalError("Doctype not allowed inside or after documentElement at position " + p.getIndex());
+            return errorHandler.fatalError("Doctype not allowed inside or after documentElement at position " + p2.getIndex());
           }
-          if (isHTML ? !p.substringStartsWithCaseInsensitive(g.DOCTYPE_DECL_START) : !p.substringStartsWith(g.DOCTYPE_DECL_START)) {
-            return errorHandler.fatalError("Expected " + g.DOCTYPE_DECL_START + " at position " + p.getIndex());
+          if (isHTML ? !p2.substringStartsWithCaseInsensitive(g2.DOCTYPE_DECL_START) : !p2.substringStartsWith(g2.DOCTYPE_DECL_START)) {
+            return errorHandler.fatalError("Expected " + g2.DOCTYPE_DECL_START + " at position " + p2.getIndex());
           }
-          p.skip(g.DOCTYPE_DECL_START.length);
-          if (p.skipBlanks() < 1) {
-            return errorHandler.fatalError("Expected whitespace after " + g.DOCTYPE_DECL_START + " at position " + p.getIndex());
+          p2.skip(g2.DOCTYPE_DECL_START.length);
+          if (p2.skipBlanks() < 1) {
+            return errorHandler.fatalError("Expected whitespace after " + g2.DOCTYPE_DECL_START + " at position " + p2.getIndex());
           }
           var doctype = {
             name: void 0,
@@ -6080,17 +6080,17 @@ var require_sax = __commonJS({
             systemId: void 0,
             internalSubset: void 0
           };
-          doctype.name = p.getMatch(g.Name);
+          doctype.name = p2.getMatch(g2.Name);
           if (!doctype.name)
-            return errorHandler.fatalError("doctype name missing or contains unexpected characters at position " + p.getIndex());
+            return errorHandler.fatalError("doctype name missing or contains unexpected characters at position " + p2.getIndex());
           if (isHTML && doctype.name.toLowerCase() !== "html") {
-            errorHandler.warning("Unexpected DOCTYPE in HTML document at position " + p.getIndex());
+            errorHandler.warning("Unexpected DOCTYPE in HTML document at position " + p2.getIndex());
           }
-          p.skipBlanks();
-          if (p.substringStartsWith(g.PUBLIC) || p.substringStartsWith(g.SYSTEM)) {
-            var match = g.ExternalID_match.exec(p.substringFromIndex());
+          p2.skipBlanks();
+          if (p2.substringStartsWith(g2.PUBLIC) || p2.substringStartsWith(g2.SYSTEM)) {
+            var match = g2.ExternalID_match.exec(p2.substringFromIndex());
             if (!match) {
-              return errorHandler.fatalError("doctype external id is not well-formed at position " + p.getIndex());
+              return errorHandler.fatalError("doctype external id is not well-formed at position " + p2.getIndex());
             }
             if (match.groups.SystemLiteralOnly !== void 0) {
               doctype.systemId = match.groups.SystemLiteralOnly;
@@ -6098,41 +6098,41 @@ var require_sax = __commonJS({
               doctype.systemId = match.groups.SystemLiteral;
               doctype.publicId = match.groups.PubidLiteral;
             }
-            p.skip(match[0].length);
-          } else if (isHTML && p.substringStartsWithCaseInsensitive(g.SYSTEM)) {
-            p.skip(g.SYSTEM.length);
-            if (p.skipBlanks() < 1) {
-              return errorHandler.fatalError("Expected whitespace after " + g.SYSTEM + " at position " + p.getIndex());
+            p2.skip(match[0].length);
+          } else if (isHTML && p2.substringStartsWithCaseInsensitive(g2.SYSTEM)) {
+            p2.skip(g2.SYSTEM.length);
+            if (p2.skipBlanks() < 1) {
+              return errorHandler.fatalError("Expected whitespace after " + g2.SYSTEM + " at position " + p2.getIndex());
             }
-            doctype.systemId = p.getMatch(g.ABOUT_LEGACY_COMPAT_SystemLiteral);
+            doctype.systemId = p2.getMatch(g2.ABOUT_LEGACY_COMPAT_SystemLiteral);
             if (!doctype.systemId) {
               return errorHandler.fatalError(
-                "Expected " + g.ABOUT_LEGACY_COMPAT + " in single or double quotes after " + g.SYSTEM + " at position " + p.getIndex()
+                "Expected " + g2.ABOUT_LEGACY_COMPAT + " in single or double quotes after " + g2.SYSTEM + " at position " + p2.getIndex()
               );
             }
           }
-          if (isHTML && doctype.systemId && !g.ABOUT_LEGACY_COMPAT_SystemLiteral.test(doctype.systemId)) {
-            errorHandler.warning("Unexpected doctype.systemId in HTML document at position " + p.getIndex());
+          if (isHTML && doctype.systemId && !g2.ABOUT_LEGACY_COMPAT_SystemLiteral.test(doctype.systemId)) {
+            errorHandler.warning("Unexpected doctype.systemId in HTML document at position " + p2.getIndex());
           }
           if (!isHTML) {
-            p.skipBlanks();
-            doctype.internalSubset = parseDoctypeInternalSubset(p, errorHandler);
+            p2.skipBlanks();
+            doctype.internalSubset = parseDoctypeInternalSubset(p2, errorHandler);
           }
-          p.skipBlanks();
-          if (p.char() !== ">") {
-            return errorHandler.fatalError("doctype not terminated with > at position " + p.getIndex());
+          p2.skipBlanks();
+          if (p2.char() !== ">") {
+            return errorHandler.fatalError("doctype not terminated with > at position " + p2.getIndex());
           }
-          p.skip(1);
+          p2.skip(1);
           domBuilder.startDTD(doctype.name, doctype.publicId, doctype.systemId, doctype.internalSubset);
           domBuilder.endDTD();
-          return p.getIndex();
+          return p2.getIndex();
         }
         default:
           return errorHandler.fatalError('Not well-formed XML starting with "<!" at position ' + start);
       }
     }
     function parseProcessingInstruction(source, start, domBuilder, errorHandler) {
-      var match = source.substring(start).match(g.PI);
+      var match = source.substring(start).match(g2.PI);
       if (!match) {
         return errorHandler.fatalError("Invalid processing instruction starting at position " + start);
       }
@@ -6142,7 +6142,7 @@ var require_sax = __commonJS({
             "processing instruction at position " + start + " is an xml declaration which is only at the start of the document"
           );
         }
-        if (!g.XMLDecl.test(source.substring(start))) {
+        if (!g2.XMLDecl.test(source.substring(start))) {
           return errorHandler.fatalError("xml declaration is not well-formed");
         }
       }
@@ -6154,33 +6154,33 @@ var require_sax = __commonJS({
     }
     ElementAttributes.prototype = {
       setTagName: function(tagName) {
-        if (!g.QName_exact.test(tagName)) {
+        if (!g2.QName_exact.test(tagName)) {
           throw new Error("invalid tagName:" + tagName);
         }
         this.tagName = tagName;
       },
       addValue: function(qName, value, offset) {
-        if (!g.QName_exact.test(qName)) {
+        if (!g2.QName_exact.test(qName)) {
           throw new Error("invalid attribute:" + qName);
         }
         this.attributeNames[qName] = this.length;
         this[this.length++] = { qName, value, offset };
       },
       length: 0,
-      getLocalName: function(i) {
-        return this[i].localName;
+      getLocalName: function(i2) {
+        return this[i2].localName;
       },
-      getLocator: function(i) {
-        return this[i].locator;
+      getLocator: function(i2) {
+        return this[i2].locator;
       },
-      getQName: function(i) {
-        return this[i].qName;
+      getQName: function(i2) {
+        return this[i2].qName;
       },
-      getURI: function(i) {
-        return this[i].uri;
+      getURI: function(i2) {
+        return this[i2].uri;
       },
-      getValue: function(i) {
-        return this[i].value;
+      getValue: function(i2) {
+        return this[i2].value;
       }
       //	,getIndex:function(uri, localName)){
       //		if(localName){
@@ -6307,12 +6307,12 @@ var require_dom_parser = __commonJS({
         appendElement(this, el);
         this.currentElement = el;
         this.locator && position(this.locator, el);
-        for (var i = 0; i < len; i++) {
-          var namespaceURI = attrs.getURI(i);
-          var value = attrs.getValue(i);
-          var qName = attrs.getQName(i);
+        for (var i2 = 0; i2 < len; i2++) {
+          var namespaceURI = attrs.getURI(i2);
+          var value = attrs.getValue(i2);
+          var qName = attrs.getQName(i2);
           var attr = doc.createAttributeNS(namespaceURI, qName);
-          this.locator && position(attrs.getLocator(i), attr);
+          this.locator && position(attrs.getLocator(i2), attr);
           attr.value = attr.nodeValue = value;
           el.setAttributeNode(attr);
         }
@@ -6390,8 +6390,8 @@ var require_dom_parser = __commonJS({
         if (typeof this.onError === "function") {
           try {
             this.onError(level, message, this);
-          } catch (e) {
-            throw new ParseError("Reporting " + level + ' "' + message + '" caused ' + e, this.locator);
+          } catch (e2) {
+            throw new ParseError("Reporting " + level + ' "' + message + '" caused ' + e2, this.locator);
           }
         } else {
           console.error("[xmldom " + level + "]	" + message, _locator(this.locator));
@@ -6423,9 +6423,9 @@ var require_dom_parser = __commonJS({
         throw new ParseError(message, this.locator, cause);
       }
     };
-    function _locator(l) {
-      if (l) {
-        return "\n@#[line:" + l.lineNumber + ",col:" + l.columnNumber + "]";
+    function _locator(l2) {
+      if (l2) {
+        return "\n@#[line:" + l2.lineNumber + ",col:" + l2.columnNumber + "]";
       }
     }
     function _toString(chars, start, length) {
@@ -6508,6 +6508,1293 @@ var require_lib = __commonJS({
     exports.normalizeLineEndings = domParser.normalizeLineEndings;
     exports.onErrorStopParsing = domParser.onErrorStopParsing;
     exports.onWarningStopParsing = domParser.onWarningStopParsing;
+  }
+});
+
+// node_modules/wanakana/cjs/index.js
+var require_cjs = __commonJS({
+  "node_modules/wanakana/cjs/index.js"(exports) {
+    "use strict";
+    function typeOf(value) {
+      if (value === null) {
+        return "null";
+      }
+      if (value !== Object(value)) {
+        return typeof value;
+      }
+      return {}.toString.call(value).slice(8, -1).toLowerCase();
+    }
+    function isEmpty(input) {
+      if (typeOf(input) !== "string") {
+        return true;
+      }
+      return !input.length;
+    }
+    function isCharInRange(char = "", start, end) {
+      if (isEmpty(char))
+        return false;
+      const code = char.charCodeAt(0);
+      return start <= code && code <= end;
+    }
+    var VERSION = "5.3.1";
+    var TO_KANA_METHODS = {
+      HIRAGANA: "toHiragana",
+      KATAKANA: "toKatakana"
+    };
+    var ROMANIZATIONS = {
+      HEPBURN: "hepburn"
+    };
+    var DEFAULT_OPTIONS = {
+      useObsoleteKana: false,
+      passRomaji: false,
+      convertLongVowelMark: true,
+      upcaseKatakana: false,
+      IMEMode: false,
+      romanization: ROMANIZATIONS.HEPBURN
+    };
+    var LATIN_UPPERCASE_START = 65;
+    var LATIN_UPPERCASE_END = 90;
+    var LOWERCASE_ZENKAKU_START = 65345;
+    var LOWERCASE_ZENKAKU_END = 65370;
+    var UPPERCASE_ZENKAKU_START = 65313;
+    var UPPERCASE_ZENKAKU_END = 65338;
+    var HIRAGANA_START = 12353;
+    var HIRAGANA_END = 12438;
+    var KATAKANA_START = 12449;
+    var KATAKANA_END = 12540;
+    var KANJI_START = 19968;
+    var KANJI_END = 40879;
+    var KANJI_ITERATION_MARK = 12293;
+    var PROLONGED_SOUND_MARK = 12540;
+    var KANA_SLASH_DOT = 12539;
+    var ZENKAKU_NUMBERS = [65296, 65305];
+    var ZENKAKU_UPPERCASE = [UPPERCASE_ZENKAKU_START, UPPERCASE_ZENKAKU_END];
+    var ZENKAKU_LOWERCASE = [LOWERCASE_ZENKAKU_START, LOWERCASE_ZENKAKU_END];
+    var ZENKAKU_PUNCTUATION_1 = [65281, 65295];
+    var ZENKAKU_PUNCTUATION_2 = [65306, 65311];
+    var ZENKAKU_PUNCTUATION_3 = [65339, 65343];
+    var ZENKAKU_PUNCTUATION_4 = [65371, 65376];
+    var ZENKAKU_SYMBOLS_CURRENCY = [65504, 65518];
+    var HIRAGANA_CHARS = [12352, 12447];
+    var KATAKANA_CHARS = [12448, 12543];
+    var HANKAKU_KATAKANA = [65382, 65439];
+    var KATAKANA_PUNCTUATION = [12539, 12540];
+    var KANA_PUNCTUATION = [65377, 65381];
+    var CJK_SYMBOLS_PUNCTUATION = [12288, 12351];
+    var COMMON_CJK = [19968, 40959];
+    var RARE_CJK = [13312, 19903];
+    var KANA_RANGES = [
+      HIRAGANA_CHARS,
+      KATAKANA_CHARS,
+      KANA_PUNCTUATION,
+      HANKAKU_KATAKANA
+    ];
+    var JA_PUNCTUATION_RANGES = [
+      CJK_SYMBOLS_PUNCTUATION,
+      KANA_PUNCTUATION,
+      KATAKANA_PUNCTUATION,
+      ZENKAKU_PUNCTUATION_1,
+      ZENKAKU_PUNCTUATION_2,
+      ZENKAKU_PUNCTUATION_3,
+      ZENKAKU_PUNCTUATION_4,
+      ZENKAKU_SYMBOLS_CURRENCY
+    ];
+    var JAPANESE_RANGES = [
+      ...KANA_RANGES,
+      ...JA_PUNCTUATION_RANGES,
+      ZENKAKU_UPPERCASE,
+      ZENKAKU_LOWERCASE,
+      ZENKAKU_NUMBERS,
+      COMMON_CJK,
+      RARE_CJK
+    ];
+    var MODERN_ENGLISH = [0, 127];
+    var HEPBURN_MACRON_RANGES = [
+      [256, 257],
+      [274, 275],
+      [298, 299],
+      [332, 333],
+      [362, 363]
+      // Ū ū
+    ];
+    var SMART_QUOTE_RANGES = [
+      [8216, 8217],
+      [8220, 8221]
+      // “ ”
+    ];
+    var ROMAJI_RANGES = [MODERN_ENGLISH, ...HEPBURN_MACRON_RANGES];
+    var EN_PUNCTUATION_RANGES = [
+      [32, 47],
+      [58, 63],
+      [91, 96],
+      [123, 126],
+      ...SMART_QUOTE_RANGES
+    ];
+    function isCharJapanese(char = "") {
+      return JAPANESE_RANGES.some(([start, end]) => isCharInRange(char, start, end));
+    }
+    function isJapanese(input = "", allowed) {
+      const augmented = typeOf(allowed) === "regexp";
+      return isEmpty(input) ? false : [...input].every((char) => {
+        const isJa = isCharJapanese(char);
+        return !augmented ? isJa : isJa || allowed.test(char);
+      });
+    }
+    var safeIsNaN = Number.isNaN || function ponyfill(value) {
+      return typeof value === "number" && value !== value;
+    };
+    function isEqual(first, second) {
+      if (first === second) {
+        return true;
+      }
+      if (safeIsNaN(first) && safeIsNaN(second)) {
+        return true;
+      }
+      return false;
+    }
+    function areInputsEqual(newInputs, lastInputs) {
+      if (newInputs.length !== lastInputs.length) {
+        return false;
+      }
+      for (var i2 = 0; i2 < newInputs.length; i2++) {
+        if (!isEqual(newInputs[i2], lastInputs[i2])) {
+          return false;
+        }
+      }
+      return true;
+    }
+    function memoizeOne(resultFn, isEqual2) {
+      if (isEqual2 === void 0) {
+        isEqual2 = areInputsEqual;
+      }
+      var cache = null;
+      function memoized() {
+        var newArgs = [];
+        for (var _i = 0; _i < arguments.length; _i++) {
+          newArgs[_i] = arguments[_i];
+        }
+        if (cache && cache.lastThis === this && isEqual2(newArgs, cache.lastArgs)) {
+          return cache.lastResult;
+        }
+        var lastResult = resultFn.apply(this, newArgs);
+        cache = {
+          lastResult,
+          lastArgs: newArgs,
+          lastThis: this
+        };
+        return lastResult;
+      }
+      memoized.clear = function clear() {
+        cache = null;
+      };
+      return memoized;
+    }
+    var has = Object.prototype.hasOwnProperty;
+    function find(iter, tar, key) {
+      for (key of iter.keys()) {
+        if (dequal(key, tar))
+          return key;
+      }
+    }
+    function dequal(foo, bar) {
+      var ctor, len, tmp;
+      if (foo === bar)
+        return true;
+      if (foo && bar && (ctor = foo.constructor) === bar.constructor) {
+        if (ctor === Date)
+          return foo.getTime() === bar.getTime();
+        if (ctor === RegExp)
+          return foo.toString() === bar.toString();
+        if (ctor === Array) {
+          if ((len = foo.length) === bar.length) {
+            while (len-- && dequal(foo[len], bar[len]))
+              ;
+          }
+          return len === -1;
+        }
+        if (ctor === Set) {
+          if (foo.size !== bar.size) {
+            return false;
+          }
+          for (len of foo) {
+            tmp = len;
+            if (tmp && typeof tmp === "object") {
+              tmp = find(bar, tmp);
+              if (!tmp)
+                return false;
+            }
+            if (!bar.has(tmp))
+              return false;
+          }
+          return true;
+        }
+        if (ctor === Map) {
+          if (foo.size !== bar.size) {
+            return false;
+          }
+          for (len of foo) {
+            tmp = len[0];
+            if (tmp && typeof tmp === "object") {
+              tmp = find(bar, tmp);
+              if (!tmp)
+                return false;
+            }
+            if (!dequal(len[1], bar.get(tmp))) {
+              return false;
+            }
+          }
+          return true;
+        }
+        if (ctor === ArrayBuffer) {
+          foo = new Uint8Array(foo);
+          bar = new Uint8Array(bar);
+        } else if (ctor === DataView) {
+          if ((len = foo.byteLength) === bar.byteLength) {
+            while (len-- && foo.getInt8(len) === bar.getInt8(len))
+              ;
+          }
+          return len === -1;
+        }
+        if (ArrayBuffer.isView(foo)) {
+          if ((len = foo.byteLength) === bar.byteLength) {
+            while (len-- && foo[len] === bar[len])
+              ;
+          }
+          return len === -1;
+        }
+        if (!ctor || typeof foo === "object") {
+          len = 0;
+          for (ctor in foo) {
+            if (has.call(foo, ctor) && ++len && !has.call(bar, ctor))
+              return false;
+            if (!(ctor in bar) || !dequal(foo[ctor], bar[ctor]))
+              return false;
+          }
+          return Object.keys(bar).length === len;
+        }
+      }
+      return foo !== foo && bar !== bar;
+    }
+    var mergeWithDefaultOptions = (opts = {}) => Object.assign({}, DEFAULT_OPTIONS, opts);
+    function applyMapping(string, mapping, convertEnding) {
+      const root = mapping;
+      function nextSubtree(tree, nextChar) {
+        const subtree = tree[nextChar];
+        if (subtree === void 0) {
+          return void 0;
+        }
+        return Object.assign({ "": tree[""] + nextChar }, tree[nextChar]);
+      }
+      function newChunk(remaining, currentCursor) {
+        const firstChar = remaining.charAt(0);
+        return parse(Object.assign({ "": firstChar }, root[firstChar]), remaining.slice(1), currentCursor, currentCursor + 1);
+      }
+      function parse(tree, remaining, lastCursor, currentCursor) {
+        if (!remaining) {
+          if (convertEnding || Object.keys(tree).length === 1) {
+            return tree[""] ? [[lastCursor, currentCursor, tree[""]]] : [];
+          }
+          return [[lastCursor, currentCursor, null]];
+        }
+        if (Object.keys(tree).length === 1) {
+          return [[lastCursor, currentCursor, tree[""]]].concat(newChunk(remaining, currentCursor));
+        }
+        const subtree = nextSubtree(tree, remaining.charAt(0));
+        if (subtree === void 0) {
+          return [[lastCursor, currentCursor, tree[""]]].concat(newChunk(remaining, currentCursor));
+        }
+        return parse(subtree, remaining.slice(1), lastCursor, currentCursor + 1);
+      }
+      return newChunk(string, 0);
+    }
+    function transform(tree) {
+      return Object.entries(tree).reduce((map, [char, subtree]) => {
+        const endOfBranch = typeOf(subtree) === "string";
+        map[char] = endOfBranch ? { "": subtree } : transform(subtree);
+        return map;
+      }, {});
+    }
+    function getSubTreeOf(tree, string) {
+      return string.split("").reduce((correctSubTree, char) => {
+        if (correctSubTree[char] === void 0) {
+          correctSubTree[char] = {};
+        }
+        return correctSubTree[char];
+      }, tree);
+    }
+    function createCustomMapping(customMap = {}) {
+      const customTree = {};
+      if (typeOf(customMap) === "object") {
+        Object.entries(customMap).forEach(([roma, kana]) => {
+          let subTree = customTree;
+          roma.split("").forEach((char) => {
+            if (subTree[char] === void 0) {
+              subTree[char] = {};
+            }
+            subTree = subTree[char];
+          });
+          subTree[""] = kana;
+        });
+      }
+      return function makeMap(map) {
+        const mapCopy = JSON.parse(JSON.stringify(map));
+        function transformMap(mapSubtree, customSubtree) {
+          if (mapSubtree === void 0 || typeOf(mapSubtree) === "string") {
+            return customSubtree;
+          }
+          return Object.entries(customSubtree).reduce((newSubtree, [char, subtree]) => {
+            newSubtree[char] = transformMap(mapSubtree[char], subtree);
+            return newSubtree;
+          }, mapSubtree);
+        }
+        return transformMap(mapCopy, customTree);
+      };
+    }
+    function mergeCustomMapping(map, customMapping) {
+      if (!customMapping) {
+        return map;
+      }
+      return typeOf(customMapping) === "function" ? customMapping(map) : createCustomMapping(customMapping)(map);
+    }
+    var BASIC_KUNREI = {
+      a: "あ",
+      i: "い",
+      u: "う",
+      e: "え",
+      o: "お",
+      k: { a: "か", i: "き", u: "く", e: "け", o: "こ" },
+      s: { a: "さ", i: "し", u: "す", e: "せ", o: "そ" },
+      t: { a: "た", i: "ち", u: "つ", e: "て", o: "と" },
+      n: { a: "な", i: "に", u: "ぬ", e: "ね", o: "の" },
+      h: { a: "は", i: "ひ", u: "ふ", e: "へ", o: "ほ" },
+      m: { a: "ま", i: "み", u: "む", e: "め", o: "も" },
+      y: { a: "や", u: "ゆ", o: "よ" },
+      r: { a: "ら", i: "り", u: "る", e: "れ", o: "ろ" },
+      w: { a: "わ", i: "ゐ", e: "ゑ", o: "を" },
+      g: { a: "が", i: "ぎ", u: "ぐ", e: "げ", o: "ご" },
+      z: { a: "ざ", i: "じ", u: "ず", e: "ぜ", o: "ぞ" },
+      d: { a: "だ", i: "ぢ", u: "づ", e: "で", o: "ど" },
+      b: { a: "ば", i: "び", u: "ぶ", e: "べ", o: "ぼ" },
+      p: { a: "ぱ", i: "ぴ", u: "ぷ", e: "ぺ", o: "ぽ" },
+      v: { a: "ゔぁ", i: "ゔぃ", u: "ゔ", e: "ゔぇ", o: "ゔぉ" }
+    };
+    var SPECIAL_SYMBOLS$1 = {
+      ".": "。",
+      ",": "、",
+      ":": "：",
+      "/": "・",
+      "!": "！",
+      "?": "？",
+      "~": "〜",
+      "-": "ー",
+      "‘": "「",
+      "’": "」",
+      "“": "『",
+      "”": "』",
+      "[": "［",
+      "]": "］",
+      "(": "（",
+      ")": "）",
+      "{": "｛",
+      "}": "｝"
+    };
+    var CONSONANTS = {
+      k: "き",
+      s: "し",
+      t: "ち",
+      n: "に",
+      h: "ひ",
+      m: "み",
+      r: "り",
+      g: "ぎ",
+      z: "じ",
+      d: "ぢ",
+      b: "び",
+      p: "ぴ",
+      v: "ゔ",
+      q: "く",
+      f: "ふ"
+    };
+    var SMALL_Y$1 = { ya: "ゃ", yi: "ぃ", yu: "ゅ", ye: "ぇ", yo: "ょ" };
+    var SMALL_VOWELS = { a: "ぁ", i: "ぃ", u: "ぅ", e: "ぇ", o: "ぉ" };
+    var ALIASES = {
+      sh: "sy",
+      ch: "ty",
+      cy: "ty",
+      chy: "ty",
+      shy: "sy",
+      j: "zy",
+      jy: "zy",
+      // exceptions to above rules
+      shi: "si",
+      chi: "ti",
+      tsu: "tu",
+      ji: "zi",
+      fu: "hu"
+    };
+    var SMALL_LETTERS = Object.assign({
+      tu: "っ",
+      wa: "ゎ",
+      ka: "ヵ",
+      ke: "ヶ"
+    }, SMALL_VOWELS, SMALL_Y$1);
+    var SPECIAL_CASES = {
+      yi: "い",
+      wu: "う",
+      ye: "いぇ",
+      wi: "うぃ",
+      we: "うぇ",
+      kwa: "くぁ",
+      whu: "う",
+      // because it's not thya for てゃ but tha
+      // and tha is not てぁ, but てゃ
+      tha: "てゃ",
+      thu: "てゅ",
+      tho: "てょ",
+      dha: "でゃ",
+      dhu: "でゅ",
+      dho: "でょ"
+    };
+    var AIUEO_CONSTRUCTIONS = {
+      wh: "う",
+      kw: "く",
+      qw: "く",
+      q: "く",
+      gw: "ぐ",
+      sw: "す",
+      ts: "つ",
+      th: "て",
+      tw: "と",
+      dh: "で",
+      dw: "ど",
+      fw: "ふ",
+      f: "ふ"
+    };
+    function createRomajiToKanaMap$1() {
+      const kanaTree = transform(BASIC_KUNREI);
+      const subtreeOf = (string) => getSubTreeOf(kanaTree, string);
+      Object.entries(CONSONANTS).forEach(([consonant, yKana]) => {
+        Object.entries(SMALL_Y$1).forEach(([roma, kana]) => {
+          subtreeOf(consonant + roma)[""] = yKana + kana;
+        });
+      });
+      Object.entries(SPECIAL_SYMBOLS$1).forEach(([symbol, jsymbol]) => {
+        subtreeOf(symbol)[""] = jsymbol;
+      });
+      Object.entries(AIUEO_CONSTRUCTIONS).forEach(([consonant, aiueoKana]) => {
+        Object.entries(SMALL_VOWELS).forEach(([vowel, kana]) => {
+          const subtree = subtreeOf(consonant + vowel);
+          subtree[""] = aiueoKana + kana;
+        });
+      });
+      ["n", "n'", "xn"].forEach((nChar) => {
+        subtreeOf(nChar)[""] = "ん";
+      });
+      kanaTree.c = JSON.parse(JSON.stringify(kanaTree.k));
+      Object.entries(ALIASES).forEach(([string, alternative]) => {
+        const allExceptLast = string.slice(0, string.length - 1);
+        const last = string.charAt(string.length - 1);
+        const parentTree = subtreeOf(allExceptLast);
+        parentTree[last] = JSON.parse(JSON.stringify(subtreeOf(alternative)));
+      });
+      function getAlternatives(string) {
+        return [...Object.entries(ALIASES), ...[["c", "k"]]].reduce((list, [alt, roma]) => string.startsWith(roma) ? list.concat(string.replace(roma, alt)) : list, []);
+      }
+      Object.entries(SMALL_LETTERS).forEach(([kunreiRoma, kana]) => {
+        const last = (char) => char.charAt(char.length - 1);
+        const allExceptLast = (chars) => chars.slice(0, chars.length - 1);
+        const xRoma = `x${kunreiRoma}`;
+        const xSubtree = subtreeOf(xRoma);
+        xSubtree[""] = kana;
+        const parentTree = subtreeOf(`l${allExceptLast(kunreiRoma)}`);
+        parentTree[last(kunreiRoma)] = xSubtree;
+        getAlternatives(kunreiRoma).forEach((altRoma) => {
+          ["l", "x"].forEach((prefix) => {
+            const altParentTree = subtreeOf(prefix + allExceptLast(altRoma));
+            altParentTree[last(altRoma)] = subtreeOf(prefix + kunreiRoma);
+          });
+        });
+      });
+      Object.entries(SPECIAL_CASES).forEach(([string, kana]) => {
+        subtreeOf(string)[""] = kana;
+      });
+      function addTsu(tree) {
+        return Object.entries(tree).reduce((tsuTree, [key, value]) => {
+          if (!key) {
+            tsuTree[key] = `っ${value}`;
+          } else {
+            tsuTree[key] = addTsu(value);
+          }
+          return tsuTree;
+        }, {});
+      }
+      [...Object.keys(CONSONANTS), "c", "y", "w", "j"].forEach((consonant) => {
+        const subtree = kanaTree[consonant];
+        subtree[consonant] = addTsu(subtree);
+      });
+      delete kanaTree.n.n;
+      return Object.freeze(JSON.parse(JSON.stringify(kanaTree)));
+    }
+    var romajiToKanaMap = null;
+    function getRomajiToKanaTree() {
+      if (romajiToKanaMap == null) {
+        romajiToKanaMap = createRomajiToKanaMap$1();
+      }
+      return romajiToKanaMap;
+    }
+    var USE_OBSOLETE_KANA_MAP = createCustomMapping({
+      wi: "ゐ",
+      we: "ゑ"
+    });
+    function IME_MODE_MAP(map) {
+      const mapCopy = JSON.parse(JSON.stringify(map));
+      mapCopy.n.n = { "": "ん" };
+      mapCopy.n[" "] = { "": "ん" };
+      return mapCopy;
+    }
+    function isCharUpperCase(char = "") {
+      if (isEmpty(char))
+        return false;
+      return isCharInRange(char, LATIN_UPPERCASE_START, LATIN_UPPERCASE_END);
+    }
+    function isCharLongDash(char = "") {
+      if (isEmpty(char))
+        return false;
+      return char.charCodeAt(0) === PROLONGED_SOUND_MARK;
+    }
+    function isCharSlashDot(char = "") {
+      if (isEmpty(char))
+        return false;
+      return char.charCodeAt(0) === KANA_SLASH_DOT;
+    }
+    function isCharHiragana(char = "") {
+      if (isEmpty(char))
+        return false;
+      if (isCharLongDash(char))
+        return true;
+      return isCharInRange(char, HIRAGANA_START, HIRAGANA_END);
+    }
+    function hiraganaToKatakana(input = "") {
+      const kata = [];
+      input.split("").forEach((char) => {
+        if (isCharLongDash(char) || isCharSlashDot(char)) {
+          kata.push(char);
+        } else if (isCharHiragana(char)) {
+          const code = char.charCodeAt(0) + (KATAKANA_START - HIRAGANA_START);
+          const kataChar = String.fromCharCode(code);
+          kata.push(kataChar);
+        } else {
+          kata.push(char);
+        }
+      });
+      return kata.join("");
+    }
+    var createRomajiToKanaMap = memoizeOne((IMEMode, useObsoleteKana, customKanaMapping) => {
+      let map = getRomajiToKanaTree();
+      map = IMEMode ? IME_MODE_MAP(map) : map;
+      map = useObsoleteKana ? USE_OBSOLETE_KANA_MAP(map) : map;
+      if (customKanaMapping) {
+        map = mergeCustomMapping(map, customKanaMapping);
+      }
+      return map;
+    }, dequal);
+    function toKana(input = "", options = {}, map) {
+      let config;
+      if (!map) {
+        config = mergeWithDefaultOptions(options);
+        map = createRomajiToKanaMap(config.IMEMode, config.useObsoleteKana, config.customKanaMapping);
+      } else {
+        config = options;
+      }
+      return splitIntoConvertedKana(input, config, map).map((kanaToken) => {
+        const [start, end, kana] = kanaToken;
+        if (kana === null) {
+          return input.slice(start);
+        }
+        const enforceHiragana = config.IMEMode === TO_KANA_METHODS.HIRAGANA;
+        const enforceKatakana = config.IMEMode === TO_KANA_METHODS.KATAKANA || [...input.slice(start, end)].every(isCharUpperCase);
+        return enforceHiragana || !enforceKatakana ? kana : hiraganaToKatakana(kana);
+      }).join("");
+    }
+    function splitIntoConvertedKana(input = "", options = {}, map) {
+      const { IMEMode, useObsoleteKana, customKanaMapping } = options;
+      if (!map) {
+        map = createRomajiToKanaMap(IMEMode, useObsoleteKana, customKanaMapping);
+      }
+      return applyMapping(input.toLowerCase(), map, !IMEMode);
+    }
+    var LISTENERS = [];
+    function makeOnInput(options) {
+      let prevInput;
+      const mergedConfig = Object.assign({}, mergeWithDefaultOptions(options), {
+        IMEMode: options.IMEMode || true
+      });
+      const preConfiguredMap = createRomajiToKanaMap(mergedConfig.IMEMode, mergedConfig.useObsoleteKana, mergedConfig.customKanaMapping);
+      const triggers = [
+        ...Object.keys(preConfiguredMap),
+        ...Object.keys(preConfiguredMap).map((char) => char.toUpperCase())
+      ];
+      return function onInput2({ target }) {
+        if (target.value !== prevInput && target.dataset.ignoreComposition !== "true") {
+          convertInput(target, mergedConfig, preConfiguredMap, triggers);
+        }
+      };
+    }
+    function convertInput(target, options, map, triggers, prevInput) {
+      const [head, textToConvert, tail] = splitInput(target.value, target.selectionEnd, triggers);
+      const convertedText = toKana(textToConvert, options, map);
+      const changed2 = textToConvert !== convertedText;
+      if (changed2) {
+        const newCursor = head.length + convertedText.length;
+        const newValue = head + convertedText + tail;
+        target.value = newValue;
+        if (tail.length) {
+          setTimeout(() => target.setSelectionRange(newCursor, newCursor), 1);
+        } else {
+          target.setSelectionRange(newCursor, newCursor);
+        }
+      } else {
+        target.value;
+      }
+    }
+    function onComposition({ type, target, data }) {
+      const isMacOS = /Mac/.test(window.navigator && window.navigator.platform);
+      if (isMacOS) {
+        if (type === "compositionupdate" && isJapanese(data)) {
+          target.dataset.ignoreComposition = "true";
+        }
+        if (type === "compositionend") {
+          target.dataset.ignoreComposition = "false";
+        }
+      }
+    }
+    function trackListeners(id, inputHandler, compositionHandler) {
+      LISTENERS = LISTENERS.concat({
+        id,
+        inputHandler,
+        compositionHandler
+      });
+    }
+    function untrackListeners({ id: targetId }) {
+      LISTENERS = LISTENERS.filter(({ id }) => id !== targetId);
+    }
+    function findListeners(el) {
+      return el && LISTENERS.find(({ id }) => id === el.getAttribute("data-wanakana-id"));
+    }
+    function splitInput(text = "", cursor = 0, triggers = []) {
+      let head;
+      let toConvert;
+      let tail;
+      if (cursor === 0 && triggers.includes(text[0])) {
+        [head, toConvert, tail] = workFromStart(text, triggers);
+      } else if (cursor > 0) {
+        [head, toConvert, tail] = workBackwards(text, cursor);
+      } else {
+        [head, toConvert] = takeWhileAndSlice(text, (char) => !triggers.includes(char));
+        [toConvert, tail] = takeWhileAndSlice(toConvert, (char) => !isJapanese(char));
+      }
+      return [head, toConvert, tail];
+    }
+    function workFromStart(text, catalystChars) {
+      return [
+        "",
+        ...takeWhileAndSlice(text, (char) => catalystChars.includes(char) || !isJapanese(char, /[0-9]/))
+      ];
+    }
+    function workBackwards(text = "", startIndex = 0) {
+      const [toConvert, head] = takeWhileAndSlice([...text.slice(0, startIndex)].reverse(), (char) => !isJapanese(char));
+      return [
+        head.reverse().join(""),
+        toConvert.split("").reverse().join(""),
+        text.slice(startIndex)
+      ];
+    }
+    function takeWhileAndSlice(source = {}, predicate = (x) => !!x) {
+      const result = [];
+      const { length } = source;
+      let i2 = 0;
+      while (i2 < length && predicate(source[i2], i2)) {
+        result.push(source[i2]);
+        i2 += 1;
+      }
+      return [result.join(""), source.slice(i2)];
+    }
+    var onInput = ({ target: { value, selectionStart, selectionEnd } }) => console.log("input:", { value, selectionStart, selectionEnd });
+    var onCompositionStart = () => console.log("compositionstart");
+    var onCompositionUpdate = ({ target: { value, selectionStart, selectionEnd }, data }) => console.log("compositionupdate", {
+      data,
+      value,
+      selectionStart,
+      selectionEnd
+    });
+    var onCompositionEnd = () => console.log("compositionend");
+    var events = {
+      input: onInput,
+      compositionstart: onCompositionStart,
+      compositionupdate: onCompositionUpdate,
+      compositionend: onCompositionEnd
+    };
+    var addDebugListeners = (input) => {
+      Object.entries(events).forEach(([event, handler]) => input.addEventListener(event, handler));
+    };
+    var removeDebugListeners = (input) => {
+      Object.entries(events).forEach(([event, handler]) => input.removeEventListener(event, handler));
+    };
+    var ELEMENTS = ["TEXTAREA", "INPUT"];
+    var idCounter = 0;
+    var newId = () => {
+      idCounter += 1;
+      return `${Date.now()}${idCounter}`;
+    };
+    function bind(element = {}, options = {}, debug = false) {
+      if (!ELEMENTS.includes(element.nodeName)) {
+        throw new Error(`Element provided to Wanakana bind() was not a valid input or textarea element.
+ Received: (${JSON.stringify(element)})`);
+      }
+      if (element.hasAttribute("data-wanakana-id")) {
+        return;
+      }
+      const onInput2 = makeOnInput(options);
+      const id = newId();
+      const attributes = [
+        { name: "data-wanakana-id", value: id },
+        { name: "lang", value: "ja" },
+        { name: "autoCapitalize", value: "none" },
+        { name: "autoCorrect", value: "off" },
+        { name: "autoComplete", value: "off" },
+        { name: "spellCheck", value: "false" }
+      ];
+      const previousAttributes = {};
+      attributes.forEach((attribute) => {
+        previousAttributes[attribute.name] = element.getAttribute(attribute.name);
+        element.setAttribute(attribute.name, attribute.value);
+      });
+      element.dataset.previousAttributes = JSON.stringify(previousAttributes);
+      element.addEventListener("input", onInput2);
+      element.addEventListener("compositionupdate", onComposition);
+      element.addEventListener("compositionend", onComposition);
+      trackListeners(id, onInput2, onComposition);
+      if (debug === true) {
+        addDebugListeners(element);
+      }
+    }
+    function unbind(element, debug = false) {
+      const listeners = findListeners(element);
+      if (listeners == null) {
+        throw new Error(`Element provided to Wanakana unbind() had no listener registered.
+ Received: ${JSON.stringify(element)}`);
+      }
+      const { inputHandler, compositionHandler } = listeners;
+      const attributes = JSON.parse(element.dataset.previousAttributes);
+      Object.keys(attributes).forEach((key) => {
+        if (attributes[key]) {
+          element.setAttribute(key, attributes[key]);
+        } else {
+          element.removeAttribute(key);
+        }
+      });
+      element.removeAttribute("data-previous-attributes");
+      element.removeAttribute("data-ignore-composition");
+      element.removeEventListener("input", inputHandler);
+      element.removeEventListener("compositionstart", compositionHandler);
+      element.removeEventListener("compositionupdate", compositionHandler);
+      element.removeEventListener("compositionend", compositionHandler);
+      untrackListeners(listeners);
+      if (debug === true) {
+        removeDebugListeners(element);
+      }
+    }
+    function isCharRomaji(char = "") {
+      if (isEmpty(char))
+        return false;
+      return ROMAJI_RANGES.some(([start, end]) => isCharInRange(char, start, end));
+    }
+    function isRomaji(input = "", allowed) {
+      const augmented = typeOf(allowed) === "regexp";
+      return isEmpty(input) ? false : [...input].every((char) => {
+        const isRoma = isCharRomaji(char);
+        return !augmented ? isRoma : isRoma || allowed.test(char);
+      });
+    }
+    function isCharKatakana(char = "") {
+      return isCharInRange(char, KATAKANA_START, KATAKANA_END);
+    }
+    function isCharKana(char = "") {
+      if (isEmpty(char))
+        return false;
+      return isCharHiragana(char) || isCharKatakana(char);
+    }
+    function isKana(input = "") {
+      if (isEmpty(input))
+        return false;
+      return [...input].every(isCharKana);
+    }
+    function isHiragana(input = "") {
+      if (isEmpty(input))
+        return false;
+      return [...input].every(isCharHiragana);
+    }
+    function isKatakana(input = "") {
+      if (isEmpty(input))
+        return false;
+      return [...input].every(isCharKatakana);
+    }
+    function isCharIterationMark(char = "") {
+      if (isEmpty(char))
+        return false;
+      return char.charCodeAt(0) === KANJI_ITERATION_MARK;
+    }
+    function isCharKanji(char = "") {
+      return isCharInRange(char, KANJI_START, KANJI_END) || isCharIterationMark(char);
+    }
+    function isKanji(input = "") {
+      if (isEmpty(input))
+        return false;
+      return [...input].every(isCharKanji);
+    }
+    function isMixed(input = "", options = { passKanji: true }) {
+      const chars = [...input];
+      let hasKanji = false;
+      if (!options.passKanji) {
+        hasKanji = chars.some(isKanji);
+      }
+      return (chars.some(isHiragana) || chars.some(isKatakana)) && chars.some(isRomaji) && !hasKanji;
+    }
+    var isCharInitialLongDash = (char, index) => isCharLongDash(char) && index < 1;
+    var isCharInnerLongDash = (char, index) => isCharLongDash(char) && index > 0;
+    var isKanaAsSymbol = (char) => ["ヶ", "ヵ"].includes(char);
+    var LONG_VOWELS = {
+      a: "あ",
+      i: "い",
+      u: "う",
+      e: "え",
+      o: "う"
+    };
+    function katakanaToHiragana(input = "", toRomaji4, { isDestinationRomaji, convertLongVowelMark } = {}) {
+      let previousKana = "";
+      return input.split("").reduce((hira, char, index) => {
+        if (isCharSlashDot(char) || isCharInitialLongDash(char, index) || isKanaAsSymbol(char)) {
+          return hira.concat(char);
+        }
+        if (convertLongVowelMark && previousKana && isCharInnerLongDash(char, index)) {
+          const romaji = toRomaji4(previousKana).slice(-1);
+          if (isCharKatakana(input[index - 1]) && romaji === "o" && isDestinationRomaji) {
+            return hira.concat("お");
+          }
+          return hira.concat(LONG_VOWELS[romaji]);
+        }
+        if (!isCharLongDash(char) && isCharKatakana(char)) {
+          const code = char.charCodeAt(0) + (HIRAGANA_START - KATAKANA_START);
+          const hiraChar = String.fromCharCode(code);
+          previousKana = hiraChar;
+          return hira.concat(hiraChar);
+        }
+        previousKana = "";
+        return hira.concat(char);
+      }, []).join("");
+    }
+    var kanaToHepburnMap = null;
+    var BASIC_ROMAJI = {
+      あ: "a",
+      い: "i",
+      う: "u",
+      え: "e",
+      お: "o",
+      か: "ka",
+      き: "ki",
+      く: "ku",
+      け: "ke",
+      こ: "ko",
+      さ: "sa",
+      し: "shi",
+      す: "su",
+      せ: "se",
+      そ: "so",
+      た: "ta",
+      ち: "chi",
+      つ: "tsu",
+      て: "te",
+      と: "to",
+      な: "na",
+      に: "ni",
+      ぬ: "nu",
+      ね: "ne",
+      の: "no",
+      は: "ha",
+      ひ: "hi",
+      ふ: "fu",
+      へ: "he",
+      ほ: "ho",
+      ま: "ma",
+      み: "mi",
+      む: "mu",
+      め: "me",
+      も: "mo",
+      ら: "ra",
+      り: "ri",
+      る: "ru",
+      れ: "re",
+      ろ: "ro",
+      や: "ya",
+      ゆ: "yu",
+      よ: "yo",
+      わ: "wa",
+      ゐ: "wi",
+      ゑ: "we",
+      を: "wo",
+      ん: "n",
+      が: "ga",
+      ぎ: "gi",
+      ぐ: "gu",
+      げ: "ge",
+      ご: "go",
+      ざ: "za",
+      じ: "ji",
+      ず: "zu",
+      ぜ: "ze",
+      ぞ: "zo",
+      だ: "da",
+      ぢ: "ji",
+      づ: "zu",
+      で: "de",
+      ど: "do",
+      ば: "ba",
+      び: "bi",
+      ぶ: "bu",
+      べ: "be",
+      ぼ: "bo",
+      ぱ: "pa",
+      ぴ: "pi",
+      ぷ: "pu",
+      ぺ: "pe",
+      ぽ: "po",
+      ゔぁ: "va",
+      ゔぃ: "vi",
+      ゔ: "vu",
+      ゔぇ: "ve",
+      ゔぉ: "vo"
+    };
+    var SPECIAL_SYMBOLS = {
+      "。": ".",
+      "、": ",",
+      "：": ":",
+      "・": "/",
+      "！": "!",
+      "？": "?",
+      "〜": "~",
+      "ー": "-",
+      "「": "‘",
+      "」": "’",
+      "『": "“",
+      "』": "”",
+      "［": "[",
+      "］": "]",
+      "（": "(",
+      "）": ")",
+      "｛": "{",
+      "｝": "}",
+      "　": " "
+    };
+    var AMBIGUOUS_VOWELS = ["あ", "い", "う", "え", "お", "や", "ゆ", "よ"];
+    var SMALL_Y = { ゃ: "ya", ゅ: "yu", ょ: "yo" };
+    var SMALL_Y_EXTRA = { ぃ: "yi", ぇ: "ye" };
+    var SMALL_AIUEO = {
+      ぁ: "a",
+      ぃ: "i",
+      ぅ: "u",
+      ぇ: "e",
+      ぉ: "o"
+    };
+    var YOON_KANA = [
+      "き",
+      "に",
+      "ひ",
+      "み",
+      "り",
+      "ぎ",
+      "び",
+      "ぴ",
+      "ゔ",
+      "く",
+      "ふ"
+    ];
+    var YOON_EXCEPTIONS = {
+      し: "sh",
+      ち: "ch",
+      じ: "j",
+      ぢ: "j"
+    };
+    var SMALL_KANA = {
+      っ: "",
+      ゃ: "ya",
+      ゅ: "yu",
+      ょ: "yo",
+      ぁ: "a",
+      ぃ: "i",
+      ぅ: "u",
+      ぇ: "e",
+      ぉ: "o"
+    };
+    var SOKUON_WHITELIST = {
+      b: "b",
+      c: "t",
+      d: "d",
+      f: "f",
+      g: "g",
+      h: "h",
+      j: "j",
+      k: "k",
+      m: "m",
+      p: "p",
+      q: "q",
+      r: "r",
+      s: "s",
+      t: "t",
+      v: "v",
+      w: "w",
+      x: "x",
+      z: "z"
+    };
+    function getKanaToHepburnTree() {
+      if (kanaToHepburnMap == null) {
+        kanaToHepburnMap = createKanaToHepburnMap();
+      }
+      return kanaToHepburnMap;
+    }
+    function getKanaToRomajiTree(romanization) {
+      switch (romanization) {
+        case ROMANIZATIONS.HEPBURN:
+          return getKanaToHepburnTree();
+        default:
+          return {};
+      }
+    }
+    function createKanaToHepburnMap() {
+      const romajiTree = transform(BASIC_ROMAJI);
+      const subtreeOf = (string) => getSubTreeOf(romajiTree, string);
+      const setTrans = (string, transliteration) => {
+        subtreeOf(string)[""] = transliteration;
+      };
+      Object.entries(SPECIAL_SYMBOLS).forEach(([jsymbol, symbol]) => {
+        subtreeOf(jsymbol)[""] = symbol;
+      });
+      [...Object.entries(SMALL_Y), ...Object.entries(SMALL_AIUEO)].forEach(([roma, kana]) => {
+        setTrans(roma, kana);
+      });
+      YOON_KANA.forEach((kana) => {
+        const firstRomajiChar = subtreeOf(kana)[""][0];
+        Object.entries(SMALL_Y).forEach(([yKana, yRoma]) => {
+          setTrans(kana + yKana, firstRomajiChar + yRoma);
+        });
+        Object.entries(SMALL_Y_EXTRA).forEach(([yKana, yRoma]) => {
+          setTrans(kana + yKana, firstRomajiChar + yRoma);
+        });
+      });
+      Object.entries(YOON_EXCEPTIONS).forEach(([kana, roma]) => {
+        Object.entries(SMALL_Y).forEach(([yKana, yRoma]) => {
+          setTrans(kana + yKana, roma + yRoma[1]);
+        });
+        setTrans(`${kana}ぃ`, `${roma}yi`);
+        setTrans(`${kana}ぇ`, `${roma}e`);
+      });
+      romajiTree["っ"] = resolveTsu(romajiTree);
+      Object.entries(SMALL_KANA).forEach(([kana, roma]) => {
+        setTrans(kana, roma);
+      });
+      AMBIGUOUS_VOWELS.forEach((kana) => {
+        setTrans(`ん${kana}`, `n'${subtreeOf(kana)[""]}`);
+      });
+      return Object.freeze(JSON.parse(JSON.stringify(romajiTree)));
+    }
+    function resolveTsu(tree) {
+      return Object.entries(tree).reduce((tsuTree, [key, value]) => {
+        if (!key) {
+          const consonant = value.charAt(0);
+          tsuTree[key] = Object.keys(SOKUON_WHITELIST).includes(consonant) ? SOKUON_WHITELIST[consonant] + value : value;
+        } else {
+          tsuTree[key] = resolveTsu(value);
+        }
+        return tsuTree;
+      }, {});
+    }
+    var createKanaToRomajiMap = memoizeOne((romanization, customRomajiMapping) => {
+      let map = getKanaToRomajiTree(romanization);
+      if (customRomajiMapping) {
+        map = mergeCustomMapping(map, customRomajiMapping);
+      }
+      return map;
+    }, dequal);
+    function toRomaji3(input = "", options = {}, map) {
+      const config = mergeWithDefaultOptions(options);
+      if (!map) {
+        map = createKanaToRomajiMap(config.romanization, config.customRomajiMapping);
+      }
+      return splitIntoRomaji(input, config, map).map((romajiToken) => {
+        const [start, end, romaji] = romajiToken;
+        const makeUpperCase = config.upcaseKatakana && isKatakana(input.slice(start, end));
+        return makeUpperCase ? romaji.toUpperCase() : romaji;
+      }).join("");
+    }
+    function splitIntoRomaji(input, options, map) {
+      if (!map) {
+        map = createKanaToRomajiMap(options.romanization, options.customRomajiMapping);
+      }
+      const config = Object.assign({}, { isDestinationRomaji: true }, options);
+      return applyMapping(katakanaToHiragana(input, toRomaji3, config), map, !options.IMEMode);
+    }
+    function isCharEnglishPunctuation(char = "") {
+      if (isEmpty(char))
+        return false;
+      return EN_PUNCTUATION_RANGES.some(([start, end]) => isCharInRange(char, start, end));
+    }
+    function toHiragana(input = "", options = {}) {
+      const config = mergeWithDefaultOptions(options);
+      if (config.passRomaji) {
+        return katakanaToHiragana(input, toRomaji3, config);
+      }
+      if (isMixed(input, { passKanji: true })) {
+        const convertedKatakana = katakanaToHiragana(input, toRomaji3, config);
+        return toKana(convertedKatakana.toLowerCase(), config);
+      }
+      if (isRomaji(input) || isCharEnglishPunctuation(input)) {
+        return toKana(input.toLowerCase(), config);
+      }
+      return katakanaToHiragana(input, toRomaji3, config);
+    }
+    function toKatakana(input = "", options = {}) {
+      const mergedOptions = mergeWithDefaultOptions(options);
+      if (mergedOptions.passRomaji) {
+        return hiraganaToKatakana(input);
+      }
+      if (isMixed(input) || isRomaji(input) || isCharEnglishPunctuation(input)) {
+        const hiragana = toKana(input.toLowerCase(), mergedOptions);
+        return hiraganaToKatakana(hiragana);
+      }
+      return hiraganaToKatakana(input);
+    }
+    function isCharJapanesePunctuation(char = "") {
+      if (isEmpty(char) || isCharIterationMark(char))
+        return false;
+      return JA_PUNCTUATION_RANGES.some(([start, end]) => isCharInRange(char, start, end));
+    }
+    var isCharEnSpace = (x) => x === " ";
+    var isCharJaSpace = (x) => x === "　";
+    var isCharJaNum = (x) => /[０-９]/.test(x);
+    var isCharEnNum = (x) => /[0-9]/.test(x);
+    var TOKEN_TYPES = {
+      EN: "en",
+      JA: "ja",
+      EN_NUM: "englishNumeral",
+      JA_NUM: "japaneseNumeral",
+      EN_PUNC: "englishPunctuation",
+      JA_PUNC: "japanesePunctuation",
+      KANJI: "kanji",
+      HIRAGANA: "hiragana",
+      KATAKANA: "katakana",
+      SPACE: "space",
+      OTHER: "other"
+    };
+    function getType(input, compact = false) {
+      const { EN, JA, EN_NUM, JA_NUM, EN_PUNC, JA_PUNC, KANJI, HIRAGANA, KATAKANA, SPACE, OTHER } = TOKEN_TYPES;
+      if (compact) {
+        switch (true) {
+          case isCharJaNum(input):
+            return OTHER;
+          case isCharEnNum(input):
+            return OTHER;
+          case isCharEnSpace(input):
+            return EN;
+          case isCharEnglishPunctuation(input):
+            return OTHER;
+          case isCharJaSpace(input):
+            return JA;
+          case isCharJapanesePunctuation(input):
+            return OTHER;
+          case isCharJapanese(input):
+            return JA;
+          case isCharRomaji(input):
+            return EN;
+          default:
+            return OTHER;
+        }
+      } else {
+        switch (true) {
+          case isCharJaSpace(input):
+            return SPACE;
+          case isCharEnSpace(input):
+            return SPACE;
+          case isCharJaNum(input):
+            return JA_NUM;
+          case isCharEnNum(input):
+            return EN_NUM;
+          case isCharEnglishPunctuation(input):
+            return EN_PUNC;
+          case isCharJapanesePunctuation(input):
+            return JA_PUNC;
+          case isCharKanji(input):
+            return KANJI;
+          case isCharHiragana(input):
+            return HIRAGANA;
+          case isCharKatakana(input):
+            return KATAKANA;
+          case isCharJapanese(input):
+            return JA;
+          case isCharRomaji(input):
+            return EN;
+          default:
+            return OTHER;
+        }
+      }
+    }
+    function tokenize(input, { compact = false, detailed = false } = {}) {
+      if (input == null || isEmpty(input)) {
+        return [];
+      }
+      const chars = [...input];
+      let initial = chars.shift();
+      let prevType = getType(initial, compact);
+      initial = detailed ? { type: prevType, value: initial } : initial;
+      const result = chars.reduce((tokens, char) => {
+        const currType = getType(char, compact);
+        const sameType = currType === prevType;
+        prevType = currType;
+        let newValue = char;
+        if (sameType) {
+          newValue = (detailed ? tokens.pop().value : tokens.pop()) + newValue;
+        }
+        return detailed ? tokens.concat({ type: currType, value: newValue }) : tokens.concat(newValue);
+      }, [initial]);
+      return result;
+    }
+    var isLeadingWithoutInitialKana = (input, leading) => leading && !isKana(input[0]);
+    var isTrailingWithoutFinalKana = (input, leading) => !leading && !isKana(input[input.length - 1]);
+    var isInvalidMatcher = (input, matchKanji) => matchKanji && ![...matchKanji].some(isKanji) || !matchKanji && isKana(input);
+    function stripOkurigana(input = "", { leading = false, matchKanji = "" } = {}) {
+      if (!isJapanese(input) || isLeadingWithoutInitialKana(input, leading) || isTrailingWithoutFinalKana(input, leading) || isInvalidMatcher(input, matchKanji)) {
+        return input;
+      }
+      const chars = matchKanji || input;
+      const okuriganaRegex = new RegExp(leading ? `^${tokenize(chars).shift()}` : `${tokenize(chars).pop()}$`);
+      return input.replace(okuriganaRegex, "");
+    }
+    exports.ROMANIZATIONS = ROMANIZATIONS;
+    exports.TO_KANA_METHODS = TO_KANA_METHODS;
+    exports.VERSION = VERSION;
+    exports.bind = bind;
+    exports.isHiragana = isHiragana;
+    exports.isJapanese = isJapanese;
+    exports.isKana = isKana;
+    exports.isKanji = isKanji;
+    exports.isKatakana = isKatakana;
+    exports.isMixed = isMixed;
+    exports.isRomaji = isRomaji;
+    exports.stripOkurigana = stripOkurigana;
+    exports.toHiragana = toHiragana;
+    exports.toKana = toKana;
+    exports.toKatakana = toKatakana;
+    exports.toRomaji = toRomaji3;
+    exports.tokenize = tokenize;
+    exports.unbind = unbind;
   }
 });
 
@@ -7205,23 +8492,23 @@ var TTMLParser = class TTMLParser2 {
         const songPart = this.getAttr(el, NS.ITUNES, Attributes.SongPartKebab) || this.getAttr(el, NS.ITUNES, Attributes.SongPart);
         const pNodes = el.getElementsByTagNameNS(NS.TT, Elements.P);
         const pList = pNodes.length > 0 ? Array.from(pNodes) : Array.from(el.getElementsByTagName(Elements.P));
-        for (const p of pList) this.processLineElement(p, result.lines, sidecar, songPart, currentBlockIndex);
+        for (const p2 of pList) this.processLineElement(p2, result.lines, sidecar, songPart, currentBlockIndex);
       } else if (tagName === Elements.P) {
         currentBlockIndex++;
         this.processLineElement(el, result.lines, sidecar, void 0, currentBlockIndex);
       }
     }
   }
-  processLineElement(p, lines, sidecar, songPart, blockIndex) {
-    const id = this.getAttr(p, NS.ITUNES, Attributes.Key);
+  processLineElement(p2, lines, sidecar, songPart, blockIndex) {
+    const id = this.getAttr(p2, NS.ITUNES, Attributes.Key);
     if (!id) return;
     const line = {
       id,
-      ...this.parseCommonContent(p)
+      ...this.parseCommonContent(p2)
     };
     if (songPart) line.songPart = songPart;
     if (blockIndex !== void 0) line.blockIndex = blockIndex;
-    const agentId = this.getAttr(p, NS.TTM, Elements.Agent);
+    const agentId = this.getAttr(p2, NS.TTM, Elements.Agent);
     if (agentId) line.agentId = agentId;
     const externalData = sidecar[id];
     if (externalData) {
@@ -7383,8 +8670,8 @@ var TTMLParser = class TTMLParser2 {
     let startTime = 0;
     let endTime = 0;
     if (rubyTags.length > 0) {
-      startTime = Math.min(...rubyTags.map((t) => t.startTime));
-      endTime = Math.max(...rubyTags.map((t) => t.endTime));
+      startTime = Math.min(...rubyTags.map((t2) => t2.startTime));
+      endTime = Math.max(...rubyTags.map((t2) => t2.endTime));
     }
     const cleanBaseText = baseText.trim();
     if (cleanBaseText.length > 0) {
@@ -8631,12 +9918,12 @@ var applyChorusRangesByTime = (lyrics, chorusRanges, random = Math.random, origi
       return line;
     }
     let matchedRangeIndex = -1;
-    for (let i = 0; i < chorusRanges.length; i++) {
-      const range = chorusRanges[i];
+    for (let i2 = 0; i2 < chorusRanges.length; i2++) {
+      const range = chorusRanges[i2];
       const rangeStart = range.startTime;
       const rangeEnd = range.endTime;
       if (lineStart < rangeEnd && lineEnd > rangeStart) {
-        matchedRangeIndex = i;
+        matchedRangeIndex = i2;
         break;
       }
     }
@@ -8872,6 +10159,274 @@ var resolveFoliumSourceLyricsResult = async (raw, label) => {
   };
 };
 
+// node_modules/opencc-js/dist/esm/t2cn.js
+var n = class {
+  constructor() {
+    this.map = /* @__PURE__ */ new Map();
+  }
+  addWord(n2, t2) {
+    let { map: e2 } = this;
+    for (const t3 of n2) {
+      const n3 = t3.codePointAt(0), r2 = e2.get(n3);
+      if (null == r2) {
+        const t4 = /* @__PURE__ */ new Map();
+        e2.set(n3, t4), e2 = t4;
+      } else e2 = r2;
+    }
+    e2.trie_val = t2;
+  }
+  loadDict(n2) {
+    if ("string" == typeof n2) {
+      n2 = n2.split("|");
+      for (const t2 of n2) {
+        const [n3, e2] = t2.split(" ");
+        if ("string" != typeof e2) throw new TypeError('Invalid dictionary entry: expected string entries to use "source replacement" format.');
+        this.addWord(n3, e2);
+      }
+    } else for (const t2 of n2) {
+      if (!Array.isArray(t2) || "string" != typeof t2[0] || "string" != typeof t2[1]) throw new TypeError("Invalid dictionary entry: expected [source, replacement] pairs. If you are passing locale dictionaries to ConverterFactory, spread them, for example: ConverterFactory(...Locale.from.cn, ...Locale.to.hk).");
+      const [n3, e2] = t2;
+      this.addWord(n3, e2);
+    }
+  }
+  loadDictGroup(n2) {
+    n2.slice().reverse().forEach((n3) => {
+      this.loadDict(n3);
+    });
+  }
+  matchPrefix(n2, t2) {
+    const e2 = n2.length;
+    let r2, o2 = this.map, i2 = 0;
+    for (let a2 = t2; a2 < e2; ) {
+      const t3 = n2.codePointAt(a2);
+      a2 += t3 > 65535 ? 2 : 1;
+      const e3 = o2.get(t3);
+      if (void 0 === e3) break;
+      o2 = e3;
+      const l2 = o2.trie_val;
+      void 0 !== l2 && (i2 = a2, r2 = l2);
+    }
+    return i2 > 0 ? { end: i2, value: r2 } : null;
+  }
+  segment(n2) {
+    const t2 = n2.length, e2 = [];
+    let o2 = null;
+    for (let i2 = 0; i2 < t2; ) {
+      const t3 = this.matchPrefix(n2, i2);
+      t3 ? (null !== o2 && (e2.push(n2.slice(o2, i2)), o2 = null), e2.push(n2.slice(i2, t3.end)), i2 = t3.end) : (null === o2 && (o2 = i2), i2 += r(n2, i2));
+    }
+    return null !== o2 && e2.push(n2.slice(o2, t2)), e2;
+  }
+  convert(n2) {
+    const t2 = n2.length, e2 = [];
+    let o2 = null;
+    for (let i2 = 0; i2 < t2; ) {
+      const t3 = this.matchPrefix(n2, i2);
+      t3 ? (null !== o2 && (e2.push(n2.slice(o2, i2)), o2 = null), e2.push(t3.value), i2 = t3.end) : (null === o2 && (o2 = i2), i2 += r(n2, i2));
+    }
+    return null !== o2 && e2.push(n2.slice(o2, t2)), e2.join("");
+  }
+};
+function t(n2, t2) {
+  return n2.codePointAt(t2) > 65535 ? 2 : 1;
+}
+function e(n2, r2) {
+  const o2 = (function(n3) {
+    return n3 >= 12272 && n3 <= 12273 ? 2 : n3 >= 12274 && n3 <= 12275 ? 3 : n3 >= 12276 && n3 <= 12287 ? 2 : 0;
+  })(n2.codePointAt(r2));
+  if (0 === o2) return 0;
+  let i2 = r2 + t(n2, r2);
+  for (let r3 = 0; r3 < o2; r3 += 1) {
+    if (i2 >= n2.length) return 0;
+    i2 = e(n2, i2) || i2 + t(n2, i2);
+  }
+  return i2;
+}
+function r(n2, r2) {
+  const o2 = e(n2, r2);
+  return o2 > r2 ? o2 - r2 : t(n2, r2);
+}
+function o(...t2) {
+  const e2 = (function(n2) {
+    return n2.flatMap((n3) => {
+      if ((function(n4) {
+        return Array.isArray(n4) && n4.every(l);
+      })(n3)) return n3;
+      if (l(n3)) return [n3];
+      if (!Array.isArray(n3)) throw new TypeError("Invalid ConverterFactory argument: expected a dictionary group or locale dictionary collection.");
+      const t3 = [];
+      let e3 = 0;
+      for (; e3 < n3.length && l(n3[e3]); ) t3.push(n3[e3].slice()), e3 += 1;
+      const r2 = n3.slice(e3);
+      return t3.length > 0 && r2.length > 0 && r2.every(a) ? (t3[t3.length - 1].push(...r2), t3) : [n3];
+    });
+  })(t2).map((t3) => {
+    const e3 = new n();
+    return e3.loadDictGroup(t3), e3;
+  });
+  return function(n2) {
+    return e2.reduce((n3, t3) => t3.convert(n3), n2);
+  };
+}
+function i(n2) {
+  return Array.isArray(n2) && "string" == typeof n2[0] && "string" == typeof n2[1];
+}
+function a(n2) {
+  return "string" == typeof n2 || Array.isArray(n2) && n2.every(i);
+}
+function l(n2) {
+  return Array.isArray(n2) && n2.every((n3) => (function(n4) {
+    return "string" == typeof n4 && ("" === n4 || n4.includes(" "));
+  })(n3) || Array.isArray(n3) && n3.every(i));
+}
+var u = "一口吃個 一口喫個|一口吃成 一口喫成|一家三口 一家三口|一家五口 一家五口|一家六口 一家六口|一家四口 一家四口|一針 一針|一針見血 一針見血|三針 三針|丟巧針 丟巧針|丹稜 丹稜|九針 九針|亂針繡 亂針繡|仙台 仙台|倒扣針兒 倒扣針兒|做針線 做針線|八字方針 八字方針|刀割針扎 刀割針扎|分針 分針|別針 別針|刺胳針 刺胳針|刺針 刺針|北港島綫 北港島線|十針 十針|南港島綫 南港島線|南針 南針|反時針 反時針|口吃 口吃|台山 台山|台山市 台山市|台州 台州|台州地區 台州地區|台州市 台州市|吃口 喫口|吃口令 吃口令|吃口飯 喫口飯|吃吃 喫喫|吃子 喫子|向風針 向風針|唱針 唱針|啄針兒 啄針兒|嗎啡針 嗎啡針|大政方針 大政方針|大海撈針 大海撈針|大頭針 大頭針|天台 天台|天台女 天台女|天台宗 天台宗|天台山 天台山|天台縣 天台縣|太乙神針 太乙神針|奇台 奇台|女人心海底針 女人心海底針|定南針 定南針|定風針 定風針|將軍澳綫 將軍澳線|對針 對針|小針 小針|小針美容 小針美容|屯馬綫 屯馬線|平針縫 平針縫|幾針 幾針|引線穿針 引線穿針|張口 張口|張柏芝 張柏芝|張栢芝 張栢芝|張飛穿針 張飛穿針|強心針 強心針|弼針 弼針|彈針 彈針|懸針 懸針|懸針垂露 懸針垂露|手腕式指北針 手腕式指北針|扎針 扎針|打完針 打完針|打針 打針|披針形葉 披針形葉|抵針 抵針|拈針指 拈針指|指北針 指北針|指南針 指南針|指揮台 指揮台|指針 指針|指針式 指針式|探針 探針|控制台 控制台|插針 插針|搖針 搖針|搗針 搗針|撞針 撞針|擺針 擺針|收針 收針|教育方針 教育方針|敹一針 敹一針|方針 方針|時針 時針|暈針 暈針|曲別針 曲別針|東九龍綫 東九龍線|東海撈針 東海撈針|東涌綫 東涌線|東鐵綫 東鐵線|松針 松針|枝針 枝針|桑針 桑針|棒針 棒針|棒針衫 棒針衫|棘針 棘針|棘針科 棘針科|棘針門 棘針門|機場快綫 機場快線|步線行針 步線行針|毒針 毒針|毛線針 毛線針|毫針 毫針|水底撈針 水底撈針|沙中綫 沙中線|注射針 注射針|注射針頭 注射針頭|洗面皂 洗面皂|洗髮皂 洗髮皂|浙江天台縣 浙江天台縣|海底撈針 海底撈針|港島綫 港島線|漏針 漏針|炮台山循道衛理中學 炮台山循道衛理中學|無線新聞台 無線新聞台|無針不引線 無針不引線|無針注射器 無針注射器|燔針 燔針|留針 留針|皂化 皂化|皂莢 皂莢|皂莢樹 皂莢樹|皂角 皂角|短針 短針|石針 石針|硬肥皂 硬肥皂|磁針 磁針|磨杵成針 磨杵成針|磨針溪 磨針溪|磨鐵成針 磨鐵成針|秒針 秒針|秧針 秧針|穆稜 穆稜|穿針 穿針|穿針引線 穿針引線|穿針走線 穿針走線|紋光針 紋光針|細針密縷 細針密縷|絞包針 絞包針|給個棒錘當針認 給個棒錘當針認|綏稜 綏稜|綿裏藏針 綿裏藏針|綿裏針 綿裏針|縫衣針 縫衣針|縫針 縫針|縫針補線 縫針補線|縫針跡 縫針跡|總方針 總方針|繃針 繃針|繡花針 繡花針|繡花針兒 繡花針兒|繡針 繡針|羅盤針 羅盤針|美白針 美白針|耳針 耳針|肥皂 肥皂|肥皂劇 肥皂劇|肥皂泡 肥皂泡|肥皂粉 肥皂粉|肥皂絲 肥皂絲|肥皂莢 肥皂莢|胃口 胃口|胸針 胸針|臺灣台 臺灣台|船不漏針漏針沒外人 船不漏針漏針沒外人|花兒針 花兒針|茅針 茅針|荃灣綫 荃灣線|葉針 葉針|藏針縫 藏針縫|藥皂 藥皂|藥針 藥針|蛇口蜂針 蛇口蜂針|螫針 螫針|蠻針瞎灸 蠻針瞎灸|補血針 補血針|補針 補針|見縫插針 見縫插針|觀塘綫 觀塘線|討針線 討針線|象牙針尖 象牙針尖|賀爾蒙針 賀爾蒙針|跳針 跳針|蹇吃 蹇吃|軟肥皂 軟肥皂|迪士尼綫 迪士尼線|迴紋針 迴紋針|退針 退針|逆時針 逆時針|避雷針 避雷針|郭台成 郭台成|郭台銘 郭台銘|鄧艾吃 鄧艾吃|金針 金針|金針山 金針山|金針度人 金針度人|金針花 金針花|金針菇 金針菇|金針菜 金針菜|釘書針 釘書針|針具 針具|針刺 針刺|針刺麻醉 針刺麻醉|針劑 針劑|針孔 針孔|針孔攝影機 針孔攝影機|針孔照像 針孔照像|針孔照像機 針孔照像機|針孔現象 針孔現象|針對 針對|針對性 針對性|針對於 針對於|針尖 針尖|針尖兒 針尖兒|針工 針工|針布 針布|針形葉 針形葉|針指 針指|針挑刀挖 針挑刀挖|針梳機 針梳機|針氈 針氈|針法 針法|針炙 針炙|針狀 針狀|針狀物 針狀物|針盤 針盤|針眼 針眼|針眼子 針眼子|針神 針神|針筆 針筆|針筆匠 針筆匠|針筒 針筒|針箍 針箍|針箍兒 針箍兒|針線 針線|針線包 針線包|針線娘 針線娘|針線活 針線活|針線活計 針線活計|針線盒 針線盒|針線箔籬 針線箔籬|針織 針織|針織品 針織品|針織廠 針織廠|針織料 針織料|針腳 針腳|針葉 針葉|針葉林 針葉林|針葉植物 針葉植物|針葉樹 針葉樹|針針見血 針針見血|針釦 針釦|針鋒 針鋒|針鋒相對 針鋒相對|針鋒相投 針鋒相投|針鋩 針鋩|針頭 針頭|針餌莫減 針餌莫減|針骨 針骨|針魚 針魚|針黹 針黹|針黹紡績 針黹紡績|針鼴 針鼴|針鼻 針鼻|針鼻兒 針鼻兒|釦針 釦針|鉤針 鉤針|銀針 銀針|鋼針 鋼針|錶針 錶針|鐵針 鐵針|長針 長針|開口 開口|防疫針 防疫針|電唱針 電唱針|電針 電針|電針麻醉 電針麻醉|面皂 面皂|頂針 頂針|頂針兒 頂針兒|頂針捱住 頂針捱住|頂門針 頂門針|順時針 順時針|預防針 預防針|領帶針 領帶針|風向針 風向針|飛針走線 飛針走線|香皂 香皂|骨針 骨針|髮針 髮針|鬼針草 鬼針草|鳳台 鳳台|鹽水針 鹽水針|麻醉針 麻醉針|黃成 黃成|鼻針療法 鼻針療法|齧蘗吞針 齧蘗吞針|龍應台 龍應台";
+var g = "偽 僞|兑 兌|卧 臥|叁 叄|台 臺|吃 喫|唇 脣|啟 啓|囱 囪|媪 媼|媯 嬀|悦 悅|愠 慍|户 戶|捝 挩|揾 搵|敍 敘|敚 敓|枱 檯|枴 柺|棁 梲|榅 榲|氲 氳|涚 涗|温 溫|溈 潙|潀 潨|濕 溼|灶 竈|為 爲|煴 熅|痴 癡|皂 皁|眾 衆|秘 祕|税 稅|稜 棱|粧 妝|粽 糉|糭 糉|綫 線|緼 縕|缽 鉢|脱 脫|腽 膃|葱 蔥|蒀 蒕|蒍 蔿|藴 蘊|蜕 蛻|衞 衛|衹 只|説 說|踴 踊|輼 轀|醖 醞|針 鍼|鈎 鉤|鋭 銳|閲 閱|鰛 鰮";
+var f = "丹尼·波爾 丹尼·博伊爾|伊利諾 伊利諾伊|伊利諾州 伊利諾伊州|伊力·卡山 伊利亞·卡贊|伺服器 服務器|佐治·古尼 喬治·克魯尼|作業系統 操作系統|保羅·夏傑斯 保羅·哈吉斯|保羅·湯馬士·安德遜 保羅·托馬斯·安德森|北卡羅萊納 北卡羅來納|北卡羅萊納州 北卡羅來納州|南卡羅萊納 南卡羅來納|南卡羅萊納州 南卡羅來納州|占士·金馬倫 詹姆斯·卡梅隆|古利姆·迪托路 吉列爾莫·德爾托羅|史提夫·麥昆 史蒂夫·麥奎因|史提芬·史匹堡 斯蒂芬·斯皮爾伯格|嘉芙蓮·碧格露 凱瑟琳·畢格羅|基斯杜化·路蘭 克里斯托弗·諾蘭|大衛·連 大衛·利恩|奇連·伊士活 克林特·伊斯特伍德|奇雲·高士拿 凱文·科斯特納|奧克拉荷馬 俄克拉何馬|奧克拉荷馬州 俄克拉何馬州|奧利華·史東 奧利弗·斯通|威廉·佛烈金 威廉·弗萊德金|密芝根 密歇根|密芝根州 密歇根州|寬頻 寬帶|彼德·積遜 彼得·傑克遜|德薩斯 得克薩斯|德薩斯州 得克薩斯州|愛瑪·湯馬士 艾瑪·托馬斯|愛黛兒·羅曼斯基 阿黛爾·羅曼斯基|搜尋 搜索|朗·侯活 朗·霍華德|查理士·路雲 查爾斯·羅文|梳芙厘 舒芙蕾|森·曼特斯 山姆·曼德斯|概率 概率|機會率 概率|機率 幾率|法蘭絲·麥杜雯 弗朗西絲·麥克多曼德|活地·亞倫 伍迪·艾倫|游標 光標|湯賀柏 湯姆·霍伯|滑鼠 鼠標|珍·甘比茵 簡·坎皮恩|畢·彼特 布拉德·皮特|硬碟 硬盤|私隱權 隱私權|程式語言 編程語言|米克·尼高斯 邁克·尼科爾斯|米路·吉遜 梅爾·吉布森|米高·哈薩拿維斯 米歇爾·阿扎納維西於斯|米高·德格拉斯 邁克爾·道格拉斯|約瑟·曼基威士 約瑟夫·曼凱維奇|維珍尼亞 弗吉尼亞|維珍尼亞州 弗吉尼亞州|羅德島 羅得島|羅德島州 羅得島州|羅拔·淮斯 羅伯特·懷斯|羅拔·湛米基斯 羅伯特·澤米吉斯|羅拔·烈福 羅伯特·雷德福|艾力謝路·高沙里斯·依拿力圖 亞歷杭德羅·岡薩雷斯·伊納裏圖|華倫·比提 沃倫·比蒂|西維珍尼亞 西弗吉尼亞|西維珍尼亞州 西弗吉尼亞州|記憶體模組 內存條|資料夾 文件夾|賓·艾佛力 本·阿弗萊克|賓夕凡尼亞 賓夕法尼亞|賓夕凡尼亞州 賓夕法尼亞州|路蘭 諾蘭|辛·貝克 肖恩·貝克|馬利蘭 馬里蘭|馬利蘭州 馬里蘭州|馬田·史高西斯 馬丁·斯科塞斯|高安兄弟 科恩兄弟";
+var d = "一口吃個 一口喫個|一口吃成 一口喫成|一家三口 一家三口|一家五口 一家五口|一家六口 一家六口|一家四口 一家四口|一展長才 一展長才|一流人才 一流人才|一表人才 一表人才|一針 一針|一針見血 一針見血|七步之才 七步之才|七步奇才 七步奇才|三才 三才|三才圖會 三才圖會|三針 三針|上梁 上樑|上梁不正 上樑不正|上梁不正下梁歪 上樑不正下樑歪|上梁文 上樑文|下才 下才|下梁 下樑|不成才 不成才|不才 不才|不打不成才 不打不成才|不良才 不良才|丟巧針 丟巧針|中才 中才|中核 中核|丹稜 丹稜|主梁 主樑|之核 之核|九針 九針|乾奴才 乾奴才|亂針繡 亂針繡|二流人才 二流人才|亞核 亞核|人才 人才|人才出衆 人才出衆|人才外流 人才外流|人才庫 人才庫|人才流失 人才流失|人才濟濟 人才濟濟|人才輩出 人才輩出|人才難得 人才難得|人盡其才 人盡其才|什么 什麼|仙才 仙才|伊核 伊核|作育英才 作育英才|佳人才子 佳人才子|個核 個核|倒了核桃車子 倒了核桃車子|倒扣針兒 倒扣針兒|偏才 偏才|做針線 做針線|偷梁換柱 偷樑換柱|傲世輕才 傲世輕才|僅作參考 僅作參考|僅供參考 僅供參考|儲訓人才 儲訓人才|光脊梁 光脊樑|免參 免參|內參 內參|內核 內核|全才 全才|全程參加 全程參加|全面禁止核試驗條約 全面禁止核試驗條約|八字方針 八字方針|八斗之才 八斗之才|八斗才 八斗才|公才公望 公才公望|公衆參與 公衆參與|六才子書 六才子書|其核 其核|冠世之才 冠世之才|冰核 冰核|几案之才 几案之才|凡才 凡才|出倫之才 出倫之才|刀割針扎 刀割針扎|分針 分針|初露才華 初露才華|別針 別針|利弊參半 利弊參半|刺股懸梁 刺股懸樑|刺胳針 刺胳針|刺針 刺針|刺骨懸梁 刺骨懸樑|剋核 剋核|前核 前核|力薄才疏 力薄才疏|功過參半 功過參半|動如參商 動如參商|匡濟之才 匡濟之才|十針 十針|千噸級核武器 千噸級核武器|南針 南針|博學多才 博學多才|卯酉參辰 卯酉參辰|印核 印核|卵核 卵核|原子核 原子核|原核 原核|去核 去核|參予 參予|參事 參事|參伍 參伍|參佐 參佐|參假 參假|參兩院 參兩院|參前落後 參前落後|參加 參加|參加人 參加人|參加國 參加國|參加完 參加完|參加爲 參加爲|參加獎 參加獎|參加者 參加者|參劾 參劾|參半 參半|參合 參合|參同契 參同契|參商 參商|參團 參團|參堂 參堂|參場 參場|參天 參天|參奏 參奏|參孫 參孫|參宿 參宿|參宿七 參宿七|參將 參將|參展 參展|參展商 參展商|參展團 參展團|參差 參差|參差不齊 參差不齊|參差錯落 參差錯落|參度 參度|參悟 參悟|參戰 參戰|參戰國 參戰國|參拜 參拜|參拾壹 參拾壹|參拾陸 參拾陸|參政 參政|參政權 參政權|參數 參數|參數表 參數表|參會 參會|參朝 參朝|參本 參本|參校 參校|參演 參演|參照 參照|參照卡 參照卡|參照物 參照物|參照系 參照系|參看 參看|參知政事 參知政事|參破 參破|參禪 參禪|參綜 參綜|參考 參考|參考值 參考值|參考價 參考價|參考價值 參考價值|參考參考 參考參考|參考座標 參考座標|參考性 參考性|參考手冊 參考手冊|參考文獻 參考文獻|參考書 參考書|參考書目 參考書目|參考材料 參考材料|參考法 參考法|參考消息 參考消息|參考特藏 參考特藏|參考系 參考系|參考資料 參考資料|參股 參股|參與 參與|參與人員 參與人員|參與制 參與制|參與度 參與度|參與感 參與感|參與權 參與權|參與率 參與率|參與者 參與者|參衆兩院 參衆兩院|參見 參見|參見互照 參見互照|參見注 參見注|參觀 參觀|參觀券 參觀券|參觀參觀 參觀參觀|參觀團 參觀團|參觀團體 參觀團體|參觀完 參觀完|參觀者 參觀者|參訂 參訂|參訓 參訓|參訪 參訪|參訪團 參訪團|參評 參評|參話頭 參話頭|參請 參請|參謀 參謀|參謀總部 參謀總部|參謀總長 參謀總長|參謀長 參謀長|參謁 參謁|參譚 參譚|參議 參議|參議員 參議員|參議會 參議會|參議院 參議院|參賽 參賽|參賽國 參賽國|參賽權 參賽權|參賽片 參賽片|參賽者 參賽者|參贊 參贊|參軍 參軍|參辰 參辰|參辰卯酉 參辰卯酉|參辰日月 參辰日月|參透 參透|參道 參道|參選 參選|參選人 參選人|參酌 參酌|參量 參量|參量空間 參量空間|參錯 參錯|參閱 參閱|參院 參院|參雜 參雜|參靈 參靈|參革 參革|參預 參預|參頭 參頭|參驗 參驗|反時針 反時針|反核 反核|取才 取才|口吃 口吃|口才 口才|口才好 口才好|口才辨給 口才辨給|可供參考 可供參考|可憎才 可憎才|吃口 喫口|吃口令 吃口令|吃口飯 喫口飯|吃吃 喫喫|吃子 喫子|合著 合著|合著者 合著者|同參 同參|名著 名著|向風針 向風針|命世之才 命世之才|命世才 命世才|和核 和核|唐才常 唐才常|唱針 唱針|啄針兒 啄針兒|善才 善才|善才童子 善才童子|喜憂參半 喜憂參半|喝參 喝參|喫敲才 喫敲才|喬才 喬才|單核 單核|單核細胞增多症 單核細胞增多症|嗎啡針 嗎啡針|四才子 四才子|四核 四核|圈梁 圈樑|國家棟梁 國家棟樑|土參 土參|在橋梁工地上 在橋樑工地上|地核 地核|地面核爆炸 地面核爆炸|埋沒人才 埋沒人才|增量參數 增量參數|外才 外才|外核 外核|多么 多麼|多事逞才 多事逞才|多才 多才|多才多藝 多才多藝|多核 多核|大廈棟梁 大廈棟樑|大才 大才|大才小用 大才小用|大才槃槃 大才槃槃|大政方針 大政方針|大曆十才子 大曆十才子|大核 大核|大梁 大梁|大海撈針 大海撈針|大頭針 大頭針|天妒英才 天妒英才|天才 天才|天才兒童 天才兒童|天才出自勤奮 天才出自勤奮|天才型 天才型|天才教育 天才教育|天才橫溢 天才橫溢|天才論 天才論|天縱之才 天縱之才|太乙神針 太乙神針|奇才 奇才|奇才異能 奇才異能|女人心海底針 女人心海底針|女子參政主義 女子參政主義|女子參政權 女子參政權|女秀才 女秀才|女貌郎才 女貌郎才|奴才 奴才|好么 好麼|妙才 妙才|學優才贍 學優才贍|學淺才疏 學淺才疏|學疏才淺 學疏才淺|宏內核 宏內核|定南針 定南針|定風針 定風針|實才 實才|將才 將才|將遇良才 將遇良才|專才 專才|專業人才 專業人才|專門人才 專門人才|對針 對針|小丑跳梁 小丑跳樑|小才大用 小才大用|小才子 小才子|小秀才 小秀才|小秀才學堂 小秀才學堂|小醜跳梁 小醜跳樑|小針 小針|小針美容 小針美容|少年才俊 少年才俊|尺二秀才 尺二秀才|屈才 屈才|屋梁 屋樑|展才 展才|山梁 山樑|岑參 岑參|巨著 巨著|帶團參加 帶團參加|常用參考書 常用參考書|平梁 平樑|平針縫 平針縫|幹才 幹才|幾針 幾針|庸才 庸才|廩膳秀才 廩膳秀才|引線穿針 引線穿針|張口 張口|張飛穿針 張飛穿針|強心針 強心針|弼針 弼針|彈針 彈針|彗核 彗核|形名參同 形名參同|待著 待着|得失參半 得失參半|微核 微核|徵才 徵才|德才 德才|德才兼備 德才兼備|德薄才疏 德薄才疏|志大才疏 志大才疏|志大才短 志大才短|志廣才疏 志廣才疏|怎么 怎麼|恃才傲物 恃才傲物|恃才矜己 恃才矜己|恃才自專 恃才自專|惡名昭著 惡名昭著|意廣才疏 意廣才疏|愛才 愛才|愛才好士 愛才好士|愛才如命 愛才如命|愛才若渴 愛才若渴|憂喜參半 憂喜參半|憐才 憐才|懷才不遇 懷才不遇|懷才抱德 懷才抱德|懸梁 懸樑|懸梁刺股 懸樑刺股|懸梁自盡 懸樑自盡|懸臂梁 懸臂樑|懸針 懸針|懸針垂露 懸針垂露|成兆才 成兆才|成核 成核|戰術核武器 戰術核武器|戳脊梁 戳脊樑|戳脊梁骨 戳脊樑骨|手腕式指北針 手腕式指北針|才人 才人|才俊 才俊|才儲八斗 才儲八斗|才具 才具|才兼文武 才兼文武|才分 才分|才力 才力|才勇兼優 才勇兼優|才名 才名|才器 才器|才士 才士|才大難用 才大難用|才女 才女|才如史遷 才如史遷|才媛 才媛|才子 才子|才子佳人 才子佳人|才子書 才子書|才學 才學|才學兼優 才學兼優|才守 才守|才定 才定|才幹 才幹|才廣妨身 才廣妨身|才微智淺 才微智淺|才德 才德|才德兼備 才德兼備|才思 才思|才思敏捷 才思敏捷|才悟 才悟|才情 才情|才智 才智|才望 才望|才氣 才氣|才氣無雙 才氣無雙|才氣縱橫 才氣縱橫|才氣過人 才氣過人|才爲世出 才爲世出|才用 才用|才略 才略|才略過人 才略過人|才當曹斗 才當曹斗|才疏學淺 才疏學淺|才疏德薄 才疏德薄|才疏志大 才疏志大|才疏意廣 才疏意廣|才疏計拙 才疏計拙|才短氣粗 才短氣粗|才秀人微 才秀人微|才能 才能|才能幹濟 才能幹濟|才色 才色|才華 才華|才華出衆 才華出衆|才華橫溢 才華橫溢|才華洋溢 才華洋溢|才華蓋世 才華蓋世|才蔽識淺 才蔽識淺|才藝 才藝|才藝卓絕 才藝卓絕|才藝技能 才藝技能|才藝班 才藝班|才藝秀 才藝秀|才藻 才藻|才語 才語|才識 才識|才識過人 才識過人|才貌 才貌|才貌出衆 才貌出衆|才貌雙全 才貌雙全|才貫二酉 才貫二酉|才資 才資|才輕德薄 才輕德薄|才過子建 才過子建|才過屈宋 才過屈宋|才非玉潤 才非玉潤|才高八斗 才高八斗|才高意廣 才高意廣|才高氣傲 才高氣傲|才高行厚 才高行厚|才高行潔 才高行潔|扎針 扎針|打參 打參|打完針 打完針|打針 打針|扛大梁 扛大樑|披針形葉 披針形葉|抵針 抵針|拈針指 拈針指|拔地參天 拔地參天|指北針 指北針|指南針 指南針|指針 指針|指針式 指針式|挑大梁 挑大樑|挑正梁 挑正樑|捫參歷井 捫參歷井|捷才 捷才|掃眉才子 掃眉才子|探針 探針|提梁 提樑|插針 插針|揚己露才 揚己露才|搖針 搖針|搗針 搗針|撞針 撞針|撥亂之才 撥亂之才|撫梁易柱 撫樑易柱|擬核 擬核|擺針 擺針|收針 收針|放參 放參|教育方針 教育方針|敹一針 敹一針|文才 文才|文武全才 文武全才|文選爛秀才半 文選爛秀才半|斗筲之才 斗筲之才|斗轉參橫 斗轉參橫|方針 方針|日月參辰 日月參辰|早參 早參|昭著 昭著|時針 時針|晚參 晚參|晨參暮省 晨參暮省|晨參暮禮 晨參暮禮|晶核 晶核|暈針 暈針|暮禮晨參 暮禮晨參|曠世之才 曠世之才|曠世奇才 曠世奇才|曠世逸才 曠世逸才|曲別針 曲別針|曹參 曹參|曾參 曾參|曾參殺人 曾參殺人|月核 月核|月落參橫 月落參橫|有才 有才|有才幹 有才幹|有才無命 有才無命|有核 有核|朝參暮禮 朝參暮禮|朝核 朝核|木梁 木樑|未易才 未易才|朽木之才 朽木之才|杏核 杏核|東海撈針 東海撈針|松針 松針|板梁橋 板樑橋|林木參天 林木參天|果核 果核|枝針 枝針|架梁 架樑|架海金梁 架海金樑|柱梁 柱樑|核下 核下|核二廠 核二廠|核人 核人|核仁 核仁|核以 核以|核僵持 核僵持|核兒 核兒|核冬天 核冬天|核出口控制 核出口控制|核力 核力|核化 核化|核區 核區|核可 核可|核合成 核合成|核和 核和|核四 核四|核型 核型|核子 核子|核子廠 核子廠|核孔 核孔|核島 核島|核工 核工|核彈 核彈|核心 核心|核戰 核戰|核戰鬥部 核戰鬥部|核技術 核技術|核數 核數|核是 核是|核有 核有|核果 核果|核桃 核桃|核武 核武|核火箭發動機 核火箭發動機|核炫 核炫|核燃料後處理 核燃料後處理|核爆 核爆|核爆炸煙雲 核爆炸煙雲|核狀 核狀|核球 核球|核甘 核甘|核當量 核當量|核發 核發|核發電 核發電|核發電廠 核發電廠|核的 核的|核磁 核磁|核種 核種|核突 核突|核粒 核粒|核糖 核糖|核糖核酸 核糖核酸|核素 核素|核線 核線|核能 核能|核能技術 核能技術|核能發電 核能發電|核能發電廠 核能發電廠|核能電廠 核能電廠|核膜 核膜|核苷 核苷|核菌 核菌|核融合 核融合|核融合發電 核融合發電|核解 核解|核計劃 核計劃|核試 核試|核談 核談|核質 核質|核載 核載|核辦 核辦|核配 核配|核酪 核酪|核酶 核酶|核酸 核酸|核防禦 核防禦|核電 核電|核電廠 核電廠|核電磁脈衝 核電磁脈衝|核體 核體|核點 核點|桃核 桃核|桃核雕 桃核雕|桑針 桑針|梁上 樑上|梁上君子 樑上君子|梁子 樑子|梁木 梁木|梁木其壞 樑木其壞|梁架 樑架|梁柱 樑柱|梁棟 樑棟|梁龍 梁龍|梅核 梅核|棄核 棄核|棋逢對手將遇良才 棋逢對手將遇良才|棒針 棒針|棒針衫 棒針衫|棗核 棗核|棘針 棘針|棘針科 棘針科|棘針門 棘針門|棟梁 棟樑|棟梁之任 棟樑之任|棟梁之材 棟樑之材|棟梁之臣 棟樑之臣|椽梁 椽樑|極核 極核|槃才 槃才|槃槃大才 槃槃大才|樹梁 樹樑|橋梁 橋樑|橋梁工事 橋樑工事|橋梁工程 橋樑工程|橘核 橘核|橫打鼻梁兒 橫打鼻樑兒|橫梁 橫樑|檢核 檢核|檢核表 檢核表|歌聲繞梁 歌聲繞樑|正則參數 正則參數|正梁 正樑|步線行針 步線行針|歪才 歪才|歷練之才 歷練之才|殺才 殺才|毒針 毒針|比才 比才|毛線針 毛線針|毫針 毫針|氘核 氘核|水底撈針 水底撈針|求才 求才|求才若渴 求才若渴|江南四大才子 江南四大才子|江參 江參|江淹才盡 江淹才盡|江郎才盡 江郎才盡|沒梁桶 沒樑桶|沒脊梁 沒脊樑|河梁 河樑|沿才授職 沿才授職|注射針 注射針|注射針頭 注射針頭|泰山梁木 泰山樑木|洗面皂 洗面皂|洗髮皂 洗髮皂|洛陽才子 洛陽才子|津梁 津樑|派團參加 派團參加|海參威 海參威|海參崴 海參崴|海底撈針 海底撈針|滿腹才學 滿腹才學|漁梁 漁樑|漏針 漏針|潑才 潑才|澤梁 澤樑|濟世之才 濟世之才|濠梁 濠樑|無核 無核|無梁 無樑|無梁斗 無樑斗|無梁樓蓋 無樑樓蓋|無針不引線 無針不引線|無針注射器 無針注射器|煤核 煤核|熔核 熔核|熱核 熱核|燔針 燔針|片善小才 片善小才|物色人才 物色人才|特殊才能 特殊才能|狀態參數 狀態參數|狗才 狗才|獨挑大梁 獨挑大樑|率團參加 率團參加|玉參差 玉參差|玉尺量才 玉尺量才|王佐之才 王佐之才|玳梁 玳樑|玳瑁梁 玳瑁樑|瑣才 瑣才|甄才品能 甄才品能|甄選人才 甄選人才|甚么 甚麼|男才女貌 男才女貌|畎畝下才 畎畝下才|留針 留針|略無參商 略無參商|畫梁雕棟 畫樑雕棟|畫棟雕梁 畫棟雕樑|異才 異才|當世才度 當世才度|疑信參半 疑信參半|疑核 疑核|痔核 痔核|痛失英才 痛失英才|登庸人才 登庸人才|發展核武器 發展核武器|白鶴梁 白鶴梁|白鶴秀才 白鶴秀才|百萬噸級核武器 百萬噸級核武器|百里之才 百里之才|皂化 皂化|皂莢 皂莢|皂莢樹 皂莢樹|皂角 皂角|的核 的核|直接參與 直接參與|真才實學 真才實學|真核 真核|矜才使氣 矜才使氣|矜能負才 矜能負才|短針 短針|石梁 石樑|石針 石針|硬核 硬核|硬肥皂 硬肥皂|碌碌庸才 碌碌庸才|磁核 磁核|磁針 磁針|磨杵成針 磨杵成針|磨脊梁 磨脊樑|磨針溪 磨針溪|磨鐵成針 磨鐵成針|社交才能 社交才能|禁核 禁核|秀才 秀才|秀才不出門能知天下事 秀才不出門能知天下事|秀才人情 秀才人情|秀才作醫如菜作虀 秀才作醫如菜作虀|秀才造反 秀才造反|秒針 秒針|秧針 秧針|穆稜 穆稜|積極參加 積極參加|積極參與 積極參與|空梁落燕泥 空樑落燕泥|穿針 穿針|穿針引線 穿針引線|穿針走線 穿針走線|筆參造化 筆參造化|管理人才 管理人才|箱梁 箱樑|精核 精核|約核 約核|約翰參書 約翰參書|紋光針 紋光針|細針密縷 細針密縷|結核 結核|結核桿菌 結核桿菌|結梁子 結樑子|絕對參照 絕對參照|絕才 絕才|絞包針 絞包針|給個棒錘當針認 給個棒錘當針認|綏稜 綏稜|經世之才 經世之才|經國之才 經國之才|經濟之才 經濟之才|網羅人才 網羅人才|綿裏藏針 綿裏藏針|綿裏針 綿裏針|縫衣針 縫衣針|縫針 縫針|縫針補線 縫針補線|縫針跡 縫針跡|縱梁 縱樑|總參謀部 總參謀部|總參謀長 總參謀長|總方針 總方針|繃針 繃針|繞梁 繞樑|繞梁三日 繞樑三日|繞梁之音 繞樑之音|繞梁韻永 繞樑韻永|繡花針 繡花針|繡花針兒 繡花針兒|繡針 繡針|羅盤針 羅盤針|美國參議院 美國參議院|美才 美才|美白針 美白針|老奴才 老奴才|耐多藥結核病 耐多藥結核病|耳針 耳針|聯合參謀 聯合參謀|聰明才智 聰明才智|肥皂 肥皂|肥皂劇 肥皂劇|肥皂泡 肥皂泡|肥皂粉 肥皂粉|肥皂絲 肥皂絲|肥皂莢 肥皂莢|育才 育才|胃口 胃口|背梁骨 背樑骨|胡才勇 胡才勇|胸針 胸針|脊梁 脊樑|脊梁背 脊樑背|脊梁骨 脊樑骨|自學成才 自學成才|自核 自核|船不漏針漏針沒外人 船不漏針漏針沒外人|花兒針 花兒針|花旗參 花旗參|英才 英才|英才俊偉 英才俊偉|茂才 茂才|茂才異等 茂才異等|茅針 茅針|茲核 茲核|菌核 菌核|菲才寡學 菲才寡學|落月屋梁 落月屋樑|葉針 葉針|著作 著作|著名 著名|著式 著式|著志 著志|著於 著於|著書 著書|著白 著白|著稱 著稱|著稱於世 著稱於世|著者 著者|著述 著述|著錄 著錄|蓋世之才 蓋世之才|藏針縫 藏針縫|藥皂 藥皂|藥針 藥針|蘋果核 蘋果核|蛇口蜂針 蛇口蜂針|螫針 螫針|蠹啄剖梁柱 蠹啄剖樑柱|蠻針瞎灸 蠻針瞎灸|行短才喬 行短才喬|行短才高 行短才高|補血針 補血針|補針 補針|製麵 製麪|西洋參 西洋參|要么 要麼|見縫插針 見縫插針|討針線 討針線|詠雪之才 詠雪之才|詩才 詩才|誇才賣智 誇才賣智|說參請 說參請|請參閱 請參閱|謊敲才 謊敲才|謝絕參觀 謝絕參觀|識多才廣 識多才廣|識才 識才|識才尊賢 識才尊賢|譭譽參半 譭譽參半|豎柱上梁 豎柱上樑|豎起脊梁 豎起脊樑|象牙針尖 象牙針尖|豬八戒喫人參果 豬八戒喫人參果|負才 負才|負才任氣 負才任氣|負才使氣 負才使氣|賀爾蒙針 賀爾蒙針|賢才 賢才|賤才 賤才|超世之才 超世之才|趫才 趫才|跳梁 跳樑|跳梁小丑 跳樑小丑|跳梁小醜 跳樑小醜|跳梁猖獗之小丑 跳樑猖獗之小丑|跳梁猖獗之小醜 跳樑猖獗之小醜|跳針 跳針|蹇吃 蹇吃|身才 身才|軟肥皂 軟肥皂|輇才 輇才|輕核 輕核|辯才 辯才|辯才天 辯才天|辯才無礙 辯才無礙|这么 这麼|迴紋針 迴紋針|退針 退針|逆時針 逆時針|這么 這麼|通人達才 通人達才|通才 通才|通才教育 通才教育|通才練識 通才練識|造就人才 造就人才|逸才 逸才|逸羣之才 逸羣之才|過人才略 過人才略|過梁 過樑|違紀參選 違紀參選|適才 適才|選才 選才|選民參加率 選民參加率|遺才 遺才|避雷針 避雷針|邊核 邊核|那么 那麼|郎才女姿 郎才女姿|郎才女貌 郎才女貌|鄧艾吃 鄧艾吃|野無遺才 野無遺才|量才錄用 量才錄用|金針 金針|金針山 金針山|金針度人 金針度人|金針花 金針花|金針菇 金針菇|金針菜 金針菜|釘書針 釘書針|針具 針具|針刺 針刺|針刺麻醉 針刺麻醉|針劑 針劑|針孔 針孔|針孔攝影機 針孔攝影機|針孔照像 針孔照像|針孔照像機 針孔照像機|針孔現象 針孔現象|針對 針對|針對性 針對性|針對於 針對於|針尖 針尖|針尖兒 針尖兒|針工 針工|針布 針布|針形葉 針形葉|針指 針指|針挑刀挖 針挑刀挖|針梳機 針梳機|針氈 針氈|針法 針法|針炙 針炙|針狀 針狀|針狀物 針狀物|針盤 針盤|針眼 針眼|針眼子 針眼子|針神 針神|針筆 針筆|針筆匠 針筆匠|針筒 針筒|針箍 針箍|針箍兒 針箍兒|針線 針線|針線包 針線包|針線娘 針線娘|針線活 針線活|針線活計 針線活計|針線盒 針線盒|針線箔籬 針線箔籬|針織 針織|針織品 針織品|針織廠 針織廠|針織料 針織料|針腳 針腳|針葉 針葉|針葉林 針葉林|針葉植物 針葉植物|針葉樹 針葉樹|針針見血 針針見血|針釦 針釦|針鋒 針鋒|針鋒相對 針鋒相對|針鋒相投 針鋒相投|針鋩 針鋩|針頭 針頭|針餌莫減 針餌莫減|針骨 針骨|針魚 針魚|針黹 針黹|針黹紡績 針黹紡績|針鼴 針鼴|針鼻 針鼻|針鼻兒 針鼻兒|釦針 釦針|鉅著 鉅著|鉤針 鉤針|銀核 銀核|銀針 銀針|鋼梁 鋼樑|鋼針 鋼針|錶針 錶針|鐵針 鐵針|鑑核備查 鑑核備查|鑿壁懸梁 鑿壁懸樑|長才 長才|長針 長針|開口 開口|防疫針 防疫針|陰核 陰核|隨才器使 隨才器使|雄才 雄才|雄才大略 雄才大略|雌核 雌核|雕梁 雕樑|雕梁畫柱 雕樑畫柱|雕梁畫棟 雕樑畫棟|雙核 雙核|雙鏈核酸 雙鏈核酸|電唱針 電唱針|電針 電針|電針麻醉 電針麻醉|需才孔亟 需才孔亟|露才 露才|露才揚己 露才揚己|霸才 霸才|非才 非才|非核 非核|面皂 面皂|頂核 頂核|頂梁柱 頂樑柱|頂梁骨走了真魂 頂樑骨走了真魂|頂針 頂針|頂針兒 頂針兒|頂針捱住 頂針捱住|頂門針 頂門針|順時針 順時針|預防針 預防針|領帶針 領帶針|頭懸梁錐刺股 頭懸樑錐刺股|顯著 顯著|顯著標志 顯著標志|風向針 風向針|風流才子 風流才子|飛梁 飛樑|飛針走線 飛針走線|飽學秀才 飽學秀才|餘音繞梁 餘音繞樑|餘響繞梁 餘響繞樑|香皂 香皂|馮驥才 馮驥才|驚才絕豔 驚才絕豔|骨針 骨針|高參 高參|高才 高才|高才生 高才生|高級管理人才 高級管理人才|髮針 髮針|鬼才 鬼才|鬼針草 鬼針草|魚梁 魚樑|魚頭參政 魚頭參政|鴻篇鉅著 鴻篇鉅著|鹽水針 鹽水針|麴秀才 麴秀才|麻醉針 麻醉針|黃有才 黃有才|點核 點核|鼻梁 鼻樑|鼻梁兒 鼻樑兒|鼻梁骨 鼻樑骨|鼻無梁柱 鼻無樑柱|鼻針療法 鼻針療法|齧蘗吞針 齧蘗吞針";
+var h = "么 幺|偽 僞|參 蔘|吃 喫|唇 脣|啟 啓|媯 嬀|嫻 嫺|峰 峯|床 牀|才 纔|核 覈|汙 污|洩 泄|溈 潙|潀 潨|灶 竈|為 爲|痴 癡|痺 痹|皂 皁|眾 衆|睪 睾|秘 祕|稜 棱|簷 檐|粽 糉|缽 鉢|群 羣|著 着|蒍 蔿|裡 裏|踴 踊|針 鍼|韁 繮|顎 齶|鯰 鮎|麵 麪";
+var p = "A型肝炎 甲型肝炎|A肝 甲肝|BMW集團 寶馬集團|B型肝炎 乙型肝炎|B肝 乙肝|C型肝炎 丙型肝炎|C肝 丙肝|D型肝炎 丁型肝炎|D肝 丁肝|E型肝炎 戊型肝炎|E肝 戊肝|PN接面 PN結|SQL隱碼攻擊 SQL注入|三極體 三極管|下拉式清單 下拉列表|丙胺酸 丙氨酸|丟擲 拋出|中介軟體 中間件|丹尼·鮑伊 丹尼·博伊爾|主機板 主板|主開機記錄 主引導記錄|乙太網 以太網|乙太網路 以太網|乙太網路由器 以太網路由器|乙太網路路由器 以太網路由器|乙醯胺酚 對乙酰氨基酚|乳酪 奶酪|二極體 二極管|互動 交互|互動式 交互式|亞塞拜然 阿塞拜疆|亮胺酸 亮氨酸|人工智慧 人工智能|介面 界面|介面卡 適配器|代碼 代碼|代謝症候群 代謝綜合徵|伊利諾 伊利諾伊|伊利諾州 伊利諾伊州|伊力·卡山 伊利亞·卡贊|伺服器 服務器|佇列 隊列|位元 比特|位元率 比特率|位元組 字節|位元速率 碼率|位址 地址|位址列 地址欄|低級 低級|低階 低級|佛漢·威廉斯 沃恩·威廉斯|佛瑞 福雷|作業系統 操作系統|使用者 用戶|使用者名稱 用戶名|來電轉接 呼叫轉移|例項 實例|保羅·海吉斯 保羅·哈吉斯|信號 信號|停用 禁用|偵錯 調試|偵錯程式 調試器|傅立葉 傅里葉|傳送 發送|傷心小棧 紅心大戰|價效比 性價比|優先順序 優先級|儲存 保存|元件 組件|光碟 光盤|光碟機 光驅|克林·伊斯威特 克林特·伊斯特伍德|克羅埃西亞 克羅地亞|克萊門第 克萊門蒂|克里斯多福·諾蘭 克里斯托弗·諾蘭|入口網站 門戶網站|內建 內置|內碼表 代碼頁|全域性 全局|全形 全角|全球資訊網 萬維網|公元紀年 公元紀年|冰棒 冰棍|冷盤 涼菜|凱吉 凱奇|凱文·科斯納 凱文·科斯特納|凱薩琳·畢格羅 凱瑟琳·畢格羅|函式 函數|函數語言程式設計 函數式編程|刀鋒伺服器 刀片服務器|分割槽 分區|分散式 分佈式|分時多工 時分複用|分時多重進接 時分多址|分碼多重進接 碼分多址|分空間多重進接 空分多址|分頻多工 頻分複用|分頻多重進接 頻分多址|列印 打印|列支敦斯登 列支敦士登|列舉 枚舉|利蓋悌 利蓋蒂|前處理器 預處理器|剪下 剪切|剪貼簿 剪貼板|副檔名 擴展名|加彭 加蓬|勞勃·懷斯 羅伯特·懷斯|勞勃·班頓 羅伯特·本頓|勞勃·瑞福 羅伯特·雷德福|包羅定 鮑羅丁|北卡羅萊納 北卡羅來納|北卡羅萊納州 北卡羅來納州|北馬利安納 北馬里亞納|北馬利安納群島 北馬里亞納羣島|匯入 導入|匯出 導出|匯流排 總線|區域性 局部|區域網 局域網|千里達及托巴哥 特立尼達和多巴哥|半形 半角|南卡羅萊納 南卡羅來納|南卡羅萊納州 南卡羅來納州|卡達 卡塔爾|印表機 打印機|即時 實時|厄利垂亞 厄立特里亞|厄瓜多 厄瓜多爾|原始檔 源文件|原始碼 源代碼|原生代碼 本地代碼|參數列 參數表|取樣 採樣|取樣率 採樣率|叢集 集羣|叮叮噹 丁丁當|叮叮噹噹 丁丁當當|叮噹 丁當|台積公司 臺積公司|台積電 臺積電|史他汀類 他汀類|史克里亞賓 斯克里亞賓|史卡拉第 斯卡拉蒂|史托克豪森 施托克豪森|史提夫·麥昆 史蒂夫·麥奎因|史特勞斯 施特勞斯|史特拉汶斯基 斯特拉文斯基|史瓦濟蘭 斯威士蘭|史蒂芬·史匹柏 斯蒂芬·斯皮爾伯格|史麥塔納 斯美塔那|司法程序 司法程序|吉勒摩·戴托羅 吉列爾莫·德爾托羅|吉布地 吉布堤|吉里巴斯 基里巴斯|名字空間 命名空間|名稱空間 命名空間|吐瓦魯 圖瓦盧|向量 矢量|呼叫 調用|命令列 命令行|咖哩 咖喱|哈薩克 哈薩克斯坦|哥斯大黎加 哥斯達黎加|唐氏症 唐氏綜合徵|啟用 激活|喬治·克隆尼 喬治·克魯尼|喬治亞 喬治亞|喬治亞共和國 格魯吉亞共和國|喬治亞州 佐治亞州|單核心 宏內核|回撥 回調|圖示 圖標|土庫曼 土庫曼斯坦|地址 地址|坦尚尼亞 坦桑尼亞|型別 類型|埠 端口|執行 運行|執行檔 可執行文件|執行緒 線程|執行長 首席執行官|堆疊 堆棧|場效電晶體 場效應管|塑膠 塑料|塔吉克 塔吉克斯坦|塞席爾 塞舌爾|塞普勒斯 塞浦路斯|壁紙 壁紙|夏農 香農|外掛 插件|外接 外置|外部索引鍵 外鍵|多囊性卵巢症候群 多囊卵巢綜合徵|多型 多態|多執行緒 多線程|多尼采第 多尼采蒂|多工 多任務|多明尼加 多米尼加|大數據 大數據|大腸激躁症 腸易激綜合徵|天冬胺酸 天冬氨酸|天冬醯胺 天冬酰胺|天門冬胺酸 天門冬氨酸|天門冬醯胺 天門冬酰胺|太空梭 航天飛機|失智症 癡呆症|奈及利亞 尼日利亞|奈米 納米|奧克拉荷馬 俄克拉何馬|奧克拉荷馬城 俄克拉何馬城|奧克拉荷馬州 俄克拉何馬州|奧克拉荷馬市 俄克拉何馬市|奧利佛·史東 奧利弗·斯通|奧勒岡 俄勒岡|奧勒岡州 俄勒岡州|奧福 奧爾夫|好市多 開市客|好市多公司 開市客公司|妥瑞氏症 抽動穢語綜合徵|妥瑞症 抽動穢語綜合徵|威廉·佛雷金 威廉·弗萊德金|威斯康辛 威斯康星|威斯康辛州 威斯康星州|嬌生公司 強生公司|子音 輔音|字串 字符串|字元 字符|字元集 字符集|字型 字體|字型檔 字庫|字尾 後綴|字節跳動 字節跳動|字首 前綴|存取 訪問|存檔 存盤|孟德爾頌 門德爾松|安地卡及巴布達 安提瓜和巴布達|安比西林 氨苄西林|安莫西林 阿莫西林|宏都拉斯 洪都拉斯|宕機 死機|定址 尋址|宣告 聲明|密西根 密歇根|密西根州 密歇根州|實例 實例|實體地址 物理地址|實體記憶體 物理內存|寬頻 寬帶|寮人民民主共和國 老撾人民民主共和國|寮國 老撾|寶僑 寶潔|寶僑公司 寶潔公司|專案 項目|對乙醯胺基酚 對乙酰氨基酚|對映 映射|對話方塊 對話框|對象 對象|尚比亞 贊比亞|尤拉 歐拉|尼日 尼日爾|巢狀 嵌套|工作列 任務欄|工作管理員 任務管理器|巨集 宏|巨集函式 宏函數|巨集呼叫 宏調用|巨集命令 宏命令|巨集定義 宏定義|巨集展開 宏展開|巨集指令 宏指令|巨集替換 宏替換|巨集程式設計 宏編程|巨集處理 宏處理|巨集語言 宏語言|巴布亞紐幾內亞 巴布亞新幾內亞|巴貝多 巴巴多斯|巴金森氏症 帕金森病|市場行銷 市場營銷|布列敦 布雷頓|布列敦森林 布雷頓森林|布列敦森林制度 布雷頓森林體系|布吉納法索 布基納法索|布拉姆斯 勃拉姆斯|布林 布爾|布瑞頓 布里頓|布萊德·彼特 布拉德·皮特|布萊茲 布列茲|帕金森氏症 帕金森病|帛琉 帕勞|平行計算 並行計算|幾內亞比索 幾內亞比紹|序列 串行|序列埠 串口|序號產生器 註冊機|庫欣氏症候群 庫欣綜合徵|康乃狄克 康涅狄格|康乃狄克州 康涅狄格州|建構函式 構造函數|建構子 構造器|建立 創建|引數 參數|彙編 彙編|彩色超音波 彩超|影像 圖像|影印 複印|影片 視頻|彼得·傑克森 彼得·傑克遜|後天免疫缺乏症候群 獲得性免疫缺陷綜合徵|後設資料 元數據|循環 循環|微控制器 單片機|德布西 德彪西|德弗札克 德沃夏克|德拉瓦 特拉華|德拉瓦州 特拉華州|心室顫動 心室顫動|心房撲動 心房撲動|心房顫動 心房顫動|心肌梗塞 心肌梗死|快取 緩存|快取記憶體 高速緩存|快捷半導體 仙童半導體|快閃記憶體 閃存|急性呼吸窘迫症候群 急性呼吸窘迫綜合徵|愛滋病 艾滋病|愛滋病患 艾滋病人|愛滋病毒 艾滋病毒|愛荷華 艾奧瓦|愛荷華州 艾奧瓦州|愛黛兒·羅曼斯基 阿黛爾·羅曼斯基|感測 傳感|慢性疲勞症候群 慢性疲勞綜合徵|憂鬱症 抑鬱症|戒斷症候群 戒斷綜合徵|截圖 截屏|戴奧辛 二噁英|戴流士 戴留斯|打開 打開|批次 批量|技術長 首席技術官|拉摩 拉莫|拉羅 拉洛|拉赫曼尼諾夫 拉赫瑪尼諾夫|指令式程式設計 命令式編程|指令碼 腳本|指標 指針|捲軸 滾動條|掃描器 掃描儀|排程 調度|控制代碼 句柄|控制元件 控件|提佩特 蒂佩特|搜尋 搜索|摩爾線程 摩爾線程|摺積 捲積|撥出 呼出|擴充套件 擴展|擴音 免提|擷取 截取|攜帶型 便攜式|攝護腺 前列腺|支持者 支持者|支援 支持|效能 性能|整合 集成|數位 數字|數位人文 數字人文|數位印刷 數字印刷|數位電子 數字電子|數位電路 數字電路|數字 數字|數據 數據|數據機 調製解調器|文件 文檔|文書處理 文字處理|斯洛維尼亞 斯洛文尼亞|新增 添加|新罕布夏 新罕布什爾|新罕布夏州 新罕布什爾州|方程式 方程式|映象 鏡像|映象管 顯像管|時脈頻率 時鐘頻率|普羅高菲夫 普羅科菲耶夫|普賽爾 珀塞爾|晶片 芯片|智慧 智能|智慧財產權 知識產權|暫存器 寄存器|最佳化 優化|有失真壓縮 有損壓縮|朗·霍華 朗·霍華德|林姆斯基-高沙可夫 里姆斯基-科薩科夫|查德 乍得|查詢 查找|柯恩兄弟 科恩兄弟|柯普蘭 科普蘭|柯雷利 科雷利|核取按鈕 複選按鈕|核取方塊 複選框|核心 內核|格瑞那達 格林納達|桌上型 桌面型|桌上型電腦 臺式機|桌布 壁紙|梅湘 梅西安|梅爾·吉勃遜 梅爾·吉布森|楊納傑克 雅納切克|榴槤 榴蓮|標頭檔案 頭文件|模擬 模擬|模組 模塊|模里西斯 毛里求斯|機率 概率|檔名 文件名|檔案 文件|檢視 查看|欄位 字段|歐巴馬 奧巴馬|正子 正電子|正子斷層造影 正電子發射計算機斷層|正當程序 正當程序|正規化 範式|正規表示式 正則表達式|母音 元音|比特幣 比特幣|氣泡排序 冒泡排序|永珍 萬象|永續性 持久性|汶萊 文萊|沙烏地阿拉伯 沙特阿拉伯|沙烏地阿美 沙特阿美|沙烏地阿美公司 沙特阿美公司|法蘭西絲·麥朵曼 弗朗西絲·麥克多曼德|泡麵 方便麪|波克夏海瑟威 伯克希爾哈撒韋|波克夏海瑟威公司 伯克希爾哈撒韋公司|波凱里尼 博凱里尼|波士尼亞赫塞哥維納 波斯尼亞黑塞哥維那|波札那 博茨瓦納|波長分波多工 波分複用|海內存知己 海內存知己|海飛茲 海菲茨|消息 消息|游標 光標|溢位 溢出|滑鼠 鼠標|演算法 算法|漢他病毒 漢坦病毒|潘德列茲基 潘德列茨基|烏茲別克 烏茲別克斯坦|無失真壓縮 無損壓縮|燒錄 刻錄|營運長 首席運營官|片語 詞組|物件 對象|物件導向 面向對象|狀態列 狀態欄|獅子山 塞拉利昂|珍·康萍 簡·坎皮恩|班·艾佛列克 本·阿弗萊克|瓜地馬拉 危地馬拉|甘比亞 岡比亞|甘胺酸 甘氨酸|甲硫胺酸 甲硫氨酸|畫素 像素|異亮胺酸 異亮氨酸|異白胺酸 異亮氨酸|登入 登錄|登出 註銷|登錄檔 註冊表|白胺酸 亮氨酸|白血球 白細胞|白遼士 柏遼茲|盧安達 盧旺達|目的碼 目標代碼|直譯器 解釋器|相容 兼容|相簿 相冊|真實模式 實模式|睡眠呼吸中止症 睡眠呼吸暫停綜合徵|矽 硅|砈 砹|破圖 花屏|硬碟 硬盤|硬體 硬件|碟片 盤片|磁碟 磁盤|磁碟機代號 盤符|磁軌 磁道|社區 社區|社群 社區|福斯汽車 大衆汽車|福斯汽車集團 大衆汽車集團|福斯集團 大衆集團|程序 進程|程序不正義 程序不正義|程序導向 面向過程|程序式程式設計 過程式編程|程序正義 程序正義|程式 程序|程式碼 代碼|程式設計 編程|程式設計師 程序員|程式語言 編程語言|稽核 審覈|穀氨醯胺 穀氨酰胺|穀胺酸 穀氨酸|穆索斯基 穆索爾斯基|積體電路 集成電路|空氣清淨機 空氣淨化器|空間多工 空分複用|突尼西亞 突尼斯|筆記型電腦 筆記本電腦|範式 範式|簡報 演示文稿|簡訊 短信|簽帳金融卡 借記卡|米歇爾·哈札納維西斯 米歇爾·阿扎納維西於斯|粘貼 粘貼|精胺酸 精氨酸|約瑟夫·孟威茲 約瑟夫·曼凱維奇|紅血球 紅細胞|納米比亞 納米比亞|紐澤西 新澤西|紐澤西州 新澤西州|紐西蘭 新西蘭|索羅門群島 所羅門羣島|索馬利亞 索馬里|終端使用者 最終用戶|組合語言 彙編語言|組胺酸 組氨酸|組譯 彙編|組譯器 彙編器|結束通話 掛斷|絲胺酸 絲氨酸|綁架丁丁當 綁架丁丁當|經前症候群 經前期綜合徵|維吉尼亞 弗吉尼亞|維吉尼亞州 弗吉尼亞州|維德角 佛得角|網咖 網吧|網絡卡 網卡|網路 網絡|網路上的芳鄰 網上鄰居|網際網路 互聯網|線上 在線|縮圖 縮略圖|縮排 縮進|繫結 綁定|纈胺酸 纈氨酸|羅勃·辛密克斯 羅伯特·澤米吉斯|羅德島 羅得島|羅德島州 羅得島州|美屬維京群島 美屬維爾京羣島|義大利 意大利|老年失智症 老年癡呆症|聖克里斯多福及尼維斯 聖基茨和尼維斯|聖文森及格瑞那丁 聖文森特和格林納丁斯|聖露西亞 聖盧西亞|聖馬利諾 聖馬力諾|聯結器 連接器|聯絡 聯繫|肯亞 肯尼亞|胰臟 胰腺|胱胺酸 胱氨酸|胺基酸 氨基酸|脯胺酸 脯氨酸|腎病症候群 腎病綜合徵|腕隧道症候群 腕管綜合徵|腦梗塞 腦梗死|腳踏車 自行車|自動旋轉螢幕 自動轉屏|自閉症 孤獨症|興德密特 欣德米特|色胺酸 色氨酸|艾克森美孚 埃克森美孚|艾爾加 埃爾加|艾瑪·湯瑪斯 艾瑪·托馬斯|苯丙胺酸 苯丙氨酸|茅利塔尼亞 毛里塔尼亞|荀白克 勳伯格|莫三比克 莫桑比克|莫札特 莫扎特|菜單 菜單|華倫·比提 沃倫·比蒂|華格納 瓦格納|華爾頓 沃爾頓|萊許 賴希|萊雅 歐萊雅|萊雅集團 歐萊雅集團|萬用字元 通配符|萬那杜 瓦努阿圖|葉門 也門|葛令卡 格林卡|葛利格 格里格|葛拉斯 格拉斯|葛摩 科摩羅|蒲隆地 布隆迪|蓋亞那 圭亞那|蓋希文 格什溫|蕭士塔高維契 肖斯塔科維奇|蕭邦 肖邦|薛尼·波拉克 西德尼·波拉克|薩拉沙泰 薩拉薩蒂|薩提 薩蒂|藍色畫面 藍屏|蘇利南 蘇里南|蘇胺酸 蘇氨酸|處理程序 處理程序|虛擬函式 虛函數|虛擬機器 虛擬機|虛擬碼 僞代碼|螢幕 屏幕|血紅素 血紅蛋白|行內函數 內聯函數|行動式 便攜式|行動數據 移動數據|行動硬碟 移動硬盤|行動網路 移動網絡|行動通訊 移動通信|行動電話 移動電話|行程 進程|衣索比亞 埃塞俄比亞|表示式 表達式|裝置 設備|複製 拷貝|西元 公元|西恩·貝克 肖恩·貝克|西維吉尼亞 西弗吉尼亞|西維吉尼亞州 西弗吉尼亞州|西貝流士 西貝柳斯|視窗 窗口|視覺化 可視化|視訊 視頻|視訊會議 視頻會議|視訊記憶體 顯存|視訊通話 視頻通話|解析度 分辨率|解構函式 析構函數|解構子 析構函數|解除安裝 卸載|觸控 觸摸|觸控式螢幕 觸摸屏|計程車 出租車|訊息 消息|訊號 信號|訊雜比 信噪比|記憶體 內存|記憶體模組 內存條|訪問 訪問|設定 設置|許可權 權限|訴訟程序 訴訟程序|詹姆斯·卡麥隆 詹姆斯·卡梅隆|調色盤 調色盤|調變 調製|諾蘭 諾蘭|諾魯 瑙魯|識別符號 標識符|變數 變量|象牙海岸 科特迪瓦|貝南 貝寧|貝里尼 貝利尼|貝里斯 伯利茲|貼上 粘貼|資料 數據|資料來源 數據源|資料倉儲 數據倉庫|資料包 數據報|資料夾 文件夾|資料庫 數據庫|資料探勘 數據挖掘|資訊 信息|資訊安全 信息安全|資訊理論 信息論|資訊科技 信息技術|資訊長 首席信息官|賓士 奔馳|賴比瑞亞 利比里亞|賴索托 萊索托|超程式設計 元編程|超音波 超聲波|跳脫字元 轉義字符|軟碟機 軟驅|軟體 軟件|軟體動物 軟體動物|載入 加載|載入程式 引導程序|輝達 英偉達|辛巴威 津巴布韋|迦納 加納|迴圈 循環|通訊 通信|通話卡 通訊卡|通話記錄 聯繫歷史|通道 通道|速食麵 方便麪|連結 鏈接|連結串列 鏈表|連線 連接|進位制 進制|進程 進程|進階 高級|進階設定 高級設置|進階選項 高級選項|運算元 操作數|運算子 操作符|運算式 表達式|過動症 多動症|過載 重載|遞迴 遞歸|遠端 遠程|遮蔽 屏蔽|選單 菜單|邏輯閘 邏輯門|那杜 溫納圖萬|部落格 博客|都會網路 城域網|酪胺酸 酪氨酸|醯 酰|釋出 發佈|重新命名 重命名|重新整理 刷新|重灌 重裝|金氧半導體 金屬氧化物半導體|金鑰 密鑰|鈽 鈈|鉲 鐦|鉳 錇|鋂 鎇|錄影 錄像|錼 鎿|鍅 鈁|鎝 鍀|鎦 鑥|鑀 鎄|開啟 打開|閘流體 晶閘管|閘道器 網關|閘電路 門電路|關聯式資料庫 關係數據庫|防寫 寫保護|防毒 殺毒|阻斷劑 阻滯劑|阿利安卓·崗札雷·伊納利圖 亞歷杭德羅·岡薩雷斯·伊納裏圖|阿拉伯聯合大公國 阿拉伯聯合酋長國|阿斯匹靈 阿司匹林|阿斯特捷利康 阿斯利康|阿斯特捷利康公司 阿斯利康公司|阿茲海默氏症 阿爾茨海默氏症|阿茲海默症 阿爾茨海默症|阿莫西林 阿莫西林|陣列 數組|除錯 調試|隨身碟 U盤|雜湊 哈希|離線 脫機|離胺酸 賴氨酸|雲端儲存 雲存儲|雲端計算 雲計算|雷射 激光|雷諾氏症候群 雷諾綜合徵|電晶體 晶體管|電腦保安 計算機安全|電腦斷層 計算機斷層|電腦科學 計算機科學|霍洛維茲 霍洛維茨|非同步 異步|韋本 韋伯恩|韋瓦第 維瓦爾第|韌體 固件|韓德爾 亨德爾|音效卡 聲卡|音訊 音頻|頁尾 頁腳|頁首 頁眉|預設 預設|預設值 默認值|頻寬 帶寬|類别範本 類模板|類比 模擬|類比電子 模擬電子|類比電路 模擬電路|顧爾德 古爾德|顯示卡 顯卡|飛航模式 飛行模式|馬丁·史柯西斯 馬丁·斯科塞斯|馬凡氏症 馬方綜合徵|馬凡氏症候群 馬方綜合徵|馬利共和國 馬里共和國|馬爾地夫 馬爾代夫|駭客 黑客|高效能運算 高性能計算|高畫質 高清|高空彈跳 蹦極|高級 高級|高階 高級|麥克·尼可斯 邁克·尼科爾斯|麥克·道格拉斯 邁克爾·道格拉斯|麩胺酸 穀氨酸|麩醯胺酸 穀氨酰胺|麻薩諸塞 馬薩諸塞|麻薩諸塞州 馬薩諸塞州|黃體素 孕酮|點選 點擊|點陣圖 位圖";
+var y = "一坏 一坯|一目瞭然 一目了然|七逕 七迳|上逕 上迳|上鍊 上链|不可貲計 不可赀計|不瞭解 不了解|么麼 幺麽|么麽 幺麽|九逕山 九迳山|乾乾淨淨 干干净净|乾乾脆脆 干干脆脆|乾佑縣 乾佑县|乾元 乾元|乾卦 乾卦|乾嘉 乾嘉|乾圖 乾图|乾坤 乾坤|乾坤一擲 乾坤一掷|乾坤再造 乾坤再造|乾坤大挪移 乾坤大挪移|乾宅 乾宅|乾安縣 乾安县|乾安鎮 乾安镇|乾州 乾州|乾斷 乾断|乾斷食 干断食|乾旦 乾旦|乾曜 乾曜|乾清宮 乾清宫|乾盛世 乾盛世|乾紅 干红|乾綱 乾纲|乾縣 乾县|乾象 乾象|乾造 乾造|乾道 乾道|乾闥婆 乾闼婆|乾陵 乾陵|乾隆 乾隆|乾隆年間 乾隆年间|乾隆皇帝 乾隆皇帝|二噁英 二𫫇英|仇讎 仇雠|以免藉口 以免借口|以功覆過 以功覆过|任筆沈詩 任笔沈诗|侔德覆載 侔德覆载|傢俱 家具|傷亡枕藉 伤亡枕藉|允祕 允祕|八濛山 八濛山|其陰多蒐 其阴多蒐|凌藉 凌借|出醜狼藉 出丑狼藉|函覆 函复|剋架 剋架|剋毒 剋毒|千鍾粟 千锺粟|南氾 南氾|南逕 南迳|反反覆覆 反反复复|反覆 反复|反覆思維 反复思维|反覆思量 反复思量|反覆性 反复性|名覆金甌 名复金瓯|吳祕 吴祕|吳育昇 吴育昇|哪吒 哪吒|回覆 回复|土坏 土坯|坏土 坯土|坏子 坯子|坏布 坯布|坏戶 坯户|墨沈沈 墨沉沉|壺裏乾坤 壶里乾坤|大目乾連冥間救母變文 大目乾连冥间救母变文|宫商角徵羽 宫商角徵羽|射覆 射覆|尼乾子 尼乾子|尼乾陀 尼乾陀|年釐 年釐|幺麼 幺麽|幺麼小丑 幺麽小丑|幺麼小醜 幺麽小丑|康乾 康乾|張昇 张昇|張法乾 张法乾|彷彿 仿佛|彷徨 彷徨|徐胤昇 徐胤昇|復甦 复苏|徵弦 徵弦|徵絃 徵弦|徵羽摩柯 徵羽摩柯|徵聲 徵声|徵調 徵调|徵音 徵音|情有獨鍾 情有独钟|想像 想像|意志消沈 意志消沉|慰藉 慰藉|慰藉着 慰藉着|憑藉 凭借|憑藉着 凭借着|懷釐 怀釐|成甦 成甦|所費不貲 所费不赀|手鍊 手链|打坏 打坯|扞格 扞格|扭轉乾坤 扭转乾坤|批覆 批复|找藉口 找借口|折戟沈沙 折戟沉沙|折戟沈河 折戟沉河|拉坏 拉坯|拉鍊 拉链|拉鍊工程 拉链工程|拜覆 拜复|挨剋 挨剋|捏坏 捏坯|擊沈 击沉|據瞭解 据了解|文錦覆阱 文锦覆阱|於世成 於世成|於乎 於乎|於仲完 於仲完|於倫 於伦|於其一 於其一|於則 於则|於勇明 於勇明|於呼哀哉 於呼哀哉|於單 於单|於坦 於坦|於崇文 於崇文|於忠祥 於忠祥|於惟一 於惟一|於戲 於戏|於敖 於敖|於梨華 於梨华|於清言 於清言|於潛 於潜|於琳 於琳|於穆 於穆|於竹屋 於竹屋|於菟 於菟|於邑 於邑|於陵子 於陵子|旋乾轉坤 旋乾转坤|旋轉乾坤 旋转乾坤|旋轉乾坤之力 旋转乾坤之力|明瞭 明了|明覆 明复|昏沈 昏沉|春蒐 春蒐|春釐 春釐|暗沈沈 暗沉沉|書中自有千鍾粟 书中自有千锺粟|有序 有序|朝乾夕惕 朝乾夕惕|木吒 木吒|李乾德 李乾德|李昇 李昇|李昇勳 李昇勋|李澤鉅 李泽钜|李祕 李祕|李鍊福 李链福|李鍾郁 李锺郁|束脩 束脩|東氾 东氾|林甦 林甦|校讎 校雠|梁昇卿 梁昇卿|梁章鉅 梁章钜|楊甦棣 杨甦棣|楊聯陞 杨联陞|樊於期 樊於期|橡椀 橡椀|死氣沈沈 死气沉沉|段脩 段脩|毛坏 毛坯|水逕 水迳|氾勝之 氾胜之|氾南 氾南|氾國 氾国|氾水 氾水|沈下 沉下|沈不住氣 沉不住气|沈住氣 沉住气|沈冤 沉冤|沈厚 沉厚|沈吟 沉吟|沈寂 沉寂|沈得住氣 沉得住气|沈思 沉思|沈思往事 沉思往事|沈悶 沉闷|沈沒 沉没|沈沒成本 沉没成本|沈浮 沉浮|沈浸 沉浸|沈浸於 沉浸于|沈淪 沉沦|沈湎 沉湎|沈湎酒色 沉湎酒色|沈溺 沉溺|沈滯 沉滞|沈滯性 沉滞性|沈澱 沉淀|沈澱出來 沉淀出来|沈澱劑 沉淀剂|沈澱法 沉淀法|沈澱物 沉淀物|沈濁 沉浊|沈甸甸 沉甸甸|沈痛 沉痛|沈痼 沉痼|沈痾 沉疴|沈睡 沉睡|沈睡不醒 沉睡不醒|沈砂池 沉砂池|沈積 沉积|沈積岩 沉积岩|沈積石 沉积石|沈筒 沉筒|沈船 沉船|沈落 沉落|沈詩任筆 沈诗任笔|沈迷 沉迷|沈迷不醒 沉迷不醒|沈醉 沉醉|沈重 沉重|沈降 沉降|沈陷 沉陷|沈靜 沉静|沈靜下來 沉静下来|沈香 沉香|沈鬱 沉郁|沈魚落雁 沉鱼落雁|沈默 沉默|沈默不語 沉默不语|沈默寡言 沉默寡言|沙逕 沙迳|河逕 河迳|流徵 流徵|浪蕩乾坤 浪荡乾坤|浮沈 浮沉|海哩 海里|深沈 深沉|深沈不露 深沉不露|溫昇豪 温昇豪|滑藉 滑借|烏昇 乌昇|烏沈沈 乌沉沉|烏逕 乌迳|無序 无序|狐藉虎威 狐借虎威|王彥昇 王彦昇|珍珠項鍊 珍珠项链|甚鉅 甚钜|甦生 苏生|甦醒 苏醒|申昇勳 申昇勋|申覆 申复|畢昇 毕昇|發覆 发覆|盧象昇 卢象昇|目劄 目劄|瞭哨 瞭哨|瞭如 了如|瞭如指掌 了如指掌|瞭望 瞭望|瞭然 了然|瞭然於心 了然于心|瞭若指掌 了若指掌|瞭解 了解|瞭解到 了解到|破釜沈舟 破釜沉舟|磚坏 砖坯|示覆 示复|社逕 社迳|祕丕笈 祕丕笈|祕彭祖 祕彭祖|祕瓊 祕琼|祝釐 祝釐|神祇 神祇|稟覆 禀复|竺乾 竺乾|答覆 答复|篤麼 笃麽|簡單明瞭 简单明了|籌畫 筹划|素藉 素借|老態龍鍾 老态龙钟|耳沈 耳沉|肉脩 肉脩|肘手鍊足 肘手链足|胤祕 胤祕|脩敬 脩敬|脩炳 脩炳|脩脡 脩脡|脩脯 脩脯|脩金 脩金|脫坏 脱坯|腶脩 腶脩|英哩 英里|茅蒐 茅蒐|茵藉 茵借|萬鍾 万锺|落雁沈魚 落雁沉鱼|蒐于紅 蒐于红|蒐於紅 蒐于红|蒐狩 蒐狩|蒐獮 蒐狝|蒐獵 蒐猎|蒐田 蒐田|蒐畋 蒐畋|蒐苗 蒐苗|蒜薹 蒜薹|蔣昇 蒋昇|蕓薹 芸薹|蕩覆 荡覆|蕭乾 萧乾|藉代 借代|藉以 借以|藉助 借助|藉助於 借助于|藉卉 借卉|藉口 借口|藉喻 借喻|藉寇兵 借寇兵|藉寇兵齎盜糧 借寇兵赍盗粮|藉手 借手|藉據 借据|藉故 借故|藉故推辭 借故推辞|藉方 借方|藉條 借条|藉槁 借槁|藉機 借机|藉此 借此|藉此機會 借此机会|藉甚 借甚|藉由 借由|藉着 借着|藉端 借端|藉端生事 借端生事|藉箸代籌 借箸代筹|藉草枕塊 借草枕块|藉藉 藉藉|藉藉无名 藉藉无名|藉詞 借词|藉讀 借读|藉資 借资|衹得 只得|衹見樹木 只见树木|衹見樹木不見森林 只见树木不见森林|袁祕 袁祕|袖裏乾坤 袖里乾坤|袷袢 袷袢|製坏 制坯|覆上 覆上|覆住 覆住|覆信 复信|覆冒 覆冒|覆呈 复呈|覆命 复命|覆墓 复墓|覆宗 覆宗|覆帳 复帐|覆幬 覆帱|覆成 覆成|覆按 复按|覆文 复文|覆杯 覆杯|覆校 复校|覆瓿 覆瓿|覆盂 覆盂|覆盆 覆盆|覆盆子 覆盆子|覆盤 覆盘|覆育 覆育|覆蕉尋鹿 覆蕉寻鹿|覆逆 覆逆|覆醢 覆醢|覆醬瓿 覆酱瓿|覆電 复电|覆露 覆露|覆鹿尋蕉 覆鹿寻蕉|覆鹿遺蕉 覆鹿遗蕉|覆鼎 覆鼎|見覆 见复|角徵 角徵|角徵羽 角徵羽|計畫 计划|許甦魂 许甦魂|變徵 变徵|變徵之聲 变徵之声|變徵之音 变徵之音|讎定 雠定|谿工 谿工|貂覆額 貂覆额|買臣覆水 买臣覆水|赤石逕 赤石迳|踅門瞭戶 踅门了户|躪藉 躏借|載沈載浮 载沉载浮|載浮載沈 载浮载沉|辛祕 辛祕|逆釐 逆釐|逕口 迳口|逕聯 迳联|逕頭 迳头|郭子乾 郭子乾|酒逢知己千鍾少 酒逢知己千锺少|醞藉 酝借|重覆 重复|金吒 金吒|金昇玟 金昇玟|金鍊 金链|鈞覆 钧复|鉅子 钜子|鉅萬 钜万|鉅防 钜防|鉸鍊 铰链|銀鍊 银链|鋼坏 钢坯|錢鍾書 钱锺书|鍊墜 链坠|鍊子 链子|鍊形 链形|鍊條 链条|鍊錘 链锤|鍊鎖 链锁|鍛鍾 锻锺|鍾繇 锺繇|鍾萬梅 锺万梅|鍾重發 锺重发|鍾鍛 锺锻|鍾馗 锺馗|鎖鍊 锁链|鐵鍊 铁链|鑽石項鍊 钻石项链|鑿坏 凿坯|閻鶴昇 阎鹤昇|陰沈 阴沉|陰沈沈 阴沉沉|陰陰沈沈 阴阴沉沉|陳志昇 陈志昇|陳昇 陈昇|陳甦 陈甦|陶坏 陶坯|雁杳魚沈 雁杳鱼沉|雖覆能復 虽覆能复|電覆 电复|露覆 露覆|韓昇延 韩昇延|韓甦 韩甦|項鍊 项链|頗覆 颇覆|頸鍊 颈链|顛乾倒坤 颠乾倒坤|顛倒乾坤 颠倒乾坤|顧藉 顾借|馮甦 冯甦|魏徵 魏徵|魚沈雁杳 鱼沉雁杳|麪坏兒 面坯儿|麼些族 麽些族|黃甦 黄甦|黃鍾公 黄锺公|黑沈沈 黑沉沉|龍鍾 龙钟|龔昇 龚昇";
+var m = "㑯 㑔|㑳 㑇|㑶 㐹|㓨 刾|㗲 𠵾|㘚 㘎|㜄 㚯|㜏 㛣|㜢 𡞱|㠏 㟆|㠣 𫵷|㥮 㤘|㩜 㨫|㩳 㧐|㩵 擜|㺏 𤠋|䁪 𥇢|䁻 䀥|䃮 鿎|䊷 䌶|䋙 䌺|䋚 䌻|䋹 䌿|䋻 䌾|䍦 䍠|䎱 䎬|䓣 𬜯|䙡 䙌|䜀 䜧|䝼 䞍|䡵 𫟦|䥇 䦂|䥑 鿏|䥕 𬭯|䥱 䥾|䦛 䦶|䦟 䦷|䧢 𨸟|䮄 𫠊|䯀 䯅|䰾 鲃|䱷 䲣|䱽 䲝|䲁 鳚|䲘 鳤|䴉 鹮|丟 丢|並 并|乾 干|亂 乱|亙 亘|亞 亚|佇 伫|佈 布|佔 占|併 并|來 来|侖 仑|侶 侣|侷 局|俁 俣|係 系|俔 伣|俠 侠|俥 伡|俬 私|倀 伥|倆 俩|倈 俫|倉 仓|個 个|們 们|倖 幸|倫 伦|倲 㑈|偉 伟|偑 㐽|側 侧|偵 侦|偽 伪|傌 㐷|傑 杰|傖 伧|傘 伞|備 备|傢 家|傭 佣|傯 偬|傳 传|傴 伛|債 债|傷 伤|傾 倾|僂 偻|僅 仅|僉 佥|僑 侨|僕 仆|僞 伪|僤 𫢸|僥 侥|僨 偾|僱 雇|價 价|儀 仪|儁 俊|儂 侬|億 亿|儈 侩|儉 俭|儎 傤|儐 傧|儔 俦|儕 侪|儘 尽|償 偿|優 优|儲 储|儷 俪|儸 㑩|儺 傩|儻 傥|儼 俨|兇 凶|兌 兑|兒 儿|兗 兖|內 内|兩 两|冊 册|冑 胄|冪 幂|凈 净|凍 冻|凜 凛|凱 凯|別 别|刪 删|剄 刭|則 则|剋 克|剎 刹|剗 刬|剛 刚|剝 剥|剮 剐|剴 剀|創 创|剷 铲|劃 划|劄 札|劇 剧|劉 刘|劊 刽|劌 刿|劍 剑|劏 㓥|劑 剂|劚 㔉|勁 劲|動 动|務 务|勛 勋|勝 胜|勞 劳|勢 势|勣 𪟝|勩 勚|勱 劢|勳 勋|勵 励|勸 劝|勻 匀|匭 匦|匯 汇|匱 匮|區 区|協 协|卹 恤|卻 却|卽 即|厙 厍|厠 厕|厤 历|厭 厌|厲 厉|厴 厣|參 参|叄 叁|叢 丛|吒 咤|吳 吴|吶 呐|呂 吕|咼 呙|員 员|唄 呗|唸 念|問 问|啓 启|啞 哑|啟 启|啢 唡|喎 㖞|喚 唤|喪 丧|喫 吃|喬 乔|單 单|喲 哟|嗆 呛|嗇 啬|嗊 唝|嗎 吗|嗚 呜|嗩 唢|嗰 𠮶|嗶 哔|嘆 叹|嘍 喽|嘓 啯|嘔 呕|嘖 啧|嘗 尝|嘜 唛|嘩 哗|嘮 唠|嘯 啸|嘰 叽|嘵 哓|嘸 呒|嘽 啴|噁 恶|噓 嘘|噚 㖊|噝 咝|噠 哒|噥 哝|噦 哕|噯 嗳|噲 哙|噴 喷|噸 吨|噹 当|嚀 咛|嚇 吓|嚌 哜|嚐 尝|嚕 噜|嚙 啮|嚥 咽|嚦 呖|嚧 𠰷|嚨 咙|嚮 向|嚲 亸|嚳 喾|嚴 严|嚶 嘤|囀 啭|囁 嗫|囂 嚣|囅 冁|囈 呓|囉 啰|囌 苏|囑 嘱|囪 囱|圇 囵|國 国|圍 围|園 园|圓 圆|圖 图|團 团|垻 坝|埡 垭|埨 𫭢|埰 采|執 执|堅 坚|堊 垩|堖 垴|堝 埚|堯 尧|報 报|場 场|塊 块|塋 茔|塏 垲|塒 埘|塗 涂|塚 冢|塢 坞|塤 埙|塵 尘|塸 𫭟|塹 堑|塿 𪣻|墊 垫|墜 坠|墠 𫮃|墮 堕|墰 坛|墳 坟|墶 垯|墻 墙|墾 垦|壇 坛|壋 垱|壎 埙|壓 压|壗 𡋤|壘 垒|壙 圹|壚 垆|壜 坛|壞 坏|壟 垄|壠 垅|壢 坜|壩 坝|壪 塆|壯 壮|壺 壶|壼 壸|壽 寿|夠 够|夢 梦|夥 伙|夾 夹|奐 奂|奧 奥|奩 奁|奪 夺|奬 奖|奮 奋|奼 姹|妝 妆|姍 姗|姦 奸|娙 𫰛|娛 娱|婁 娄|婦 妇|婭 娅|媧 娲|媯 妫|媰 㛀|媼 媪|媽 妈|嫋 袅|嫗 妪|嫵 妩|嫺 娴|嫻 娴|嫿 婳|嬀 妫|嬃 媭|嬈 娆|嬋 婵|嬌 娇|嬙 嫱|嬡 嫒|嬤 嬷|嬪 嫔|嬰 婴|嬸 婶|孃 娘|孋 㛤|孌 娈|孫 孙|學 学|孻 𡥧|孿 孪|宮 宫|寀 采|寢 寝|實 实|寧 宁|審 审|寫 写|寬 宽|寵 宠|寶 宝|將 将|專 专|尋 寻|對 对|導 导|尷 尴|屆 届|屍 尸|屓 屃|屜 屉|屢 屡|層 层|屨 屦|屬 属|岡 冈|峯 峰|峴 岘|島 岛|峽 峡|崍 崃|崑 昆|崗 岗|崙 仑|崢 峥|崬 岽|嵐 岚|嵗 岁|嵽 𫶇|嵾 㟥|嶁 嵝|嶄 崭|嶇 岖|嶔 嵚|嶗 崂|嶠 峤|嶢 峣|嶧 峄|嶨 峃|嶮 崄|嶸 嵘|嶺 岭|嶼 屿|嶽 岳|巋 岿|巒 峦|巔 巅|巖 岩|巘 𪩘|巰 巯|巹 卺|帥 帅|師 师|帳 帐|帶 带|幀 帧|幃 帏|幓 㡎|幗 帼|幘 帻|幟 帜|幣 币|幫 帮|幬 帱|幷 并|幹 干|幾 几|庫 库|廁 厕|廂 厢|廄 厩|廈 厦|廎 庼|廕 荫|廚 厨|廝 厮|廞 𫷷|廟 庙|廠 厂|廡 庑|廢 废|廣 广|廩 廪|廬 庐|廳 厅|弒 弑|弔 吊|弳 弪|張 张|強 强|彄 𫸩|彆 别|彈 弹|彌 弥|彎 弯|彔 录|彙 汇|彠 彟|彥 彦|彫 雕|彲 彨|彿 佛|後 后|徑 径|從 从|徠 徕|復 复|徵 征|徹 彻|恆 恒|恥 耻|悅 悦|悞 悮|悵 怅|悶 闷|悽 凄|惡 恶|惱 恼|惲 恽|惻 恻|愛 爱|愜 惬|愨 悫|愴 怆|愷 恺|愾 忾|慄 栗|態 态|慍 愠|慘 惨|慚 惭|慟 恸|慣 惯|慤 悫|慪 怄|慫 怂|慮 虑|慳 悭|慶 庆|慺 㥪|慼 戚|慾 欲|憂 忧|憊 惫|憐 怜|憑 凭|憒 愦|憖 慭|憚 惮|憤 愤|憫 悯|憮 怃|憲 宪|憶 忆|懇 恳|應 应|懌 怿|懍 懔|懞 蒙|懟 怼|懣 懑|懤 㤽|懨 恹|懲 惩|懶 懒|懷 怀|懸 悬|懺 忏|懼 惧|懾 慑|戀 恋|戇 戆|戔 戋|戧 戗|戩 戬|戰 战|戱 戯|戲 戏|戶 户|扞 捍|拋 抛|拚 拼|挩 捝|挱 挲|挾 挟|捨 舍|捫 扪|捱 挨|捲 卷|掃 扫|掄 抡|掆 㧏|掗 挜|掙 挣|掛 挂|採 采|揀 拣|揚 扬|換 换|揮 挥|揯 搄|損 损|搖 摇|搗 捣|搧 扇|搵 揾|搶 抢|摑 掴|摜 掼|摟 搂|摯 挚|摳 抠|摶 抟|摺 折|摻 掺|撈 捞|撏 挦|撐 撑|撓 挠|撝 㧑|撟 挢|撣 掸|撥 拨|撫 抚|撲 扑|撳 揿|撻 挞|撾 挝|撿 捡|擁 拥|擄 掳|擇 择|擊 击|擋 挡|擓 㧟|擔 担|據 据|擠 挤|擡 抬|擣 捣|擬 拟|擯 摈|擰 拧|擱 搁|擲 掷|擴 扩|擷 撷|擺 摆|擻 擞|擼 撸|擽 㧰|擾 扰|攄 摅|攆 撵|攏 拢|攔 拦|攖 撄|攙 搀|攛 撺|攜 携|攝 摄|攢 攒|攣 挛|攤 摊|攪 搅|攬 揽|敎 教|敓 敚|敗 败|敘 叙|敵 敌|數 数|斂 敛|斃 毙|斆 敩|斕 斓|斬 斩|斷 断|於 于|旂 旗|旣 既|昇 升|時 时|晉 晋|晛 𬀪|晝 昼|暈 晕|暉 晖|暐 𬀩|暘 旸|暢 畅|暫 暂|曄 晔|曆 历|曇 昙|曉 晓|曏 向|曖 暧|曠 旷|曥 𣆐|曨 昽|曬 晒|書 书|會 会|朥 𦛨|朧 胧|朮 术|東 东|枴 拐|柵 栅|柺 拐|査 查|桱 𣐕|桿 杆|梔 栀|梘 枧|梜 𬂩|條 条|梟 枭|梲 棁|棄 弃|棊 棋|棖 枨|棗 枣|棟 栋|棡 㭎|棧 栈|棲 栖|棶 梾|椏 桠|椲 㭏|楊 杨|楓 枫|楨 桢|業 业|極 极|榘 矩|榦 干|榪 杩|榮 荣|榲 榅|榿 桤|構 构|槍 枪|槓 杠|槤 梿|槧 椠|槨 椁|槮 椮|槳 桨|槶 椢|槼 椝|樁 桩|樂 乐|樅 枞|樑 梁|樓 楼|標 标|樞 枢|樢 㭤|樣 样|樧 榝|樫 㭴|樳 桪|樸 朴|樹 树|樺 桦|樿 椫|橈 桡|橋 桥|機 机|橢 椭|橫 横|橯 𣓿|檁 檩|檉 柽|檔 档|檜 桧|檟 槚|檢 检|檣 樯|檮 梼|檯 台|檳 槟|檸 柠|檻 槛|櫃 柜|櫍 𬃊|櫓 橹|櫚 榈|櫛 栉|櫝 椟|櫞 橼|櫟 栎|櫥 橱|櫧 槠|櫨 栌|櫪 枥|櫫 橥|櫬 榇|櫱 蘖|櫳 栊|櫸 榉|櫻 樱|欄 栏|欅 榉|權 权|欏 椤|欒 栾|欓 𣗋|欖 榄|欞 棂|欽 钦|歎 叹|歐 欧|歟 欤|歡 欢|歲 岁|歷 历|歸 归|歿 殁|殘 残|殞 殒|殤 殇|殨 㱮|殫 殚|殭 僵|殮 殓|殯 殡|殰 㱩|殲 歼|殺 杀|殻 壳|殼 壳|毀 毁|毆 殴|毿 毵|氂 牦|氈 毡|氌 氇|氣 气|氫 氢|氬 氩|氳 氲|氾 泛|汎 泛|汙 污|決 决|沒 没|沖 冲|況 况|泝 溯|洩 泄|洶 汹|浹 浃|浿 𬇙|涇 泾|涗 涚|涼 凉|淒 凄|淚 泪|淥 渌|淨 净|淩 凌|淪 沦|淵 渊|淶 涞|淺 浅|渙 涣|減 减|渢 沨|渦 涡|測 测|渾 浑|湊 凑|湋 𣲗|湞 浈|湧 涌|湯 汤|溈 沩|準 准|溝 沟|溫 温|溮 浉|溳 涢|溼 湿|滄 沧|滅 灭|滌 涤|滎 荥|滙 汇|滬 沪|滯 滞|滲 渗|滷 卤|滸 浒|滻 浐|滾 滚|滿 满|漁 渔|漊 溇|漍 𬇹|漚 沤|漢 汉|漣 涟|漬 渍|漲 涨|漵 溆|漸 渐|漿 浆|潁 颍|潑 泼|潔 洁|潕 𣲘|潙 沩|潚 㴋|潛 潜|潤 润|潯 浔|潰 溃|潷 滗|潿 涠|澀 涩|澆 浇|澇 涝|澐 沄|澗 涧|澠 渑|澤 泽|澦 滪|澩 泶|澫 𬇕|澮 浍|澱 淀|澾 㳠|濁 浊|濃 浓|濄 㳡|濆 𣸣|濕 湿|濘 泞|濚 溁|濛 蒙|濜 浕|濟 济|濤 涛|濧 㳔|濫 滥|濰 潍|濱 滨|濺 溅|濼 泺|濾 滤|瀂 澛|瀅 滢|瀆 渎|瀇 㲿|瀉 泻|瀋 沈|瀏 浏|瀕 濒|瀘 泸|瀝 沥|瀟 潇|瀠 潆|瀦 潴|瀧 泷|瀨 濑|瀰 弥|瀲 潋|瀾 澜|灃 沣|灄 滠|灑 洒|灒 𪷽|灕 漓|灘 滩|灙 𣺼|灝 灏|灡 㳕|灣 湾|灤 滦|灧 滟|灩 滟|災 灾|為 为|烏 乌|烴 烃|無 无|煉 炼|煒 炜|煙 烟|煢 茕|煥 焕|煩 烦|煬 炀|煱 㶽|熅 煴|熒 荧|熗 炝|熰 𬉼|熱 热|熲 颎|熾 炽|燀 𬊤|燁 烨|燈 灯|燉 炖|燒 烧|燖 𬊈|燙 烫|燜 焖|營 营|燦 灿|燬 毁|燭 烛|燴 烩|燶 㶶|燻 熏|燼 烬|燾 焘|爍 烁|爐 炉|爛 烂|爭 争|爲 为|爺 爷|爾 尔|牀 床|牆 墙|牘 牍|牴 抵|牽 牵|犖 荦|犛 牦|犢 犊|犧 牺|狀 状|狹 狭|狽 狈|猙 狰|猶 犹|猻 狲|獁 犸|獃 呆|獄 狱|獅 狮|獎 奖|獨 独|獪 狯|獫 猃|獮 狝|獰 狞|獱 㺍|獲 获|獵 猎|獷 犷|獸 兽|獺 獭|獻 献|獼 猕|玀 猡|現 现|琱 雕|琺 珐|琿 珲|瑋 玮|瑒 玚|瑣 琐|瑤 瑶|瑩 莹|瑪 玛|瑲 玱|璉 琏|璊 𫞩|璕 𬍤|璗 𬍡|璡 琎|璣 玑|璦 瑷|璫 珰|璯 㻅|環 环|璵 玙|璸 瑸|璽 玺|璿 璇|瓅 𬍛|瓊 琼|瓏 珑|瓔 璎|瓚 瓒|瓛 𤩽|甌 瓯|甕 瓮|產 产|産 产|畝 亩|畢 毕|畫 画|異 异|畵 画|當 当|疇 畴|疊 叠|痙 痉|痠 酸|痾 疴|瘂 痖|瘋 疯|瘍 疡|瘓 痪|瘞 瘗|瘡 疮|瘧 疟|瘮 瘆|瘲 疭|瘺 瘘|瘻 瘘|療 疗|癆 痨|癇 痫|癉 瘅|癒 愈|癘 疠|癟 瘪|癡 痴|癢 痒|癤 疖|癥 症|癧 疬|癩 癞|癬 癣|癭 瘿|癮 瘾|癰 痈|癱 瘫|癲 癫|發 发|皁 皂|皚 皑|皰 疱|皸 皲|皺 皱|盃 杯|盜 盗|盞 盏|盡 尽|監 监|盤 盘|盧 卢|盪 荡|眞 真|眥 眦|眾 众|睍 𪾢|睏 困|睜 睁|睞 睐|瞘 眍|瞜 䁖|瞞 瞒|瞶 瞆|瞼 睑|矇 蒙|矓 眬|矚 瞩|矯 矫|硃 朱|硜 硁|硤 硖|硨 砗|硯 砚|碕 埼|碩 硕|碭 砀|碸 砜|確 确|碼 码|碽 䂵|磑 硙|磚 砖|磠 硵|磣 碜|磧 碛|磯 矶|磽 硗|磾 䃅|礄 硚|礎 础|礐 𬒈|礙 碍|礦 矿|礪 砺|礫 砾|礬 矾|礱 砻|祕 秘|祿 禄|禍 祸|禎 祯|禕 祎|禡 祃|禦 御|禪 禅|禮 礼|禰 祢|禱 祷|禿 秃|秈 籼|稅 税|稈 秆|稏 䅉|稜 棱|稟 禀|種 种|稱 称|穀 谷|穇 䅟|穌 稣|積 积|穎 颖|穠 秾|穡 穑|穢 秽|穩 稳|穫 获|穭 穞|窩 窝|窪 洼|窮 穷|窯 窑|窵 窎|窶 窭|窺 窥|竄 窜|竅 窍|竇 窦|竈 灶|竊 窃|竪 竖|競 竞|筆 笔|筍 笋|筧 笕|筴 䇲|箇 个|箋 笺|箏 筝|箚 札|節 节|範 范|築 筑|篋 箧|篔 筼|篠 筿|篢 𬕂|篤 笃|篩 筛|篳 筚|篸 𥮾|簀 箦|簍 篓|簑 蓑|簞 箪|簡 简|簣 篑|簫 箫|簹 筜|簽 签|簾 帘|籃 篮|籅 𥫣|籌 筹|籔 䉤|籙 箓|籛 篯|籜 箨|籟 籁|籠 笼|籤 签|籩 笾|籪 簖|籬 篱|籮 箩|籲 吁|粵 粤|糉 粽|糝 糁|糞 粪|糧 粮|糰 团|糲 粝|糴 籴|糶 粜|糹 纟|糾 纠|紀 纪|紂 纣|紃 𬘓|約 约|紅 红|紆 纡|紇 纥|紈 纨|紉 纫|紋 纹|納 纳|紐 纽|紓 纾|純 纯|紕 纰|紖 纼|紗 纱|紘 纮|紙 纸|級 级|紛 纷|紜 纭|紝 纴|紞 𬘘|紡 纺|紬 䌷|紮 扎|細 细|紱 绂|紲 绁|紳 绅|紵 纻|紹 绍|紺 绀|紼 绋|紿 绐|絀 绌|終 终|絃 弦|組 组|絅 䌹|絆 绊|絎 绗|結 结|絕 绝|絛 绦|絝 绔|絞 绞|絡 络|絢 绚|給 给|絨 绒|絪 𬘡|絰 绖|統 统|絲 丝|絳 绛|絶 绝|絹 绢|絺 𫄨|綁 绑|綃 绡|綄 𬘫|綆 绠|綈 绨|綉 绣|綌 绤|綎 𬘩|綏 绥|綐 䌼|綑 捆|經 经|綖 𫄧|綜 综|綝 𬘭|綞 缍|綠 绿|綡 𫟅|綢 绸|綣 绻|綧 𬘯|綪 𬘬|綫 线|綬 绶|維 维|綯 绹|綰 绾|綱 纲|網 网|綳 绷|綴 缀|綵 彩|綸 纶|綹 绺|綺 绮|綻 绽|綽 绰|綾 绫|綿 绵|緄 绲|緇 缁|緊 紧|緋 绯|緑 绿|緒 绪|緓 绬|緔 绱|緗 缃|緘 缄|緙 缂|線 线|緝 缉|緞 缎|締 缔|緡 缗|緣 缘|緦 缌|編 编|緩 缓|緬 缅|緯 纬|緱 缑|緲 缈|練 练|緶 缏|緹 缇|緻 致|緼 缊|縈 萦|縉 缙|縊 缢|縋 缒|縐 绉|縑 缣|縕 缊|縗 缞|縛 缚|縝 缜|縞 缟|縟 缛|縣 县|縧 绦|縫 缝|縭 缡|縮 缩|縯 𬙂|縱 纵|縲 缧|縳 䌸|縴 纤|縵 缦|縶 絷|縷 缕|縹 缥|總 总|績 绩|繃 绷|繅 缫|繆 缪|繒 缯|織 织|繕 缮|繚 缭|繞 绕|繡 绣|繢 缋|繩 绳|繪 绘|繫 系|繭 茧|繮 缰|繯 缳|繰 缲|繳 缴|繶 𫄷|繸 䍁|繹 绎|繻 𦈡|繼 继|繽 缤|繾 缱|繿 䍀|纁 𫄸|纆 𬙊|纇 颣|纈 缬|纊 纩|續 续|纍 累|纏 缠|纓 缨|纔 才|纕 𬙋|纖 纤|纘 缵|纜 缆|缽 钵|罃 䓨|罈 坛|罌 罂|罎 坛|罰 罚|罵 骂|罷 罢|羅 罗|羆 罴|羈 羁|羋 芈|羣 群|羥 羟|羨 羡|義 义|羶 膻|習 习|翫 玩|翬 翚|翹 翘|翽 翙|耬 耧|耮 耢|聖 圣|聞 闻|聯 联|聰 聪|聲 声|聳 耸|聵 聩|聶 聂|職 职|聹 聍|聽 听|聾 聋|肅 肃|脅 胁|脈 脉|脛 胫|脣 唇|脩 修|脫 脱|脹 胀|腎 肾|腖 胨|腡 脶|腦 脑|腫 肿|腳 脚|腸 肠|膃 腽|膕 腘|膚 肤|膞 䏝|膠 胶|膢 𦝼|膩 腻|膽 胆|膾 脍|膿 脓|臉 脸|臍 脐|臏 膑|臘 腊|臚 胪|臟 脏|臠 脔|臢 臜|臥 卧|臨 临|臺 台|與 与|興 兴|舉 举|舊 旧|舖 铺|舘 馆|艙 舱|艤 舣|艦 舰|艫 舻|艱 艰|艷 艳|芻 刍|苧 苎|茲 兹|荊 荆|莊 庄|莖 茎|莢 荚|莧 苋|華 华|菴 庵|菸 烟|萇 苌|萊 莱|萬 万|萴 荝|萵 莴|葉 叶|葒 荭|葤 荮|葦 苇|葯 药|葷 荤|蒍 𫇭|蒐 搜|蒓 莼|蒔 莳|蒕 蒀|蒞 莅|蒼 苍|蓀 荪|蓆 席|蓋 盖|蓮 莲|蓯 苁|蓴 莼|蓽 荜|蔄 𬜬|蔔 卜|蔘 参|蔞 蒌|蔣 蒋|蔥 葱|蔦 茑|蔭 荫|蔯 𫈟|蔿 𫇭|蕁 荨|蕆 蒇|蕎 荞|蕒 荬|蕓 芸|蕕 莸|蕘 荛|蕢 蒉|蕩 荡|蕪 芜|蕭 萧|蕷 蓣|薀 蕰|薈 荟|薊 蓟|薌 芗|薑 姜|薔 蔷|薘 荙|薟 莶|薦 荐|薩 萨|薳 䓕|薴 苧|薵 䓓|薹 苔|薺 荠|藍 蓝|藎 荩|藝 艺|藥 药|藪 薮|藭 䓖|藴 蕴|藶 苈|藹 蔼|藺 蔺|蘀 萚|蘄 蕲|蘆 芦|蘇 苏|蘊 蕴|蘋 苹|蘚 藓|蘞 蔹|蘟 𦻕|蘢 茏|蘭 兰|蘺 蓠|蘿 萝|虆 蔂|虉 𬟁|處 处|虛 虚|虜 虏|號 号|虧 亏|虯 虬|蛺 蛱|蛻 蜕|蜆 蚬|蝀 𬟽|蝕 蚀|蝟 猬|蝦 虾|蝨 虱|蝸 蜗|螄 蛳|螞 蚂|螢 萤|螮 䗖|螻 蝼|螿 螀|蟄 蛰|蟈 蝈|蟎 螨|蟣 虮|蟬 蝉|蟯 蛲|蟲 虫|蟳 𫊻|蟶 蛏|蟻 蚁|蠁 蚃|蠅 蝇|蠆 虿|蠍 蝎|蠐 蛴|蠑 蝾|蠔 蚝|蠟 蜡|蠣 蛎|蠨 蟏|蠱 蛊|蠶 蚕|蠻 蛮|衆 众|衊 蔑|術 术|衕 同|衚 胡|衛 卫|衝 冲|袞 衮|袷 夹|裊 袅|裏 里|補 补|裝 装|裡 里|製 制|複 复|褌 裈|褘 袆|褲 裤|褳 裢|褸 褛|褻 亵|襀 𫌀|襇 裥|襉 裥|襏 袯|襖 袄|襝 裣|襠 裆|襤 褴|襪 袜|襬 摆|襯 衬|襲 袭|襴 襕|覈 核|見 见|覎 觃|規 规|覓 觅|視 视|覘 觇|覡 觋|覥 觍|覦 觎|親 亲|覬 觊|覯 觏|覲 觐|覷 觑|覺 觉|覽 览|覿 觌|觀 观|觴 觞|觶 觯|觸 触|訁 讠|訂 订|訃 讣|計 计|訊 讯|訌 讧|討 讨|訏 𬣙|訐 讦|訒 讱|訓 训|訕 讪|訖 讫|託 托|記 记|訛 讹|訝 讶|訟 讼|訢 䜣|訣 诀|訥 讷|訩 讻|訪 访|設 设|許 许|訴 诉|訶 诃|診 诊|註 注|証 证|詀 𧮪|詁 诂|詆 诋|詎 讵|詐 诈|詒 诒|詔 诏|評 评|詖 诐|詗 诇|詘 诎|詛 诅|詝 𬣞|詞 词|詠 咏|詡 诩|詢 询|詣 诣|試 试|詩 诗|詪 𬣳|詫 诧|詬 诟|詭 诡|詮 诠|詰 诘|話 话|該 该|詳 详|詵 诜|詷 𫍣|詼 诙|詿 诖|誄 诔|誅 诛|誆 诓|誇 夸|誌 志|認 认|誑 诳|誒 诶|誕 诞|誘 诱|誚 诮|語 语|誠 诚|誡 诫|誣 诬|誤 误|誥 诰|誦 诵|誨 诲|說 说|説 说|誰 谁|課 课|誶 谇|誹 诽|誼 谊|誾 訚|調 调|諂 谄|諄 谆|談 谈|諉 诿|請 请|諍 诤|諏 诹|諑 诼|諒 谅|諓 𬣡|論 论|諗 谂|諛 谀|諜 谍|諝 谞|諞 谝|諟 𬤊|諡 谥|諢 诨|諤 谔|諦 谛|諧 谐|諫 谏|諭 谕|諮 咨|諱 讳|諲 𬤇|諳 谙|諴 𫍯|諶 谌|諷 讽|諸 诸|諺 谚|諼 谖|諾 诺|謀 谋|謁 谒|謂 谓|謄 誊|謅 诌|謊 谎|謎 谜|謏 𫍲|謐 谧|謔 谑|謖 谡|謗 谤|謙 谦|謚 谥|講 讲|謝 谢|謠 谣|謡 谣|謨 谟|謫 谪|謬 谬|謭 谫|謳 讴|謹 谨|謾 谩|譁 哗|證 证|譎 谲|譏 讥|譓 𬤝|譖 谮|識 识|譙 谯|譚 谭|譜 谱|譞 𫍽|譟 噪|譫 谵|譭 毁|譯 译|議 议|譴 谴|護 护|譸 诪|譽 誉|譾 谫|讀 读|讅 谉|變 变|讋 詟|讌 䜩|讎 雠|讒 谗|讓 让|讕 谰|讖 谶|讚 赞|讜 谠|讞 谳|谿 溪|豈 岂|豎 竖|豐 丰|豔 艳|豬 猪|豶 豮|貍 狸|貓 猫|貙 䝙|貝 贝|貞 贞|貟 贠|負 负|財 财|貢 贡|貧 贫|貨 货|販 贩|貪 贪|貫 贯|責 责|貯 贮|貰 贳|貲 赀|貳 贰|貴 贵|貶 贬|買 买|貸 贷|貺 贶|費 费|貼 贴|貽 贻|貿 贸|賀 贺|賁 贲|賂 赂|賃 赁|賄 贿|賅 赅|資 资|賈 贾|賊 贼|賑 赈|賒 赊|賓 宾|賕 赇|賙 赒|賚 赉|賜 赐|賞 赏|賠 赔|賡 赓|賢 贤|賣 卖|賤 贱|賦 赋|賧 赕|質 质|賫 赍|賬 账|賭 赌|賰 䞐|賴 赖|賵 赗|賺 赚|賻 赙|購 购|賽 赛|賾 赜|贄 贽|贅 赘|贇 赟|贈 赠|贊 赞|贋 赝|贍 赡|贏 赢|贐 赆|贓 赃|贔 赑|贖 赎|贗 赝|贛 赣|贜 赃|赬 赪|趕 赶|趙 赵|趨 趋|趲 趱|跡 迹|踐 践|踰 逾|踴 踊|蹌 跄|蹕 跸|蹟 迹|蹠 跖|蹣 蹒|蹤 踪|蹺 跷|躂 跶|躉 趸|躊 踌|躋 跻|躍 跃|躎 䟢|躑 踯|躒 跞|躓 踬|躕 蹰|躚 跹|躡 蹑|躥 蹿|躦 躜|躪 躏|軀 躯|車 车|軋 轧|軌 轨|軍 军|軏 𫐄|軑 轪|軒 轩|軔 轫|軛 轭|軝 𬨂|軟 软|軤 轷|軫 轸|軲 轱|軸 轴|軹 轵|軺 轺|軻 轲|軼 轶|軾 轼|較 较|輄 𨐈|輅 辂|輇 辁|輈 辀|載 载|輊 轾|輋 𪨶|輒 辄|輓 挽|輔 辅|輕 轻|輗 𫐐|輛 辆|輜 辎|輝 辉|輞 辋|輟 辍|輥 辊|輦 辇|輩 辈|輪 轮|輬 辌|輮 𫐓|輯 辑|輳 辏|輶 𬨎|輸 输|輻 辐|輼 辒|輾 辗|輿 舆|轀 辒|轂 毂|轄 辖|轅 辕|轆 辘|轉 转|轍 辙|轎 轿|轔 辚|轟 轰|轡 辔|轢 轹|轤 轳|辦 办|辭 辞|辮 辫|辯 辩|農 农|迴 回|逕 径|這 这|連 连|週 周|進 进|遊 游|運 运|過 过|達 达|違 违|遙 遥|遜 逊|遞 递|遠 远|遡 溯|適 适|遲 迟|遶 绕|遷 迁|選 选|遺 遗|遼 辽|邁 迈|還 还|邇 迩|邊 边|邏 逻|邐 逦|郟 郏|郵 邮|鄆 郓|鄉 乡|鄒 邹|鄔 邬|鄖 郧|鄧 邓|鄩 𬩽|鄭 郑|鄰 邻|鄲 郸|鄳 𫑡|鄴 邺|鄶 郐|鄺 邝|酇 酂|酈 郦|醃 腌|醖 酝|醜 丑|醞 酝|醟 蒏|醣 糖|醫 医|醬 酱|醱 酦|醲 𬪩|釀 酿|釁 衅|釃 酾|釅 酽|釋 释|釐 厘|釒 钅|釓 钆|釔 钇|釕 钌|釗 钊|釘 钉|釙 钋|針 针|釣 钓|釤 钐|釦 扣|釧 钏|釩 钒|釴 𬬩|釵 钗|釷 钍|釹 钕|釺 钎|釾 䥺|釿 𬬱|鈀 钯|鈁 钫|鈃 钘|鈄 钭|鈅 钥|鈇 𫓧|鈈 钚|鈉 钠|鈍 钝|鈎 钩|鈐 钤|鈑 钣|鈒 钑|鈔 钞|鈕 钮|鈞 钧|鈡 钟|鈣 钙|鈥 钬|鈦 钛|鈧 钪|鈮 铌|鈰 铈|鈳 钶|鈴 铃|鈷 钴|鈸 钹|鈹 铍|鈺 钰|鈽 钸|鈾 铀|鈿 钿|鉀 钾|鉅 巨|鉆 钻|鉈 铊|鉉 铉|鉊 𬬿|鉋 铇|鉍 铋|鉑 铂|鉕 钷|鉗 钳|鉚 铆|鉛 铅|鉝 𫟷|鉞 钺|鉢 钵|鉤 钩|鉥 𬬸|鉦 钲|鉧 𬭁|鉬 钼|鉭 钽|鉮 𬬹|鉳 锫|鉶 铏|鉷 𫟹|鉸 铰|鉺 铒|鉻 铬|鉿 铪|銀 银|銃 铳|銅 铜|銈 𫓯|銍 铚|銑 铣|銓 铨|銖 铢|銘 铭|銚 铫|銛 铦|銜 衔|銠 铑|銣 铷|銥 铱|銦 铟|銨 铵|銩 铥|銪 铕|銫 铯|銬 铐|銱 铞|銳 锐|銶 𨱇|銷 销|銹 锈|銻 锑|銼 锉|鋁 铝|鋃 锒|鋅 锌|鋇 钡|鋌 铤|鋏 铗|鋐 𬭎|鋒 锋|鋗 𫓶|鋙 铻|鋝 锊|鋟 锓|鋣 铘|鋤 锄|鋥 锃|鋦 锔|鋨 锇|鋩 铓|鋪 铺|鋭 锐|鋮 铖|鋯 锆|鋰 锂|鋱 铽|鋶 锍|鋸 锯|鋹 𬬮|鋼 钢|錀 𬬭|錁 锞|錄 录|錆 锖|錇 锫|錈 锩|錏 铔|錐 锥|錒 锕|錕 锟|錘 锤|錙 锱|錚 铮|錛 锛|錞 𬭚|錟 锬|錠 锭|錡 锜|錢 钱|錤 𫓹|錦 锦|錨 锚|錩 锠|錫 锡|錮 锢|錯 错|録 录|錳 锰|錶 表|錸 铼|錼 镎|鍀 锝|鍁 锨|鍃 锪|鍅 钫|鍆 钔|鍇 锴|鍈 锳|鍊 炼|鍋 锅|鍍 镀|鍔 锷|鍘 铡|鍚 钖|鍛 锻|鍠 锽|鍤 锸|鍥 锲|鍩 锘|鍬 锹|鍭 𬭤|鍰 锾|鍵 键|鍶 锶|鍺 锗|鍼 针|鍾 钟|鎂 镁|鎄 锿|鎇 镅|鎊 镑|鎌 镰|鎓 𬭩|鎔 镕|鎖 锁|鎘 镉|鎚 锤|鎛 镈|鎝 𨱏|鎡 镃|鎢 钨|鎣 蓥|鎦 镏|鎧 铠|鎩 铩|鎪 锼|鎬 镐|鎭 镇|鎮 镇|鎰 镒|鎲 镋|鎳 镍|鎵 镓|鎶 鿔|鎸 镌|鎿 镎|鏃 镞|鏇 旋|鏈 链|鏌 镆|鏍 镙|鏏 𬭬|鏐 镠|鏑 镝|鏗 铿|鏘 锵|鏜 镗|鏝 镘|鏞 镛|鏟 铲|鏡 镜|鏢 镖|鏤 镂|鏨 錾|鏰 镚|鏵 铧|鏷 镤|鏹 镪|鏺 䥽|鏻 𬭸|鏽 锈|鐃 铙|鐄 𨱑|鐇 𫔍|鐋 铴|鐍 𫔎|鐏 𨱔|鐐 镣|鐒 铹|鐓 镦|鐔 镡|鐘 钟|鐙 镫|鐝 镢|鐠 镨|鐥 䦅|鐦 锎|鐧 锏|鐨 镄|鐩 𬭼|鐫 镌|鐮 镰|鐯 䦃|鐲 镯|鐳 镭|鐵 铁|鐶 镮|鐸 铎|鐺 铛|鐽 𫟼|鐿 镱|鑄 铸|鑊 镬|鑌 镔|鑑 鉴|鑒 鉴|鑔 镲|鑕 锧|鑞 镴|鑠 铄|鑣 镳|鑥 镥|鑪 𬬻|鑭 镧|鑰 钥|鑱 镵|鑲 镶|鑷 镊|鑹 镩|鑼 锣|鑽 钻|鑾 銮|鑿 凿|钁 镢|钂 镋|長 长|門 门|閂 闩|閃 闪|閆 闫|閈 闬|閉 闭|開 开|閌 闶|閎 闳|閏 闰|閑 闲|閒 闲|間 间|閔 闵|閘 闸|閡 阂|閣 阁|閤 合|閥 阀|閨 闺|閩 闽|閫 阃|閬 阆|閭 闾|閱 阅|閲 阅|閶 阊|閹 阉|閻 阎|閼 阏|閽 阍|閾 阈|閿 阌|闃 阒|闆 板|闇 暗|闈 闱|闉 𬮱|闊 阔|闋 阕|闌 阑|闍 阇|闐 阗|闑 𫔶|闒 阘|闓 闿|闔 阖|闕 阙|闖 闯|關 关|闞 阚|闠 阓|闡 阐|闢 辟|闤 阛|闥 闼|陘 陉|陝 陕|陞 升|陣 阵|陰 阴|陳 陈|陸 陆|陽 阳|隉 陧|隊 队|階 阶|隑 𬮿|隕 陨|際 际|隤 𬯎|隨 随|險 险|隮 𬯀|隯 陦|隱 隐|隴 陇|隸 隶|隻 只|雋 隽|雖 虽|雙 双|雛 雏|雜 杂|雞 鸡|離 离|難 难|雲 云|電 电|霑 沾|霢 霡|霧 雾|霽 霁|靂 雳|靄 霭|靆 叇|靈 灵|靉 叆|靚 靓|靜 静|靝 靔|靦 腼|靨 靥|鞏 巩|鞝 绱|鞦 秋|鞽 鞒|韁 缰|韃 鞑|韆 千|韉 鞯|韋 韦|韌 韧|韍 韨|韓 韩|韙 韪|韜 韬|韝 鞲|韞 韫|韻 韵|響 响|頁 页|頂 顶|頃 顷|項 项|順 顺|頇 顸|須 须|頊 顼|頌 颂|頍 𫠆|頎 颀|頏 颃|預 预|頑 顽|頒 颁|頓 顿|頔 𬱖|頗 颇|領 领|頜 颌|頠 𬱟|頡 颉|頤 颐|頦 颏|頫 𫖯|頭 头|頮 颒|頰 颊|頲 颋|頴 颕|頵 𫖳|頷 颔|頸 颈|頹 颓|頻 频|頽 颓|顆 颗|題 题|額 额|顎 颚|顏 颜|顒 颙|顓 颛|顔 颜|顗 𫖮|願 愿|顙 颡|顛 颠|類 类|顢 颟|顥 颢|顧 顾|顫 颤|顬 颥|顯 显|顰 颦|顱 颅|顳 颞|顴 颧|風 风|颭 飐|颮 飑|颯 飒|颱 台|颳 刮|颶 飓|颸 飔|颺 飏|颻 飖|颼 飕|飀 飗|飄 飘|飆 飙|飈 飚|飛 飞|飠 饣|飢 饥|飣 饤|飥 饦|飩 饨|飪 饪|飫 饫|飭 饬|飯 饭|飱 飧|飲 饮|飴 饴|飼 饲|飽 饱|飾 饰|飿 饳|餃 饺|餄 饸|餅 饼|餈 糍|餉 饷|養 养|餌 饵|餎 饹|餏 饻|餑 饽|餒 馁|餓 饿|餕 馂|餖 饾|餗 𫗧|餘 余|餚 肴|餛 馄|餜 馃|餞 饯|餡 馅|館 馆|餬 糊|餱 糇|餳 饧|餵 喂|餶 馉|餷 馇|餸 𩠌|餺 馎|餼 饩|餾 馏|餿 馊|饁 馌|饃 馍|饅 馒|饈 馐|饉 馑|饊 馓|饋 馈|饌 馔|饑 饥|饒 饶|饗 飨|饘 𫗴|饜 餍|饞 馋|饢 馕|馬 马|馭 驭|馮 冯|馱 驮|馳 驰|馴 驯|馹 驲|馼 𫘜|駁 驳|駃 𫘝|駉 𬳶|駐 驻|駑 驽|駒 驹|駓 𬳵|駔 驵|駕 驾|駘 骀|駙 驸|駛 驶|駝 驼|駟 驷|駡 骂|駢 骈|駪 𬳽|駭 骇|駰 骃|駱 骆|駸 骎|駼 𬳿|駿 骏|騁 骋|騂 骍|騄 𫘧|騅 骓|騊 𫘦|騌 骔|騍 骒|騎 骑|騏 骐|騑 𬴂|騖 骛|騙 骗|騞 𬴃|騠 𫘨|騤 骙|騧 䯄|騫 骞|騭 骘|騮 骝|騰 腾|騱 𫘬|騵 𫘪|騶 驺|騷 骚|騸 骟|騾 骡|驀 蓦|驁 骜|驂 骖|驃 骠|驄 骢|驅 驱|驊 骅|驌 骕|驍 骁|驎 𬴊|驏 骣|驕 骄|驗 验|驚 惊|驛 驿|驟 骤|驢 驴|驤 骧|驥 骥|驦 骦|驪 骊|驫 骉|骯 肮|髏 髅|髒 脏|體 体|髕 髌|髖 髋|髮 发|鬆 松|鬍 胡|鬚 须|鬢 鬓|鬥 斗|鬧 闹|鬨 哄|鬩 阋|鬮 阄|鬱 郁|鬹 鬶|魎 魉|魘 魇|魚 鱼|魛 鱽|魟 𫚉|魢 鱾|魨 鲀|魯 鲁|魴 鲂|魷 鱿|魺 鲄|鮀 𬶍|鮁 鲅|鮃 鲆|鮆 𫚖|鮈 𬶋|鮊 鲌|鮋 鲉|鮍 鲏|鮎 鲇|鮐 鲐|鮑 鲍|鮒 鲋|鮓 鲊|鮚 鲒|鮜 鲘|鮝 鲞|鮞 鲕|鮟 𩽾|鮠 𬶏|鮡 𬶐|鮣 䲟|鮦 鲖|鮪 鲔|鮫 鲛|鮭 鲑|鮮 鲜|鮳 鲓|鮶 鲪|鮸 𩾃|鮺 鲝|鯀 鲧|鯁 鲠|鯇 鲩|鯉 鲤|鯊 鲨|鯒 鲬|鯔 鲻|鯕 鲯|鯖 鲭|鯗 鲞|鯛 鲷|鯝 鲴|鯡 鲱|鯢 鲵|鯤 鲲|鯧 鲳|鯨 鲸|鯪 鲮|鯫 鲰|鯰 鲶|鯴 鲺|鯷 鳀|鯻 𬶟|鯽 鲫|鯿 鳊|鰁 鳈|鰂 鲗|鰃 鳂|鰆 䲠|鰈 鲽|鰉 鳇|鰊 𬶠|鰌 䲡|鰍 鳅|鰏 鲾|鰐 鳄|鰒 鳆|鰓 鳃|鰛 鳁|鰜 鳒|鰟 鳑|鰠 鳋|鰣 鲥|鰤 𫚕|鰥 鳏|鰧 䲢|鰨 鳎|鰩 鳐|鰭 鳍|鰮 鳁|鰱 鲢|鰲 鳌|鰳 鳓|鰵 鳘|鰶 𬶭|鰷 鲦|鰹 鲣|鰺 鲹|鰻 鳗|鰼 鳛|鰾 鳔|鱀 𬶨|鱂 鳉|鱅 鳙|鱇 𩾌|鱈 鳕|鱉 鳖|鱒 鳟|鱔 鳝|鱖 鳜|鱗 鳞|鱘 鲟|鱚 𬶮|鱝 鲼|鱟 鲎|鱠 鲙|鱣 鳣|鱤 鳡|鱧 鳢|鱨 鲿|鱭 鲚|鱯 鳠|鱲 𫚭|鱷 鳄|鱸 鲈|鱺 鲡|鳥 鸟|鳧 凫|鳩 鸠|鳬 凫|鳲 鸤|鳳 凤|鳴 鸣|鳶 鸢|鳾 䴓|鴆 鸩|鴇 鸨|鴉 鸦|鴒 鸰|鴕 鸵|鴛 鸳|鴝 鸲|鴞 鸮|鴟 鸱|鴣 鸪|鴦 鸯|鴨 鸭|鴯 鸸|鴰 鸹|鴴 鸻|鴷 䴕|鴻 鸿|鴿 鸽|鵁 䴔|鵂 鸺|鵃 鸼|鵏 𬷕|鵐 鹀|鵑 鹃|鵒 鹆|鵓 鹁|鵜 鹈|鵝 鹅|鵟 𫛭|鵠 鹄|鵡 鹉|鵪 鹌|鵬 鹏|鵮 鹐|鵯 鹎|鵰 雕|鵲 鹊|鵷 鹓|鵾 鹍|鶄 䴖|鶇 鸫|鶉 鹑|鶊 鹒|鶓 鹋|鶖 鹙|鶘 鹕|鶚 鹗|鶠 𬸘|鶡 鹖|鶥 鹛|鶩 鹜|鶪 䴗|鶬 鸧|鶯 莺|鶱 𬸣|鶲 鹟|鶴 鹤|鶹 鹠|鶺 鹡|鶻 鹘|鶼 鹣|鶿 鹚|鷀 鹚|鷁 鹢|鷂 鹞|鷄 鸡|鷉 䴘|鷊 鹝|鷓 鹧|鷖 鹥|鷗 鸥|鷙 鸷|鷚 鹨|鷟 𬸦|鷥 鸶|鷦 鹪|鷫 鹔|鷭 𬸪|鷯 鹩|鷲 鹫|鷳 鹇|鷴 鹇|鷸 鹬|鷹 鹰|鷺 鹭|鷽 鸴|鸂 㶉|鸇 鹯|鸊 䴙|鸌 鹱|鸏 鹲|鸑 𬸚|鸕 鸬|鸘 鹴|鸚 鹦|鸛 鹳|鸝 鹂|鸞 鸾|鹵 卤|鹹 咸|鹺 鹾|鹼 碱|鹽 盐|麗 丽|麥 麦|麩 麸|麪 面|麫 面|麬 𤿲|麯 曲|麳 𪎌|麴 曲|麵 面|麼 么|麽 么|黃 黄|黌 黉|點 点|黨 党|黲 黪|黴 霉|黶 黡|黷 黩|黽 黾|黿 鼋|鼂 鼌|鼉 鼍|鼕 冬|鼴 鼹|齊 齐|齋 斋|齎 赍|齏 齑|齒 齿|齔 龀|齕 龁|齗 龂|齘 𬹼|齙 龅|齜 龇|齟 龃|齠 龆|齡 龄|齣 出|齦 龈|齧 啮|齪 龊|齬 龉|齮 𬺈|齯 𫠜|齲 龋|齶 腭|齷 龌|齼 𬺓|龍 龙|龎 厐|龐 庞|龑 䶮|龔 龚|龕 龛|龜 龟|鿁 䜤|鿓 鿒|𠁞 𠀾|𠌥 𠌥|𠏢 𠏢|𠐊 𠐊|𠗣 㓆|𠞆 𠞆|𠠎 𠠎|𠬙 𠬙|𠼤 𠼤|𠽃 𠽃|𠿕 𠿕|𡂡 𡂡|𡃄 𡃄|𡃕 𠴛|𡃤 𡃤|𡄔 𡄔|𡄣 𡄣|𡅏 𠲥|𡅯 𡅯|𡑍 𫭼|𡑭 𡋗|𡓁 𡓁|𡓾 𡋀|𡔖 𡍣|𡞵 㛟|𡟫 𡟫|𡠹 㛿|𡢃 㛠|𡮉 𡭜|𡮣 𡭬|𡳳 𡳃|𡸗 𡸗|𡹬 𡹬|𡻕 岁|𡽗 𡽗|𡾱 㟜|𡿖 𡿖|𢍰 𢍰|𢠼 𢠼|𢣐 𢣐|𢣚 𢘝|𢣭 𢣭|𢤩 𢤩|𢤱 𢤱|𢤿 𢤿|𢯷 𢯷|𢶒 𢶒|𢶫 𢫞|𢷮 𢷮|𢹿 𢬦|𢺳 𢺳|𣈶 暅|𣋋 𣋋|𣍐 𣍐|𣙎 㭣|𣜬 𣜬|𣝕 𣝕|𣞻 𣘓|𣠩 𣞎|𣠲 𣑶|𣯩 𣯩|𣯴 𣯴|𣯶 毶|𣽏 𣽏|𣾷 㳢|𣿉 𣿉|𤁣 𣺽|𤄷 𤄷|𤅶 𣷷|𤑳 𤑳|𤑹 𤑹|𤒎 𤒎|𤒻 𤒻|𤓌 𤓌|𤓎 𤓎|𤓩 𤊰|𤘀 𤘀|𤛮 𤛮|𤛱 𤛱|𤜆 𤜆|𤠮 𤠮|𤢟 𤢟|𤢻 𤢻|𤩂 𤩂|𤪺 㻘|𤫩 㻏|𤬅 𤬅|𤳷 𤳷|𤳸 𤳄|𤷃 𤷃|𤸫 𤸫|𤺔 𤺔|𥊝 𥅿|𥌃 𥅘|𥏝 𥏝|𥕥 𥐰|𥖅 𥐯|𥖲 𥖲|𥗇 𥗇|𥗽 𬒗|𥜐 𥜐|𥜰 𥜰|𥞵 𥞵|𥢢 䅪|𥢶 𥢶|𥢷 𥢷|𥨐 𥨐|𥪂 𥪂|𥯤 𥯤|𥴨 𥴨|𥴼 𥴼|𥵃 𥵃|𥵊 𥵊|𥶽 𥶽|𥸠 𥮋|𥻦 𥻦|𥼽 𥹥|𥽖 𥽖|𥾯 𥾯|𥿊 𥿊|𦀖 𦀖|𦂅 𦂅|𦃄 𦃄|𦃩 𦃩|𦅇 𦅇|𦅈 𦅈|𦆲 𦆲|𦒀 𦒀|𦔖 𦔖|𦘧 𡳒|𦟼 𦟼|𦠅 𦠅|𦡝 𦡝|𦢈 𦢈|𦣎 𦟗|𦧺 𦧺|𦪙 䑽|𦪽 𦪽|𦱌 𦱌|𦾟 𦾟|𧎈 𧎈|𧒯 𧒯|𧔥 𧔥|𧕟 𧕟|𧜗 䘞|𧜵 䙊|𧝞 䘛|𧞫 𧞫|𧟀 𧝧|𧡴 𧡴|𧢄 𧢄|𧦝 𧦝|𧦧 𧦧|𧩕 𧩕|𧩙 䜥|𧩼 𧩼|𧫝 𧫝|𧬤 𧬤|𧭈 𧭈|𧭹 𧭹|𧳟 𧳟|𧵳 䞌|𧶔 𧶔|𧶧 䞎|𧷎 𧷎|𧸘 𧸘|𧹈 𧹈|𧽯 𧽯|𨂐 𨂐|𨄣 𨄣|𨅍 𨅍|𨆪 𨆪|𨇁 𨇁|𨇞 𨇞|𨇤 𨇤|𨇰 𨇰|𨇽 𨇽|𨈊 𨈊|𨈌 𨈌|𨊰 䢀|𨊸 䢁|𨊻 𨊻|𨋢 䢂|𨌈 𨌈|𨍰 𨍰|𨎌 𨎌|𨎮 𨎮|𨏠 𨏠|𨏥 𨏥|𨞺 𨞺|𨟊 𨟊|𨢿 𨢿|𨣈 𨣈|𨣞 𨣞|𨣧 𨣧|𨤻 𨤰|𨥛 𨥛|𨥟 𨥟|𨦫 䦀|𨧀 𬭊|𨧜 䦁|𨧰 𨧰|𨧱 𨧱|𨨏 𬭛|𨨛 𨨛|𨨢 𨨢|𨩰 𨩰|𨪕 𨪕|𨫒 𨫒|𨬖 𨬖|𨭆 𬭶|𨭎 𬭳|𨭖 𨭖|𨭸 𨭸|𨮂 𨮂|𨮳 𨮳|𨯅 䥿|𨯟 𨯟|𨰃 𨰃|𨰋 𨰋|𨰥 𨰥|𨰲 𨰲|𨲳 𨲳|𨳑 𨳑|𨳕 𨳕|𨴗 𨴗|𨴹 𨴹|𨵩 𨵩|𨵸 𨵸|𨶀 𨶀|𨶏 𨶏|𨶮 𨶮|𨶲 𨶲|𨷲 𨷲|𨼳 𨼳|𨽏 𨽏|𩀨 𩀨|𩅙 𩅙|𩎖 𩎖|𩎢 𩎢|𩏂 𩏂|𩏠 𩏠|𩏪 𩏪|𩏷 𩏷|𩑔 𩑔|𩒎 𩒎|𩓣 𩓣|𩓥 𩓥|𩔑 𩔑|𩔳 𩔳|𩖰 𩖰|𩗀 𩗀|𩗓 𩗓|𩗴 𩗴|𩘀 𩘀|𩘝 𩘝|𩘹 𩘹|𩘺 𩘺|𩙈 𩙈|𩚛 𩚛|𩚥 𩚥|𩚩 𩚩|𩚵 𩚵|𩛆 𩛆|𩛌 𩛌|𩛡 𩛡|𩛩 𩛩|𩜇 𩜇|𩜦 𩜦|𩜵 𩜵|𩝔 𩝔|𩝽 𩝽|𩞄 𩞄|𩞦 𩞦|𩞯 䭪|𩟐 𩟐|𩟗 𩟗|𩠴 𩠠|𩡣 𩡣|𩡺 𩡺|𩢡 𩢡|𩢴 𩢴|𩢸 𩢸|𩢾 𩢾|𩣏 𩣏|𩣑 䯃|𩣫 𩣫|𩣵 𩣵|𩣺 𩣺|𩤊 𩤊|𩤙 𩤙|𩤲 𩤲|𩤸 𩤸|𩥄 𩥄|𩥇 𩥇|𩥉 𩥉|𩥑 𩥑|𩦠 𩦠|𩧆 𩧆|𩭙 𩭙|𩯁 𩯁|𩯳 𩯳|𩰀 𩰀|𩰹 𩰹|𩳤 𩳤|𩴵 𩴵|𩵦 𩵦|𩵩 𩵩|𩵹 𩵹|𩶁 𩶁|𩶘 䲞|𩶰 𩶰|𩶱 𩶱|𩷰 𩷰|𩸃 𩸃|𩸄 𩸄|𩸡 𩸡|𩸦 𩸦|𩻗 𩻗|𩻬 𩻬|𩻮 𩻮|𩼶 𩼶|𩽇 𩽇|𩿅 𩿅|𩿤 𩿤|𩿪 𩿪|𪀖 𪀖|𪀦 𪀦|𪀾 𪀾|𪁈 𪁈|𪁖 𪁖|𪂆 𪂆|𪃍 𪃍|𪃏 𪃏|𪃒 𪃒|𪃧 𪃧|𪄆 𪄆|𪄕 𪄕|𪅂 𪅂|𪆷 𪆷|𪇳 𪇳|𪈼 𪈼|𪉸 𪉸|𪋿 𪋿|𪌭 𪌭|𪍠 𪍠|𪓰 𪓰|𪔵 𪔵|𪘀 𪘀|𪘯 𪘯|𪙏 𪙏|𪟖 𪟖|𪷓 𪷓|𫒡 𫒡|𫜦 𫜦|𰻞 𰻝";
+var v = "豈 豈|更 更|車 車|賈 賈|滑 滑|串 串|句 句|龜 龜|龜 龜|契 契|金 金|喇 喇|奈 奈|懶 懶|癩 癩|羅 羅|蘿 蘿|螺 螺|裸 裸|邏 邏|樂 樂|洛 洛|烙 烙|珞 珞|落 落|酪 酪|駱 駱|亂 亂|卵 卵|欄 欄|爛 爛|蘭 蘭|鸞 鸞|嵐 嵐|濫 濫|藍 藍|襤 襤|拉 拉|臘 臘|蠟 蠟|廊 廊|朗 朗|浪 浪|狼 狼|郎 郎|來 來|冷 冷|勞 勞|擄 擄|櫓 櫓|爐 爐|盧 盧|老 老|蘆 蘆|虜 虜|路 路|露 露|魯 魯|鷺 鷺|碌 碌|祿 祿|綠 綠|菉 菉|錄 錄|鹿 鹿|論 論|壟 壟|弄 弄|籠 籠|聾 聾|牢 牢|磊 磊|賂 賂|雷 雷|壘 壘|屢 屢|樓 樓|淚 淚|漏 漏|累 累|縷 縷|陋 陋|勒 勒|肋 肋|凜 凜|凌 凌|稜 稜|綾 綾|菱 菱|陵 陵|讀 讀|拏 拏|樂 樂|諾 諾|丹 丹|寧 寧|怒 怒|率 率|異 異|北 北|磻 磻|便 便|復 復|不 不|泌 泌|數 數|索 索|參 參|塞 塞|省 省|葉 葉|說 說|殺 殺|辰 辰|沈 沈|拾 拾|若 若|掠 掠|略 略|亮 亮|兩 兩|凉 凉|梁 梁|糧 糧|良 良|諒 諒|量 量|勵 勵|呂 呂|女 女|廬 廬|旅 旅|濾 濾|礪 礪|閭 閭|驪 驪|麗 麗|黎 黎|力 力|曆 曆|歷 歷|轢 轢|年 年|憐 憐|戀 戀|撚 撚|漣 漣|煉 煉|璉 璉|秊 秊|練 練|聯 聯|輦 輦|蓮 蓮|連 連|鍊 鍊|列 列|劣 劣|咽 咽|烈 烈|裂 裂|說 說|廉 廉|念 念|捻 捻|殮 殮|簾 簾|獵 獵|令 令|囹 囹|寧 寧|嶺 嶺|怜 怜|玲 玲|瑩 瑩|羚 羚|聆 聆|鈴 鈴|零 零|靈 靈|領 領|例 例|禮 禮|醴 醴|隸 隸|惡 惡|了 了|僚 僚|寮 寮|尿 尿|料 料|樂 樂|燎 燎|療 療|蓼 蓼|遼 遼|龍 龍|暈 暈|阮 阮|劉 劉|杻 杻|柳 柳|流 流|溜 溜|琉 琉|留 留|硫 硫|紐 紐|類 類|六 六|戮 戮|陸 陸|倫 倫|崙 崙|淪 淪|輪 輪|律 律|慄 慄|栗 栗|率 率|隆 隆|利 利|吏 吏|履 履|易 易|李 李|梨 梨|泥 泥|理 理|痢 痢|罹 罹|裏 裏|裡 裡|里 里|離 離|匿 匿|溺 溺|吝 吝|燐 燐|璘 璘|藺 藺|隣 隣|鱗 鱗|麟 麟|林 林|淋 淋|臨 臨|立 立|笠 笠|粒 粒|狀 狀|炙 炙|識 識|什 什|茶 茶|刺 刺|切 切|度 度|拓 拓|糖 糖|宅 宅|洞 洞|暴 暴|輻 輻|行 行|降 降|見 見|廓 廓|兀 兀|嗀 嗀|塚 塚|晴 晴|凞 凞|猪 猪|益 益|礼 礼|神 神|祥 祥|福 福|靖 靖|精 精|羽 羽|蘒 蘒|諸 諸|逸 逸|都 都|飯 飯|飼 飼|館 館|鶴 鶴|郞 郞|隷 隷|侮 侮|僧 僧|免 免|勉 勉|勤 勤|卑 卑|喝 喝|嘆 嘆|器 器|塀 塀|墨 墨|層 層|屮 屮|悔 悔|慨 慨|憎 憎|懲 懲|敏 敏|既 既|暑 暑|梅 梅|海 海|渚 渚|漢 漢|煮 煮|爫 爫|琢 琢|碑 碑|社 社|祉 祉|祈 祈|祐 祐|祖 祖|祝 祝|禍 禍|禎 禎|穀 穀|突 突|節 節|練 練|縉 縉|繁 繁|署 署|者 者|臭 臭|艹 艹|艹 艹|著 著|褐 褐|視 視|謁 謁|謹 謹|賓 賓|贈 贈|辶 辶|逸 逸|難 難|響 響|頻 頻|恵 恵|𤋮 𤋮|舘 舘|並 並|况 况|全 全|侀 侀|充 充|冀 冀|勇 勇|勺 勺|喝 喝|啕 啕|喙 喙|嗢 嗢|塚 塚|墳 墳|奄 奄|奔 奔|婢 婢|嬨 嬨|廒 廒|廙 廙|彩 彩|徭 徭|惘 惘|慎 慎|愈 愈|憎 憎|慠 慠|懲 懲|戴 戴|揄 揄|搜 搜|摒 摒|敖 敖|晴 晴|朗 朗|望 望|杖 杖|歹 歹|殺 殺|流 流|滛 滛|滋 滋|漢 漢|瀞 瀞|煮 煮|瞧 瞧|爵 爵|犯 犯|猪 猪|瑱 瑱|甆 甆|画 画|瘝 瘝|瘟 瘟|益 益|盛 盛|直 直|睊 睊|着 着|磌 磌|窱 窱|節 節|类 类|絛 絛|練 練|缾 缾|者 者|荒 荒|華 華|蝹 蝹|襁 襁|覆 覆|視 視|調 調|諸 諸|請 請|謁 謁|諾 諾|諭 諭|謹 謹|變 變|贈 贈|輸 輸|遲 遲|醙 醙|鉶 鉶|陼 陼|難 難|靖 靖|韛 韛|響 響|頋 頋|頻 頻|鬒 鬒|龜 龜|𢡊 𢡊|𢡄 𢡄|𣏕 𣏕|㮝 㮝|䀘 䀘|䀹 䀹|𥉉 𥉉|𥳐 𥳐|𧻓 𧻓|齃 齃|龎 龎|丽 丽|丸 丸|乁 乁|𠄢 𠄢|你 你|侮 侮|侻 侻|倂 倂|偺 偺|備 備|僧 僧|像 像|㒞 㒞|𠘺 𠘺|免 免|兔 兔|兤 兤|具 具|𠔜 𠔜|㒹 㒹|內 內|再 再|𠕋 𠕋|冗 冗|冤 冤|仌 仌|冬 冬|况 况|𩇟 𩇟|凵 凵|刃 刃|㓟 㓟|刻 刻|剆 剆|割 割|剷 剷|㔕 㔕|勇 勇|勉 勉|勤 勤|勺 勺|包 包|匆 匆|北 北|卉 卉|卑 卑|博 博|即 即|卽 卽|卿 卿|卿 卿|卿 卿|𠨬 𠨬|灰 灰|及 及|叟 叟|𠭣 𠭣|叫 叫|叱 叱|吆 吆|咞 咞|吸 吸|呈 呈|周 周|咢 咢|哶 哶|唐 唐|啓 啓|啣 啣|善 善|善 善|喙 喙|喫 喫|喳 喳|嗂 嗂|圖 圖|嘆 嘆|圗 圗|噑 噑|噴 噴|切 切|壮 壮|城 城|埴 埴|堍 堍|型 型|堲 堲|報 報|墬 墬|𡓤 𡓤|売 売|壷 壷|夆 夆|多 多|夢 夢|奢 奢|𡚨 𡚨|𡛪 𡛪|姬 姬|娛 娛|娧 娧|姘 姘|婦 婦|㛮 㛮|㛼 㛼|嬈 嬈|嬾 嬾|嬾 嬾|𡧈 𡧈|寃 寃|寘 寘|寧 寧|寳 寳|𡬘 𡬘|寿 寿|将 将|当 当|尢 尢|㞁 㞁|屠 屠|屮 屮|峀 峀|岍 岍|𡷤 𡷤|嵃 嵃|𡷦 𡷦|嵮 嵮|嵫 嵫|嵼 嵼|巡 巡|巢 巢|㠯 㠯|巽 巽|帨 帨|帽 帽|幩 幩|㡢 㡢|𢆃 𢆃|㡼 㡼|庰 庰|庳 庳|庶 庶|廊 廊|𪎒 𪎒|廾 廾|𢌱 𢌱|𢌱 𢌱|舁 舁|弢 弢|弢 弢|㣇 㣇|𣊸 𣊸|𦇚 𦇚|形 形|彫 彫|㣣 㣣|徚 徚|忍 忍|志 志|忹 忹|悁 悁|㤺 㤺|㤜 㤜|悔 悔|𢛔 𢛔|惇 惇|慈 慈|慌 慌|慎 慎|慌 慌|慺 慺|憎 憎|憲 憲|憤 憤|憯 憯|懞 懞|懲 懲|懶 懶|成 成|戛 戛|扝 扝|抱 抱|拔 拔|捐 捐|𢬌 𢬌|挽 挽|拼 拼|捨 捨|掃 掃|揤 揤|𢯱 𢯱|搢 搢|揅 揅|掩 掩|㨮 㨮|摩 摩|摾 摾|撝 撝|摷 摷|㩬 㩬|敏 敏|敬 敬|𣀊 𣀊|旣 旣|書 書|晉 晉|㬙 㬙|暑 暑|㬈 㬈|㫤 㫤|冒 冒|冕 冕|最 最|暜 暜|肭 肭|䏙 䏙|朗 朗|望 望|朡 朡|杞 杞|杓 杓|𣏃 𣏃|㭉 㭉|柺 柺|枅 枅|桒 桒|梅 梅|𣑭 𣑭|梎 梎|栟 栟|椔 椔|㮝 㮝|楂 楂|榣 榣|槪 槪|檨 檨|𣚣 𣚣|櫛 櫛|㰘 㰘|次 次|𣢧 𣢧|歔 歔|㱎 㱎|歲 歲|殟 殟|殺 殺|殻 殻|𣪍 𣪍|𡴋 𡴋|𣫺 𣫺|汎 汎|𣲼 𣲼|沿 沿|泍 泍|汧 汧|洖 洖|派 派|海 海|流 流|浩 浩|浸 浸|涅 涅|𣴞 𣴞|洴 洴|港 港|湮 湮|㴳 㴳|滋 滋|滇 滇|𣻑 𣻑|淹 淹|潮 潮|𣽞 𣽞|𣾎 𣾎|濆 濆|瀹 瀹|瀞 瀞|瀛 瀛|㶖 㶖|灊 灊|災 災|灷 灷|炭 炭|𠔥 𠔥|煅 煅|𤉣 𤉣|熜 熜|𤎫 𤎫|爨 爨|爵 爵|牐 牐|𤘈 𤘈|犀 犀|犕 犕|𤜵 𤜵|𤠔 𤠔|獺 獺|王 王|㺬 㺬|玥 玥|㺸 㺸|㺸 㺸|瑇 瑇|瑜 瑜|瑱 瑱|璅 璅|瓊 瓊|㼛 㼛|甤 甤|𤰶 𤰶|甾 甾|𤲒 𤲒|異 異|𢆟 𢆟|瘐 瘐|𤾡 𤾡|𤾸 𤾸|𥁄 𥁄|㿼 㿼|䀈 䀈|直 直|𥃳 𥃳|𥃲 𥃲|𥄙 𥄙|𥄳 𥄳|眞 眞|真 真|真 真|睊 睊|䀹 䀹|瞋 瞋|䁆 䁆|䂖 䂖|𥐝 𥐝|硎 硎|碌 碌|磌 磌|䃣 䃣|𥘦 𥘦|祖 祖|𥚚 𥚚|𥛅 𥛅|福 福|秫 秫|䄯 䄯|穀 穀|穊 穊|穏 穏|𥥼 𥥼|𥪧 𥪧|𥪧 𥪧|竮 竮|䈂 䈂|𥮫 𥮫|篆 篆|築 築|䈧 䈧|𥲀 𥲀|糒 糒|䊠 䊠|糨 糨|糣 糣|紀 紀|𥾆 𥾆|絣 絣|䌁 䌁|緇 緇|縂 縂|繅 繅|䌴 䌴|𦈨 𦈨|𦉇 𦉇|䍙 䍙|𦋙 𦋙|罺 罺|𦌾 𦌾|羕 羕|翺 翺|者 者|𦓚 𦓚|𦔣 𦔣|聠 聠|𦖨 𦖨|聰 聰|𣍟 𣍟|䏕 䏕|育 育|脃 脃|䐋 䐋|脾 脾|媵 媵|𦞧 𦞧|𦞵 𦞵|𣎓 𣎓|𣎜 𣎜|舁 舁|舄 舄|辞 辞|䑫 䑫|芑 芑|芋 芋|芝 芝|劳 劳|花 花|芳 芳|芽 芽|苦 苦|𦬼 𦬼|若 若|茝 茝|荣 荣|莭 莭|茣 茣|莽 莽|菧 菧|著 著|荓 荓|菊 菊|菌 菌|菜 菜|𦰶 𦰶|𦵫 𦵫|𦳕 𦳕|䔫 䔫|蓱 蓱|蓳 蓳|蔖 蔖|𧏊 𧏊|蕤 蕤|𦼬 𦼬|䕝 䕝|䕡 䕡|𦾱 𦾱|𧃒 𧃒|䕫 䕫|虐 虐|虜 虜|虧 虧|虩 虩|蚩 蚩|蚈 蚈|蜎 蜎|蛢 蛢|蝹 蝹|蜨 蜨|蝫 蝫|螆 螆|䗗 䗗|蟡 蟡|蠁 蠁|䗹 䗹|衠 衠|衣 衣|𧙧 𧙧|裗 裗|裞 裞|䘵 䘵|裺 裺|㒻 㒻|𧢮 𧢮|𧥦 𧥦|䚾 䚾|䛇 䛇|誠 誠|諭 諭|變 變|豕 豕|𧲨 𧲨|貫 貫|賁 賁|贛 贛|起 起|𧼯 𧼯|𠠄 𠠄|跋 跋|趼 趼|跰 跰|𠣞 𠣞|軔 軔|輸 輸|𨗒 𨗒|𨗭 𨗭|邔 邔|郱 郱|鄑 鄑|𨜮 𨜮|鄛 鄛|鈸 鈸|鋗 鋗|鋘 鋘|鉼 鉼|鏹 鏹|鐕 鐕|𨯺 𨯺|開 開|䦕 䦕|閷 閷|𨵷 𨵷|䧦 䧦|雃 雃|嶲 嶲|霣 霣|𩅅 𩅅|𩈚 𩈚|䩮 䩮|䩶 䩶|韠 韠|𩐊 𩐊|䪲 䪲|𩒖 𩒖|頋 頋|頋 頋|頩 頩|𩖶 𩖶|飢 飢|䬳 䬳|餩 餩|馧 馧|駂 駂|駾 駾|䯎 䯎|𩬰 𩬰|鬒 鬒|鱀 鱀|鳽 鳽|䳎 䳎|䳭 䳭|鵧 鵧|𪃎 𪃎|䳸 䳸|𪄅 𪄅|𪈎 𪈎|𪊑 𪊑|麻 麻|䵖 䵖|黹 黹|黾 黾|鼅 鼅|鼏 鼏|鼖 鼖|鼻 鼻|𪘀 𪘀";
+var A = { hk: [[u, g]], hkp: [[f, u, g]], tw: [[d, h]], twp: [[p, d, h]], jp: [["一獲千金 一攫千金|丁寧 叮嚀|丁重 鄭重|三差路 三叉路|世論 輿論|予備 預備|予告 預告|予定 預定|予感 預感|予測 預測|予算 預算|予約 預約|予習 預習|予言 預言|予防 預防|亜鈴 啞鈴|交差 交叉|代弁 代辯|供宴 饗宴|俊馬 駿馬|保塁 堡壘|個条書 箇条書|偏平 扁平|停泊 碇泊|優俊 優駿|先兵 尖兵|先端 尖端|先鋭 尖銳|共役 共軛|冗舌 饒舌|凶器 兇器|削岩 鑿岩|包丁 庖丁|包帯 繃帶|区画 區劃|厳然 儼然|友宜 友誼|反乱 叛亂|収集 蒐集|叙情 抒情|台頭 擡頭|合弁 合辦|喜遊曲 嬉遊曲|嘆願 歎願|回転 廻転|回遊 回游|国際連盟 國際聯盟|奉持 捧持|委縮 萎縮|安全弁 安全瓣|展転 輾轉|希少 稀少|幻惑 眩惑|広範 廣泛|広野 曠野|廃虚 廢墟|建坪率 建蔽率|弁別 辨別|弁当 辨當|弁才 辯才|弁明 辯明|弁膜 瓣膜|弁解 辯解|弁証 辯證|弁論 辯論|弁論家 辯論家|弁護 辯護|弁護士 辯護士|弁財天 辯財天|弁駁 辯駁|弁髪 辮髮|弦歌 絃歌|恩義 恩誼|意向 意嚮|慰謝料 慰藉料|憶断 臆斷|憶病 臆病|戦没 戰歿|扇情 煽情|手帳 手帖|技量 伎倆|抜粋 抜萃|披歴 披瀝|抵触 牴觸|抽選 抽籤|拘引 勾引|拠出 醵出|拠金 醵金|掘削 掘鑿|控除 扣除|援護 掩護|放棄 抛棄|散水 撒水|敬謙 敬虔|敷延 敷衍|断固 斷乎|族生 簇生|昇叙 陞敘|暖房 煖房|暗唱 暗誦|暗夜 闇夜|暴露 曝露|枯渇 涸渴|格好 恰好|格幅 恰幅|棄損 毀損|模索 摸索|橋頭保 橋頭堡|欠缺 欠缺|欧州 歐洲|欧州連合 歐洲聯盟|死体 屍體|殿部 臀部|母指 拇指|気迫 氣魄|決別 訣別|決壊 決潰|沈殿 沈澱|油送船 油槽船|波乱 波瀾|注釈 註釋|洗浄 洗滌|活発 活潑|浸透 滲透|浸食 浸蝕|消却 銷卻|混然 渾然|湾曲 彎曲|溶接 熔接|漁労 漁撈|漂然 飄然|激高 激昂|火炎 火焰|焦燥 焦躁|猶予 猶豫|班点 斑點|留飲 溜飲|略奪 掠奪|疎通 疏通|発酵 醱酵|白亜 白堊|相克 相剋|知恵 智慧|破棄 破毀|確固 確乎|禁固 禁錮|符丁 符牒|粉装 扮裝|紫班 紫斑|終息 終熄|総合 綜合|編集 編輯|義援 義捐|耕運機 耕耘機|肝心 肝腎|肩甲骨 肩胛骨|背徳 悖德|脈拍 脈搏|膨張 膨脹|花弁 花瓣|芳純 芳醇|英知 叡智|蒸留 蒸溜|薫蒸 燻蒸|薫製 燻製|衣装 衣裳|衰退 衰退|裕然 悠然|補佐 輔佐|訓戒 訓誡|試練 試煉|詭弁 詭辯|講和 媾和|象眼 象嵌|貫録 貫祿|買弁 買辦|賛辞 讚辭|踏襲 蹈襲|車両 車輛|転倒 顛倒|輪郭 輪廓|退色 褪色|途絶 杜絕|連係 連繫|連合 聯合|連合会 聯合會|連合国 聯合國|連合艦隊 聯合艦隊|連合軍 聯合軍|連名 聯名|連想 聯想|連携 聯攜|連盟 聯盟|連立 聯立|連結 聯結|連結器 聯結器|連結性 聯結性|連絡 聯絡|連絡員 聯絡員|連絡網 聯絡網|連絡線 聯絡線|連絡船 聯絡船|連邦 聯邦|連邦共和国 聯邦共和國|連邦制 聯邦制|連邦国 聯邦國|連邦国家 聯邦國家|連邦政府 聯邦政府|連邦議会 聯邦議會|連邦軍 聯邦軍|連隊 聯隊|選考 銓衡|酢酸 醋酸|野卑 野鄙|鉱石 礦石|間欠 間歇|関数 函數|関連 關聯|関連図 關聯圖|関連性 關聯性|関連語 關聯語|防御 防禦|険阻 嶮岨|障壁 牆壁|障害 障礙|隠滅 湮滅|雄弁 雄辯|集落 聚落|雇用 僱傭|風諭 諷喩|飛語 蜚語|香典 香奠|骨格 骨骼|高進 亢進|鳥観 鳥瞰", "万 萬|与 與|両 兩|並 竝|乗 乘|乱 亂|亀 龜|予 豫|争 爭|亘 亙|亜 亞|仏 佛|仮 假|会 會|伝 傳|体 體|余 餘|併 倂|価 價|倹 儉|偽 僞|児 兒|党 黨|円 圓|写 寫|凜 凛|処 處|剣 劍|剤 劑|剰 剩|励 勵|労 勞|効 效|勅 敕|勧 勸|勲 勳|区 區|医 醫|単 單|即 卽|厳 嚴|参 參|双 雙|収 收|叙 敍|台 臺|号 號|唖 啞|営 營|嘱 囑|噛 嚙|団 團|囲 圍|図 圖|国 國|圏 圈|圧 壓|堕 墮|塁 壘|塩 鹽|増 增|壊 壞|壌 壤|壮 壯|声 聲|壱 壹|売 賣|変 變|奥 奧|奨 奬|嬢 孃|学 學|宝 寶|実 實|寛 寬|寝 寢|対 對|寿 壽|専 專|将 將|尭 堯|尽 盡|届 屆|属 屬|岳 嶽|峡 峽|巌 巖|巣 巢|巻 卷|帯 帶|帰 歸|庁 廳|広 廣|廃 廢|弁 辨|弐 貳|弥 彌|弯 彎|弾 彈|当 當|径 徑|従 從|徳 德|徴 徵|応 應|恋 戀|恒 恆|恵 惠|悩 惱|悪 惡|惨 慘|慎 愼|懐 懷|戦 戰|戯 戲|戻 戾|払 拂|抜 拔|択 擇|担 擔|拝 拜|拠 據|拡 擴|挙 擧|挟 挾|挿 插|捜 搜|掲 揭|掻 搔|揺 搖|摂 攝|撃 擊|撹 攪|数 數|斉 齊|斎 齋|断 斷|旧 舊|昼 晝|晃 晄|晩 晚|暁 曉|暦 曆|曽 曾|条 條|来 來|枢 樞|栄 榮|桜 櫻|桝 枡|桟 棧|桧 檜|検 檢|楼 樓|楽 樂|概 槪|様 樣|槙 槇|権 權|横 橫|欠 缺|欧 歐|歓 歡|歩 步|歯 齒|歳 歲|歴 歷|残 殘|殴 毆|殻 殼|毎 每|気 氣|沢 澤|沪 濾|浄 淨|浅 淺|浜 濱|涙 淚|渇 渴|済 濟|渉 涉|渋 澁|渓 溪|温 溫|湾 灣|湿 濕|満 滿|滝 瀧|滞 滯|潜 潛|瀬 瀨|灯 燈|炉 爐|点 點|為 爲|焼 燒|犠 犧|状 狀|独 獨|狭 狹|猟 獵|献 獻|獣 獸|瓶 甁|画 畫|畳 疊|痩 瘦|痴 癡|発 發|盗 盜|県 縣|真 眞|研 硏|砕 碎|礼 禮|祢 禰|祷 禱|禄 祿|禅 禪|秘 祕|称 稱|稲 稻|穂 穗|穏 穩|穣 穰|窃 竊|竜 龍|粋 粹|粛 肅|糸 絲|経 經|絵 繪|継 繼|続 續|総 總|緑 綠|緒 緖|縁 緣|縄 繩|縦 縱|繊 纖|繍 繡|缶 罐|翻 飜|聴 聽|胆 膽|脚 腳|脱 脫|脳 腦|臓 臟|艶 艷|芦 蘆|芸 藝|茎 莖|荘 莊|萌 萠|蒋 蔣|蔵 藏|薫 薰|薬 藥|虚 虛|虫 蟲|蚕 蠶|蛍 螢|蛮 蠻|蝋 蠟|衛 衞|装 裝|褒 襃|覇 霸|覚 覺|覧 覽|観 觀|触 觸|訳 譯|証 證|誉 譽|説 說|読 讀|謡 謠|譲 讓|豊 豐|賛 贊|践 踐|転 轉|軽 輕|辞 辭|辺 邊|逓 遞|遅 遲|遥 遙|郎 郞|郷 鄕|酔 醉|醤 醬|醸 釀|釈 釋|鉄 鐵|鉱 鑛|銭 錢|鋳 鑄|錬 鍊|録 錄|鎮 鎭|関 關|閲 閱|闘 鬭|陥 陷|険 險|随 隨|隠 隱|雑 雜|霊 靈|静 靜|頴 穎|頼 賴|顔 顏|顕 顯|餅 餠|駅 驛|駆 驅|騒 騷|験 驗|髄 髓|髪 髮|鴎 鷗|鶏 鷄|鹸 鹼|麦 麥|麹 麴|麺 麵|黄 黃|黒 黑|黙 默|齢 齡"]] };
+var C = { cn: [[y, m]] };
+var E = { hk2s: { normalizationChain: [[v]], segmentation: [y], conversionChain: [[u, g], [y, m]] }, hk2sp: { normalizationChain: [[v]], segmentation: [y], conversionChain: [[f, u, g], [y, m]] }, t2s: { normalizationChain: [[v]], conversionChain: [[y, m]] }, tw2s: { normalizationChain: [[v]], segmentation: [y], conversionChain: [[d, h], [y, m]] }, tw2sp: { normalizationChain: [[v]], segmentation: [y], conversionChain: [[p, d, h], [y, m]] } };
+var N = Object.freeze({ __proto__: null, configs: E, from: A, to: C });
+var w = (T = N, function(t2) {
+  if (["from", "to"].forEach((n2) => {
+    if (!t2 || "string" != typeof t2[n2]) throw new Error("Please provide the `" + n2 + "` option");
+    if ("t" !== t2[n2] && !T[n2][t2[n2]]) throw new Error("Unknown `" + n2 + "` locale: " + t2[n2]);
+  }), T.configs) {
+    const i3 = T.configs[e2 = t2.from, r2 = t2.to, "cn" === e2 ? `s2${r2}` : "cn" === r2 ? "hkp" === e2 ? "hk2sp" : "twp" === e2 ? "tw2sp" : `${e2}2s` : `${e2}2${r2}`];
+    if (i3) {
+      const t3 = (function(t4, ...e4) {
+        let r3 = null;
+        t4 && (r3 = new n(), Array.isArray(t4) && t4.every((n2) => "string" == typeof n2) ? r3.loadDictGroup(t4) : r3.loadDict(t4));
+        const o2 = e4.map((t5) => {
+          const e5 = new n();
+          return e5.loadDictGroup(t5), e5;
+        });
+        return function(n2) {
+          const t5 = r3 ? r3.segment(n2) : [n2];
+          return o2.reduce((n3, t6) => n3.map((n4) => t6.convert(n4)), t5).join("");
+        };
+      })(i3.segmentation, ...i3.conversionChain);
+      if (!i3.normalizationChain) return t3;
+      const e3 = o(...i3.normalizationChain);
+      return function(n2) {
+        return t3(e3(n2));
+      };
+    }
+  }
+  var e2, r2;
+  let i2 = [];
+  return ["from", "to"].forEach((n2) => {
+    var e3;
+    "t" !== t2[n2] && i2.push(...(e3 = T[n2][t2[n2]], Array.isArray(e3) && Array.isArray(e3[0]) ? e3 : [e3]));
+  }), o.apply(null, i2);
+});
+var T;
+
+// folia/src/utils/lyrics/matchSimilarity.ts
+var japaneseToSimplified = w({ from: "jp", to: "cn" });
+var traditionalToSimplified = w({ from: "t", to: "cn" });
+var SYLLABIC_RUN = /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+/u;
+var SCRIPT_RUNS = /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+/gu;
+var STARTS_ALPHABETIC = /^(?![\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}]/u;
+var ENDS_ALPHABETIC = /(?![\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}]$/u;
+function similarityParts(text) {
+  const parts = /* @__PURE__ */ new Set();
+  for (const [run] of text.replace(/\s+/gu, "").matchAll(SCRIPT_RUNS)) {
+    const chars = Array.from(run);
+    if (SYLLABIC_RUN.test(run)) {
+      chars.forEach((char) => parts.add(char));
+    } else if (chars.length === 1) {
+      parts.add(run);
+    } else {
+      for (let index = 1; index < chars.length; index++) parts.add(chars[index - 1] + chars[index]);
+    }
+  }
+  return parts;
+}
+function containsWhole(text, part) {
+  for (let index = text.indexOf(part); index >= 0; index = text.indexOf(part, index + 1)) {
+    const joinsBefore = ENDS_ALPHABETIC.test(text.slice(0, index)) && STARTS_ALPHABETIC.test(part);
+    const joinsAfter = STARTS_ALPHABETIC.test(text.slice(index + part.length)) && ENDS_ALPHABETIC.test(part);
+    if (!joinsBefore && !joinsAfter) return true;
+  }
+  return false;
+}
+function normalizedTextSimilarity(n1, n2) {
+  if (!n1 || !n2) return 0;
+  if (n1 === n2) return 1;
+  if (containsWhole(n1, n2) || containsWhole(n2, n1)) return Math.min(n1.length, n2.length) / Math.max(n1.length, n2.length);
+  const parts1 = similarityParts(n1);
+  const parts2 = similarityParts(n2);
+  let intersection = 0;
+  for (const part of parts1) {
+    if (parts2.has(part)) intersection++;
+  }
+  const union = parts1.size + parts2.size - intersection;
+  return union > 0 ? intersection / union : 0;
+}
+var HAN_CHARACTER = new RegExp("\\p{Script=Han}", "u");
+var KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+var HAN_AND_KANA_NAME = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー・･\s]+$/u;
+var toSimplified = (text) => HAN_CHARACTER.test(text) ? japaneseToSimplified(text) : text;
+var nameKey = (name) => toSimplified(name).normalize("NFC").replace(new RegExp("\\p{Script=Latin}", "gu"), (letter) => letter.normalize("NFKD").replace(new RegExp("\\p{M}+", "gu"), "")).replace(/ou/gu, "o").replace(/([aeiou])\1+/gu, "$1");
+function readArtistName(written, normalized) {
+  const folded = HAN_CHARACTER.test(written) ? traditionalToSimplified(japaneseToSimplified(written)) : written;
+  return {
+    written,
+    normalized,
+    key: nameKey(normalized),
+    han: new Set(Array.from(folded).filter((char) => HAN_CHARACTER.test(char))),
+    characters: HAN_AND_KANA_NAME.test(written) ? new Set(Array.from(folded.replace(/[・･\s]+/gu, ""))) : null,
+    hasKana: KANA.test(written)
+  };
+}
+var sortedWords = (name) => name.split(" ").sort().join(" ");
+var HAN_NAME_MIN_SHARE = 0.6;
+var HAN_NAME_MIN_CHARACTERS = 3;
+var sharedCount = (a2, b) => [...a2].filter((char) => b.has(char)).length;
+function isSameHanName(a2, b) {
+  if (!a2.characters || !b.characters) return false;
+  if (a2.han.size < HAN_NAME_MIN_CHARACTERS || b.han.size < HAN_NAME_MIN_CHARACTERS) return false;
+  const shared2 = sharedCount(a2.characters, b.characters);
+  return shared2 / (a2.characters.size + b.characters.size - shared2) >= HAN_NAME_MIN_SHARE;
+}
+function isSameArtistCredit(a2, b) {
+  if (a2.key.replace(/\s+/gu, "") === b.key.replace(/\s+/gu, "") || sortedWords(a2.key) === sortedWords(b.key)) return true;
+  return isSameHanName(a2, b);
+}
+function isSameArtistName(a2, b) {
+  if (isSameArtistCredit(a2, b)) return true;
+  return a2.key.length >= 3 && containsWhole(b.key, a2.key) || b.key.length >= 3 && containsWhole(a2.key, b.key);
+}
+var WRITING_SYSTEMS = [
+  ["latin", new RegExp("\\p{Script=Latin}", "u")],
+  ["cjk", /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u],
+  ["hangul", new RegExp("\\p{Script=Hangul}", "u")],
+  ["cyrillic", new RegExp("\\p{Script=Cyrillic}", "u")],
+  ["greek", new RegExp("\\p{Script=Greek}", "u")],
+  ["thai", new RegExp("\\p{Script=Thai}", "u")],
+  ["arabic", new RegExp("\\p{Script=Arabic}", "u")],
+  ["hebrew", new RegExp("\\p{Script=Hebrew}", "u")]
+];
+var NAME_ANNOTATIONS = /\b(?:cv|vo|ch|feat|featuring|ft)\b\.?/giu;
+function areWrittenAlike(a2, b) {
+  const nameA = a2.whole.written.replace(NAME_ANNOTATIONS, "");
+  const nameB = b.whole.written.replace(NAME_ANNOTATIONS, "");
+  return WRITING_SYSTEMS.some(([system, pattern]) => pattern.test(nameA) && pattern.test(nameB) && !(system === "cjk" && a2.names.some((x) => b.names.some((y2) => isHanWritingOfKanaName(x, y2)))));
+}
+function isHanWritingOfKanaName(a2, b) {
+  if (a2.hasKana === b.hasKana) return false;
+  return sharedCount(a2.han, b.han) * 2 > Math.min(a2.han.size, b.han.size);
+}
+
+// src/folia-build/lyrics-match-host-entry.ts
+var import_wanakana = __toESM(require_cjs(), 1);
+
 // src/folia-adapters/lyrics-match-context.ts
 import { AsyncLocalStorage } from "node:async_hooks";
 function newContext() {
@@ -9097,106 +10652,8 @@ async function getMatchArtistAliases(source, access, songs, options = {}) {
   return artists.size > 0 ? { artists } : void 0;
 }
 
-// folia/src/utils/lyrics/matchSimilarity.ts
-import * as OpenCC from "opencc-js/t2cn";
-var japaneseToSimplified = OpenCC.Converter({ from: "jp", to: "cn" });
-var traditionalToSimplified = OpenCC.Converter({ from: "t", to: "cn" });
-var SYLLABIC_RUN = /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+/u;
-var SCRIPT_RUNS = /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+|[^\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]+/gu;
-var STARTS_ALPHABETIC = /^(?![\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}]/u;
-var ENDS_ALPHABETIC = /(?![\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}]$/u;
-function similarityParts(text) {
-  const parts = /* @__PURE__ */ new Set();
-  for (const [run] of text.replace(/\s+/gu, "").matchAll(SCRIPT_RUNS)) {
-    const chars = Array.from(run);
-    if (SYLLABIC_RUN.test(run)) {
-      chars.forEach((char) => parts.add(char));
-    } else if (chars.length === 1) {
-      parts.add(run);
-    } else {
-      for (let index = 1; index < chars.length; index++) parts.add(chars[index - 1] + chars[index]);
-    }
-  }
-  return parts;
-}
-function containsWhole(text, part) {
-  for (let index = text.indexOf(part); index >= 0; index = text.indexOf(part, index + 1)) {
-    const joinsBefore = ENDS_ALPHABETIC.test(text.slice(0, index)) && STARTS_ALPHABETIC.test(part);
-    const joinsAfter = STARTS_ALPHABETIC.test(text.slice(index + part.length)) && ENDS_ALPHABETIC.test(part);
-    if (!joinsBefore && !joinsAfter) return true;
-  }
-  return false;
-}
-function normalizedTextSimilarity(n1, n2) {
-  if (!n1 || !n2) return 0;
-  if (n1 === n2) return 1;
-  if (containsWhole(n1, n2) || containsWhole(n2, n1)) return Math.min(n1.length, n2.length) / Math.max(n1.length, n2.length);
-  const parts1 = similarityParts(n1);
-  const parts2 = similarityParts(n2);
-  let intersection = 0;
-  for (const part of parts1) {
-    if (parts2.has(part)) intersection++;
-  }
-  const union = parts1.size + parts2.size - intersection;
-  return union > 0 ? intersection / union : 0;
-}
-var HAN_CHARACTER = new RegExp("\\p{Script=Han}", "u");
-var KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
-var HAN_AND_KANA_NAME = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー・･\s]+$/u;
-var toSimplified = (text) => HAN_CHARACTER.test(text) ? japaneseToSimplified(text) : text;
-var nameKey = (name) => toSimplified(name).normalize("NFC").replace(new RegExp("\\p{Script=Latin}", "gu"), (letter) => letter.normalize("NFKD").replace(new RegExp("\\p{M}+", "gu"), "")).replace(/ou/gu, "o").replace(/([aeiou])\1+/gu, "$1");
-function readArtistName(written, normalized) {
-  const folded = HAN_CHARACTER.test(written) ? traditionalToSimplified(japaneseToSimplified(written)) : written;
-  return {
-    written,
-    normalized,
-    key: nameKey(normalized),
-    han: new Set(Array.from(folded).filter((char) => HAN_CHARACTER.test(char))),
-    characters: HAN_AND_KANA_NAME.test(written) ? new Set(Array.from(folded.replace(/[・･\s]+/gu, ""))) : null,
-    hasKana: KANA.test(written)
-  };
-}
-var sortedWords = (name) => name.split(" ").sort().join(" ");
-var HAN_NAME_MIN_SHARE = 0.6;
-var HAN_NAME_MIN_CHARACTERS = 3;
-var sharedCount = (a, b) => [...a].filter((char) => b.has(char)).length;
-function isSameHanName(a, b) {
-  if (!a.characters || !b.characters) return false;
-  if (a.han.size < HAN_NAME_MIN_CHARACTERS || b.han.size < HAN_NAME_MIN_CHARACTERS) return false;
-  const shared2 = sharedCount(a.characters, b.characters);
-  return shared2 / (a.characters.size + b.characters.size - shared2) >= HAN_NAME_MIN_SHARE;
-}
-function isSameArtistCredit(a, b) {
-  if (a.key.replace(/\s+/gu, "") === b.key.replace(/\s+/gu, "") || sortedWords(a.key) === sortedWords(b.key)) return true;
-  return isSameHanName(a, b);
-}
-function isSameArtistName(a, b) {
-  if (isSameArtistCredit(a, b)) return true;
-  return a.key.length >= 3 && containsWhole(b.key, a.key) || b.key.length >= 3 && containsWhole(a.key, b.key);
-}
-var WRITING_SYSTEMS = [
-  ["latin", new RegExp("\\p{Script=Latin}", "u")],
-  ["cjk", /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u],
-  ["hangul", new RegExp("\\p{Script=Hangul}", "u")],
-  ["cyrillic", new RegExp("\\p{Script=Cyrillic}", "u")],
-  ["greek", new RegExp("\\p{Script=Greek}", "u")],
-  ["thai", new RegExp("\\p{Script=Thai}", "u")],
-  ["arabic", new RegExp("\\p{Script=Arabic}", "u")],
-  ["hebrew", new RegExp("\\p{Script=Hebrew}", "u")]
-];
-var NAME_ANNOTATIONS = /\b(?:cv|vo|ch|feat|featuring|ft)\b\.?/giu;
-function areWrittenAlike(a, b) {
-  const nameA = a.whole.written.replace(NAME_ANNOTATIONS, "");
-  const nameB = b.whole.written.replace(NAME_ANNOTATIONS, "");
-  return WRITING_SYSTEMS.some(([system, pattern]) => pattern.test(nameA) && pattern.test(nameB) && !(system === "cjk" && a.names.some((x) => b.names.some((y) => isHanWritingOfKanaName(x, y)))));
-}
-function isHanWritingOfKanaName(a, b) {
-  if (a.hasKana === b.hasKana) return false;
-  return sharedCount(a.han, b.han) * 2 > Math.min(a.han.size, b.han.size);
-}
-
 // folia/src/utils/lyrics/matchScore.ts
-import * as wanakana from "wanakana";
+var wanakana = __toESM(require_cjs(), 1);
 var SCORE_WEIGHTS = {
   title: 45,
   artist: 25,
@@ -9209,22 +10666,22 @@ var ALBUM_MATCH_MIN_SIMILARITY = 0.65;
 var ALBUM_MISS_SIMILARITY = 0.5;
 var AUTO_MATCH_MIN_SCORE = 75;
 var LOANWORD_ROMAJI = {
-  \u3066\u3043: "ti",
-  \u3067\u3043: "di",
-  \u3068\u3045: "tu",
-  \u3069\u3045: "du",
-  \u3064\u3041: "tsa",
-  \u3075\u3041: "fa",
-  \u3075\u3043: "fi",
-  \u3075\u3047: "fe",
-  \u3075\u3049: "fo",
-  \u3046\u3043: "wi",
-  \u3046\u3047: "we",
-  \u3046\u3049: "wo",
-  \u3094\u3041: "va",
-  \u3094\u3043: "vi",
-  \u3094\u3047: "ve",
-  \u3094\u3049: "vo"
+  てぃ: "ti",
+  でぃ: "di",
+  とぅ: "tu",
+  どぅ: "du",
+  つぁ: "tsa",
+  ふぁ: "fa",
+  ふぃ: "fi",
+  ふぇ: "fe",
+  ふぉ: "fo",
+  うぃ: "wi",
+  うぇ: "we",
+  うぉ: "wo",
+  ゔぁ: "va",
+  ゔぃ: "vi",
+  ゔぇ: "ve",
+  ゔぉ: "vo"
 };
 function normalizeLyricMatchText(value) {
   const romajiValue = wanakana.toRomaji(value, { customRomajiMapping: LOANWORD_ROMAJI });
@@ -9287,9 +10744,9 @@ function titleVersionMarkers(title) {
   if (dashedLanguage) markers.add(`lang:${dashedLanguage}`);
   return markers;
 }
-var sameMarkers = (a, b) => a.size === b.size && [...a].every((marker) => b.has(marker));
-function isSameTitleVersion(a, b) {
-  return sameMarkers(titleVersionMarkers(a), titleVersionMarkers(b));
+var sameMarkers = (a2, b) => a2.size === b.size && [...a2].every((marker) => b.has(marker));
+function isSameTitleVersion(a2, b) {
+  return sameMarkers(titleVersionMarkers(a2), titleVersionMarkers(b));
 }
 var wordsVersionMarkers = (title) => new Set([...titleVersionMarkers(title)].filter((marker) => marker === "instrumental" || marker.startsWith("lang:")));
 function isSameSongTitleVersion(song, result) {
@@ -9422,7 +10879,7 @@ function stringSimilarity(s1, s2, normalizer = normalizeLyricMatchText) {
   return normalizedTextSimilarity(normalizer(s1), normalizer(s2));
 }
 function getArtistText(result) {
-  return createProviderSongMetadata(result).artists.map((a) => a.name).join(", ");
+  return createProviderSongMetadata(result).artists.map((a2) => a2.name).join(", ");
 }
 function getAlbumText(result) {
   const album = createProviderSongMetadata(result).album?.name || "";
@@ -9825,7 +11282,7 @@ var getAmllDbPlatformChorusRanges = async (platform, songId, priority = "foregro
     return [];
   }
 };
-var sortByMatchScore = (songs, target) => [...songs].sort((a, b) => calculateMatchScore(target, b) - calculateMatchScore(target, a));
+var sortByMatchScore = (songs, target) => [...songs].sort((a2, b) => calculateMatchScore(target, b) - calculateMatchScore(target, a2));
 var hasChorusMarkers = (lyrics) => Boolean(lyrics?.lines.some((line) => line.isChorus));
 async function searchAmllDbLyricCandidates(query, target) {
   for (const params of buildAmllDbSearchQueries(query)) {
@@ -9882,7 +11339,7 @@ async function searchLyricMatchResults(source, query, target) {
   const aliases = near.length > 0 ? await getMatchArtistAliases(source, access, near) : void 0;
   if (!aliases) return { songs: sortByMatchScore(songs, target) };
   const scores = new Map(songs.map((song) => [song, calculateMatchScoreDetails(target, song, "metadata", aliases).score]));
-  return { songs: [...songs].sort((a, b) => (scores.get(b) ?? 0) - (scores.get(a) ?? 0)), aliases };
+  return { songs: [...songs].sort((a2, b) => (scores.get(b) ?? 0) - (scores.get(a2) ?? 0)), aliases };
 }
 async function fetchLyricsForMatchSource(source, selectedResult) {
   const result = await getLyricSourceAccess(source).fetch(selectedResult, { chorusRanges: [] });
@@ -9927,7 +11384,7 @@ function selectBestCandidate(source, songs, target, aliases) {
   const scored = songs.slice(0, AUTO_MATCH_SEARCH_LIMIT).map((song) => {
     const details = calculateMatchScoreDetails(target, song, "lyrics", aliases);
     return { song, details, coverSingers: isAcceptedCandidate(details) && isCoverSingersRecording(target, song) };
-  }).sort((a, b) => Number(b.coverSingers) - Number(a.coverSingers) || b.details.score - a.details.score);
+  }).sort((a2, b) => Number(b.coverSingers) - Number(a2.coverSingers) || b.details.score - a2.details.score);
   if (SHOULD_LOG_MATCH_DETAILS) {
     for (const item of scored) {
       console.log(
@@ -9954,9 +11411,9 @@ function selectBestCandidate(source, songs, target, aliases) {
 function selectAmllDbSearchCandidate(songs, target) {
   const passing = songs.slice(0, AUTO_MATCH_SEARCH_LIMIT).flatMap((song) => {
     if (!isSameSongTitleVersion(target, song)) return [];
-    const best = (song.artists.length > 0 ? song.artists : [{ id: 0, name: "" }]).map((alias) => calculateMatchScoreDetails(target, { ...song, artists: [alias] })).filter((details) => details.titleMatched && details.artistMatched).sort((a, b) => b.score - a.score).at(0);
+    const best = (song.artists.length > 0 ? song.artists : [{ id: 0, name: "" }]).map((alias) => calculateMatchScoreDetails(target, { ...song, artists: [alias] })).filter((details) => details.titleMatched && details.artistMatched).sort((a2, b) => b.score - a2.score).at(0);
     return best ? [{ song, score: best.score }] : [];
-  }).sort((a, b) => b.score - a.score);
+  }).sort((a2, b) => b.score - a2.score);
   const picked = passing.at(0);
   if (!picked) {
     console.log("[autoMatchBestLyric] No AMLLDB search entry matched the title, its version and an artist name");
@@ -10374,6 +11831,7 @@ function configureLyricsMatch(config) {
   }
   setLyricsMatchParticipants(config.ready ?? config.sources.map((source) => source.id));
 }
+var export_toRomaji = import_wanakana.toRomaji;
 export {
   DEFAULT_PREFERRED_LYRIC_SOURCE,
   LYRIC_SOURCES,
@@ -10392,5 +11850,7 @@ export {
   isLyricMatchSourceOffered,
   resolveFoliumSourceLyricsResult,
   searchLyricsByMatchSource,
+  export_toRomaji as toRomaji,
+  traditionalToSimplified,
   withLyricContext
 };
