@@ -160,6 +160,33 @@ test('聊天背景独立工作：锚点没了就撤，开关关掉立刻撤', ()
   assert.equal(f.intervals.size, 0, '停止后不留计时器')
 })
 
+test('全屏时关闭待机立即恢复聊天，不吞下一次输入；暂停、隐藏与减少动效同步让位', () => {
+  const f = fixture({ chatLyricsBackgroundEnabled: true })
+  f.playback.patch({ playing: true })
+  f.step(2100)
+  assert.equal(f.view().mode, 'fullscreen')
+  f.preferences.patch({ idleLyricsEnabled: false })
+  assert.equal(f.view().mode, 'chat')
+  const key = new Event('keydown', { cancelable: true })
+  f.win.dispatchEvent(key)
+  assert.equal(key.defaultPrevented, false)
+  f.doc.hidden = true
+  f.doc.dispatchEvent(new Event('visibilitychange'))
+  assert.equal(f.view().mode, '')
+  f.doc.hidden = false
+  f.doc.dispatchEvent(new Event('visibilitychange'))
+  assert.equal(f.view().mode, 'chat')
+  f.motion.matches = true
+  f.motion.dispatchEvent(new Event('change'))
+  assert.equal(f.view().mode, '')
+  f.motion.matches = false
+  f.motion.dispatchEvent(new Event('change'))
+  assert.equal(f.view().mode, 'chat')
+  f.playback.patch({ playing: false })
+  assert.equal(f.view().mode, '')
+  f.runtime.stop()
+})
+
 test('旧宿主没有 showPopover 时只保留聊天背景', () => {
   const f = fixture({ chatLyricsBackgroundEnabled: true }, { canOpen: false })
   f.playback.patch({ playing: true })

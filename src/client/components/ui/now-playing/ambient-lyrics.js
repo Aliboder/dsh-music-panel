@@ -22,7 +22,7 @@ function AmbientLyricsChatFrame(props) {
           className: 'mp-ambient-chat',
           'data-mp-ambient-chat': '',
           'aria-hidden': 'true',
-          inert: '',
+          inert: true,
         })
       : null,
     props.children,
@@ -100,7 +100,8 @@ function useAmbientTrackLyrics(track, prefs) {
   var lines = useMemo(function () {
     if (result === null || result.pureMusic) return MP_AMBIENT_NO_LYRICS
     if (result.document) return mpPrepareLyrics(result.document, key, result.chorusRanges).lyrics
-    return legacyLinesToFolia(result.lyrics)
+    // 与播放页一样交给舞台识别行格式。本地兜底是旧行，在线 LRC 已是 Folia Line。
+    return result.lyrics
   }, [result, rules, icuReady, key])
   return { lines: lines, offsetMs: result ? Number(result.offsetMs) || 0 : 0 }
 }
@@ -178,7 +179,7 @@ function AmbientLyricsFullscreen(props) {
       'data-mp-ambient-fullscreen': '',
       popover: 'manual',
       'aria-hidden': 'true',
-      inert: '',
+      inert: true,
     },
     h(AmbientLyricsStage),
   )

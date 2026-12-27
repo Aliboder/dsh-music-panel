@@ -59,7 +59,7 @@ function createNowPlayingIcu(deps) {
         if (next.rebaked) return setLyrics(next.lyrics)
         if (next.offsetOnly) return setOffsetMs(next.offsetMs)
         if (next.upgraded === undefined) return
-        setLyrics(next.document === null ? legacyLinesToFolia(next.lyrics) : next.lyrics)
+        setLyrics(next.lyrics)
         lyricDocRef.current = next.document === null
           ? null
           : { path: trackPath, document: next.document, chorusRanges: next.chorusRanges }

@@ -80,8 +80,11 @@ function startAmbientLyrics(win, doc, playback, preferences, publish) {
   /** 聊天正文后的锚点：可见、没被隐藏、且在常规（非 embedded）会话里。 */
   function visibleChat(node) {
     if (!node || node.isConnected === false) return false
-    if (node.parentElement && node.parentElement.closest('[hidden], [inert]')) return false
-    if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false
+    if (node.parentElement && node.parentElement.closest('[hidden], [inert], [data-conversation-variant="embedded"]')) return false
+    if (typeof node.getClientRects === 'function') {
+      var rect = node.getClientRects()[0]
+      if (!rect || rect.width === 0 || rect.height === 0) return false
+    }
     return win.getComputedStyle(node).visibility === 'visible'
   }
 
@@ -148,6 +151,8 @@ function startAmbientLyrics(win, doc, playback, preferences, publish) {
 
   function reset() {
     lastActivityAt = now()
+    // 偏好、播放和可见性变化时同步撤下旧舞台，不能等下一拍才解除全屏输入拦截。
+    tick()
   }
 
   function delayMs() {
@@ -162,14 +167,13 @@ function startAmbientLyrics(win, doc, playback, preferences, publish) {
       if (mode !== '') show('', null)
       return
     }
-    // 全屏由输入退出，这里不做任何事，避免每拍都查 DOM。
-    if (mode === 'fullscreen') return
     var prefs = preferences.get()
-    var manual = manualSurface()
-    if (manual) {
+    if (manualSurface()) {
       if (mode !== '') show('', null)
       return
     }
+    // 聊天和待机共用运行时。只关待机时运行时不会卸载，必须在这里退回聊天。
+    if (mode === 'fullscreen' && prefs.idleLyricsEnabled === true && canOpen) return
     var chat = prefs.chatLyricsBackgroundEnabled === true ? chatAnchor() : null
     show(chat ? 'chat' : '', chat || null)
     if (prefs.idleLyricsEnabled !== true || !canOpen) return

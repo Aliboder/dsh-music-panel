@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.0"
-    var CLIENT_BUILD = "4719158f5c50"
+    var CLIENT_BUILD = "0c3f96b09f86"
 
     // ── src/client/app/runtime.js
     /**
@@ -51749,7 +51749,7 @@ window.__ModuleLoader__.load({
             if (next.rebaked) return setLyrics(next.lyrics)
             if (next.offsetOnly) return setOffsetMs(next.offsetMs)
             if (next.upgraded === undefined) return
-            setLyrics(next.document === null ? legacyLinesToFolia(next.lyrics) : next.lyrics)
+            setLyrics(next.lyrics)
             lyricDocRef.current = next.document === null
               ? null
               : { path: trackPath, document: next.document, chorusRanges: next.chorusRanges }
@@ -53371,8 +53371,11 @@ window.__ModuleLoader__.load({
       /** 聊天正文后的锚点：可见、没被隐藏、且在常规（非 embedded）会话里。 */
       function visibleChat(node) {
         if (!node || node.isConnected === false) return false
-        if (node.parentElement && node.parentElement.closest('[hidden], [inert]')) return false
-        if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false
+        if (node.parentElement && node.parentElement.closest('[hidden], [inert], [data-conversation-variant="embedded"]')) return false
+        if (typeof node.getClientRects === 'function') {
+          var rect = node.getClientRects()[0]
+          if (!rect || rect.width === 0 || rect.height === 0) return false
+        }
         return win.getComputedStyle(node).visibility === 'visible'
       }
 
@@ -53439,6 +53442,8 @@ window.__ModuleLoader__.load({
 
       function reset() {
         lastActivityAt = now()
+        // 偏好、播放和可见性变化时同步撤下旧舞台，不能等下一拍才解除全屏输入拦截。
+        tick()
       }
 
       function delayMs() {
@@ -53453,14 +53458,13 @@ window.__ModuleLoader__.load({
           if (mode !== '') show('', null)
           return
         }
-        // 全屏由输入退出，这里不做任何事，避免每拍都查 DOM。
-        if (mode === 'fullscreen') return
         var prefs = preferences.get()
-        var manual = manualSurface()
-        if (manual) {
+        if (manualSurface()) {
           if (mode !== '') show('', null)
           return
         }
+        // 聊天和待机共用运行时。只关待机时运行时不会卸载，必须在这里退回聊天。
+        if (mode === 'fullscreen' && prefs.idleLyricsEnabled === true && canOpen) return
         var chat = prefs.chatLyricsBackgroundEnabled === true ? chatAnchor() : null
         show(chat ? 'chat' : '', chat || null)
         if (prefs.idleLyricsEnabled !== true || !canOpen) return
@@ -53533,7 +53537,7 @@ window.__ModuleLoader__.load({
               className: 'mp-ambient-chat',
               'data-mp-ambient-chat': '',
               'aria-hidden': 'true',
-              inert: '',
+              inert: true,
             })
           : null,
         props.children,
@@ -53611,7 +53615,8 @@ window.__ModuleLoader__.load({
       var lines = useMemo(function () {
         if (result === null || result.pureMusic) return MP_AMBIENT_NO_LYRICS
         if (result.document) return mpPrepareLyrics(result.document, key, result.chorusRanges).lyrics
-        return legacyLinesToFolia(result.lyrics)
+        // 与播放页一样交给舞台识别行格式。本地兜底是旧行，在线 LRC 已是 Folia Line。
+        return result.lyrics
       }, [result, rules, icuReady, key])
       return { lines: lines, offsetMs: result ? Number(result.offsetMs) || 0 : 0 }
     }
@@ -53689,7 +53694,7 @@ window.__ModuleLoader__.load({
           'data-mp-ambient-fullscreen': '',
           popover: 'manual',
           'aria-hidden': 'true',
-          inert: '',
+          inert: true,
         },
         h(AmbientLyricsStage),
       )

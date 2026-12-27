@@ -111,6 +111,18 @@ assert.equal(loader.keyOf(null), '')
   assert.equal(result.lyrics.length, 0)
 }
 
+// 在线旧缓存没有原始文档，但交给聊天背景和播放页的行已经是 Folia Line。
+{
+  responder = async () => ({ lrc: '[00:01.00]在线行', translation: '[00:01.00]译文' })
+  const track = { onlineProvider: 'netease', onlineId: '701' }
+  const result = await loader.load(track)
+  assert.equal(result.document, null)
+  assert.equal(result.lyrics[0].fullText, '在线行')
+  assert.equal(result.lyrics[0].startTime, 1)
+  assert.equal(result.lyrics[0].translation, '译文')
+  assert.equal(loader.cachedLines(track)[0].fullText, '在线行')
+}
+
 // ── local: the Host's pick, including the automatic match ──────────────────
 
 {
