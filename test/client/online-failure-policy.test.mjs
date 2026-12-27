@@ -2,8 +2,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { loadFragment } from './helpers/fragment.mjs'
+import { ONLINE_FAILURE_CASES } from '../../src/host/services/playback/online-failure.js'
 
 const { PlayerOnlineFailure } = loadFragment('src/client/services/player/engine/online-failure.js')
+
+test('洛雪的固定失败分类在 Host 与播放器使用相同规则和专属提示', () => {
+  for (const [id, rule] of Object.entries(ONLINE_FAILURE_CASES)) {
+    if (!id.startsWith('lx-')) continue
+    assert.deepEqual({ ...PlayerOnlineFailure.RULES[id] }, rule)
+    assert.match(PlayerOnlineFailure.keyOf(id), /^online\.failLx/)
+  }
+})
 
 test('每个失败分类都有规则与文案，未知分类有兜底', () => {
   assert.ok(PlayerOnlineFailure, 'the fragment must expose PlayerOnlineFailure')

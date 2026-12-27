@@ -15,13 +15,20 @@ const AUDIO_ERROR = 'LX Music audio: '
 // Folia 把脚本异常及出口拒绝都翻译为 not-playable。在丢弃原文之前只保留固定分类，
 // 不把第三方脚本的输出、地址或调用栈传到客户端和诊断日志。
 function audioFailure(result) {
-  const line = result.message.split('\n', 1)[0].replace(/^(?:page\.evaluate: )?(?:Error: )?/, '').trim()
-  if (result.code === 'blocked' || line.startsWith('egress blocked (')) return 'lx-blocked'
+  const line = result.message.slice(0, 2048).split('\n', 1)[0].replace(/^(?:page\.evaluate: )?(?:Error: )?/, '').trim()
+  if (result.code === 'blocked' || line.includes('egress blocked (')) return 'lx-blocked'
   if (result.code === 'unsupported') return 'lx-platform'
   if (result.code === 'invalid-response') return 'lx-address'
-  if (result.code === 'unavailable' || line.includes('LX_BROWSER_UNAVAILABLE')) return 'not-configured'
-  if (line.startsWith('rate limited (') || line === 'too many requests at once') return 'retry-later'
-  if (/timed out|did not answer|ETIMEDOUT|超时/i.test(line)) return 'lx-timeout'
+  if (line.includes('LX_BROWSER_UNAVAILABLE') || line.startsWith('browserType.launch:')) return 'lx-browser'
+  if (result.code === 'unavailable') return 'not-configured'
+  // 多个候选的错误会合成一行。优先报告已经拿到地址后发生的校验失败，
+  // 否则同一行里某个备用接口的超时或 403 会盖过真正的媒体问题。
+  if (line.includes('返回的是短片段或提示音')) return 'lx-short'
+  if (line.includes('返回的不是音频')) return 'lx-non-audio'
+  if (/rate limited \(|too many requests at once|HTTP 429\b|接口限流|冷却中/i.test(line)) return 'retry-later'
+  if (/timed out|did not answer|ETIMEDOUT|超时|取链超过|总等待时间已用完/i.test(line)) return 'lx-timeout'
+  if (/HTTP 40[13]\b/i.test(line)) return 'lx-refused'
+  if (/HTTP 5\d\d\b|接口未返回 JSON|接口返回空数据/i.test(line)) return 'lx-upstream'
   if (/\b(?:ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH)\b/.test(line)) return 'unreachable'
   // 限定完整错误，避免把包含音质字样的鉴权、权限或限流拒绝当成换档信号。
   if (/^(?:unsupported (?:audio )?quality|quality (?:not (?:available|supported)|unavailable))[.!]?$/i.test(line) ||

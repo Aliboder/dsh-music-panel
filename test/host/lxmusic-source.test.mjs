@@ -44,6 +44,12 @@ const windows = {
             case '57': throw Error('rate limited (host)')
             case '58': throw Error('the script did not answer in time')
             case '59': throw Error('HTTP 403: unsupported quality')
+            case '60': throw Error('当前歌曲未找到可播链接：a: HTTP 403；b: 返回的是短片段或提示音')
+            case '61': throw Error('当前歌曲未找到可播链接：a: 接口超时；b: 返回的不是音频')
+            case '62': throw Error('HTTP 503 https://example.org/?token=secret')
+            case '63': throw Error('取链超过 12 秒，已停止等待')
+            case '64': throw Error('没有可用候选：接口已停用或冷却中')
+            case '65': throw Error('LX_BROWSER_UNAVAILABLE')
           }
           return code.includes('"action":"lyric"') ? { lyric: '[00:01.00]Hello' } : 'https://media.example/audio'
         }
@@ -126,7 +132,8 @@ try {
   assert.equal((await probe(52, 'kg')).case, 'lx-platform')
   assert.equal(calls.length, beforeProbe + 5, 'never call a platform missing from this script')
   for (const [id, expected] of [[53, 'lx-script'], [54, 'lx-blocked'], [55, 'lx-blocked'], [56, 'lx-address'],
-    [57, 'retry-later'], [58, 'lx-timeout'], [59, 'lx-script']]) {
+    [57, 'retry-later'], [58, 'lx-timeout'], [59, 'lx-refused'], [60, 'lx-short'], [61, 'lx-non-audio'],
+    [62, 'lx-upstream'], [63, 'lx-timeout'], [64, 'retry-later'], [65, 'lx-browser']]) {
     const count = calls.length
     const failure = await probe(id)
     assert.equal(failure.case, expected, JSON.stringify(failure))

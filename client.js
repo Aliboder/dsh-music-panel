@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.0"
-    var CLIENT_BUILD = "15def2de0a8d"
+    var CLIENT_BUILD = "4dc8bd671f96"
 
     // ── src/client/app/runtime.js
     /**
@@ -2526,6 +2526,11 @@ window.__ModuleLoader__.load({
       // 照搬 Folia 的 failure.noAudio（"{{provider}}未返回音频"，占位符按本表约定写成 {source}），
       // 同一句话也覆盖 QQ 的「没给播放链接」。
       'online.failNoAudio': '{source}未返回音频',
+      'online.failLxShort': '洛雪脚本判定音频过短，可能是提示音或试听片段',
+      'online.failLxNonAudio': '洛雪音源返回的内容不是音频，请换个脚本试试',
+      'online.failLxRefused': '洛雪脚本的请求被接口拒绝，请检查脚本是否可用',
+      'online.failLxUpstream': '洛雪脚本使用的接口响应异常，请稍后重试',
+      'online.failLxBrowser': '无法启动洛雪脚本，请检查 Edge、Chrome 或 Chromium 是否可用',
       'online.failLxPlatform': '当前洛雪脚本不支持这首歌的平台，请切换脚本',
       'online.failLxBlocked': '洛雪请求的地址未通过安全检查，请检查音源脚本',
       'online.failLxTimeout': '洛雪脚本响应超时，请稍后重试',
@@ -5306,6 +5311,11 @@ window.__ModuleLoader__.load({
       'online.failNotConfigured': 'This platform is not configured yet',
       'online.failTakenDown': 'This song is taken down or unavailable',
       'online.failNoAudio': '{source} returned no audio',
+      'online.failLxShort': 'The LX script rejected a short clip that may be a prompt or preview.',
+      'online.failLxNonAudio': 'The LX source returned non-audio content. Try another script.',
+      'online.failLxRefused': 'The service rejected the request. Check the LX script.',
+      'online.failLxUpstream': 'The service used by the LX script returned an error. Try again later.',
+      'online.failLxBrowser': 'Cannot start the LX script. Check that Edge, Chrome or Chromium is available.',
       'online.failLxPlatform': 'The current LX script does not support this track’s platform. Switch scripts.',
       'online.failLxBlocked': 'An LX request was blocked by address checks. Check the source script.',
       'online.failLxTimeout': 'The LX script timed out. Try again later.',
@@ -35159,6 +35169,11 @@ window.__ModuleLoader__.load({
         'lx-quality': { stops: false, retry: false },
         'lx-address': { stops: false, retry: false },
         'lx-script': { stops: false, retry: false },
+        'lx-short': { stops: false, retry: false },
+        'lx-non-audio': { stops: false, retry: false },
+        'lx-refused': { stops: false, retry: false },
+        'lx-upstream': { stops: false, retry: false },
+        'lx-browser': { stops: true, retry: false },
         'audio-unplayable': { stops: false, retry: false },
         'not-public': { stops: false, retry: false },
         refused: { stops: false, retry: true },
@@ -35182,6 +35197,11 @@ window.__ModuleLoader__.load({
         'lx-quality': 'online.failLxQuality',
         'lx-address': 'online.failLxAddress',
         'lx-script': 'online.failLxScript',
+        'lx-short': 'online.failLxShort',
+        'lx-non-audio': 'online.failLxNonAudio',
+        'lx-refused': 'online.failLxRefused',
+        'lx-upstream': 'online.failLxUpstream',
+        'lx-browser': 'online.failLxBrowser',
         'audio-unplayable': 'online.failAudioUnplayable',
         refused: 'online.failRefused',
         unreachable: 'online.failUnreachable',

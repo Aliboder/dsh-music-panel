@@ -61,6 +61,11 @@ var MP_I18N_ZH_ONLINE = {
   // 照搬 Folia 的 failure.noAudio（"{{provider}}未返回音频"，占位符按本表约定写成 {source}），
   // 同一句话也覆盖 QQ 的「没给播放链接」。
   'online.failNoAudio': '{source}未返回音频',
+  'online.failLxShort': '洛雪脚本判定音频过短，可能是提示音或试听片段',
+  'online.failLxNonAudio': '洛雪音源返回的内容不是音频，请换个脚本试试',
+  'online.failLxRefused': '洛雪脚本的请求被接口拒绝，请检查脚本是否可用',
+  'online.failLxUpstream': '洛雪脚本使用的接口响应异常，请稍后重试',
+  'online.failLxBrowser': '无法启动洛雪脚本，请检查 Edge、Chrome 或 Chromium 是否可用',
   'online.failLxPlatform': '当前洛雪脚本不支持这首歌的平台，请切换脚本',
   'online.failLxBlocked': '洛雪请求的地址未通过安全检查，请检查音源脚本',
   'online.failLxTimeout': '洛雪脚本响应超时，请稍后重试',
