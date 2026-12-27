@@ -192,6 +192,7 @@
       "src/components/shared/CustomSelectMenu.tsx": "734ec1fbd91ecfe8a2ffbd9bd6072541d8d85a1e6e774233ecda025e3692b6f0",
       "src/components/shared/Sheet.tsx": "ecb3428ff0f7d92729410786d12e1915bd90ccb38cb897b04c2a910bf3c2ab59",
       "src/components/shared/StudioWindow.tsx": "76def6f832617b96e039f823b0bc27485f413062624e23a39075727c6398342f",
+      "src/components/shared/ThemedDialog.tsx": "ea392e746a5757fe9baf227740cd63e580c357935cdcaba24b8e29f73eff0a5a",
       "src/components/shared/sheetKeys.ts": "3fdfca11dd1dc5029fefae70ac26a3d9d1a046e472f9a402dd387fc3f60c854b",
       "src/components/shared/useColorPreviewThrottle.ts": "e2c933613e77ec6387752c7a66e224ce1c0e4ae6af1f559c4b85eb8f3d8c19aa",
       "src/components/shared/useCustomSelectNavigation.ts": "147cf61f5013e2714e610e0f5908c076a9ebc4d895bd613c6f2d7e3b99298927",

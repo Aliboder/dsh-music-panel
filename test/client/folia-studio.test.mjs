@@ -20,10 +20,11 @@ function studio() {
     window: { localStorage: { getItem: key => disk.get(key) ?? null, setItem: (key, value) => disk.set(key, value) } },
     prefsStore: { set() {} }, MP_RANDOM_STYLE_ID: 'random', mpStyleRandomPool: ids => ids ?? ['classic'],
   })
-  const api = sandbox.__mpStudioBundle()({
+  const host = { toast: () => {},
     entry: () => ({ render: () => null }), Renderer: () => null, cover: () => '', language: 'zh', translate: key => key,
-  })
-  const state = () => sandbox.mpStudioSettings(api, sandbox.readPrefs(), 'sonnet', () => {})
+  }
+  const api = sandbox.__mpStudioBundle()(host)
+  const state = () => host.settings = sandbox.mpStudioSettings(api, sandbox.readPrefs(), 'sonnet', () => {})
   return { api, state, sandbox, disk }
 }
 
@@ -77,4 +78,17 @@ test('两个入口合并旧键、单样式渲染覆盖、背景和节拍，重�
   assert.equal(state().lyricFontWeight, null)
   assert.equal(state().subtitleFontInheritsLyrics, true)
   assert.equal(state().visualizerOpacity, 1)
+})
+
+test('心象仅重置面板上的渲染和笔画，群唱校验已上传的表情包', () => {
+  const { state, sandbox } = studio()
+  sandbox.savePrefs({ cadenzaTuning: { fontScale: 1.25, handwriting: true } })
+  state().handleResetCadenzaTuning()
+  assert.equal(state().cadenzaTuning.handwriting, false)
+  assert.equal(state().cadenzaTuning.fontScale, 1.25)
+  state().handleSetCappellaTuning({ emojiPackSource: 'custom' })
+  assert.equal(state().cappellaTuning.emojiPackSource, 'builtin')
+  sandbox.savePrefs({ cappellaCustomEmojiImages: [{ id: 'custom.png' }] })
+  state().handleSetCappellaTuning({ emojiPackSource: 'custom' })
+  assert.equal(state().cappellaTuning.emojiPackSource, 'custom')
 })

@@ -5,6 +5,8 @@ function mpStudioEntry(id) {
 
 function mpStudioSettings(api, prefs, mode, changeMode) {
   var state = Object.assign({}, prefs, {
+    storedCappellaEmojiPack: prefs.cappellaCustomEmojiImages || [],
+    storedCappellaAvatarPack: prefs.cappellaCustomAvatarImages || [],
     visualizerMode: mode,
     visualizerBackgroundMode: prefs.bgMode,
     smartBeat: { mode: prefs.lyricBeatEnabled ? prefs.lyricBeatCachedOnly ? 'cached' : 'on' : 'off', effects: prefs.lyricBeatEffects || {} },
@@ -52,7 +54,13 @@ function mpStudioSettings(api, prefs, mode, changeMode) {
     function update(patch) {
       // 按提交时的最新值合并，防止滑杆松手覆盖同次操作中另一项设置。
       var held = readPrefs()
-      var value = patch === null ? def.defaults : storage.merge(read(held), patch)
+      var value
+      if (patch === null) {
+        value = storage.reset ? storage.reset(read(held), def.defaults) : def.defaults
+      } else {
+        if (storage.onChange) storage.onChange(patch)
+        value = storage.merge(read(held), patch)
+      }
       var stored = Object.assign({}, value)
       if (legacy) { stored[legacy] = value[field]; delete stored[field] }
       delete stored.render
@@ -309,7 +317,8 @@ function FoliaStudioDialog(props) {
   // 内层选择器先处理 Escape。切页签时焦点可能回到 body，此时也只退一层。
   useEffect(function () {
     function back(event) {
-      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.repeat) return
+      if (root.current && root.current.querySelectorAll('[role="dialog"]').length > 1) return
       event.preventDefault()
       event.stopPropagation()
       close()

@@ -76,6 +76,22 @@ export async function checkStudio(page) {
   for (const name of choices) {
     await click(studio.locator('section'), name)
     await page.waitForTimeout(200)
+    if (name === '凝彩') {
+      await click(side, '添加图片')
+      const dialog = studio.getByRole('dialog').last()
+      await dialog.locator('input[type=file][multiple]').setInputFiles('src/host/assets/lyric-style-thumbs/classic.webp')
+      await dialog.locator('img[src^="blob:"]').first().waitFor({ state: 'attached' })
+      await page.keyboard.press('Escape')
+      await page.waitForFunction(() => panel.prefsStore.get().temperaLayerImageAssets?.length === 1)
+      await side.locator('img[src^="blob:"]').first().waitFor({ state: 'attached' })
+      assert.ok(await page.evaluate(async () => {
+        const saved = JSON.parse(localStorage.getItem('music.prefs.v2'))
+        const image = saved.temperaLayerImageAssets[0]
+        if (!image.assetKey || image.url || image.id !== saved.temperaTuning.layerImages[0].id) return false
+        await panel.mpClearImages(false)
+        return panel.prefsStore.get().temperaLayerImageAssets.length === 0
+      }))
+    }
     assert.doesNotMatch(await side.innerText(), /(?:options|ui|notifications|settings|common)\.\w+/)
   }
   assert.equal(await page.evaluate(() => panel.prefsStore.get().lyricStyle), 'random')

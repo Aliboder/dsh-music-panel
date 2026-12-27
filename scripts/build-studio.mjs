@@ -28,7 +28,6 @@ const aliases = [
   [/^\.\/emoImages$/, 'src/folia-adapters/components/visualizer/cappella/emoImages.ts'],
   [/\/temperaLayerImages$/, 'src/folia-adapters/services/temperaLayerImages.ts'],
   [/utils\/appSurface$/, 'src/folia-adapters/utils/appSurface.ts'],
-  [/shared\/ThemedDialog$/, 'src/folia-adapters/shims/themed-dialog.tsx'],
 ]
 
 // Folia 通过 Vite 同步发现样式、参数和独立背景设置。只允许这四种目录模式。
