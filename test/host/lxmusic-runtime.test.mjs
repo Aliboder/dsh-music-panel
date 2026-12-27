@@ -46,6 +46,7 @@ let runtime = createLxRuntime({ storage, fetchCatalog })
 const search = () => runtime.definition.capabilities['search@1'].searchSongs('Folia', 10, 0)
 const audio = id => runtime.definition.capabilities['playback.audio@1'].getAudioSource({ id }, 'lossless')
 const server = createServer((req, res) => {
+  if (req.url === '/slow') return // No response headers. The LX deadline must end this request.
   if (req.url === '/lookup') return res.end(JSON.stringify({ url: origin + '/sample' }))
   assert.equal(req.url, '/sample')
   assert.equal(req.headers.range, 'bytes=1-3')
@@ -81,6 +82,12 @@ const ask = url => new Promise((resolve, reject) => lx.request(url, (err, res) =
 lx.on(lx.EVENT_NAMES.request, async ({action, info}) => {
   if (action === 'lyric') return {lyric: '[00:00.00]LX', tlyric: '[00:00.00]Lyrics'}
   if (info.musicInfo.songmid === '43') return 'http://127.0.0.1/blocked'
+  if (info.musicInfo.songmid === '44' || info.musicInfo.songmid === '45') {
+    return new Promise((resolve, reject) => {
+      const cancel = lx.request('${origin}/slow', { timeout: 1000 }, (err, res) => err ? reject(err) : resolve(res.body))
+      if (info.musicInfo.songmid === '45') cancel()
+    })
+  }
   if (info.type !== '320k') throw Error('quality lost')
   if (await fetch('${origin}/lookup').then(() => true, () => false)) throw Error('direct request')
   if (await ask('http://127.0.0.1/blocked').then(() => true, () => false)) throw Error('unguarded')
@@ -105,6 +112,8 @@ lx.send('inited', {sources:{kw:{actions:['musicUrl','lyric'],qualitys:['128k','3
     assert.equal(response.headers.get('content-range'), 'bytes 1-3/5')
     assert.equal(await response.text(), '123')
     await assert.rejects(audio('kw:43'), { code: 'not-playable' })
+    await assert.rejects(audio('kw:44'), { code: 'not-playable', message: 'LX Music audio: lx-timeout' })
+    await assert.rejects(audio('kw:45'), { code: 'not-playable', message: 'LX Music audio: lx-script' })
     assert.match((await runtime.definition.capabilities['lyrics@1'].getLyrics({ id: 'kw:42' })).main.text, /LX/)
     const timed = code.replace("if (globalThis['__QINGLIU_' + 'CONFIG__'])", `
       const config = globalThis.__QINGLIU_CONFIG__

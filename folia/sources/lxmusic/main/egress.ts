@@ -265,7 +265,8 @@ export const createEgress = ({ lookup = systemLookup, allow = () => false, inter
         const abort = () => controller.abort(input.signal?.reason);
         if (input.signal?.aborted) abort();
         input.signal?.addEventListener('abort', abort, { once: true });
-        const timer = setTimeout(() => controller.abort(new Error('egress request timed out')), timeoutMs);
+        const timeoutError = new Error('egress request timed out');
+        const timer = setTimeout(() => controller.abort(timeoutError), timeoutMs);
         try {
             let url = new URL(input.url);
             let method = (input.method || 'GET').toUpperCase();
@@ -309,6 +310,10 @@ export const createEgress = ({ lookup = systemLookup, allow = () => false, inter
                 }
                 url = next;
             }
+        } catch (error) {
+            // Node 等待响应头时会把超时原因包装成 AbortError。只还原本次计时器触发的超时，保留外部取消。
+            if (controller.signal.reason === timeoutError) throw timeoutError;
+            throw error;
         } finally {
             // 回答头到手（或失败）之后时限就不再管：正文流的读取由调用方掌握。
             clearTimeout(timer);

@@ -1049,7 +1049,8 @@ var createEgress = ({ lookup = systemLookup, allow = () => false, interfaces = o
     const abort = () => controller.abort(input.signal?.reason);
     if (input.signal?.aborted) abort();
     input.signal?.addEventListener("abort", abort, { once: true });
-    const timer = setTimeout(() => controller.abort(new Error("egress request timed out")), timeoutMs);
+    const timeoutError = new Error("egress request timed out");
+    const timer = setTimeout(() => controller.abort(timeoutError), timeoutMs);
     try {
       let url = new URL(input.url);
       let method = (input.method || "GET").toUpperCase();
@@ -1090,6 +1091,9 @@ var createEgress = ({ lookup = systemLookup, allow = () => false, interfaces = o
         }
         url = next;
       }
+    } catch (error) {
+      if (controller.signal.reason === timeoutError) throw timeoutError;
+      throw error;
     } finally {
       clearTimeout(timer);
       input.signal?.removeEventListener("abort", abort);

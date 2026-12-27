@@ -12,6 +12,10 @@
       "upstreamSha256": "80b9917f943786a3e7fb9cc0a23505a2fc0bcf72f8522411004feef05bd1a077"
     },
     {
+      "path": "sources/lxmusic/main/egress.ts",
+      "upstreamSha256": "e8cbaa829b84518beb151ef80d8a82e0429599da280c06854224661eb3f4095c"
+    },
+    {
       "path": "sources/lxmusic/main/sandbox/runtime.ts",
       "upstreamSha256": "a7f30b1890320c6dfec918dbfbb1bca51783310a73cf2a680b45c912f8a7f036"
     },
