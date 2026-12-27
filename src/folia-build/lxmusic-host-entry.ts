@@ -14,7 +14,9 @@ export function createLxSource(env: Parameters<typeof createSource>[0]) {
 
 export { createLxTransport } from '../../folia/sources/lxmusic/client/lxTransport'
 export { searchQQSongs } from '../../folia/sources/qq/core/qqLyricProvider'
-export { MAX_SCRIPT_BYTES } from '../../folia/sources/lxmusic/main/scripts'
+export { MAX_SCRIPT_BYTES, createScriptLibrary } from '../../folia/sources/lxmusic/main/scripts'
+export { parseSongId } from '../../folia/sources/lxmusic/main/catalog'
+export { pickLxQuality, QUALITY_TO_LX, LX_TO_QUALITY } from '../../folia/sources/lxmusic/main/musicInfo'
 export { createSourceError } from '../folia-adapters/source-host/errors'
 export { createLxWindows } from '../folia-adapters/source-host/lx-window'
 export { withUpload } from '../folia-adapters/source-host/lx-upload'

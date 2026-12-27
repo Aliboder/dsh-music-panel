@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRoutes } from '../../src/host/http/routes.js'
@@ -30,6 +31,20 @@ const windows = {
         }
         if (code.startsWith('globalThis.__lxHost.call(')) {
           calls.push(code)
+          const { info } = JSON.parse(code.slice(code.indexOf('(') + 1, code.lastIndexOf(',')))
+          switch (info.musicInfo.songmid) {
+            case '51':
+              if (info.type !== '128k') throw Error('page.evaluate: Error: unsupported quality\n    at test.js:15')
+              break
+            case '52': throw Error('当前音质不可用')
+            case '53': throw Error('private https://example.org/?token=secret')
+            case '54': throw Error('egress blocked (private)')
+            case '55': return 'http://127.0.0.1/private'
+            case '56': return ''
+            case '57': throw Error('rate limited (host)')
+            case '58': throw Error('the script did not answer in time')
+            case '59': throw Error('HTTP 403: unsupported quality')
+          }
           return code.includes('"action":"lyric"') ? { lyric: '[00:01.00]Hello' } : 'https://media.example/audio'
         }
       },
@@ -49,13 +64,13 @@ const fetchCatalog = async (url, opts) => {
   }
   return Response.json({ TOTAL: '1', abslist: [{ MUSICRID: 'MUSIC_42', SONGNAME: 'Test Song', ARTIST: 'LX', ALBUM: 'DSH' }] })
 }
-function start() {
+function start(realBrowser = false) {
   return activateSourceModules({
     dir, registry,
     modules: {
       lxmusic: () => ({
         ...sourceModule,
-        activate: ctx => sourceModule.activate({ ...ctx, windows, fetchCatalog }),
+        activate: ctx => sourceModule.activate({ ...ctx, windows: realBrowser ? undefined : windows, fetchCatalog }),
       }),
     },
   })
@@ -96,6 +111,28 @@ try {
   assert.equal(playback.url, undefined)
   assert.match(calls[0], /Test Song/)
   assert.match(calls[0], /"singer":"LX"/)
+  // #50: only an explicit quality failure may trigger a second, different, declared level.
+  const probe = (id, platform = 'kw') => request(info.replace('kw%3A42', platform + '%3A' + id))
+  const beforeProbe = calls.length
+  assert.equal((await probe(51)).quality, 'standard')
+  assert.match(calls.at(-2), /"type":"flac"/)
+  assert.match(calls.at(-1), /"type":"128k"/)
+  assert.equal((await probe(51)).quality, 'standard')
+  assert.equal(calls.length, beforeProbe + 2, 'share successful fallback with the player')
+  assert.equal((await probe(52)).case, 'lx-quality')
+  assert.equal(calls.length, beforeProbe + 4)
+  assert.equal((await probe(52, 'tx')).case, 'lx-quality')
+  assert.equal(calls.length, beforeProbe + 5, 'only one advertised level')
+  assert.equal((await probe(52, 'kg')).case, 'lx-platform')
+  assert.equal(calls.length, beforeProbe + 5, 'never call a platform missing from this script')
+  for (const [id, expected] of [[53, 'lx-script'], [54, 'lx-blocked'], [55, 'lx-blocked'], [56, 'lx-address'],
+    [57, 'retry-later'], [58, 'lx-timeout'], [59, 'lx-script']]) {
+    const count = calls.length
+    const failure = await probe(id)
+    assert.equal(failure.case, expected, JSON.stringify(failure))
+    assert.equal(calls.length, count + 1)
+    assert.doesNotMatch(JSON.stringify(failure), /example\.org|secret|127\.0\.0\.1/)
+  }
   const lyric = await request('/online/lyric?provider=lxmusic&id=kw%3A42')
   assert.match(JSON.stringify(lyric), /Hello/)
   const feed = await request('/online/explore?provider=lxmusic')
@@ -155,8 +192,70 @@ try {
   assert.deepEqual((await request(endpoint)).scripts, [])
   assert.deepEqual(await readdir(dir), [])
   assert.equal(registry.get('qq'), original)
+  if (process.argv.includes('--browser')) {
+    await sourceModules.dispose()
+    await exerciseDesktop()
+  }
 } finally {
   await sourceModules.dispose()
   await rm(dir, { recursive: true, force: true })
 }
 console.log('lxmusic-source.test.mjs ok')
+
+// Real Chromium → Folia sandbox and media token → DSH /stream, no accounts or internet.
+async function exerciseDesktop() {
+  const previous = process.defaultApp
+  const allowance = process.env.FOLIA_LXMUSIC_DEV_ALLOW
+  const lookups = []
+  const server = createServer((req, res) => {
+    if (req.url.startsWith('/lookup/')) {
+      lookups.push(req.url)
+      return res.end(JSON.stringify({ url: origin + '/sample' }))
+    }
+    assert.equal(req.url, '/sample')
+    assert.equal(req.headers.range, 'bytes=1-3')
+    res.writeHead(206, { 'content-range': 'bytes 1-3/5', 'content-type': 'audio/mpeg' })
+    res.end('123')
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const origin = 'http://127.0.0.1:' + server.address().port
+  try {
+    process.defaultApp = true
+    process.env.FOLIA_LXMUSIC_DEV_ALLOW = new URL(origin).host
+    sourceModules = start(true)
+    handle = createRoutes({ ...options, sourceModules })
+    await request(endpoint, { action: 'enable', enabled: true })
+    const content = `/** @name Local callback test */
+      const support = { actions: ['musicUrl'], qualitys: ['128k', '320k'] }
+      lx.on('request', function ({source, info}, done) {
+        if (info.type === '320k') throw Error('unsupported quality')
+        return this.request('${origin}/lookup/' + source + '/' + info.musicInfo.songmid, {},
+          (err, res) => done(err, res?.body.url))
+      })
+      lx.send('inited', { sources: { kw: support, kg: support, tx: support, wy: support } })`
+    const state = await request(endpoint, { ...upload, content })
+    assert.deepEqual(state.platforms, ['kw', 'kg', 'tx', 'wy'])
+    for (const platform of state.platforms) {
+      assert.equal((await request(endpoint, { action: 'setPlatform', value: platform })).platform, platform)
+      const query = '?provider=lxmusic&id=' + platform + '%3A42&quality=high'
+      const info = await request('/online/stream-info' + query)
+      assert.equal(info.quality, 'standard', JSON.stringify(info))
+      assert.ok(!JSON.stringify(info).includes(origin))
+      const res = fakeRes()
+      const chunks = []
+      res.write = bytes => { chunks.push(Buffer.from(bytes)); return true }
+      await handle(fakeReq('/music/online/stream' + query, 'GET', { range: 'bytes=1-3' }), res)
+      assert.equal(res.status, 206)
+      assert.equal(res.headers['content-range'], 'bytes 1-3/5')
+      assert.equal(res.headers['x-music-quality'], 'standard')
+      assert.equal(Buffer.concat(chunks).toString(), '123')
+    }
+    assert.deepEqual(lookups, state.platforms.map(platform => '/lookup/' + platform + '/42'))
+  } finally {
+    if (previous === undefined) delete process.defaultApp
+    else process.defaultApp = previous
+    if (allowance === undefined) delete process.env.FOLIA_LXMUSIC_DEV_ALLOW
+    else process.env.FOLIA_LXMUSIC_DEV_ALLOW = allowance
+    server.close()
+  }
+}

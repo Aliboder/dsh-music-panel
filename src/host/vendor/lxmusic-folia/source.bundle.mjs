@@ -2469,13 +2469,18 @@ function createLxSource2(env) {
   return definition;
 }
 export {
+  LX_TO_QUALITY,
   MAX_SCRIPT_BYTES,
+  QUALITY_TO_LX,
   activate,
   createLxSource2 as createLxSource,
   createLxTransport,
   createLxWindows,
+  createScriptLibrary,
   createSourceError,
   mod_default as manifest,
+  parseSongId,
+  pickLxQuality,
   searchQQSongs,
   withUpload
 };

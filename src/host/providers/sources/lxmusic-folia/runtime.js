@@ -5,10 +5,41 @@
 import { Readable } from 'node:stream'
 import {
   activate, createLxSource, createLxTransport, createLxWindows, createSourceError, searchQQSongs, withUpload,
+  createScriptLibrary, parseSongId, pickLxQuality, QUALITY_TO_LX, LX_TO_QUALITY,
 } from '../../../vendor/lxmusic-folia/source.bundle.mjs'
 
 const MEDIA = 'folia-mod://lxmusic/_media/stream/'
 const platformLabels = { kw: '酷我', kg: '酷狗', tx: 'QQ 音乐', wy: '网易云' }
+const AUDIO_ERROR = 'LX Music audio: '
+
+// Folia 把脚本异常及出口拒绝都翻译为 not-playable。在丢弃原文之前只保留固定分类，
+// 不把第三方脚本的输出、地址或调用栈传到客户端和诊断日志。
+function audioFailure(result) {
+  const line = result.message.split('\n', 1)[0].replace(/^(?:page\.evaluate: )?(?:Error: )?/, '').trim()
+  if (result.code === 'blocked' || line.startsWith('egress blocked (')) return 'lx-blocked'
+  if (result.code === 'unsupported') return 'lx-platform'
+  if (result.code === 'invalid-response') return 'lx-address'
+  if (result.code === 'unavailable' || line.includes('LX_BROWSER_UNAVAILABLE')) return 'not-configured'
+  if (line.startsWith('rate limited (') || line === 'too many requests at once') return 'retry-later'
+  if (/timed out|did not answer|ETIMEDOUT|超时/i.test(line)) return 'lx-timeout'
+  if (/\b(?:ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH)\b/.test(line)) return 'unreachable'
+  // 限定完整错误，避免把包含音质字样的鉴权、权限或限流拒绝当成换档信号。
+  if (/^(?:unsupported (?:audio )?quality|quality (?:not (?:available|supported)|unavailable))[.!]?$/i.test(line) ||
+      /^(?:(?:该|当前|此)?音质(?:暂时?)?(?:不可用|不支持|不存在)|不支持(?:该|当前|此|的)?音质)[。！!.]?$/.test(line)) return 'lx-quality'
+  return 'lx-script'
+}
+
+async function alternateQuality(storage, activeId, song, quality) {
+  // 正在浏览的平台可能不是队列里这首歌的平台。只从原脚本对该曲所属平台的声明挑选。
+  const parsed = parseSongId(song.id)
+  if (!parsed || !activeId) return
+  const { active } = await createScriptLibrary(storage).state()
+  if (active?.id !== activeId) return
+  const levels = active.sources[parsed.platform]?.qualities ?? []
+  const current = pickLxQuality(QUALITY_TO_LX[quality] ?? '320k', levels)
+  const other = pickLxQuality('128k', levels.filter(level => level !== current))
+  return other ? LX_TO_QUALITY[other] : undefined
+}
 
 export function createLxRuntime({ storage, fetchCatalog = fetch, windows = createLxWindows() }) {
   const handlers = new Map()
@@ -34,9 +65,17 @@ export function createLxRuntime({ storage, fetchCatalog = fetch, windows = creat
   const transport = createLxTransport({
     async call(name, ...args) {
       if (closed) throw new Error('LX closed')
-      const result = await handlers.get(name)(...args)
+      const snapshot = state
+      const handler = handlers.get(name)
+      let result = await handler(...args)
+      // 脚本声明的是平台支持的档位，单曲仍可能缺档。只补一次，且不跨脚本或平台重试。
+      if (name === 'audio' && !result.ok && !closed && state === snapshot && audioFailure(result) === 'lx-quality') {
+        const fallback = await alternateQuality(storage, snapshot?.activeId, args[0], args[1])
+        if (fallback && !closed && state === snapshot) result = await handler(args[0], fallback)
+      }
       if (closed) throw new Error('LX closed')
       if (!result.ok) {
+        if (name === 'audio') return { ...result, message: AUDIO_ERROR + audioFailure(result) }
         if (result.message.includes('LX_BROWSER_UNAVAILABLE')) result.code = 'import:browser'
         result.message = 'LX Music: ' + result.code
       }
@@ -51,6 +90,9 @@ export function createLxRuntime({ storage, fetchCatalog = fetch, windows = creat
     platform: () => state?.platform,
     platforms: () => state?.platforms ?? [],
   })
+  definition.describeFailure = (operation, error) =>
+    operation === 'audio' && error?.message?.startsWith(AUDIO_ERROR)
+      ? { case: error.message.slice(AUDIO_ERROR.length) } : null
 
   // 旧的 client_search_cp 已实测返回 HTTP 500。沿用 Folia QQ 的匿名搜歌，
   // 再经洛雪 songs@1 按 songmid 严格映射；绝不借用 QQ 音源的登录态。
