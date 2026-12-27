@@ -41,10 +41,7 @@ function P3PlaylistsPage(props) {
         hint: t('p3.loginForPlaylistsHint'),
         actions: h(Button, {
           variant: 'primary',
-          onClick: function () {
-            if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
-            else pushLayer('login', { provider: source })
-          },
+          onClick: p3LoginAction(source),
         }, t('p3.login')),
       }),
     )

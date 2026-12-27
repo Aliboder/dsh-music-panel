@@ -160,6 +160,7 @@ function OverlayRoot() {
         key: 'settings',
         open: !layers.some(function (item) { return item.kind === 'lyricStudio' }),
         initialTab: layer.props && layer.props.tab,
+        initialConnection: layer.props && layer.props.connection,
         onClose: function () {
           removeLayer('settings')
         },

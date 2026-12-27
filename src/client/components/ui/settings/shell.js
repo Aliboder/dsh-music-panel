@@ -70,7 +70,8 @@ function SettingsSheet(props) {
     }
   }, [tab, props.open, galleryOpen])
   // 搜索目标在切页后、绘制前消费一次。再次访问同一页不重复定位。
-  var pendingSetting = useRef(null)
+  var connection = props.initialConnection
+  var pendingSetting = useRef(connection ? { sectionId: 'online', targetId: 'provider:' + connection } : null)
   var [jump, setJump] = useState(0)
   function goToSetting(hit) {
     pendingSetting.current = hit
@@ -134,10 +135,10 @@ function SettingsSheet(props) {
   // render, so it lives here rather than inside the tab/card render helpers.
   var navForm = useNavidromeForm()
   var fnForm = useNavidromeForm('fnmusic')
-  var fnPair = useState(false)
+  var fnPair = useState(connection === 'fnmusic')
   // The server form is taller than every other account card. Keep it collapsed
   // until asked for, so the default grid stays one uniform card size.
-  var navOpenPair = useState(false)
+  var navOpenPair = useState(connection === 'navidrome')
   var navOpen = navOpenPair[0]
   var setNavOpen = navOpenPair[1]
   // Lyric page: the folded format order, and the two windows its rows open (Folia's

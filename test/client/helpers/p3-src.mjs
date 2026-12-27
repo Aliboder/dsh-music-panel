@@ -23,7 +23,7 @@ export function p3CoreSrc() {
 
 export function p3ShellSrc() {
   // 队列面板组件在 components/ui/shared/queue-panel.js。
-  const shell = joinFiles('src/client/panel-v3/shell', ['shared.js', 'top-bar.js', 'view-bar.js', 'content.js', 'player-bar.js', 'queue.js', 'shell.js'])
+  const shell = joinFiles('src/client/panel-v3/shell', ['shared.js', 'source-menu.js', 'top-bar.js', 'view-bar.js', 'content.js', 'player-bar.js', 'queue.js', 'shell.js'])
   const panel = readFileSync(join(ROOT, 'src/client/components/ui/shared/queue-panel.js'), 'utf8')
   return shell + '\n' + panel
 }

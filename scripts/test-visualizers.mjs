@@ -47,6 +47,8 @@ try {
   const sheetStress = process.argv.includes('--sheet-stress')
   const lyricMatch = process.argv.includes('--lyric-match')
   const ambient = process.argv.includes('--ambient')
+  const sources = process.argv.includes('--sources')
+  const shellOnly = cold || ambient || lyricMatch || sources || process.argv.includes('--studio')
   const page = await browser.newPage({ viewport: cold ? { width: 720, height: 480 } : { width: 1000, height: 650 }, deviceScaleFactor: stress ? 1.5 : 1, locale: 'zh-CN' })
   const errors = []
   page.on('pageerror', error => errors.push(String(error.stack).slice(0, 430)))
@@ -179,12 +181,16 @@ try {
         now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
       }))
       return api.FOLIA_STYLE_META.map(item => item.id).concat('pendolo')
-    }, { cold: cold || ambient || lyricMatch || process.argv.includes('--studio'), controls: ambient || lyricMatch || process.argv.includes('--studio') || sheetStress || process.argv.includes('--controls') || process.argv.includes('--pages'), images: !cold && process.argv.includes('--images') })
+    }, { cold: shellOnly, controls: sources || ambient || lyricMatch || process.argv.includes('--studio') || sheetStress || process.argv.includes('--controls') || process.argv.includes('--pages'), images: !cold && process.argv.includes('--images') })
   }
-  const modes = await setup(cold || ambient || lyricMatch || process.argv.includes('--studio') ? 'classic' : null)
+  const modes = await setup(shellOnly ? 'classic' : null)
   assert.equal(modes.length, 20)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
-  if (ambient) {
+  if (sources) {
+    const { checkSources } = await import('./source-menu-checks.mjs')
+    await checkSources(page)
+    assert.deepEqual(errors, [])
+  } else if (ambient) {
     const { checkAmbient } = await import('./ambient-lyrics-checks.mjs')
     await checkAmbient(page)
     assert.deepEqual(errors, [])

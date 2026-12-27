@@ -60,8 +60,7 @@ function P3TopBar(props) {
   var lxSearch = lx && info.platform ? t('lx.searchOn', { platform: lxPlatformName(info.platform) }) : ''
   var meta = p3PageMeta(route, props.library, online, prefs)
   var loggedIn = p3SourceLoggedIn(source)
-  var checking = p3SourceChecking(source)
-  var avatarUrl = p3AccountPictureSrc(info.avatarUrl)
+  var avatarUrl = loggedIn ? p3AccountPictureSrc(info.avatarUrl) : ''
   var history = useMemo(function () {
     return prefs.searchHistory?.length ? mpLibraryTools().sanitizeSearchHistory(prefs.searchHistory) : []
   }, [prefs.searchHistory])
@@ -83,43 +82,6 @@ function P3TopBar(props) {
       if (choice.bottom > bounds.bottom) list.scrollTop += choice.bottom - bounds.bottom
     }
   }, [showHistory, activeIndex, typed])
-  var sourceItems = p3SourceList().map(function (item) {
-    return {
-      key: item.id,
-      label: item.name,
-      logo: item.id === 'local' || item.pending === true ? null : item.id,
-      icon: item.id === 'local' ? 'hardDrive' : item.pending === true ? 'server' : null,
-      status: item.pending === true ? t('p3.statusLoading') : p3SourceStatus(item.id),
-      disabled: item.pending === true,
-      active: item.id === source,
-    }
-  })
-  sourceItems.push({ separator: true, key: 'source-sep' })
-  sourceItems.push({ key: 'manage', label: t('p3.manageSources'), icon: 'settings' })
-  var accountItems = loggedIn
-    ? [
-        { key: 'relogin', label: t('p3.relogin'), icon: 'refresh' },
-        { key: 'logout', label: t('p3.logout'), icon: 'logout', danger: true },
-        { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
-      ]
-    : checking
-      ? [
-          { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
-        ]
-      : [
-          { key: 'login', label: t('p3.login'), icon: 'user' },
-          { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
-        ]
-  // 洛雪无需账号，菜单里直接切换当前脚本支持的搜索平台。
-  if (lx) {
-    accountItems = lxPlatforms.map(function (id) {
-      return { key: 'lx-' + id, label: lxPlatformName(id), status: t('lx.platform'), active: id === info.platform }
-    })
-  }
-  var menuItems = source !== 'local'
-    ? accountItems.concat([{ separator: true, key: 'account-sep' }], sourceItems)
-    : sourceItems
-
   // Keep the editable draft separate from the submitted query: typing must not
   // navigate or hit the search APIs; Enter commits, Escape backs out.
   useEffect(function () {
@@ -240,35 +202,23 @@ function P3TopBar(props) {
     }
   }
 
-  function pickMenuItem(item) {
+  function pickMenuItem(id) {
     setSourceOpen(false)
-    if (!item) return
-    if (lx && item.key.indexOf('lx-') === 0) {
-      void switchLxPlatform(item.key.slice(3))
-      return
-    }
-    if (item.key === 'manage') {
+    if (lx && id.indexOf('lx-') === 0) {
+      void switchLxPlatform(id.slice(3))
+    } else if (id === 'manage') {
       pushLayer('settings', { tab: 'online' })
-      return
+    } else if (id === 'login' || id === 'relogin') {
+      p3LoginAction(source)()
+    } else if (id === 'logout') {
+      pushLayer('confirm', {
+        title: t('p3.sourceLogoutTitle', { source: p3SourceLabel(source) }),
+        text: t('p3.sourceLogoutHint'), warning: true, confirmLabel: t('p3.logout'),
+        onConfirm: function () { void logoutProvider(source) },
+      })
+    } else {
+      p3SwitchSource(id)
     }
-    if (item.key === 'login' || item.key === 'relogin') {
-      if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
-      else pushLayer('login', { provider: source })
-      return
-    }
-    if (item.key === 'logout') {
-      postJson(API + 'online/logout', { provider: source }).then(function () {
-        resetOnlineAccountData(source)
-        void loadProviders()
-        showToast(t('p3.loggedOut'))
-      }).catch(function (error) { showToast(errorText(error)) })
-      return
-    }
-    if (item.key === 'accountSettings') {
-      pushLayer('settings', { tab: 'online' })
-      return
-    }
-    p3SwitchSource(item.key)
   }
 
   function refresh() {
@@ -308,10 +258,9 @@ function P3TopBar(props) {
       title: t('page.back'), 'aria-label': t('page.back'),
       onClick: function () { p3GoBack() },
     }, h('span', { className: 'mpv3-tool-label' }, t('page.back'))) : null,
-    h('div', { className: 'mpv3-source-wrap' },
-      h('button', {
-        type: 'button',
-        ref: sourceRef,
+    h('div', { className: 'mpv3-source-wrap', ref: sourceRef },
+      h(Button, {
+        variant: 'ghost', size: 'md',
         className: 'mpv3-source-btn',
         'aria-haspopup': 'menu',
         'aria-expanded': sourceOpen ? 'true' : 'false',
@@ -321,7 +270,7 @@ function P3TopBar(props) {
       },
         h('span', { className: cx('mpv3-source-avatar', source === 'local' && 'is-local') },
           avatarUrl
-            ? h('img', { src: avatarUrl, alt: '' })
+            ? h(Cover, { bare: true, src: avatarUrl, fallback: h('span', { className: 'mpv3-source-initial' }, p3Initial(info.nickname || info.name)) })
             : loggedIn && info.nickname
               ? h('span', { className: 'mpv3-source-initial' }, p3Initial(info.nickname || info.name))
               : source === 'local'
@@ -336,7 +285,11 @@ function P3TopBar(props) {
         !loggedIn && source !== 'lxmusic' ? h('i', { className: 'mpv3-source-dot' }) : null,
         icon('chevronDown', 12),
       ),
-      h(P3Menu, { open: sourceOpen, anchor: sourceRef.current, items: menuItems, align: 'left', onSelect: pickMenuItem, onClose: function () { setSourceOpen(false) } }),
+      h(P3SourceMenu, {
+        open: sourceOpen, anchorRef: sourceRef, source: source, library: props.library,
+        platforms: lxPlatforms, pending: lxPending, onSelect: pickMenuItem,
+        onClose: function () { setSourceOpen(false) },
+      }),
     ),
     lxPlatforms.length > 1 ? h(LxPlatformTabs, {
       platforms: lxPlatforms, platform: info.platform, pending: lxPending, onChange: switchLxPlatform,

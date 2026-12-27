@@ -251,7 +251,7 @@ function P3PageHeadFor(props) {
 //   已登录 → 友好提示 + 重试，平台原文只放进 title 属性，需要排查时悬停仍能看到。
 function p3LoginAction(source) {
   return function () {
-    if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
+    if (source === 'navidrome' || source === 'fnmusic') pushLayer('settings', { tab: 'online', connection: source })
     else pushLayer('login', { provider: source })
   }
 }

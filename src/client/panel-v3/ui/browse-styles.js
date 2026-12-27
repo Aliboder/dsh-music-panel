@@ -4,6 +4,21 @@ P3_CSS += `
 .mpv3-topbar, .mpv3-viewbar { box-sizing: border-box; }
 .mpv3-topbar { padding-inline: 16px; }
 .mpv3-topbar > :is(button, a) { flex: none; white-space: nowrap; }
+/* 来源菜单由 DSH portal 放在面板外。只排布行内内容，菜单表面、选中和焦点交给宿主。 */
+.mpv3-source-menu { width: min(284px, calc(100vw - 24px)); }
+.mpv3-source-wrap .mpv3-menu { box-sizing: border-box; max-height: calc(100dvh - 16px); overflow-y: auto; }
+.mpv3-source-row { display: flex; min-width: 0; min-height: 26px; align-items: center; gap: 10px; }
+.mpv3-source-mark, .mpv3-source-face, .mpv3-source-check { display: inline-grid; place-items: center; flex: none; }
+.mpv3-source-mark { width: 20px; height: 20px; }
+.mpv3-source-mark .mp-provider-logo { border-radius: var(--dsw-radius-sm); }
+.mpv3-source-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.mpv3-source-row.is-current .mpv3-source-title, .mpv3-source-check { color: var(--dsw-alias-state-business-primary); font-weight: 600; }
+.mpv3-source-check { margin-inline-start: -4px; }
+.mpv3-source-status { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-inline-start: auto; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.mpv3-source-account { min-height: 32px; }
+.mpv3-source-face { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; color: var(--dsw-alias-state-business-primary); background: var(--dsw-alias-state-business-tertiary); font-size: 12px; font-weight: 600; }
+.mpv3-source-account .mpv3-source-mark { height: 24px; grid-template-columns: 20px; }
+.mpv3-source-face img { width: 100%; height: 100%; object-fit: cover; }
 .mpv3-search { flex: 0 1 clamp(220px, 26cqi, 340px); min-width: 0; }
 .mpv3-search .mpv3-search-box { display: flex; width: 100%; min-width: 0; box-sizing: border-box; background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); }
 .mpv3-search .mpv3-search-box:focus-within { border-color: var(--dsw-alias-state-business-primary); }

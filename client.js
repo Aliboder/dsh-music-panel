@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.0"
-    var CLIENT_BUILD = "e01f4dff32ea"
+    var CLIENT_BUILD = "5489d8b3c6b0"
 
     // ── src/client/app/runtime.js
     /**
@@ -2825,7 +2825,8 @@ window.__ModuleLoader__.load({
         'p3.requestTimeout': '请求超时，点重试再取一次',
         'p3.loadMore': '加载更多',
         'p3.loadingMore': '正在加载…',
-        'p3.loggedOut': '已退出登录',
+        'p3.sourceLogoutTitle': '退出{source}登录？',
+        'p3.sourceLogoutHint': '退出后，需要重新登录才能查看这个账号的歌单和收藏。其他音源不受影响。',
         'p3.login': '登录',
         'p3.loginForPlaylists': '登录后查看我的歌单',
       'p3.loginRequired': '需要登录',
@@ -2908,7 +2909,11 @@ window.__ModuleLoader__.load({
         'p3.selectionMultiHint': '按住 Ctrl 可多选',
         'p3.sequence': '顺序',
         'p3.shuffle': '随机播放',
-        'p3.sourceSettings': '来源设置',
+        'p3.sourceAccount': '账号管理',
+        'p3.sourceLogin': '登录{source}',
+        'p3.sourceConfigure': '配置 {source}',
+        'p3.sourceConnection': '连接详情',
+        'p3.currentSource': '当前来源',
         'p3.statusLocal': '本地',
         'p3.statusLoading': '加载中',
         'p3.statusChecking': '正在确认',
@@ -5594,7 +5599,8 @@ window.__ModuleLoader__.load({
         'p3.requestTimeout': 'The request timed out — retry to fetch it again',
         'p3.loadMore': 'Load more',
         'p3.loadingMore': 'Loading…',
-        'p3.loggedOut': 'Signed out',
+        'p3.sourceLogoutTitle': 'Sign out of {source}?',
+        'p3.sourceLogoutHint': 'Sign in again to access this account’s playlists and favorites. Other sources will stay connected.',
         'p3.login': 'Sign in',
         'p3.loginForPlaylists': 'Sign in to see your playlists',
       'p3.loginRequired': 'Sign in required',
@@ -5677,7 +5683,11 @@ window.__ModuleLoader__.load({
         'p3.selectionMultiHint': 'Hold Ctrl to select multiple',
         'p3.sequence': 'In order',
         'p3.shuffle': 'Shuffle',
-        'p3.sourceSettings': 'Source settings',
+        'p3.sourceAccount': 'Manage account',
+        'p3.sourceLogin': 'Sign in to {source}',
+        'p3.sourceConfigure': 'Configure {source}',
+        'p3.sourceConnection': 'Connection details',
+        'p3.currentSource': 'Current source',
         'p3.statusLocal': 'Local',
         'p3.statusLoading': 'Loading',
         'p3.statusChecking': 'Checking',
@@ -47460,6 +47470,21 @@ window.__ModuleLoader__.load({
     .mpv3-topbar, .mpv3-viewbar { box-sizing: border-box; }
     .mpv3-topbar { padding-inline: 16px; }
     .mpv3-topbar > :is(button, a) { flex: none; white-space: nowrap; }
+    /* 来源菜单由 DSH portal 放在面板外。只排布行内内容，菜单表面、选中和焦点交给宿主。 */
+    .mpv3-source-menu { width: min(284px, calc(100vw - 24px)); }
+    .mpv3-source-wrap .mpv3-menu { box-sizing: border-box; max-height: calc(100dvh - 16px); overflow-y: auto; }
+    .mpv3-source-row { display: flex; min-width: 0; min-height: 26px; align-items: center; gap: 10px; }
+    .mpv3-source-mark, .mpv3-source-face, .mpv3-source-check { display: inline-grid; place-items: center; flex: none; }
+    .mpv3-source-mark { width: 20px; height: 20px; }
+    .mpv3-source-mark .mp-provider-logo { border-radius: var(--dsw-radius-sm); }
+    .mpv3-source-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    .mpv3-source-row.is-current .mpv3-source-title, .mpv3-source-check { color: var(--dsw-alias-state-business-primary); font-weight: 600; }
+    .mpv3-source-check { margin-inline-start: -4px; }
+    .mpv3-source-status { display: inline-flex; align-items: center; gap: 6px; flex: none; margin-inline-start: auto; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+    .mpv3-source-account { min-height: 32px; }
+    .mpv3-source-face { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; color: var(--dsw-alias-state-business-primary); background: var(--dsw-alias-state-business-tertiary); font-size: 12px; font-weight: 600; }
+    .mpv3-source-account .mpv3-source-mark { height: 24px; grid-template-columns: 20px; }
+    .mpv3-source-face img { width: 100%; height: 100%; object-fit: cover; }
     .mpv3-search { flex: 0 1 clamp(220px, 26cqi, 340px); min-width: 0; }
     .mpv3-search .mpv3-search-box { display: flex; width: 100%; min-width: 0; box-sizing: border-box; background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); }
     .mpv3-search .mpv3-search-box:focus-within { border-color: var(--dsw-alias-state-business-primary); }
@@ -57037,7 +57062,8 @@ window.__ModuleLoader__.load({
         }
       }, [tab, props.open, galleryOpen])
       // 搜索目标在切页后、绘制前消费一次。再次访问同一页不重复定位。
-      var pendingSetting = useRef(null)
+      var connection = props.initialConnection
+      var pendingSetting = useRef(connection ? { sectionId: 'online', targetId: 'provider:' + connection } : null)
       var [jump, setJump] = useState(0)
       function goToSetting(hit) {
         pendingSetting.current = hit
@@ -57101,10 +57127,10 @@ window.__ModuleLoader__.load({
       // render, so it lives here rather than inside the tab/card render helpers.
       var navForm = useNavidromeForm()
       var fnForm = useNavidromeForm('fnmusic')
-      var fnPair = useState(false)
+      var fnPair = useState(connection === 'fnmusic')
       // The server form is taller than every other account card. Keep it collapsed
       // until asked for, so the default grid stays one uniform card size.
-      var navOpenPair = useState(false)
+      var navOpenPair = useState(connection === 'navidrome')
       var navOpen = navOpenPair[0]
       var setNavOpen = navOpenPair[1]
       // Lyric page: the folded format order, and the two windows its rows open (Folia's
@@ -59401,6 +59427,7 @@ window.__ModuleLoader__.load({
             key: 'settings',
             open: !layers.some(function (item) { return item.kind === 'lyricStudio' }),
             initialTab: layer.props && layer.props.tab,
+            initialConnection: layer.props && layer.props.connection,
             onClose: function () {
               removeLayer('settings')
             },
@@ -63156,7 +63183,7 @@ window.__ModuleLoader__.load({
     //   已登录 → 友好提示 + 重试，平台原文只放进 title 属性，需要排查时悬停仍能看到。
     function p3LoginAction(source) {
       return function () {
-        if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
+        if (source === 'navidrome' || source === 'fnmusic') pushLayer('settings', { tab: 'online', connection: source })
         else pushLayer('login', { provider: source })
       }
     }
@@ -63599,10 +63626,7 @@ window.__ModuleLoader__.load({
             hint: t('p3.loginForPlaylistsHint'),
             actions: h(Button, {
               variant: 'primary',
-              onClick: function () {
-                if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
-                else pushLayer('login', { provider: source })
-              },
+              onClick: p3LoginAction(source),
             }, t('p3.login')),
           }),
         )
@@ -66280,6 +66304,105 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // ── src/client/panel-v3/shell/source-menu.js
+    // 来源顺序固定。Host Menu 负责滚动、子菜单避让、键盘移动和焦点归还。
+    function P3SourceMenu(props) {
+      if (!props.open) return null
+      var source = props.source
+      var info = p3SourceInfo(source)
+      var name = p3SourceLabel(source)
+      var Menu = hostComponent('Menu')
+      var Dot = hostComponent('StateDot')
+      function actionLabel(glyph, label, detail) {
+        return h('span', { className: 'mpv3-source-row' },
+          h('span', { className: 'mpv3-source-mark' }, icon(glyph, 16)),
+          h('span', { className: 'mpv3-source-title' }, label),
+          detail ? h('span', { className: 'mpv3-source-status' }, detail) : null)
+      }
+      var items = p3SourceList().map(function (item) {
+        var active = source === item.id
+        var busy = item.pending || p3SourceChecking(item.id)
+        var account = !item.local && item.id !== 'lxmusic'
+        var status = item.pending ? t('p3.statusLoading') : p3SourceStatus(item.id)
+        if (item.local && props.library?.phase === 'ready' && Array.isArray(props.library.tracks)) {
+          status = t('page.trackCount', { n: props.library.tracks.length })
+        }
+        var state = busy ? 'ongoing' : p3SourceLoggedIn(item.id) ? 'done' : 'idle'
+        if (account && state === 'idle' && p3SourceInfo(item.id).error === 'auth-required') {
+          state = 'warning'
+          status = t('login.rowRanOut')
+        }
+        return {
+          id: item.id,
+          disabled: item.pending === true,
+          label: h('span', { className: cx('mpv3-source-row', active && 'is-current') },
+            h('span', { className: 'mpv3-source-mark' }, item.local ? icon('hardDrive', 18) : providerLogo(item.id, 20)),
+            h('span', { className: 'mpv3-source-title', title: item.name }, item.name),
+            active ? h('span', { className: 'mpv3-source-check', role: 'img', 'aria-label': t('p3.currentSource') }, icon('check', 15)) : null,
+            h('span', { className: 'mpv3-source-status' },
+              account && Dot ? h(Dot, { state: state, size: busy ? 11 : 6 }) : null,
+              status)),
+        }
+      })
+
+      var footer = []
+      var selected = [source]
+      var server = source === 'navidrome' || source === 'fnmusic'
+      if (source === 'lxmusic') {
+        if (props.platforms.length > 1) {
+          selected.push('lx-' + info.platform)
+          footer.push({
+            id: 'platforms', disabled: !!props.pending,
+            label: actionLabel('search', t('lx.platform'), lxPlatformName(info.platform)),
+            submenu: props.platforms.map(function (id) {
+              return { id: 'lx-' + id, label: lxPlatformName(id) }
+            }),
+          })
+        }
+      } else if (source !== 'local' && !p3SourceChecking(source)) {
+        if (p3SourceLoggedIn(source)) {
+          var avatar = p3AccountPictureSrc(info.avatarUrl)
+          var nickname = info.nickname || name
+          footer.push({
+            id: 'account',
+            label: h('span', { className: 'mpv3-source-row mpv3-source-account' },
+              h('span', { className: 'mpv3-source-mark' },
+                h('span', { className: 'mpv3-source-face', 'aria-hidden': 'true' },
+                  h(Cover, { bare: true, src: avatar, fallback: p3Initial(nickname) }))),
+              h('span', { className: 'mpv3-source-title', title: nickname }, nickname),
+              h('span', { className: 'mpv3-source-status' }, t('p3.sourceAccount'))),
+            submenu: [
+              { id: 'relogin', label: server ? t('p3.sourceConnection') : t('p3.relogin'), icon: icon(server ? 'server' : 'refresh', 16) },
+              { id: 'logout', label: t('p3.logout'), icon: icon('logout', 16), danger: true },
+            ],
+          })
+        } else {
+          footer.push({ id: 'login', label: actionLabel(server ? 'server' : 'user',
+            t(server ? 'p3.sourceConfigure' : 'p3.sourceLogin', { source: name })) })
+        }
+      }
+      footer.push({ id: 'manage', label: actionLabel('settings', t('p3.manageSources')) })
+
+      // 非 DSH 的测试宿主沿用已有的平铺菜单，子项直接列出。
+      if (!Menu) return h(P3Menu, {
+        open: true, anchor: props.anchorRef.current, align: 'left', onClose: props.onClose,
+        items: items.concat([{ id: 'divider', separator: true }], footer.flatMap(function (item) {
+          return item.submenu || [item]
+        })).map(function (item) {
+          return { key: item.id, label: item.label, disabled: item.disabled, danger: item.danger, separator: item.separator }
+        }),
+        onSelect: function (item) { props.onSelect(item.key) },
+      })
+      return h(Menu, {
+        open: true, anchorRef: props.anchorRef, portal: true, align: 'start', autoFocus: true,
+        listClassName: 'mpv3-source-menu', selection: 'fill', selectedIds: selected,
+        items: [{ type: 'label', id: 'heading', text: t('p3.switchSource') }].concat(items),
+        footer: footer, submenuBackLabel: t('page.back'),
+        returnFocus: function () { return props.anchorRef.current?.querySelector('button') },
+        onSelect: props.onSelect, onClose: props.onClose,
+      })
+    }
+
     // ── src/client/panel-v3/shell/top-bar.js
     /**
      * 顶栏：更新胶囊、标题、搜索与账号入口。
@@ -66343,8 +66466,7 @@ window.__ModuleLoader__.load({
       var lxSearch = lx && info.platform ? t('lx.searchOn', { platform: lxPlatformName(info.platform) }) : ''
       var meta = p3PageMeta(route, props.library, online, prefs)
       var loggedIn = p3SourceLoggedIn(source)
-      var checking = p3SourceChecking(source)
-      var avatarUrl = p3AccountPictureSrc(info.avatarUrl)
+      var avatarUrl = loggedIn ? p3AccountPictureSrc(info.avatarUrl) : ''
       var history = useMemo(function () {
         return prefs.searchHistory?.length ? mpLibraryTools().sanitizeSearchHistory(prefs.searchHistory) : []
       }, [prefs.searchHistory])
@@ -66366,43 +66488,6 @@ window.__ModuleLoader__.load({
           if (choice.bottom > bounds.bottom) list.scrollTop += choice.bottom - bounds.bottom
         }
       }, [showHistory, activeIndex, typed])
-      var sourceItems = p3SourceList().map(function (item) {
-        return {
-          key: item.id,
-          label: item.name,
-          logo: item.id === 'local' || item.pending === true ? null : item.id,
-          icon: item.id === 'local' ? 'hardDrive' : item.pending === true ? 'server' : null,
-          status: item.pending === true ? t('p3.statusLoading') : p3SourceStatus(item.id),
-          disabled: item.pending === true,
-          active: item.id === source,
-        }
-      })
-      sourceItems.push({ separator: true, key: 'source-sep' })
-      sourceItems.push({ key: 'manage', label: t('p3.manageSources'), icon: 'settings' })
-      var accountItems = loggedIn
-        ? [
-            { key: 'relogin', label: t('p3.relogin'), icon: 'refresh' },
-            { key: 'logout', label: t('p3.logout'), icon: 'logout', danger: true },
-            { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
-          ]
-        : checking
-          ? [
-              { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
-            ]
-          : [
-              { key: 'login', label: t('p3.login'), icon: 'user' },
-              { key: 'accountSettings', label: t('p3.sourceSettings'), icon: 'settings' },
-            ]
-      // 洛雪无需账号，菜单里直接切换当前脚本支持的搜索平台。
-      if (lx) {
-        accountItems = lxPlatforms.map(function (id) {
-          return { key: 'lx-' + id, label: lxPlatformName(id), status: t('lx.platform'), active: id === info.platform }
-        })
-      }
-      var menuItems = source !== 'local'
-        ? accountItems.concat([{ separator: true, key: 'account-sep' }], sourceItems)
-        : sourceItems
-
       // Keep the editable draft separate from the submitted query: typing must not
       // navigate or hit the search APIs; Enter commits, Escape backs out.
       useEffect(function () {
@@ -66523,35 +66608,23 @@ window.__ModuleLoader__.load({
         }
       }
 
-      function pickMenuItem(item) {
+      function pickMenuItem(id) {
         setSourceOpen(false)
-        if (!item) return
-        if (lx && item.key.indexOf('lx-') === 0) {
-          void switchLxPlatform(item.key.slice(3))
-          return
-        }
-        if (item.key === 'manage') {
+        if (lx && id.indexOf('lx-') === 0) {
+          void switchLxPlatform(id.slice(3))
+        } else if (id === 'manage') {
           pushLayer('settings', { tab: 'online' })
-          return
+        } else if (id === 'login' || id === 'relogin') {
+          p3LoginAction(source)()
+        } else if (id === 'logout') {
+          pushLayer('confirm', {
+            title: t('p3.sourceLogoutTitle', { source: p3SourceLabel(source) }),
+            text: t('p3.sourceLogoutHint'), warning: true, confirmLabel: t('p3.logout'),
+            onConfirm: function () { void logoutProvider(source) },
+          })
+        } else {
+          p3SwitchSource(id)
         }
-        if (item.key === 'login' || item.key === 'relogin') {
-          if ((source === 'navidrome' || source === 'fnmusic')) pushLayer('settings', { tab: 'online' })
-          else pushLayer('login', { provider: source })
-          return
-        }
-        if (item.key === 'logout') {
-          postJson(API + 'online/logout', { provider: source }).then(function () {
-            resetOnlineAccountData(source)
-            void loadProviders()
-            showToast(t('p3.loggedOut'))
-          }).catch(function (error) { showToast(errorText(error)) })
-          return
-        }
-        if (item.key === 'accountSettings') {
-          pushLayer('settings', { tab: 'online' })
-          return
-        }
-        p3SwitchSource(item.key)
       }
 
       function refresh() {
@@ -66591,10 +66664,9 @@ window.__ModuleLoader__.load({
           title: t('page.back'), 'aria-label': t('page.back'),
           onClick: function () { p3GoBack() },
         }, h('span', { className: 'mpv3-tool-label' }, t('page.back'))) : null,
-        h('div', { className: 'mpv3-source-wrap' },
-          h('button', {
-            type: 'button',
-            ref: sourceRef,
+        h('div', { className: 'mpv3-source-wrap', ref: sourceRef },
+          h(Button, {
+            variant: 'ghost', size: 'md',
             className: 'mpv3-source-btn',
             'aria-haspopup': 'menu',
             'aria-expanded': sourceOpen ? 'true' : 'false',
@@ -66604,7 +66676,7 @@ window.__ModuleLoader__.load({
           },
             h('span', { className: cx('mpv3-source-avatar', source === 'local' && 'is-local') },
               avatarUrl
-                ? h('img', { src: avatarUrl, alt: '' })
+                ? h(Cover, { bare: true, src: avatarUrl, fallback: h('span', { className: 'mpv3-source-initial' }, p3Initial(info.nickname || info.name)) })
                 : loggedIn && info.nickname
                   ? h('span', { className: 'mpv3-source-initial' }, p3Initial(info.nickname || info.name))
                   : source === 'local'
@@ -66619,7 +66691,11 @@ window.__ModuleLoader__.load({
             !loggedIn && source !== 'lxmusic' ? h('i', { className: 'mpv3-source-dot' }) : null,
             icon('chevronDown', 12),
           ),
-          h(P3Menu, { open: sourceOpen, anchor: sourceRef.current, items: menuItems, align: 'left', onSelect: pickMenuItem, onClose: function () { setSourceOpen(false) } }),
+          h(P3SourceMenu, {
+            open: sourceOpen, anchorRef: sourceRef, source: source, library: props.library,
+            platforms: lxPlatforms, pending: lxPending, onSelect: pickMenuItem,
+            onClose: function () { setSourceOpen(false) },
+          }),
         ),
         lxPlatforms.length > 1 ? h(LxPlatformTabs, {
           platforms: lxPlatforms, platform: info.platform, pending: lxPending, onChange: switchLxPlatform,

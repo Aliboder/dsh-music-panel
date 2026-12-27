@@ -291,6 +291,7 @@
     "src/client/app/brand.js",
     "src/client/app/contact.js",
     "src/client/panel-v3/shell/shared.js",
+    "src/client/panel-v3/shell/source-menu.js",
     "src/client/panel-v3/shell/top-bar.js",
     "src/client/panel-v3/shell/view-bar.js",
     "src/client/panel-v3/shell/content.js",
