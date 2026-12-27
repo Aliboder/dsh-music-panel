@@ -51,6 +51,10 @@ const windows = {
             case '63': throw Error('取链超过 12 秒，已停止等待')
             case '64': throw Error('没有可用候选：接口已停用或冷却中')
             case '65': throw Error('LX_BROWSER_UNAVAILABLE')
+            case '66': throw Error('后端失败: 获取服务器令牌失败，请检查网络后重试')
+            case '67': throw Error('too many requests')
+            case '68': throw Error('block ip')
+            case '69': throw Error('internal server error')
           }
           return code.includes('"action":"lyric"') ? { lyric: '[00:01.00]Hello' } : 'https://media.example/audio'
         }
@@ -143,7 +147,8 @@ try {
   assert.equal(calls.length, beforeProbe + 5, 'never call a platform missing from this script')
   for (const [id, expected] of [[53, 'lx-script'], [54, 'lx-blocked'], [55, 'lx-blocked'], [56, 'lx-address'],
     [57, 'retry-later'], [58, 'lx-timeout'], [59, 'lx-refused'], [60, 'lx-short'], [61, 'lx-non-audio'],
-    [62, 'lx-upstream'], [63, 'lx-timeout'], [64, 'retry-later'], [65, 'lx-browser']]) {
+    [62, 'lx-upstream'], [63, 'lx-timeout'], [64, 'retry-later'], [65, 'lx-browser'],
+    [66, 'lx-upstream'], [67, 'retry-later'], [68, 'lx-refused'], [69, 'lx-upstream']]) {
     const count = calls.length
     const failure = await probe(id)
     assert.equal(failure.case, expected, JSON.stringify(failure))

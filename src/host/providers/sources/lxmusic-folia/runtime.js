@@ -25,10 +25,11 @@ function audioFailure(result) {
   // 否则同一行里某个备用接口的超时或 403 会盖过真正的媒体问题。
   if (line.includes('返回的是短片段或提示音')) return 'lx-short'
   if (line.includes('返回的不是音频')) return 'lx-non-audio'
-  if (/rate limited \(|too many requests at once|HTTP 429\b|接口限流|冷却中/i.test(line)) return 'retry-later'
+  if (/rate limited \(|\btoo many requests\b|HTTP 429\b|接口限流|冷却中/i.test(line)) return 'retry-later'
   if (/timed out|did not answer|ETIMEDOUT|超时|取链超过|总等待时间已用完/i.test(line)) return 'lx-timeout'
-  if (/HTTP 40[13]\b/i.test(line)) return 'lx-refused'
-  if (/HTTP 5\d\d\b|接口未返回 JSON|接口返回空数据/i.test(line)) return 'lx-upstream'
+  if (/HTTP 40[13]\b|^block ip$/i.test(line)) return 'lx-refused'
+  // 星海等脚本会用自己的错误替换底层网络错误。这里描述的是脚本的服务，不涉及平台账号登录。
+  if (/HTTP 5\d\d\b|接口未返回 JSON|接口返回空数据|获取服务器令牌失败|^internal server error$/i.test(line)) return 'lx-upstream'
   if (/\b(?:ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH)\b/.test(line)) return 'unreachable'
   // 限定完整错误，避免把包含音质字样的鉴权、权限或限流拒绝当成换档信号。
   if (/^(?:unsupported (?:audio )?quality|quality (?:not (?:available|supported)|unavailable))[.!]?$/i.test(line) ||
