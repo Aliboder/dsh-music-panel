@@ -1,7 +1,38 @@
 // Only synthetic scripts. Pass --browser to exercise the real isolated Chromium process.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { runInNewContext } from 'node:vm'
 import { createLxRuntime } from '../../src/host/providers/sources/lxmusic-folia/runtime.js'
+
+// #50: exercise the shipped sandbox even on CI machines without a browser.
+// Only the literal fixture below runs here. User scripts always stay in Chromium.
+const sandbox = readFileSync(new URL('../../src/host/vendor/lxmusic-folia/sandbox.cjs', import.meta.url), 'utf8')
+const scope = {
+  setTimeout, clearTimeout, AbortController, TextEncoder, TextDecoder, atob, btoa,
+  async fetch(url) {
+    assert.equal(url, 'https://lx-sandbox.invalid/__lx/request')
+    return Response.json({ ok: true, statusCode: 200, body: btoa('{"url":"https://media.example/ok"}') })
+  },
+}
+runInNewContext(sandbox, scope)
+await scope.__lxHost.load(`
+  const root = this
+  lx.on('request', function ({ source }, done) {
+    if (source === 'kw') return lx.request('https://example.org', {}, (err, res) => done(err, res.body.url))
+    if (source === 'tx') return Promise.resolve(this.request === lx.request ? 'tx' : 'bad context')
+    if (source === 'kg') return Promise.resolve(root.lx === lx ? 'kg' : 'bad scope')
+    return new Promise((resolve, reject) => lx.request('https://example.org', {}, function (err, res, data) {
+      if (err) reject(err)
+      else resolve(this === lx && data === res.body ? 'wy' : 'bad callback')
+    }))
+  })
+  lx.send('inited', { sources: {} })
+`, {}, 200)
+for (const source of ['kw', 'tx', 'kg', 'wy']) {
+  const answer = await scope.__lxHost.call({ source, action: 'musicUrl', info: {} }, 500)
+  assert.equal(answer, source === 'kw' ? 'https://media.example/ok' : source)
+}
 
 const storage = new Map()
 const calls = []

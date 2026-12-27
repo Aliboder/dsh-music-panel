@@ -66,11 +66,12 @@ const encodeBody = async (options: LxRequestOptions): Promise<{ body: Uint8Array
 const textOf = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
 
 /** 建一个 `lx.request`：回调收 `(err, resp, body)`，返回取消函数，和洛雪桌面版一样。 */
-export const createLxRequest = (transport: LxTransport) => (
+export const createLxRequest = (transport: LxTransport) => function (
+    this: unknown,
     url: unknown,
     optionsOrCallback?: LxRequestOptions | ((...args: unknown[]) => void),
     maybeCallback?: (...args: unknown[]) => void,
-): (() => void) => {
+): (() => void) {
     const options: LxRequestOptions = optionsOrCallback && typeof optionsOrCallback === 'object' ? optionsOrCallback : {};
     const callback = typeof optionsOrCallback === 'function' ? optionsOrCallback : maybeCallback;
     const controller = new AbortController();
@@ -79,7 +80,7 @@ export const createLxRequest = (transport: LxTransport) => (
         if (settled) return;
         settled = true;
         try {
-            callback?.(...args);
+            callback?.call(this, ...args);
         } catch (error) {
             console.warn('[lx] request callback threw', error);
         }
@@ -185,15 +186,18 @@ export const installLxRuntime = (scope: Record<string, unknown>, transport: LxTr
         const fail = (error: unknown) => settle(() => reject(error instanceof Error ? error : new Error(String(error))));
         let returned: unknown;
         try {
-            returned = handler(payload, (error, result) => (error ? fail(error) : settle(() => resolve(result))));
+            // LX 桌面脚本会在事件里用 this.request。只绑定沙箱里的 lx，不传宿主对象。
+            returned = handler.call(scope.lx, payload, (error, result) => (error ? fail(error) : settle(() => resolve(result))));
         } catch (error) {
             fail(error);
             return;
         }
+        // 回调式 handler 常直接 return lx.request(...)，返回的是取消函数，地址稍后才到。
+        if (typeof returned === 'function') return;
         if (returned && typeof (returned as PromiseLike<unknown>).then === 'function') {
             // async 包着的回调式写法：Promise 先 resolve 成 undefined，那不是结果，接着等回调。
             (returned as PromiseLike<unknown>).then(
-                value => { if (value !== undefined && value !== null) settle(() => resolve(value)); },
+                value => { if (value !== undefined && value !== null && typeof value !== 'function') settle(() => resolve(value)); },
                 fail,
             );
         } else if (returned !== undefined) {
@@ -234,7 +238,7 @@ export const installLxRuntime = (scope: Record<string, unknown>, transport: LxTr
             try {
                 // 间接调用的 Function 让脚本跑在全局作用域、严格模式里；顶层 return 的 Promise 是异步初始化。
                 // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- 这里就是要运行用户导入的脚本，页面本身是隔离的（sandboxHost.ts）
-                const returned = new Function(`"use strict";\n${script}\n`)() as unknown;
+                const returned = new Function(`"use strict";\n${script}\n`).call(scope) as unknown;
                 if (returned && typeof (returned as PromiseLike<unknown>).then === 'function') {
                     (returned as PromiseLike<unknown>).then(undefined, (error: unknown) => {
                         failure ??= error instanceof Error ? error.message : String(error);

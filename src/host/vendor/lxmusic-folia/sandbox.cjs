@@ -739,7 +739,7 @@ var encodeBody = async (options) => {
   return { body: toLxBuffer(JSON.stringify(body)), contentType: "application/json" };
 };
 var textOf = (bytes) => new TextDecoder().decode(bytes);
-var createLxRequest = (transport) => (url, optionsOrCallback, maybeCallback) => {
+var createLxRequest = (transport) => function(url, optionsOrCallback, maybeCallback) {
   const options = optionsOrCallback && typeof optionsOrCallback === "object" ? optionsOrCallback : {};
   const callback = typeof optionsOrCallback === "function" ? optionsOrCallback : maybeCallback;
   const controller = new AbortController();
@@ -748,7 +748,7 @@ var createLxRequest = (transport) => (url, optionsOrCallback, maybeCallback) => 
     if (settled) return;
     settled = true;
     try {
-      callback?.(...args);
+      callback?.call(this, ...args);
     } catch (error) {
       console.warn("[lx] request callback threw", error);
     }
@@ -832,15 +832,16 @@ var installLxRuntime = (scope, transport = pageTransport) => {
     const fail = (error) => settle(() => reject(error instanceof Error ? error : new Error(String(error))));
     let returned;
     try {
-      returned = handler(payload, (error, result) => error ? fail(error) : settle(() => resolve(result)));
+      returned = handler.call(scope.lx, payload, (error, result) => error ? fail(error) : settle(() => resolve(result)));
     } catch (error) {
       fail(error);
       return;
     }
+    if (typeof returned === "function") return;
     if (returned && typeof returned.then === "function") {
       returned.then(
         (value) => {
-          if (value !== void 0 && value !== null) settle(() => resolve(value));
+          if (value !== void 0 && value !== null && typeof value !== "function") settle(() => resolve(value));
         },
         fail
       );
@@ -881,7 +882,7 @@ var installLxRuntime = (scope, transport = pageTransport) => {
       try {
         const returned = new Function(`"use strict";
 ${script}
-`)();
+`).call(scope);
         if (returned && typeof returned.then === "function") {
           returned.then(void 0, (error) => {
             failure ??= error instanceof Error ? error.message : String(error);
