@@ -76,6 +76,7 @@ try {
  * @version 1
  */
 if (typeof process !== 'undefined' || typeof require !== 'undefined' || window.electron || document.cookie) throw Error('isolation')
+if (globalThis['__QINGLIU_' + 'CONFIG__']) throw Error('unrelated script inherited timeouts')
 const ask = url => new Promise((resolve, reject) => lx.request(url, (err, res) => err ? reject(err) : resolve(res.body)))
 lx.on(lx.EVENT_NAMES.request, async ({action, info}) => {
   if (action === 'lyric') return {lyric: '[00:00.00]LX', tlyric: '[00:00.00]Lyrics'}
@@ -105,9 +106,14 @@ lx.send('inited', {sources:{kw:{actions:['musicUrl','lyric'],qualitys:['128k','3
     assert.equal(await response.text(), '123')
     await assert.rejects(audio('kw:43'), { code: 'not-playable' })
     assert.match((await runtime.definition.capabilities['lyrics@1'].getLyrics({ id: 'kw:42' })).main.text, /LX/)
-    const second = await runtime.importScript('second.txt', code)
+    const timed = code.replace("if (globalThis['__QINGLIU_' + 'CONFIG__'])", `
+      const config = globalThis.__QINGLIU_CONFIG__
+      if (config?.requestTimeoutMs !== 8000 || config.totalTimeoutMs !== 12000 || Object.keys(config).length !== 2)`)
+    const second = await runtime.importScript('second.txt', timed)
     assert.notEqual(second.activeId, state.activeId)
+    assert.equal((await audio('kw:42')).quality, 'high')
     assert.equal((await runtime.command('selectScript', state.activeId)).activeId, state.activeId)
+    assert.equal((await audio('kw:42')).quality, 'high')
     assert.equal((await runtime.command('removeScript', state.activeId)).activeId, second.activeId)
     assert.equal((await runtime.command('removeScript', second.activeId)).activeId, null)
     await assert.rejects(search(), { code: 'unavailable' })

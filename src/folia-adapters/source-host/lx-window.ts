@@ -107,6 +107,13 @@ export function createLxWindows() {
         async executeJavaScript(code: string) {
           const page = await opening
           if (!page || destroyed) throw new Error('LX window closed')
+          // 轻量音源在脚本内部还有独立的 3 秒定时器。只通过它公开的宿主配置延长等待，
+          // 不改脚本原文、候选接口、媒体校验或 Folia 的总时限。每个脚本使用独立页面。
+          if (code.startsWith('globalThis.__lxHost.load(') && code.includes('__QINGLIU_CONFIG__')) {
+            await page.evaluate(() => {
+              Object.assign(globalThis, { __QINGLIU_CONFIG__: { requestTimeoutMs: 8000, totalTimeoutMs: 12000 } })
+            })
+          }
           return page.evaluate(code)
         },
       },

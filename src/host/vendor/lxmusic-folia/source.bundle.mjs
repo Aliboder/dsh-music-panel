@@ -2440,6 +2440,11 @@ function createLxWindows() {
         async executeJavaScript(code) {
           const page = await opening;
           if (!page || destroyed) throw new Error("LX window closed");
+          if (code.startsWith("globalThis.__lxHost.load(") && code.includes("__QINGLIU_CONFIG__")) {
+            await page.evaluate(() => {
+              Object.assign(globalThis, { __QINGLIU_CONFIG__: { requestTimeoutMs: 8e3, totalTimeoutMs: 12e3 } });
+            });
+          }
           return page.evaluate(code);
         }
       }
