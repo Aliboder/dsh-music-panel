@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_EN_SHEET = {
+    'fia.external': "Edit an external FIA file",
+    'fia.externalHint': "Open an .fia file and export a copy without playing a track.",
+    'fia.saveCopy': "Save a copy",
+    'fia.open': "Open editor",
+    'fia.choose': "Choose an .fia file",
+    'fia.drop': "Drop an .fia file here or choose one. Edits go to a separate copy and leave the library untouched.",
+    'fia.fileHint': "Drag words or fine-tune with arrow keys. Saving a copy preserves song details and the original offset.",
     'fia.title': "FIA timing editor",
     'fia.undo': "Undo",
     'fia.copy': "Export .fia",

@@ -569,5 +569,41 @@ export async function checkFiaEditor(page) {
       assert.equal(line.translation,'译文验证')
     }
     console.log('FIA 逐字拖动、键盘微调、撤销、改译文与本地 / 在线保存通过')
+    // 独立工具用真实浏览器的下载副本回读，文件标识、偏移和扩展字段都应保留。
+    await page.evaluate(() => settingsTab('lyrics'))
+    await page.locator('.mp-open-fia-file').click({timeout:2600})
+    const picker = page.locator('.mp-fia-pick')
+    await picker.waitFor({timeout:2300})
+    const drop = content => picker.evaluate((el, content) => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.items.add(new File([content], 'demo.fia'))
+      el.dispatchEvent(new DragEvent('drop',{dataTransfer,bubbles:true,cancelable:true}))
+    },content)
+    await drop('invalid')
+    await picker.getByRole('alert').waitFor({timeout:2300})
+    await drop('\uFEFF' + JSON.stringify({format:'folia-lyricdata',version:1,offsetMs:125,
+      song:{title:'External'}, extra:{value:2}, lyrics:{lines:[
+        {startTime:1,endTime:2,fullText:'Test',words:[],translation:'Before'},
+      ]}}))
+    const editor = page.locator('.mp-fia-editor')
+    await editor.waitFor({timeout:2300})
+    assert.equal(await page.getByText('保存到本曲',{exact:true}).count(),0)
+    const translation = editor.locator('input[aria-label="本句译文"]')
+    await translation.fill('After')
+    await translation.press('Enter')
+    const [download] = await Promise.all([
+      page.waitForEvent('download',{timeout:3800}),
+      page.getByText('另存副本',{exact:true}).click({timeout:2500}),
+    ])
+    assert.equal(download.suggestedFilename(),'demo.edited.fia')
+    const copy = JSON.parse(await new Response(await download.createReadStream()).text())
+    assert.equal(copy.offsetMs,125)
+    assert.equal(copy.extra.value,2)
+    assert.equal(copy.song.title,'External')
+    assert.equal(copy.lyrics.lines[0].translation,'After')
+    assert.equal(copy.lyrics.lines[0].words.length,0)
+    assert.equal(await page.evaluate(() => fiaPosts.length),2)
+    await download.delete()
+    console.log('FIA 独立工具拒绝无效文件，导出副本回读成功，未写入歌曲记录')
   } finally { await page.evaluate(() => stopFiaCheck()) }
 }

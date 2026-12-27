@@ -540,6 +540,10 @@ function ComponentGallery(props) {
           patch: function (patch) { setMotionPrefs(Object.assign({}, motionPrefs, patch)) },
         }), h(ComposerMotionControl, { prefs: { composerLyrics: false } })),
         h(GalleryCase, {
+            title: t('fia.external'), adapter: 'FiaFileTool',
+            code: "pushLayer('fiaFile')",
+        }, h(Button, { variant: 'outline', onClick: function () { pushLayer('fiaFile') } }, t('fia.open'))),
+        h(GalleryCase, {
             title: t('fia.title'), adapter: 'FiaWordStrip / FiaEditField', wide: true,
             code: "h(FiaWordStrip, { line, selected, select, change })",
         }, h(GalleryFiaTimeline)),

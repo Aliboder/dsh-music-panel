@@ -5,6 +5,13 @@
  */
 
 var MP_I18N_ZH_SHEET = {
+    'fia.external': "独立编辑 FIA 文件",
+    'fia.externalHint': "直接打开 .fia 并另存副本，无需播放歌曲。",
+    'fia.saveCopy': "另存副本",
+    'fia.open': "打开编辑器",
+    'fia.choose': "选择 .fia 文件",
+    'fia.drop': "拖入 .fia 或选择文件。修改仅用于导出副本，不会写入曲库。",
+    'fia.fileHint': "拖动词块或用左右键微调。另存副本会保留原文件中的歌曲信息和偏移。",
     'fia.title': "FIA 时间轴编辑",
     'fia.undo': "撤销",
     'fia.copy': "导出 .fia",

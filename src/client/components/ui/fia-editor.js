@@ -12,12 +12,14 @@ function fiaChangeLine(doc, row, next, lineOnly) {
   return Object.assign({}, doc, { lines: lines, isWordByWord: doc.isWordByWord || !!next.words.length })
 }
 
-function fiaDocumentText(doc, meta) {
+function fiaDocumentText(doc, meta, external) {
   var lines = doc.lines.slice().sort(function (a, b) { return a.startTime - b.startTime })
   var clean = MPFoliaLyrics.buildFoliaLyricDocument(Object.assign({}, doc, { lines: lines }), {
     song: meta.song, source: meta.source, offsetMs: meta.offsetMs,
   })
-  return MPFoliaLyrics.serializeFoliaLyricDocument(clean)
+  return MPFoliaLyrics.serializeFoliaLyricDocument(external
+    ? { ...meta, exportedAt: clean.exportedAt, lyrics: clean.lyrics }
+    : clean)
 }
 
 function FiaEditField(props) {
@@ -100,7 +102,7 @@ function useFiaPreview(path, line, offsetMs) {
   var [loop, setLoop] = useState(false)
   var [owner] = useState(function () {
     var snap = player.getSnapshot()
-    return snap.queue[snap.index]?.path === path ? seekTrackKey(snap) : ''
+    return path && snap.queue[snap.index]?.path === path ? seekTrackKey(snap) : ''
   })
   var [available, setAvailable] = useState(!!owner)
   function ownsTrack() { return !!owner && seekTrackKey(player.getSnapshot()) === owner }
@@ -149,7 +151,7 @@ function FiaEditor(props) {
   var [doc, setDoc] = useState(props.doc)
   var [row, setRow] = useState(function () {
     var snap = player.getSnapshot()
-    if (snap.queue[snap.index]?.path !== props.path) return 0
+    if (!props.path || snap.queue[snap.index]?.path !== props.path) return 0
     var clock = player.getPlaybackTime()
     var now = lyricClock(clock.currentTime + (Number(clock.clipStartMs) || 0) / 1000, props.meta.offsetMs, prefsStore.get().lyricGlobalOffsetMs)
     return Math.max(0, props.doc.lines.findLastIndex(function (item) { return item.startTime <= now }))
@@ -160,6 +162,7 @@ function FiaEditor(props) {
   var target = line.words[word] || line
   var range = word >= 0 ? api.wordRanges(line)[word] : null
   var audition = useFiaPreview(props.path, line, props.meta.offsetMs)
+  var external = !!props.fileName
   var busy = props.busy
   var group = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }
   function select(index) { setRow(index); setWord(-1) }
@@ -184,24 +187,25 @@ function FiaEditor(props) {
       },
     })
   }
-  function serialized() { return fiaDocumentText(doc, props.meta) }
+  function serialized() { return fiaDocumentText(doc, props.meta, external) }
   return h(KitModal, {
     title: t('fia.title'), className: 'mp-lym-modal', onClose: props.close,
     footer: [
       h(Button, { key: 'undo', disabled: busy || !history.length, onClick: undo }, t('fia.undo')),
-      h(Button, { key: 'export', variant: 'ghost', onClick: function () { props.download(serialized()) } }, t('fia.copy')),
+      h(Button, { key: 'export', variant: external ? 'primary' : 'ghost', onClick: function () { props.download(serialized()) } }, t(external ? 'fia.saveCopy' : 'fia.copy')),
       h(Button, { key: 'cancel', variant: 'ghost', disabled: busy, onClick: props.close }, t('sheet.cancel')),
-      h(Button, { key: 'save', variant: 'primary', disabled: busy, onClick: function () { audition.stop(); props.save(serialized()) } },
+      !external && h(Button, { key: 'save', variant: 'primary', disabled: busy, onClick: function () { audition.stop(); props.save(serialized()) } },
         busy ? t('sheet.saving') : t('fia.apply')),
     ],
   }, h('div', { className: 'mp-fia-editor', style: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '12px' } },
+    external && h('strong', { style: { overflowWrap: 'anywhere' } }, props.fileName),
     props.error && h('div', { role: 'alert' }, props.error),
     h('div', { style: group },
       h(Button, { disabled: busy || row === 0, onClick: function () { select(row - 1) } }, t('fia.prev')),
       h('span', { style: { fontVariantNumeric: 'tabular-nums' } }, (row + 1) + ' / ' + doc.lines.length),
       h(Button, { disabled: busy || row === doc.lines.length - 1, onClick: function () { select(row + 1) } }, t('fia.next')),
-      h(Button, { disabled: busy || !audition.enabled, onClick: function () { audition.preview(false) } }, t('fia.listen')),
-      h(KitCheckbox, { disabled: busy || !audition.enabled, checked: audition.loop, label: t('fia.loop'),
+      !external && h(Button, { disabled: busy || !audition.enabled, onClick: function () { audition.preview(false) } }, t('fia.listen')),
+      !external && h(KitCheckbox, { disabled: busy || !audition.enabled, checked: audition.loop, label: t('fia.loop'),
         onChange: function (on) { if (on) audition.preview(true); else audition.stop() } })),
     h(KitSelect, { label: t('fia.line'), disabled: busy, value: String(row),
       options: doc.lines.map(function (item, index) { return { value: String(index), label: api.stamp(item.startTime) + '  ' + item.fullText } }),
@@ -218,5 +222,52 @@ function FiaEditor(props) {
         commit: function (value) { change(api.editWordText(line, word, value), false) } }),
       h(FiaEditField, { label: t('fia.translation'), value: api.resolveLyricAlternateText(line, 'translation') || '', disabled: busy,
         commit: function (value) { change(api.editTranslation(line, value), true) } })),
-    h('div', { style: { color: 'var(--dsw-alias-label-secondary)' } }, t('fia.hint'))))
+    h('div', { style: { color: 'var(--dsw-alias-label-secondary)' } }, t(external ? 'fia.fileHint' : 'fia.hint'))))
+}
+
+// 对应 Folia 的 FiaFileTool。独立文件不经过歌曲导入接口，另存时沿用原始文件头。
+function FiaFileTool(props) {
+  var [file, setFile] = useState(null)
+  var [busy, setBusy] = useState(false)
+  var [error, setError] = useState('')
+  async function read(source) {
+    if (!source || busy) return
+    setBusy(true)
+    setError('')
+    try {
+      var text = (await source.text()).replace(/^\uFEFF/, '')
+      var lyrics = MPFoliaLyrics.parseFoliaLyricDocument(text)
+      if (!lyrics?.lines.length) return setError(t('export.invalid'))
+      setFile({ name: source.name, document: { ...JSON.parse(text), lyrics: lyrics } })
+    } catch {
+      setError(t('export.invalid'))
+    } finally { setBusy(false) }
+  }
+  function pick() {
+    var input = document.createElement('input') // dsh-ui-allow 仅触发系统文件选择器
+    input.type = 'file'
+    input.accept = '.fia'
+    input.onchange = function () { read(input.files?.[0]) }
+    input.click()
+  }
+  if (file) return h(FiaEditor, {
+    doc: file.document.lyrics, meta: file.document, fileName: file.name, error: error,
+    close: function () { setFile(null); setError('') },
+    download: function (text) {
+      try {
+        var name = file.name.replace(/\.fia$/i, '') + '.edited.fia'
+        MPFoliaLyrics.triggerBlobDownload(new Blob([text], { type: 'application/json' }), name)
+        setError('')
+      } catch (exception) { setError(errorText(exception)) }
+    },
+  })
+  return h(KitModal, { title: t('fia.external'), onClose: props.close, small: true },
+    h('div', {
+      className: 'mp-fia-pick', style: { display: 'grid', gap: '12px', paddingBlock: '16px', textAlign: 'center' },
+      onDragOver: function (event) { event.preventDefault() },
+      onDrop: function (event) { event.preventDefault(); read(event.dataTransfer.files.item(0)) },
+    },
+    h('div', null, t('fia.drop')),
+    error && h('div', { role: 'alert' }, error),
+    h(Button, { disabled: busy, variant: 'primary', onClick: pick }, t('fia.choose'))))
 }

@@ -20,7 +20,7 @@ var MP_I18N_EN_SETTINGS_LYRIC = {
     'settings.lyricLocalPriorityOnline': 'Online first',
     'settings.lyricGroupSource': 'Lyric source',
     'settings.lyricGroupTiming': 'Timing & filters',
-    'settings.lyricGroupFormat': 'Local lyric format priority',
+    'settings.lyricGroupFormat': 'Local lyric files',
     'settings.lyricGroupPlugin': 'Plugins',
     'settings.lyricMatchPriority': 'Lyric match priority',
     'settings.lyricMatchPriorityDesc': 'Prefer this source when several match.',

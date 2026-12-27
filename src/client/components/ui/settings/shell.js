@@ -586,6 +586,8 @@ function SettingsSheet(props) {
     ]
 
     var formatRows = [
+      h(SetRow, { key: 'fia', label: t('fia.external'), desc: t('fia.externalHint') },
+        h(Button, { className: 'mp-open-fia-file', variant: 'ghost', onClick: function () { pushLayer('fiaFile') } }, t('fia.open'))),
       h(
         SetRow,
         { key: 'format-order', label: t('settings.lyricFormatOrder'), desc: t('settings.lyricFormatOrderDesc') },

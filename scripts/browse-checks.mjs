@@ -236,6 +236,11 @@ async function checkSettingsSearch(page, width) {
   await field.press('Enter')
   await hit.filter({hasText:'启用原生 HiFi 输出'}).waitFor()
   assert.equal(await hit.locator('[role=switch]').getAttribute('aria-checked'), 'false')
+  for (const term of ['FIA', '关键词着色', '歌词图标', '点歌时只播放筛选结果']) {
+    await field.fill(term)
+    await page.locator('.mp-setting-result').filter({hasText:term}).first().click({timeout:2500})
+    await hit.filter({hasText:term}).waitFor({timeout:2500})
+  }
   await field.fill('音乐文件夹路径')
   await field.press('Enter')
   await body.locator('.mp-root-add.is-setting-hit').waitFor()

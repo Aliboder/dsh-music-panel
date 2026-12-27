@@ -20,7 +20,7 @@ var MP_I18N_ZH_SETTINGS_LYRIC = {
     'settings.lyricLocalPriorityOnline': '在线优先',
     'settings.lyricGroupSource': '歌词来源',
     'settings.lyricGroupTiming': '时间与过滤',
-    'settings.lyricGroupFormat': '本地歌词文件格式优先级',
+    'settings.lyricGroupFormat': '本地歌词文件',
     'settings.lyricGroupPlugin': '插件',
     'settings.lyricMatchPriority': '歌词匹配优先级',
     'settings.lyricMatchPriorityDesc': '多来源匹配时优先采用该来源。',
