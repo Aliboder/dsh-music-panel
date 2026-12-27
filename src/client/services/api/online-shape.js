@@ -40,7 +40,7 @@ function trackCoverSrc(track, size) {
       (track.folderCover ? '&art=' + encodeURIComponent(track.folderCover) : '') +
       (size === 128 || size === 320 ? '&size=' + size : '')
   }
-  return ''
+  return typeof localAlbumCoverSrc === 'function' ? localAlbumCoverSrc(track, size) : ''
 }
 
 /** Map one online search / playlist result into the queue's track shape. */

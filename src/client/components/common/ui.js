@@ -329,6 +329,7 @@ function setSource(source) {
     playlistsProvider: '',
     playlistId: '',
     playlistName: '',
+    playlistDescription: '',
     playlistSongs: [],
     playlistPhase: 'idle',
     artistName: '',

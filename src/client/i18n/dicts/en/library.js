@@ -5,6 +5,8 @@
  */
 
 var MP_I18N_EN_LIBRARY = {
+    'library.allowDifferentAlbum': "Allow covers from other releases",
+    'library.reviewArtist': "Artist mismatch ({original} / {artist}). Confirm this song individually.",
     'library.retryPage': "Retry this page",
     'library.ndSongView': "Songs from",
     'library.ndLibrary': "Server library",

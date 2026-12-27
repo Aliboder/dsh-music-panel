@@ -66,7 +66,11 @@ function p3OrganizePreview(tracks, mode, name, suggestions, tools) {
       if (key !== 'albumGroup') differences.push({ key: key, before: previous, after: next })
     })
     if (mode === 'restore') change.reset = true
-    if (differences.length || change.albumGroup || change.reset) rows.push({ track: track, change: change, differences: differences })
+    if (differences.length || change.albumGroup || change.reset) {
+      var row = { track: track, change: change, differences: differences }
+      if (mode === 'online' && suggestion.reviewArtist) row.reviewArtist = suggestion.reviewArtist
+      rows.push(row)
+    }
   })
   return rows
 }
@@ -95,6 +99,18 @@ function p3StartMetadataFill(tools, tracks, source, update, options) {
       var error = false
       var suggestion = {}
       var needCover = plan.cover && (!track.hasCover || plan.replace)
+      var target = { artist: track.artist || '', album: track.album }
+      var near = null
+      function mayUseCover(item) {
+        return needCover && item.coverUrl && (!track.hasCover || !track.album || plan.allowDifferentAlbum ||
+          tools.normalizeLocalLibraryName(track.album) === tools.normalizeLocalLibraryName(item.album || ''))
+      }
+      function offer(best) {
+        if (plan.artist && !track.artist && !suggestion.artist && best.artists?.length) suggestion.artist = best.artists.join(' / ')
+        if (plan.album && !track.album && !suggestion.album && best.album) suggestion.album = best.album
+        if (plan.title && !track.originalTags && best.title) suggestion.title = best.title
+        if (!suggestion.coverUrl && mayUseCover(best)) suggestion.coverUrl = best.coverUrl
+      }
       for (var id of sources) {
         var params = new URLSearchParams({ source: id, title: track.title,
           artist: track.artist || '', album: track.album || '', duration: String(track.durationSec || 0) })
@@ -104,14 +120,15 @@ function p3StartMetadataFill(tools, tracks, source, update, options) {
           if (signal.aborted) return 'skipped'
           if (body.skipped) { completed.add(path); failed.delete(path); return 'skipped' }
           if (body.error) throw Error(body.error)
-          var best = (body.candidates || []).find(function (item) {
-            return tools.acceptsAutomaticMetadataCandidate({ artist: track.artist || '', album: track.album }, item)
-          })
-          if (!best) continue
-          if (plan.artist && !track.artist && !suggestion.artist && best.artists?.length) suggestion.artist = best.artists.join(' / ')
-          if (plan.album && !track.album && !suggestion.album && best.album) suggestion.album = best.album
-          if (plan.title && !track.originalTags && best.title) suggestion.title = best.title
-          if (needCover && best.coverUrl) suggestion.coverUrl = best.coverUrl
+          var candidates = body.candidates || []
+          var accepted = candidates.filter(function (item) { return tools.acceptsAutomaticMetadataCandidate(target, item) })
+          if (!accepted.length) {
+            if (!near) near = candidates.find(function (item) {
+              return tools.isNearAutomaticMetadataCandidate(target, item) && item.artists?.length
+            })
+            continue
+          }
+          offer(accepted.find(mayUseCover) || accepted[0])
           if ((!needCover || suggestion.coverUrl) && (!plan.album || track.album || suggestion.album) &&
               (!plan.artist || track.artist || suggestion.artist)) break
         } catch {
@@ -120,6 +137,10 @@ function p3StartMetadataFill(tools, tracks, source, update, options) {
         }
       }
       if (signal.aborted) return 'skipped'
+      if (near && !Object.keys(suggestion).length) {
+        offer(near)
+        if (Object.keys(suggestion).length) suggestion.reviewArtist = near.artists.join(' / ')
+      }
       var matched = Object.keys(suggestion).length > 0
       if (!matched && error) { failed.add(path); return 'failed' }
       failed.delete(path)

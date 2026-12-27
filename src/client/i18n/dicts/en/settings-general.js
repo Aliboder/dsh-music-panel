@@ -5,6 +5,9 @@
  */
 
 var MP_I18N_EN_SETTINGS_GENERAL = {
+    'settings.filteredOnly': "Queue only filtered songs on track click",
+    'settings.filteredOnlyHint': "After searching a playlist, start with the selected song and continue through the full playlist. Enable to play matches only.",
+    'p3.playlistAbout': "About this playlist",
     'settings.handwriting': "Handwriting",
     'settings.handwritingHint': "Trace Chinese characters and kana in the current font with approximate stroke order.",
     'sheet.foliaStyleMiro': "Miro",

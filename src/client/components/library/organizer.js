@@ -12,6 +12,7 @@ function P3LibraryOrganizer(props) {
   var [query, setQuery] = useState('')
   var [page, setPage] = useState(0)
   var [skip, setSkip] = useState(new Set())
+  var [confirmed, setConfirmed] = useState(new Set())
   var [saving, setSaving] = useState(false)
   var [error, setError] = useState('')
   var [sources, setSources] = useState([])
@@ -20,7 +21,7 @@ function P3LibraryOrganizer(props) {
   var job = useRef(null)
   var downloads = useRef(null)
   var [coverProgress, setCoverProgress] = useState('')
-  var [plan, setPlan] = useState({ artist: true, album: true, cover: true, replace: false, title: false })
+  var [plan, setPlan] = useState({ artist: true, album: true, cover: true, replace: false, allowDifferentAlbum: false, title: false })
   var progress = match && match.progress
   var running = !!(progress && (progress.active || match.paused))
   var stale = (props.library.labelVersion || '') !== initial.version
@@ -42,7 +43,10 @@ function P3LibraryOrganizer(props) {
     if (mode === 'online' && !suggestions) return []
     return p3OrganizePreview(scope, mode, name, suggestions, tools)
   }, [scope, mode, name, suggestions, tools])
-  var count = rows.length - skip.size
+  function included(row) {
+    return row.reviewArtist ? confirmed.has(row.track.path) : !skip.has(row.track.path)
+  }
+  var count = rows.filter(included).length
   var size = 24
   var pages = Math.ceil(rows.length / size)
   function reset() {
@@ -52,6 +56,7 @@ function P3LibraryOrganizer(props) {
     setError('')
     setPage(0)
     setSkip(new Set())
+    setConfirmed(new Set())
   }
   useEffect(function () { return function () { if (job.current) job.current.dispose(); if (downloads.current) downloads.current.abort() } }, [])
   useEffect(function () {
@@ -69,7 +74,7 @@ function P3LibraryOrganizer(props) {
   }, [mode])
   async function apply(undo) {
     if (busy || stale) return
-    var changes = undo ? [] : rows.filter(function (row) { return !skip.has(row.track.path) }).map(function (row) { return Object.assign({}, row.change) })
+    var changes = undo ? [] : rows.filter(included).map(function (row) { return Object.assign({}, row.change) })
     setSaving(true)
     setError('')
     try {
@@ -115,11 +120,16 @@ function P3LibraryOrganizer(props) {
         } }, running ? t('page.cancel') : t('library.lookup')) : null,
       ),
       mode === 'online' ? h('div', { style: bar },
-        ['artist', 'album', 'cover', 'replace', 'title'].map(function (field) {
-          var names = { artist: 'library.fillArtist', album: 'library.fillAlbum', cover: 'library.fillCover', replace: 'library.replaceCover', title: 'library.fillTitle' }
+        ['artist', 'album', 'cover', 'replace', 'allowDifferentAlbum', 'title'].map(function (field) {
+          if (field === 'allowDifferentAlbum' && (!plan.cover || !plan.replace)) return null
+          var names = { artist: 'library.fillArtist', album: 'library.fillAlbum', cover: 'library.fillCover', replace: 'library.replaceCover', allowDifferentAlbum: 'library.allowDifferentAlbum', title: 'library.fillTitle' }
           return h('div', { key: field, style: bar }, h('span', null, t(names[field])),
             h(Switch, { label: t(names[field]), value: plan[field], disabled: busy || (field === 'replace' && !plan.cover),
-            onChange: function (on) { reset(); setPlan(Object.assign({}, plan, { [field]: on })) } }))
+            onChange: function (on) { reset()
+              var next = Object.assign({}, plan, { [field]: on })
+              if (!next.cover) next.replace = false
+              if (!next.replace) next.allowDifferentAlbum = false
+              setPlan(next) } }))
         }),
         running ? h(Button, { variant: 'outline', onClick: function () { if (match.paused) job.current.resume(); else job.current.pause() } },
           t(match.paused ? 'library.continueMatch' : 'library.pauseMatch')) : null,
@@ -139,6 +149,7 @@ function P3LibraryOrganizer(props) {
         props.library.undoCount ? h(Button, { variant: 'outline', disabled: busy || stale, onClick: function () { void apply(true) } },
           t('library.undo', { n: props.library.undoCount })) : null,
         rows.length ? h(Button, { variant: 'ghost', disabled: busy, onClick: function () {
+          setConfirmed(new Set())
           setSkip(skip.size ? new Set() : new Set(rows.map(function (row) { return row.track.path })))
         } }, skip.size ? t('library.toggleAll') : t('library.toggleNone')) : null,
       ),
@@ -151,14 +162,16 @@ function P3LibraryOrganizer(props) {
       rows.slice(page * size, (page + 1) * size).map(function (row) {
         var path = row.track.path
         return h('div', { key: path, style: { display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 } },
-          h(Switch, { label: row.track.title + ' · ' + path, value: !skip.has(path), disabled: saving, onChange: function (include) {
-            var next = new Set(skip)
-            if (include) next.delete(path)
+          h(Switch, { label: row.track.title + ' · ' + path, value: included(row), disabled: saving, onChange: function (include) {
+            var next = new Set(row.reviewArtist ? confirmed : skip)
+            if (row.reviewArtist ? !include : include) next.delete(path)
             else next.add(path)
-            setSkip(next)
+            if (row.reviewArtist) setConfirmed(next)
+            else setSkip(next)
           } }),
           h('div', { style: { minWidth: 0, overflowWrap: 'anywhere' } },
             h('strong', null, row.track.title), h('div', { style: muted }, path),
+            row.reviewArtist ? h('div', null, t('library.reviewArtist', { original: row.track.artist, artist: row.reviewArtist })) : null,
             row.differences.map(function (diff) {
               if (diff.key === 'cover') return h('div', { key: diff.key, style: bar },
                 t(row.change.replaceCover ? 'library.replaceCover' : 'library.fillCover'),

@@ -256,6 +256,8 @@
       "src/components/visualizer/window/VisPlayground.tsx": "641a46bcd7f7f59821a6a9af63d7694d0a1c63f74841970275a88de525665af6",
       "src/components/visualizer/wordGlow.ts": "25bf9d2a8303bee612ab60fcbaf78a46358ce8eb1392ba47c724f8b9463026fb",
       "src/library/core/artist/artistModel.ts": "60f263bc8a6c87562d5cab0457bf9b71f966aaabe6f35d09739abd867b303301",
+      "src/library/core/collection/collectionView.ts": "b23f7aa7d978a4bc836ffa6c1ca80b6255f5855dc3851936616ef7fbd274f270",
+      "src/library/core/collection/cover/localAlbumCoverFallback.ts": "27bf973cecd102badf6b8aa8a73bb488909c5d46c02c72699b4e14c74a545681",
       "src/library/core/collection/cover/localCollectionCover.ts": "7d33ced55075d3d263238a9145b1eb0179689c5192d39945f852ae88e8ee0ab7",
       "src/mods/folium/contract.ts": "bf7c59eef80ca3f7a3cc65f8d827b3894fad1e4509c40647746cbe22b8967244",
       "src/mods/folium/sources/contract.ts": "8ee133f6c0b8a79de95e27e1de870aaeef733c182ec55441987c62bc14ab613c",

@@ -511,3 +511,22 @@ test('恢复等音源就绪，离线自建库保留位置但不会加载错账�
   ctx.onlineStore.set({providers:{navidrome:{loggedIn:true,libraryScope:scope}}})
   assert.equal(ctx.mpCanPlayTrack(state.queue[0]),true)
 })
+
+test('本地专辑封面按实体借用，自定义封面优先，旧队列与清理同步', () => {
+  const ctx = libraryHarness()
+  ctx.coverUrl = path => 'file/' + path
+  const item = { path: 'song', album: '同名', albumEntityId: 'A' }
+  const tracks = [item, { path: 'old', albumEntityId: 'A', hasCover: true, addedAt: 1 },
+    { path: 'new', albumEntityId: 'A', hasCover: true, addedAt: 2 },
+    { path: 'other', albumEntityId: 'B', hasCover: true, addedAt: 3 },
+    { path: 'offline', albumEntityId: 'A', hasCover: true, unavailable: true, addedAt: 4 }]
+  ctx.libraryStore.set({ tracks, collectionCovers: {} })
+  assert.equal(ctx.trackCoverSrc({ path: 'song' }, 128), 'file/new&size=128')
+  assert.equal(ctx.trackCoverSrc({ path: 'missing', albumEntityId:'A' }), '')
+  ctx.libraryStore.set({ collectionCovers: { 'album:A': 'custom' } })
+  assert.equal(ctx.trackCoverSrc(item), '/music/library/artwork?id=custom')
+  assert.equal(ctx.trackCoverSrc(tracks[1]), 'file/old')
+  assert.equal(item.hasCover, undefined)
+  ctx.resetLibraryIndexView()
+  assert.equal(ctx.trackCoverSrc(item), '')
+})

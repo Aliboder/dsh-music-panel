@@ -356,6 +356,7 @@ function fetchPlaylistPage(provider, id, offset, force, stamp) {
         songs: songs,
         filtered: raw.length > 0 && !songs.length,
         name: body.name || '',
+        description: typeof body.description === 'string' ? body.description.trim() : '',
         cover: body.cover || '',
         trackCount: Number(body.trackCount) || 0,
         hasMore: body.hasMore === true,
@@ -438,6 +439,7 @@ async function openOnlinePlaylist(playlist, force, providerOverride, alreadySync
   onlineStore.set(keep ? { playlistRefreshing: true, playlistLoadingMore: false, playlistPageError: '' } : {
     ...(onlineStore.get().provider === provider ? {} : { provider: provider }),
     playlistId: playlist.id,
+    playlistDescription: first?.description || playlist.description || '',
     playlistName: (first && first.name) || playlist.name || (hit && hit.name) || '',
     playlistPhase: first ? 'ready' : 'loading',
     playlistSongs: first ? first.songs : (hit && Array.isArray(hit.songs) ? hit.songs : []),
@@ -461,6 +463,7 @@ async function openOnlinePlaylist(playlist, force, providerOverride, alreadySync
       ...(String(playlist.id).startsWith('listening-rank-') ? { playlists: (state.playlists || []).map(function (card) {
         return card.id === playlist.id ? Object.assign({}, card, { cover: page.cover || card.cover, trackCount: rows.length }) : card
       }) } : {}),
+      playlistDescription: page.description || playlist.description || '',
       playlistName: page.name || playlist.name || '',
       playlistSongs: rows,
       playlistTrackCount: liked && !page.hasMore ? rows.length : page.trackCount || playlist.trackCount || 0,
@@ -631,6 +634,7 @@ function closeOnlinePlaylist() {
   onlineStore.set({
     playlistId: '',
     playlistName: '',
+    playlistDescription: '',
     playlistSongs: [],
     playlistTrackCount: 0,
     playlistHasMore: false,

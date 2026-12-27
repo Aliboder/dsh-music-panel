@@ -96,7 +96,6 @@ function P3ArtistPreview(props) {
     h('div', { className: 'mpv3-plain-list', onKeyDown: move }, preview.map(function (track, index) {
       return h(P3Row, {
         key: track.path, track: track, index: index, list: items,
-        coverSrc: local && !track.hasCover && !track.artworkId ? trackCoverSrc(props.covers.get(p3LocalAlbumKey(track)), 128) : '',
         currentPath: props.currentPath, playing: props.playing, favoriteSet: props.favoriteSet,
         selected: props.selectedSet?.[track.path] === true,
         tabIndex: index === Math.min(focus, preview.length - 1) ? 0 : -1,

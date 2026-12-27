@@ -425,6 +425,7 @@ var PREF_DEFAULTS = {
   chatLyricsFrameRate: 'off',
   volume: 1,
   audioOutputDeviceId: '',
+  trackClickPlaysFilteredOnly: false,
   playbackFade: false,
   /** Player chrome auto-hide is the plugin default; the control can pin it visible. */
   autoHidePlayerChrome: true,

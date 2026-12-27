@@ -155,7 +155,7 @@ function ensureLibraryLoaded() {
 
 var libraryPathIndex = new WeakMap()
 
-function trackByPath(path) {
+function libraryTrackIndex() {
   var list = tracksNow()
   var cached = libraryPathIndex.get(list)
   if (!cached || cached.count !== list.length) {
@@ -164,7 +164,45 @@ function trackByPath(path) {
     cached = { count: list.length, byPath: byPath }
     libraryPathIndex.set(list, cached)
   }
-  return cached.byPath.get(path) || null
+  return cached
+}
+
+function trackByPath(path) {
+  return libraryTrackIndex().byPath.get(path) || null
+}
+
+// 与路径索引同寿命。按曲库实体找图，队列里的旧副本、统计页和正在播放的歌曲也跟随当前曲库。
+function localAlbumCoverSrc(track, size) {
+  if (!track || track.onlineProvider || !track.path) return ''
+  var index = libraryTrackIndex()
+  var current = index.byPath.get(track.path)
+  if (!current || current.unavailable || current.onlineProvider) return ''
+  if (current.hasCover || current.artworkId) return trackCoverSrc(current, size)
+  if (!current.albumEntityId) return ''
+  var overrides = libraryStore.get().collectionCovers
+  if (!index.coverOf || index.overrides !== overrides) {
+    var songs = []
+    var assignments = []
+    var entities = new Map()
+    index.byPath.forEach(function (item) {
+      if (!item.albumEntityId || item.unavailable || item.onlineProvider || (!item.hasCover && !item.artworkId)) return
+      entities.set(item.albumEntityId, { id: item.albumEntityId })
+      assignments.push({ songId: item.path, albumEntityId: item.albumEntityId })
+      songs.push({ id: item.path, addedAt: Number(item.addedAt) || 0, localCoverAssetId: item.path })
+    })
+    // Host 的 albumEntityId 已经解析了合并重定向，文件夹和未知专辑没有实体。
+    index.overrides = overrides
+    index.coverOf = mpLibraryTools().createLocalAlbumCoverLookup({
+      songs: songs, catalog: { assignments: assignments, entities: Array.from(entities.values()) },
+      overrides: new Map(Object.entries(overrides || {}).map(function (pair) {
+        return [pair[0], API + 'library/artwork?id=' + encodeURIComponent(pair[1])]
+      })),
+      size: 0, coverAssetUrl: function (path, pixels) {
+        return path ? trackCoverSrc(index.byPath.get(path), pixels) : ''
+      },
+    })
+  }
+  return index.coverOf(current.albumEntityId, size) || ''
 }
 
 function favoritePaths(list) {

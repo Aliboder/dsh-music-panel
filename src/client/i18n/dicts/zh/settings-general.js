@@ -5,6 +5,9 @@
  */
 
 var MP_I18N_ZH_SETTINGS_GENERAL = {
+    'settings.filteredOnly': "点歌时只播放筛选结果",
+    'settings.filteredOnlyHint': "在歌单中搜索后，默认从所选歌曲开始播放整张歌单。开启后只播放匹配项。",
+    'p3.playlistAbout': "歌单简介",
     'settings.handwriting': "手写笔画",
     'settings.handwritingHint': "按当前字体的轮廓逐笔显示汉字和假名，笔顺为估算值。",
     'sheet.foliaStyleMiro': "米偌",

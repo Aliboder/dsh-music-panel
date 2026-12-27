@@ -272,6 +272,7 @@ export async function handleLibraryRoutes(ctx, req, res, route) {
           provider,
           name: result.name,
           cover: result.cover,
+          description: result.description || '',
           trackCount: result.trackCount,
           songs: result.songs,
           hasMore: result.hasMore === true,

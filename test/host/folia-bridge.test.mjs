@@ -101,7 +101,8 @@ const definition = {
         return { items: [song('t1')], hasMore: false, total: 1, nextOffset: 1 }
       },
       async getPlaylistDetail(id) {
-        return { id, name: 'List', coverUrl: 'https://cover/pl', trackCount: 30 }
+        calls.push(['getPlaylistDetail', id])
+        return { id, name: 'List', coverUrl: 'https://cover/pl', trackCount: 30, description: 'A\nB' }
       },
       async getPlaylistTracks(id, limit, offset) {
         const items = Array.from({ length: Math.min(limit, 30 - offset) }, (_, index) => song('p' + (offset + index)))
@@ -186,14 +187,18 @@ const source = createFoliaSource({ definition, sourceId: 'netease', texts, quali
 
 // ── 歌单页：Folia 的页形状，nextOffset 由上游这一页吃掉的行决定 ────────────
 {
+  await source.searchPlaylists('List', {}, 1)
+  calls.length = 0
   const head = await source.playlistSongsPage('pl-1', {}, { limit: 10, offset: 0 })
   assert.equal(head.name, 'List')
+  assert.equal(head.description, 'A\nB')
   assert.equal(head.trackCount, 30)
   assert.equal(head.songs.length, 10)
   assert.equal(head.hasMore, true)
   assert.equal(head.nextOffset, 10)
   const next = await source.playlistSongsPage('pl-1', {}, { limit: 10, offset: head.nextOffset })
   assert.equal(next.songs[0].id, 'p10')
+  assert.deepEqual(calls.filter(row => row[0] === 'getPlaylistDetail'), [['getPlaylistDetail', 'pl-1']])
 }
 
 // ── 播放上报：canReport 先挡（云盘/非数字 id），挡下就不上报 ──────────────

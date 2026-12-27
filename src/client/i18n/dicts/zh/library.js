@@ -5,6 +5,8 @@
  */
 
 var MP_I18N_ZH_LIBRARY = {
+    'library.allowDifferentAlbum': "允许用其他专辑的封面替换",
+    'library.reviewArtist': "歌手不一致（{original} / {artist}），请逐首确认。",
     'library.retryPage': "从中断处继续",
     'library.ndSongView': "歌曲来源",
     'library.ndLibrary': "服务器曲库",

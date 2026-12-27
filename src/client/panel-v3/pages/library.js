@@ -15,7 +15,7 @@ function p3PlaylistThumb(playlist, size) {
       track = onlineTrackOf(entry)
     } else {
       track = trackByPath(path)
-      if (!track?.hasCover) continue
+      if (!track) continue
     }
     var src = trackCoverSrc(track, size || 160)
     if (src) return src

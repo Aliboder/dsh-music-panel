@@ -191,6 +191,10 @@ function playbackTab(scope) {
     ]
 
     var behaviorRows = [
+      h(SetRow, { key: 'filtered-only', label: t('settings.filteredOnly'), desc: t('settings.filteredOnlyHint') },
+        h(Switch, { label: t('settings.filteredOnly'), value: prefs.trackClickPlaysFilteredOnly === true,
+          onChange: function (value) { patchPrefs({ trackClickPlaysFilteredOnly: value }) },
+        })),
       h(
         SetRow,
         {

@@ -79,6 +79,7 @@ function toCandidate(source, song, target, platform) {
     score: details.score,
     titleMatched: details.titleMatched,
     artistMatched: details.artistMatched,
+    albumMatched: details.albumMatched,
     durationMatched: details.durationMatched,
   }
 }

@@ -239,3 +239,28 @@ test('Folia 按条目标识恢复位置，筛选结果内无匹配时限制到�
   assert.equal(resolve('removed', -2, null), 0)
   assert.equal(resolve('removed', 2, []), -1)
 })
+
+test('批量替换封面默认严格核对专辑，歌手不同的候选单独确认', async () => {
+  assert.equal(typeof tools.isNearAutomaticMetadataCandidate, 'function')
+  async function find(allowDifferentAlbum, artistMatched) {
+    const { start, preview } = make(async () => ({ candidates: [{ titleMatched: true, artistMatched, albumMatched: true,
+      durationMatched: true, artists: ['乙'], album: artistMatched ? '现场' : '原版', coverUrl: 'https://example.test/a', score: 96 }] }))
+    const tracks = [{ path: 'song', title: '同名', album: '原版', artist: '甲', hasCover: true }]
+    const gate = Promise.withResolvers()
+    const job = start(tools, tracks, ['qq'], state => {
+      if (state.suggestions && state.progress.completed === 1) gate.resolve(state.suggestions)
+    }, { cover: true, replace: true, allowDifferentAlbum })
+    const rows = preview(tracks, 'online', '', await gate.promise, tools)
+    job.dispose()
+    return rows
+  }
+  assert.deepEqual(await find(false, true), [])
+  assert.equal((await find(true, true))[0].change.replaceCover, true)
+  assert.equal((await find(false, false))[0].reviewArtist, '乙')
+})
+
+test('筛选只改变显示集合，点击播放范围由单独偏好决定', () => {
+  const full = [1, 2, 3], filtered = [2]
+  assert.equal(tools.resolveTrackClickQueue(full, filtered, false), full)
+  assert.equal(tools.resolveTrackClickQueue(full, filtered, true), filtered)
+})

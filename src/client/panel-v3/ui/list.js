@@ -31,6 +31,10 @@ function P3Row(props) {
       },
       onDoubleClick: function (event) {
         if (event.target.closest('button') || track.unavailable) return
+        if (current) {
+          if (!props.playing) player.toggle()
+          return
+        }
         playListNow(props.list, track)
       },
       onContextMenu: function (event) {

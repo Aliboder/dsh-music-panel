@@ -238,6 +238,10 @@ function P3PlaylistPage(props) {
   removeOne.label = t('p3.removeFromPlaylist')
   return h(P3List, {
     items: shownItems,
+    playTrack: function (list, track) {
+      var queue = mpLibraryTools().resolveTrackClickQueue(items, list, props.prefs?.trackClickPlaysFilteredOnly === true)
+      p3PlayTrack(queue, track)
+    },
     header: h('div', null,
       editing && items.length ? h(P3PlaylistEditor, { playlist: playlist, items: items, tracks: props.library.tracks,
         onClose: function () { setEditing(false) } }) : null,
@@ -247,8 +251,8 @@ function P3PlaylistPage(props) {
         coverSrc: p3PlaylistThumb(playlist, 320),
         meta: h('span', null, p3TrackSummary(items)),
         actions: h('div', { className: 'mpv3-hero-actions' },
-          h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { p3PlayAll(items) } }, t('page.playAll')),
-          h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { p3ShuffleAll(items) } }, t('p3.shuffle')),
+          h(Button, { variant: 'primary', icon: 'play', disabled: !shownItems.length, onClick: function () { p3PlayAll(shownItems) } }, t('page.playAll') + (searching ? ' · ' + shownItems.length : '')),
+          h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !shownItems.length, onClick: function () { p3ShuffleAll(shownItems) } }, t('p3.shuffle') + (searching ? ' · ' + shownItems.length : '')),
           h(P3ActionMenu, { label: t('p3.playlistMore'), items: actions }),
           playlist.origin ? h(P3TransferAction, { provider: playlist.origin.provider, id: playlist.origin.id,
             name: playlist.name, playlist: playlist, items: items }) : null,
@@ -325,11 +329,6 @@ function P3ArtistPage(props) {
       return names.length ? names.includes(artist.name) : artist.name === t('page.unknownArtist')
     })
   })
-  // Folia deriveLocalArtist 给缺少单曲封面的预览行补同专辑封面。
-  var covers = new Map()
-  albums.forEach(function (album) {
-    if (album.coverTrack) covers.set(album.key, album.coverTrack)
-  })
   return h('div', { className: 'mpv3-scroll' },
     h('div', { className: 'mpv3-scroll-inner is-static' },
       h(P3Hero, {
@@ -346,7 +345,7 @@ function P3ArtistPage(props) {
         ),
       }),
       items.length ? h('div', { className: 'mpv3-section' },
-        h(P3ArtistPreview, { local: true, covers: covers, items: items, currentPath: props.currentPath, playing: props.playing,
+        h(P3ArtistPreview, { local: true, items: items, currentPath: props.currentPath, playing: props.playing,
           favoriteSet: props.favoriteSet, selectedSet: props.selectedSet },
           items.length > ARTIST_TOP_SONG_SIZE ? h('div', { className: 'mpv3-more' },
             h(Button, { variant: 'ghost', icon: 'list', onClick: openAllSongs },

@@ -50,14 +50,21 @@ export function applyLibraryFamily(source, ctx) {
       const collection = collectionOf(id)
       try {
         let detail = collection
-        if (hasMethod(catalog, 'getPlaylistDetail') && (collection.name === '' || collection.trackCount === undefined)) {
-          detail = rememberCollection(await catalog.getPlaylistDetail(String(id), collection)) ?? collection
+        const needsDetail = collection.name === '' || collection.trackCount === undefined
+        // 搜索卡片可以有名称和曲数却没简介。补充资料失败不影响已有歌曲的读取。
+        if (hasMethod(catalog, 'getPlaylistDetail') && (needsDetail || (offset === 0 && !collection.description))) {
+          try {
+            detail = rememberCollection(await catalog.getPlaylistDetail(String(id), collection)) ?? collection
+          } catch (error) {
+            if (needsDetail) throw error
+          }
         }
         const answered = await catalog.getPlaylistTracks(String(id), limit, offset, detail)
         const pageOfSongs = songsPageOf(answered, offset, sourceId, texts)
         return {
           name: detail?.name ? texts.resolveText(detail.name) : '',
           cover: String(detail?.coverUrl ?? ''),
+          description: detail?.description ? texts.resolveText(detail.description) : '',
           trackCount: Number(detail?.trackCount) || pageOfSongs.total,
           songs: pageOfSongs.songs,
           hasMore: pageOfSongs.hasMore,

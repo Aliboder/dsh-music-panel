@@ -31,6 +31,10 @@ try {
   const folder = host.api.paths.legacy('qq-auth-state')
   assert.equal(folder.endsWith('qq-auth-state'), true)
 
+  const list = await definition.capabilities['catalog@1'].getPlaylistDetail('9', {
+    id: '9', type: 'playlist', name: 'test', description: 'A<br>B&amp;C&#10;D', playCount: 2,
+  })
+  assert.equal(list.description, 'A\nB&C\nD')
   const wrapped = wrapQqLyricsDefinition(definition)
   assert.notEqual(wrapped.capabilities['lyrics@1'].getLyrics, definition.capabilities['lyrics@1'].getLyrics, 'QQ lyrics are wrapped for XML/plain fallback')
   const source = createFoliaSource({ definition: wrapped, sourceId: 'qq', texts: host.texts, qualityLevels: ['standard', 'high', 'lossless', 'hires'] })

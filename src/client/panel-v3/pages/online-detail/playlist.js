@@ -29,6 +29,9 @@ function P3OnlinePlaylistPage(props) {
       void openOnlinePlaylist(collection, false, targetProvider)
     }
   }, [props.route.param, props.route.source, props.online.provider, props.online.playlistId, !!ownLiked])
+  var [descriptionOpen, setDescriptionOpen] = useState(false)
+  var description = props.online.playlistDescription || collection?.description || ''
+  useEffect(function () { setDescriptionOpen(false) }, [props.route.source, props.route.param])
   var searchPair = useState(props.route.restore?.query || '')
   var searchQuery = searchPair[0]
   var setSearchQuery = searchPair[1]
@@ -174,6 +177,12 @@ function P3OnlinePlaylistPage(props) {
   // 已显示的歌曲可以直接点播。剩下的页只追加到本次创建的队列，永不重启或覆盖后来点的歌曲。
   function playWholePlaylist(shuffle, startTrack) {
     if (!collection || !items.length) return
+    // 点击歌曲默认沿用整份队列，筛选状态下的播放、随机按钮只针对匹配项。
+    if (searching && (!startTrack || props.prefs?.trackClickPlaysFilteredOnly === true)) {
+      if (!shownItems.length) return
+      if (startTrack) return p3PlayTrack(shownItems, startTrack)
+      return shuffle ? p3ShuffleAll(shownItems) : p3PlayAll(shownItems)
+    }
     var at = startTrack ? items.indexOf(startTrack) : 0
     if (at < 0 && startTrack) at = items.findIndex(function (track) { return track.path === startTrack.path })
     if (at < 0) return showToast(t('p3.locateNotInPlaylist'))
@@ -201,16 +210,20 @@ function P3OnlinePlaylistPage(props) {
   return h(P3List, {
     items: shownItems,
     header: h('div', null,
+      descriptionOpen && description ? h(KitModal, {
+        title: props.online.playlistName || t('p3.playlistAbout'), onClose: function () { setDescriptionOpen(false) },
+      }, h('div', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: '55vh', overflowY: 'auto' } }, description)) : null,
       h(P3Hero, {
         eyebrow: t('v2.playlist'),
         title: props.online.playlistName || (collection && collection.name) || t('v2.playlist'),
         coverSrc: String(collection?.id).startsWith('listening-rank-') && items.some(function (row) { return row.coverUrl })
           ? trackCoverSrc(items.find(function (row) { return row.coverUrl }))
           : collection && (collection.cover || collection.coverUrl) ? p3OnlineCover(collection, props.route.source, 'playlist') : (items[0] ? trackCoverSrc(items[0]) : ''),
-        meta: h('span', null, p3CountText(totalCount)),
+        meta: h('span', null, p3CountText(totalCount),
+          description ? h(Button, { size: 'sm', variant: 'ghost', onClick: function () { setDescriptionOpen(true) } }, t('p3.playlistAbout')) : null),
         actions: h('div', { className: 'mpv3-hero-actions' },
-          h(Button, { variant: 'primary', icon: 'play', disabled: !items.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll')),
-          h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !items.length, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle')),
+          h(Button, { variant: 'primary', icon: 'play', disabled: !shownItems.length, onClick: function () { playWholePlaylist(false) } }, t('page.playAll') + (searching ? ' · ' + shownItems.length : '')),
+          h(Button, { variant: 'ghost', icon: 'shuffle', disabled: !shownItems.length, onClick: function () { playWholePlaylist(true) } }, t('p3.shuffle') + (searching ? ' · ' + shownItems.length : '')),
           h(Button, { variant: 'ghost', icon: 'refresh', onClick: function () { void openOnlinePlaylist(collection, true, props.route.source) } }, t('p3.reload')),
           collection && items.length && String(props.online.playlistId) === String(collection.id)
             ? h(P3TransferAction, { provider: props.route.source, id: String(collection.id), name: props.online.playlistName || collection.name }) : null,
