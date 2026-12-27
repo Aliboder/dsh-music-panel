@@ -630,7 +630,7 @@ test('原生网络错误只刷新一次地址，刷新期间改位置和暂停�
   assert.equal(audio.paused, true)
 })
 
-test('轻量 Automix 使用已有画像对拍，暂停会复原退出的 deck', async t => {
+function prepareAutomixTest(t) {
   const original = window.localStorage.getItem
   t.mock.method(window.localStorage, 'getItem', key => key === 'music.prefs.v2'
     ? JSON.stringify({ crossfadeEnabled:true, automixEnabled:true, replayGainMode:'off' })
@@ -643,6 +643,27 @@ test('轻量 Automix 使用已有画像对拍，暂停会复原退出的 deck', 
   const { audio } = podcastServer(t, 512)
   audio.duration = 180
   audio.readyState = 4
+  return audio
+}
+
+test('移动当前曲目前面的歌到下一首，原计划的数组下标未变也应取消旧混音', async t => {
+  const audio = prepareAutomixTest(t)
+  const first = { path: 'earlier.wav', durationSec: 180 }
+  player.setPlayMode('sequence')
+  player.playList([first, { path: 'from.wav', durationSec: 180 }, { path: 'to.wav', durationSec: 180 }], 1)
+  await settle()
+  audio.paused = false
+  audio.currentTime = 142
+  audio.dispatch('timeupdate')
+  await settle()
+  assert.equal(player.getCrossfadeState().next, 2)
+  assert.equal(player.enqueueNext(first), 1)
+  assert.deepEqual(player.getSnapshot().queue.map(row => row.path), ['from.wav', 'earlier.wav', 'to.wav'])
+  assert.equal(player.getCrossfadeState().next, -1)
+})
+
+test('轻量 Automix 使用已有画像对拍，暂停会复原退出的 deck', async t => {
+  const audio = prepareAutomixTest(t)
   player.playList([{path:'from.wav', durationSec:180}, {path:'to.wav', durationSec:180}], 0)
   await settle()
   assert.equal(player.getSnapshot().index, 0)

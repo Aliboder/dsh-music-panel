@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "3cbebf9b6bb6"
+    var CLIENT_BUILD = "d3a2fec590bc"
 
     // ── src/client/app/runtime.js
     /**
@@ -35592,7 +35592,9 @@ window.__ModuleLoader__.load({
       var LEADER_KEY = 'dsh-music-panel.player.leader'
       function emit() {
         if (pendingSelection && pendingSelection.origin !== state.queue) cancelSelection()
-        if (xfadeNext >= 0 && xfadeAbort && xfadeAbort.item !== state.queue[xfadeNext]) abortCrossfade()
+        // 当前行之前的歌曲移到下一首时，旧目标的下标和对象都可能没变。
+        if (xfadeNext >= 0 && xfadeAbort && (xfadeAbort.item !== state.queue[xfadeNext] ||
+            xfadeNext !== mpPlayableIndex(state.queue, state.index, state.loop))) abortCrossfade()
         if (sessionApi && actualPlaying()) scheduleNearby()
         playbackState.emit()
       }
@@ -38171,11 +38173,14 @@ window.__ModuleLoader__.load({
         var base = state.playMode === 'random'
           ? plan(state.baseQueue, current ? queueIndexOf(state.baseQueue, current) : -1).nextQueue.map(unwrap)
           : list.slice()
-        if (xfadeActive && !xfadeAdopted) abortCrossfade()
+        var nextChanged = current && state.queue[mpPlayableIndex(state.queue, state.index, state.loop)] !==
+          list[mpPlayableIndex(list, index, state.loop)]
+        if (nextChanged) cancelPrefetch()
         state = playbackState.merge({ queue: list, index: index, baseQueue: base })
         emit()
         sessionApi.savePlaybackState(true)
         if (current) sessionApi.prefetchLyricsAround()
+        if (nextChanged && actualPlaying()) maybePrefetchNext()
         return result.affectedSongs.length
       }
 

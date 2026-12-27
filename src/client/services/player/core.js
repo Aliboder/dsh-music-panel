@@ -356,7 +356,9 @@ var mseFallbackToken = -1
   var LEADER_KEY = 'dsh-music-panel.player.leader'
   function emit() {
     if (pendingSelection && pendingSelection.origin !== state.queue) cancelSelection()
-    if (xfadeNext >= 0 && xfadeAbort && xfadeAbort.item !== state.queue[xfadeNext]) abortCrossfade()
+    // 当前行之前的歌曲移到下一首时，旧目标的下标和对象都可能没变。
+    if (xfadeNext >= 0 && xfadeAbort && (xfadeAbort.item !== state.queue[xfadeNext] ||
+        xfadeNext !== mpPlayableIndex(state.queue, state.index, state.loop))) abortCrossfade()
     if (sessionApi && actualPlaying()) scheduleNearby()
     playbackState.emit()
   }
@@ -2935,11 +2937,14 @@ var mseFallbackToken = -1
     var base = state.playMode === 'random'
       ? plan(state.baseQueue, current ? queueIndexOf(state.baseQueue, current) : -1).nextQueue.map(unwrap)
       : list.slice()
-    if (xfadeActive && !xfadeAdopted) abortCrossfade()
+    var nextChanged = current && state.queue[mpPlayableIndex(state.queue, state.index, state.loop)] !==
+      list[mpPlayableIndex(list, index, state.loop)]
+    if (nextChanged) cancelPrefetch()
     state = playbackState.merge({ queue: list, index: index, baseQueue: base })
     emit()
     sessionApi.savePlaybackState(true)
     if (current) sessionApi.prefetchLyricsAround()
+    if (nextChanged && actualPlaying()) maybePrefetchNext()
     return result.affectedSongs.length
   }
 
