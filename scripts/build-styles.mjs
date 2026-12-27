@@ -4,6 +4,7 @@
  * Mirrors scripts/build-pendolo.mjs; settings/preview UI resolves to boundary stubs.
  */
 import { build } from 'esbuild'
+import sharp from 'sharp'
 import { adaptPreviewScale } from './folia-preview-scale.mjs'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
@@ -94,6 +95,15 @@ try {
         name: 'folia-aliases',
         setup(context) {
           adaptPreviewScale(context)
+          // 群唱的内置图片仍按原文件名和顺序导入，只改变内联编码。保留透明像素的 RGB。
+          context.onLoad({ filter: /[\\/]cappella[\\/](avatar|emo)[\\/][^\\/]+\.png$/ }, async ({ path }) => {
+            const png = readFileSync(path)
+            const meta = await sharp(png).metadata()
+            if (meta.hasProfile || meta.pages > 1 || meta.depth !== 'uchar' || meta.orientation) return
+            const webp = await sharp(png).webp({ lossless: true, exact: true, effort: 6 }).toBuffer()
+            if (webp.length >= png.length) return
+            return { loader: 'text', contents: 'data:image/webp;base64,' + webp.toString('base64') }
+          })
           // 调谐自行创建与缩放 Pixi 画布。初始化与 resize 必须使用同一倍率。
           context.onLoad({ filter: /[\\/]tune[\\/]runtime\.ts$/ }, ({ path }) => {
             const source = readFileSync(path, 'utf8')

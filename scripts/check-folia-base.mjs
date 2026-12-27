@@ -11,6 +11,7 @@
  * render with a missing rule — which is how the cappella bubbles lost their bottom padding
  * (see A_other/docs/踩坑记录.md #138).
  */
+import sharp from 'sharp'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -117,6 +118,30 @@ if (!existsSync(join(ROOT, 'client.visual.js'))) {
 }
 
 const VISUALS = join(ROOT, 'folia/src/components/visualizer')
+
+// 对照镜像原图检查每个内置资源，防止打包时漏图、串图或损失透明通道。
+const images = new Map()
+for (const match of stylesBundle.matchAll(/(cappella\/(?:avatar|emo)\/[^"/]+\.png)"\(\) \{\s*\w+ = "(data:image\/(?:webp|png);base64,[^"]+)"/g)) {
+  images.set(match[1], match[2])
+}
+const visualChunk = read('client.visual.js')
+const imagePixels = image => sharp(image).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+for (const group of ['avatar', 'emo']) {
+  const dir = join(VISUALS, 'cappella', group)
+  for (const name of readdirSync(dir).filter(file => file.endsWith('.png'))) {
+    const key = 'cappella/' + group + '/' + name
+    const encoded = images.get(key)
+    if (!encoded || !visualChunk.includes(encoded)) {
+      problems.push('未打包群唱资源 ' + key)
+      continue
+    }
+    const original = await imagePixels(join(dir, name))
+    const packed = await imagePixels(Buffer.from(encoded.split(',')[1], 'base64'))
+    if (original.info.width !== packed.info.width || original.info.height !== packed.info.height || !original.data.equals(packed.data)) {
+      problems.push('群唱资源尺寸或 RGBA 像素发生变化 ' + key)
+    }
+  }
+}
 const styles = readdirSync(VISUALS, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name)
