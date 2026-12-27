@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "683f6196e976"
+    var CLIENT_BUILD = "b67071a86804"
 
     // ── src/client/app/runtime.js
     /**
@@ -45685,22 +45685,18 @@ window.__ModuleLoader__.load({
       '.mp-card-scroll::-webkit-scrollbar{width:0;height:0;display:none}',
       '.mp-card-body-wrap ::-webkit-scrollbar{width:0;height:0;display:none}',
       '.mp-card-body-wrap *{scrollbar-width:none;-ms-overflow-style:none}',
-        // The match window draws its own frame: the host layer only provides the modal
-      // stack (so it sits above the tag editor), and this makes that layer a full
-      // transparent surface instead of a 760px box.
-      '.mp-kit-modal.mp-kit-modal-headless.mp-lym-modal{width:100vw;height:100vh;max-width:100vw;max-height:100vh;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}',
-        '.mp-kit-modal.mp-kit-modal-headless.mp-lym-modal .mp-kit-body{padding:0;gap:0;height:100%}',
-      '.mp-kit-modal.mp-kit-modal-headless.mp-lym-modal .mp-kit-content{max-height:100%;height:100%;padding:0;overflow:visible}',
-      '.mp-lym-layer{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:24px;box-sizing:border-box}',
-      '.mp-lym-layer.is-embedded{padding:0}',
-      '.mp-lym-window{position:relative;display:flex;flex-direction:column;width:min(1024px,100%);max-height:min(80dvh,100%);border-radius:var(--dsw-radius-panel);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:var(--dsw-elevation-prominent);font-size:13px;line-height:20px;overflow:hidden}',
+      // 遮罩随音乐工作区定位。以原四条结果时约 566px 的高度放大三成，空间不足时在面板内滚动。
+      '.mp-lym-layer{position:absolute;inset:0;z-index:var(--mp-z-over-page,120);display:flex;align-items:center;justify-content:center;overflow:hidden;container:lyric-match / size;background:var(--dsw-alias-bg-mask-1);backdrop-filter:var(--dsw-mask-blur)}',
+      '.mp-lym-layer.is-embedded{position:relative;inset:auto;z-index:auto;width:100%;height:100%;background:transparent;backdrop-filter:none}',
+      '.mp-lym-window{position:relative;display:flex;flex-direction:column;width:min(1024px,calc(100% - 48px));height:min(736px,calc(100% - 48px));border-radius:var(--dsw-radius-panel);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:var(--dsw-elevation-prominent);font-size:13px;line-height:20px;overflow:hidden}',
+      '.mp-lym-layer.is-embedded .mp-lym-window{width:min(1024px,100%);height:100%}',
       '.mp-lym-head{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:.5px solid var(--dsw-alias-border-l2);flex:none}',
       '.mp-lym-head-main{min-width:0;flex:1}',
       '.mp-lym-title{margin:0;font-size:18px;line-height:26px;font-weight:600}',
       '.mp-lym-song{margin:4px 0 0;font-size:12px;line-height:16px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.mp-lym-file{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}',
       '.mp-lym-file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-lym-body{display:flex;min-height:0;overflow:hidden}',
+      '.mp-lym-body{display:flex;flex:1 1 auto;min-height:0;overflow:hidden}',
       '.mp-lym-left{display:flex;flex-direction:column;flex:0 0 62%;min-width:0;box-sizing:border-box;border-right:.5px solid var(--dsw-alias-border-l2)}',
       '.mp-lym-tools{padding:16px;flex:none}',
       '.mp-lym-tabs{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none;padding-bottom:10px;border-bottom:.5px solid var(--dsw-alias-border-l1)}',
@@ -45710,7 +45706,7 @@ window.__ModuleLoader__.load({
       '.mp-lym-search{display:flex;align-items:center;gap:12px;margin-top:14px}',
       '.mp-lym-search-input,.mp-lym-search .mp-kit-input-wrap{flex:1;min-width:0}',
       '.mp-lym-error{margin-top:8px;font-size:12px;line-height:18px;overflow-wrap:anywhere;max-height:54px;overflow:auto;color:var(--dsw-alias-state-error-primary)}',
-      '.mp-lym-results{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;display:flex;flex-direction:column;gap:6px}',
+      '.mp-lym-results{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;display:flex;flex-direction:column;gap:6px}',
       '.mp-lym-state{display:flex;align-items:center;justify-content:center;gap:8px;min-height:160px;color:var(--dsw-alias-label-tertiary)}',
       '.mp-lym-result{position:relative;display:flex;align-items:center;gap:12px;flex:none;min-width:0;padding:12px;border:.5px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);transition:background-color .15s,border-color .15s}',
       '.mp-lym-result.is-selected{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 50%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 14%,transparent)}',
@@ -45749,11 +45745,11 @@ window.__ModuleLoader__.load({
       '.mp-lym-foot-left,.mp-lym-foot-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
       '.mp-lym-foot-right{margin-left:auto}',
       '.mp-lym-danger{color:var(--dsw-alias-state-error-primary)}',
-      '@media (max-height:730px){.mp-lym-window{max-height:100%}.mp-lym-head,.mp-lym-foot{padding:10px 16px}.mp-lym-right{padding:16px}.mp-lym-cover{width:clamp(64px,16vh,112px)}.mp-lym-info{gap:3px;margin-top:10px}.mp-lym-preview{margin-top:10px}}',
-      '@media (max-width:860px){.mp-lym-layer{padding:12px}.mp-lym-window{max-height:100%}.mp-lym-body{flex-direction:column;overflow-y:auto}.mp-lym-left{width:100%;flex:auto;min-height:184px;border-right:0}.mp-lym-right{width:100%;flex:none;border-top:.5px solid var(--dsw-alias-border-l2);overflow:visible;padding:12px}.mp-lym-tools{padding:12px}.mp-lym-results{max-height:290px;padding:0 12px 12px}.mp-lym-head,.mp-lym-foot{padding:10px 16px}.mp-lym-foot{gap:8px}.mp-lym-result{gap:8px;padding:10px}}',
-      '@media (max-width:860px){.mp-lym-right-scroll{display:grid;overflow:visible;grid-template-columns:64px minmax(0,1fr);column-gap:12px}.mp-lym-cover{width:64px}.mp-lym-info{grid-area:1/2;align-items:flex-start;text-align:left;margin:0;gap:2px}.mp-lym-info-title{padding:0;font-size:14px;line-height:20px;-webkit-line-clamp:1}.mp-lym-info-artist,.mp-lym-info-album{font-size:12px;line-height:16px}.mp-lym-switches{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:6px}.mp-lym-preview{margin-top:10px;height:104px}.mp-lym-search{margin-top:8px}.mp-lym-window{width:100%}}',
-      '@media (max-width:510px){.mp-lym-result-title-row{flex-wrap:wrap;gap:4px 6px}.mp-lym-result-title{flex-basis:100%}.mp-lym-search{gap:8px}.mp-lym-foot-left{gap:4px}.mp-lym-embed{margin-right:auto}.mp-lym-badges{gap:3px}.mp-lym-lines{padding-inline:10px}}',
-      '@media (max-height:480px){.mp-lym-window{overflow:auto}.mp-lym-body{overflow:visible;flex:none}.mp-lym-results{max-height:240px}}',
+      '@container lyric-match (max-height:730px){.mp-lym-head,.mp-lym-foot{padding:10px 16px}.mp-lym-right{padding:16px}.mp-lym-cover{width:clamp(64px,16cqh,112px)}.mp-lym-info{gap:3px;margin-top:10px}.mp-lym-preview{margin-top:10px}}',
+      '@container lyric-match (max-width:860px){.mp-lym-window{width:calc(100% - 24px);height:min(736px,calc(100% - 24px))}.mp-lym-body{flex-direction:column;overflow-y:auto}.mp-lym-left{width:100%;flex:auto;min-height:184px;border-right:0}.mp-lym-right{width:100%;flex:none;border-top:.5px solid var(--dsw-alias-border-l2);overflow:visible;padding:12px}.mp-lym-tools{padding:12px}.mp-lym-results{max-height:290px;padding:0 12px 12px}.mp-lym-head,.mp-lym-foot{padding:10px 16px}.mp-lym-foot{gap:8px}.mp-lym-result{gap:8px;padding:10px}}',
+      '@container lyric-match (max-width:860px){.mp-lym-right-scroll{display:grid;overflow:visible;grid-template-columns:64px minmax(0,1fr);column-gap:12px}.mp-lym-cover{width:64px}.mp-lym-info{grid-area:1/2;align-items:flex-start;text-align:left;margin:0;gap:2px}.mp-lym-info-title{padding:0;font-size:14px;line-height:20px;-webkit-line-clamp:1}.mp-lym-info-artist,.mp-lym-info-album{font-size:12px;line-height:16px}.mp-lym-switches{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:6px}.mp-lym-preview{margin-top:10px;height:104px}.mp-lym-search{margin-top:8px}}',
+      '@container lyric-match (max-width:510px){.mp-lym-result-title-row{flex-wrap:wrap;gap:4px 6px}.mp-lym-result-title{flex-basis:100%}.mp-lym-search{gap:8px}.mp-lym-foot-left{gap:4px}.mp-lym-embed{margin-right:auto}.mp-lym-badges{gap:3px}.mp-lym-lines{padding-inline:10px}}',
+      '@container lyric-match (max-height:480px){.mp-lym-window{height:calc(100% - 24px)}.mp-lym-body{overflow-y:auto}.mp-lym-left,.mp-lym-right{min-height:340px}.mp-lym-results{max-height:240px}}',
       '.mp-fia-timeline > div > button{width:100%;min-width:0;overflow:hidden;cursor:ew-resize}',
       '.mp-fia-editor .mp-select-wrap,.mp-fia-editor .mp-select{min-width:0;width:100%}',
       '.mp-fia-editor .mp-select-pop{max-height:min(32vh,280px);width:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}',
@@ -69912,6 +69908,31 @@ window.__ModuleLoader__.load({
       var searchRequest = useRef(null)
       var previewRequest = useRef(null)
       var resultsRef = useRef(null)
+      var frameRef = useRef(null)
+      // 与歌词样式面板一样，只有播放器已进入浏览器全屏时才需要换挂载点。
+      function fullscreenPlayer() {
+        var full = document.fullscreenElement
+        return full && full.classList.contains('mp-np') ? full : null
+      }
+      var fullPair = useState(fullscreenPlayer)
+      var fullPlayer = fullPair[0]
+      useLayoutEffect(function () {
+        if (props.embedded) return
+        var previous = document.activeElement
+        function syncFullscreen() { fullPair[1](fullscreenPlayer()) }
+        document.addEventListener('fullscreenchange', syncFullscreen)
+        return function () {
+          document.removeEventListener('fullscreenchange', syncFullscreen)
+          // 用户已转到 DSH 侧栏时，保留那里的焦点。
+          if (previous?.isConnected && (frameRef.current?.contains(document.activeElement) || document.activeElement === document.body)) {
+            previous.focus({ preventScroll: true })
+          }
+        }
+      }, [props.embedded])
+      useLayoutEffect(function () {
+        var input = frameRef.current?.querySelector('.mp-lym-search input')
+        if (input) input.focus({ preventScroll: true })
+      }, [fullPlayer, props.embedded])
       var tabsRef = useRef(null)
       var compactPair = useState(false)
       var compact = compactPair[0]
@@ -69924,7 +69945,7 @@ window.__ModuleLoader__.load({
         if (tabs.firstElementChild) observer.observe(tabs.firstElementChild)
         measure()
         return function () { observer.disconnect() }
-      }, [sources])
+      }, [sources, fullPlayer])
       var backdrop = useRef(false)
       var sourceId = useRef(null)
       if (sourceId.current === null) sourceId.current = 'mp-lym-' + (++MP_SEGMENT_SEQ)
@@ -70042,6 +70063,23 @@ window.__ModuleLoader__.load({
 
       function dismiss() {
         if (!busy) closeSheet()
+      }
+
+      function onFrameKey(event) {
+        if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          event.stopPropagation()
+          if (!event.repeat) dismiss()
+        } else if (event.key === 'Tab') {
+          var controls = Array.from(event.currentTarget.querySelectorAll('button,input,a[href],[tabindex]')).filter(function (el) {
+            return el.tabIndex >= 0 && !el.disabled && !el.closest('[aria-hidden="true"]') && el.getClientRects().length
+          })
+          if (!controls.length || event.target === controls[event.shiftKey ? 0 : controls.length - 1]) {
+            event.preventDefault()
+            if (controls.length) controls[event.shiftKey ? controls.length - 1 : 0].focus()
+          }
+        }
       }
 
       function canSave() {
@@ -70259,7 +70297,6 @@ window.__ModuleLoader__.load({
           h('div', { className: 'mp-lym-search' },
             h(KitInput, {
               value: query, className: 'mp-lym-search-input', icon: 'search', disabled: busy,
-              inputProps: { autoFocus: true },
               placeholder: t('sheet.searchForSong'), label: t('sheet.searchForSong'),
               onChange: function (next) { setQuery(next) },
               onKeyDown: function (event) {
@@ -70325,19 +70362,24 @@ window.__ModuleLoader__.load({
         h('div', { className: cx('mp-lym-preview', !selected && 'is-empty') }, previewContent()),
       )
 
-      var windowEl = h('div', { className: 'mp-lym-window', 'aria-labelledby': sourceId.current + '-title' },
+      var windowEl = h('div', { className: 'mp-lym-window', role: 'dialog', 'aria-labelledby': sourceId.current + '-title' },
         header, h('div', { className: 'mp-lym-body' }, leftPanel, rightPanel), footer)
 
       if (props.embedded === true) return h('div', { className: 'mp-lym-layer is-embedded' }, windowEl)
-      return h(KitModal, { headless: true, onClose: dismiss, className: 'mp-lym-modal' },
-        h('div', {
-          className: 'mp-lym-layer',
-          onMouseDown: function (event) { backdrop.current = event.target === event.currentTarget },
-          onClick: function (event) {
-            if (onlineTrack && !navidrome && backdrop.current && event.target === event.currentTarget) dismiss()
-            backdrop.current = false
-          },
-        }, windowEl))
+      var frame = h('div', {
+        className: 'mp-lym-layer', ref: frameRef, onKeyDown: onFrameKey,
+        onPointerDown: function (event) { event.stopPropagation() },
+        onMouseDown: function (event) {
+          backdrop.current = event.target === event.currentTarget
+          if (backdrop.current) event.preventDefault()
+        },
+        onClick: function (event) {
+          event.stopPropagation()
+          if (onlineTrack && !navidrome && backdrop.current && event.target === event.currentTarget) dismiss()
+          backdrop.current = false
+        },
+      }, windowEl)
+      return fullPlayer ? require('react-dom').createPortal(frame, fullPlayer) : frame
     }
 
     // ── src/client/components/ui/lyric-preview.js

@@ -1,5 +1,5 @@
 /**
- * The lyric-match window renders through KitModal and keeps its search state local.
+ * The lyric-match window stays in the music pane and keeps its search state local.
  */
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -48,10 +48,10 @@ const dialog = api.__internals.LyricMatchDialog({
   layer: { kind: 'lyricMatch', props: { track: { path: 'D:/m/a.flac', title: '晴天', artist: '周杰伦', album: '叶惠美', durationSec: 269 } } },
 })
 assert.ok(dialog !== null && typeof dialog === 'object', 'the window renders')
-// It renders through the host modal so it stacks above the tag editor and
-// inherits focus trapping, Escape and the portal from KitModal.
-assert.equal(dialog.props.className, 'mp-lym-modal')
-assert.equal(dialog.props.headless, true, 'the host modal only supplies the frame')
+assert.equal(dialog.type, 'div', 'the overlay stays under the plugin root')
+assert.equal(dialog.props.className, 'mp-lym-layer')
+assert.equal(dialog.children[0].props.role, 'dialog')
+assert.ok(dialog.children[0].props['aria-labelledby'])
 
 // The window opens on the song's own Folia query, searches immediately and uses
 // the DSH primitives instead of one-off zinc/blue controls.

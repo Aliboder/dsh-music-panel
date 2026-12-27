@@ -82,6 +82,31 @@ function LyricMatchDialog(props) {
   var searchRequest = useRef(null)
   var previewRequest = useRef(null)
   var resultsRef = useRef(null)
+  var frameRef = useRef(null)
+  // 与歌词样式面板一样，只有播放器已进入浏览器全屏时才需要换挂载点。
+  function fullscreenPlayer() {
+    var full = document.fullscreenElement
+    return full && full.classList.contains('mp-np') ? full : null
+  }
+  var fullPair = useState(fullscreenPlayer)
+  var fullPlayer = fullPair[0]
+  useLayoutEffect(function () {
+    if (props.embedded) return
+    var previous = document.activeElement
+    function syncFullscreen() { fullPair[1](fullscreenPlayer()) }
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    return function () {
+      document.removeEventListener('fullscreenchange', syncFullscreen)
+      // 用户已转到 DSH 侧栏时，保留那里的焦点。
+      if (previous?.isConnected && (frameRef.current?.contains(document.activeElement) || document.activeElement === document.body)) {
+        previous.focus({ preventScroll: true })
+      }
+    }
+  }, [props.embedded])
+  useLayoutEffect(function () {
+    var input = frameRef.current?.querySelector('.mp-lym-search input')
+    if (input) input.focus({ preventScroll: true })
+  }, [fullPlayer, props.embedded])
   var tabsRef = useRef(null)
   var compactPair = useState(false)
   var compact = compactPair[0]
@@ -94,7 +119,7 @@ function LyricMatchDialog(props) {
     if (tabs.firstElementChild) observer.observe(tabs.firstElementChild)
     measure()
     return function () { observer.disconnect() }
-  }, [sources])
+  }, [sources, fullPlayer])
   var backdrop = useRef(false)
   var sourceId = useRef(null)
   if (sourceId.current === null) sourceId.current = 'mp-lym-' + (++MP_SEGMENT_SEQ)
@@ -212,6 +237,23 @@ function LyricMatchDialog(props) {
 
   function dismiss() {
     if (!busy) closeSheet()
+  }
+
+  function onFrameKey(event) {
+    if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat) dismiss()
+    } else if (event.key === 'Tab') {
+      var controls = Array.from(event.currentTarget.querySelectorAll('button,input,a[href],[tabindex]')).filter(function (el) {
+        return el.tabIndex >= 0 && !el.disabled && !el.closest('[aria-hidden="true"]') && el.getClientRects().length
+      })
+      if (!controls.length || event.target === controls[event.shiftKey ? 0 : controls.length - 1]) {
+        event.preventDefault()
+        if (controls.length) controls[event.shiftKey ? controls.length - 1 : 0].focus()
+      }
+    }
   }
 
   function canSave() {
@@ -429,7 +471,6 @@ function LyricMatchDialog(props) {
       h('div', { className: 'mp-lym-search' },
         h(KitInput, {
           value: query, className: 'mp-lym-search-input', icon: 'search', disabled: busy,
-          inputProps: { autoFocus: true },
           placeholder: t('sheet.searchForSong'), label: t('sheet.searchForSong'),
           onChange: function (next) { setQuery(next) },
           onKeyDown: function (event) {
@@ -495,17 +536,22 @@ function LyricMatchDialog(props) {
     h('div', { className: cx('mp-lym-preview', !selected && 'is-empty') }, previewContent()),
   )
 
-  var windowEl = h('div', { className: 'mp-lym-window', 'aria-labelledby': sourceId.current + '-title' },
+  var windowEl = h('div', { className: 'mp-lym-window', role: 'dialog', 'aria-labelledby': sourceId.current + '-title' },
     header, h('div', { className: 'mp-lym-body' }, leftPanel, rightPanel), footer)
 
   if (props.embedded === true) return h('div', { className: 'mp-lym-layer is-embedded' }, windowEl)
-  return h(KitModal, { headless: true, onClose: dismiss, className: 'mp-lym-modal' },
-    h('div', {
-      className: 'mp-lym-layer',
-      onMouseDown: function (event) { backdrop.current = event.target === event.currentTarget },
-      onClick: function (event) {
-        if (onlineTrack && !navidrome && backdrop.current && event.target === event.currentTarget) dismiss()
-        backdrop.current = false
-      },
-    }, windowEl))
+  var frame = h('div', {
+    className: 'mp-lym-layer', ref: frameRef, onKeyDown: onFrameKey,
+    onPointerDown: function (event) { event.stopPropagation() },
+    onMouseDown: function (event) {
+      backdrop.current = event.target === event.currentTarget
+      if (backdrop.current) event.preventDefault()
+    },
+    onClick: function (event) {
+      event.stopPropagation()
+      if (onlineTrack && !navidrome && backdrop.current && event.target === event.currentTarget) dismiss()
+      backdrop.current = false
+    },
+  }, windowEl)
+  return fullPlayer ? require('react-dom').createPortal(frame, fullPlayer) : frame
 }

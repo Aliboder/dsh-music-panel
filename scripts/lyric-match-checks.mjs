@@ -80,7 +80,17 @@ export async function checkLyricMatch(page) {
     submitted = route.request().postDataJSON()
     return route.fulfill({ json: { ok: true } })
   })
+  // 模拟 150% 缩放下的宿主窗口，保留独立的侧栏与标题栏。
+  await page.setViewportSize({ width: 1706, height: 1018 })
   await page.evaluate(({ title, coverUrl }) => {
+    document.getElementById('stage').style.inset = '40px 0 0 328px'
+    const sidebar = document.createElement('button')
+    sidebar.id = 'host-sidebar'
+    sidebar.textContent = 'DSH'
+    sidebar.style.cssText = 'position:fixed;left:24px;top:72px'
+    sidebar.onclick = () => { sidebar.dataset.clicked = 'true' }
+    document.body.prepend(sidebar)
+    sidebar.focus()
     const api = window.panel
     const player = api.player
     let time = 1.5
@@ -93,13 +103,35 @@ export async function checkLyricMatch(page) {
         onlineProvider: online ? provider : '', onlineId: online ? '123' : '' }
       player.getSnapshot = () => ({ queue: [track], index: 0, playing: false })
       const layer = { kind: 'lyricMatch', props: { track, online, applyToRecord: true } }
-      controlRoot.render(React.createElement(api.LyricMatchDialog, { layer, onClose: () => controlRoot.render(null) }))
+      controlRoot.render(React.createElement('div', { className: 'mpv3-root' },
+        React.createElement('div', { className: 'mp-np is-open' }),
+        React.createElement(api.LyricMatchDialog, { layer, onClose: () => controlRoot.render(null) })))
     }
     openMatch()
   }, { title, coverUrl })
 
-  await page.setViewportSize({ width: 1360, height: 960 })
   await line.waitFor()
+  const stage = page.locator('#stage')
+  const mask = page.locator('.mp-lym-layer')
+  const dialog = page.locator('.mp-lym-window')
+  const sidebar = page.locator('#host-sidebar')
+  assert.deepEqual(await mask.boundingBox(), await stage.boundingBox())
+  assert.deepEqual(await dialog.boundingBox(), { x: 505, y: 161, width: 1024, height: 736 })
+  assert.equal(await search.evaluate(el => el === document.activeElement), true)
+  await sidebar.click()
+  assert.equal(await sidebar.getAttribute('data-clicked'), 'true')
+  assert.equal(await dialog.isVisible(), true)
+  if (shots) await page.screenshot({ path: join(shots, 'workspace.png') })
+  await stage.evaluate(el => { el.style.inset = '40px 0 0 1056px' })
+  assert.equal(await page.locator('.mp-lym-body').evaluate(el => getComputedStyle(el).flexDirection), 'column')
+  assert.deepEqual(await mask.boundingBox(), await stage.boundingBox())
+  await stage.evaluate(el => { el.style.inset = '0' })
+  await page.setViewportSize({ width: 1360, height: 960 })
+  await page.locator('.mp-np').evaluate(el => el.requestFullscreen())
+  await page.locator('.mp-np > .mp-lym-layer').waitFor()
+  await page.evaluate(() => document.exitFullscreen())
+  await page.locator('.mpv3-root > .mp-lym-layer').waitFor()
+  assert.equal(requests.length, 1, 'fullscreen changes preserve the results without another search')
   await capture('online')
   assert.equal(await line.textContent(), '海岸时间轴 · 第一行')
   assert.equal(await sub.textContent(), '第一句译文')
@@ -136,6 +168,8 @@ export async function checkLyricMatch(page) {
   assert.equal(await page.locator('.mp-lym-result-check').count(), 1)
   await save.click()
   await page.locator('.mp-lym-window').waitFor({ state: 'detached' })
+  assert.equal(await sidebar.evaluate(el => el === document.activeElement), true)
+  await sidebar.evaluate(el => el.remove())
   assert.equal(submitted.applyCover, false)
   assert.equal(submitted.applyMetadata, false)
   assert.match(submitted.lrc, /qq/)

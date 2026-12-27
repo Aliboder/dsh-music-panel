@@ -314,6 +314,6 @@ assert.match(theme, /\.mp-lym-window\{[^']*background:var\(--dsw-alias-bg-layer-
 assert.doesNotMatch(theme, /\.mp-lym-window\{[^']*background:var\(--dsw-alias-bg-overlay/, 'bg-overlay is a neutral swatch, not the dialog surface')
 assert.match(theme, /\.mp-lym-head\{[^']*border-bottom:\.5px solid/, 'match header uses a hairline')
 assert.match(theme, /\.mp-lym-result\{[^']*border:\.5px solid/, 'match results use a hairline')
-assert.match(theme, /@media \(max-width:860px\)\{[^']*\.mp-lym-body\{flex-direction:column/, 'match window folds on narrow screens')
+assert.match(theme, /@container lyric-match \(max-width:860px\)\{[^']*\.mp-lym-body\{flex-direction:column/, 'match window folds in narrow music panes')
 
 console.log('theme.test.mjs ok')
