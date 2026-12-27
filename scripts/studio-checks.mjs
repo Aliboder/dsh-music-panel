@@ -18,6 +18,7 @@ export async function checkStudio(page) {
     const snap = panel.player.getSnapshot()
     panel.player.getSnapshot = () => ({ ...snap, queue: [{ title: '本地预览', path: 'studio.mp3', durationSec: 30 }], index: 0 })
     panel.player.getTime = panel.player.getPlaybackTime = () => ({ currentTime: 6.8, duration: 30 })
+    panel.prefsStore.set({ bgMode: 'latent', latentDisplayMode: 'both' })
     settingsTab('appearance')
   })
   const open = page.getByText('打开歌词样式面板', { exact: true }).first()
@@ -62,6 +63,15 @@ export async function checkStudio(page) {
   await page.waitForFunction(() => {
     const imgs = document.querySelectorAll('.mp-folia-studio section [data-picture="image"] img')
     return imgs.length === 20 && Array.from(imgs).every(img => img.naturalWidth > 0)
+  })
+  // 原尺寸预览只影响排版，离屏绘制的物理像素应跟随实际显示大小。
+  await page.waitForFunction(() => {
+    const canvases = document.querySelectorAll('.mp-folia-studio section canvas[data-studio-shader=ready]')
+    return canvases.length === 2 && Array.from(canvases).every(canvas => {
+      const { width, height } = canvas.getBoundingClientRect()
+      return width > 100 && canvas.width > 0 && canvas.height > 0 &&
+        canvas.width <= width * devicePixelRatio + 8 && canvas.height <= height * devicePixelRatio + 8
+    })
   })
   await click(studio, '实时')
   await page.waitForFunction(() => document.querySelector('.mp-folia-studio section')?.textContent.includes('实时测试行'))
@@ -170,7 +180,9 @@ export async function checkStudio(page) {
   await page.evaluate(() => settingsTab(null))
   await page.setViewportSize({ width: 1690, height: 1000 })
   await page.evaluate(() => {
-    panel.prefsStore.set({ lyricStyle: 'classic', bgMode: 'common' })
+    panel.prefsStore.set({ lyricStyle: 'classic', bgMode: 'latent' })
+    window.originalWorker = window.Worker
+    window.Worker = class { constructor() { throw Error('模拟宿主禁用 Worker') } }
     Object.assign(document.getElementById('stage').style, { left: '320px', top: '40px' })
     controlRoot.render(null)
   })
@@ -197,6 +209,12 @@ export async function checkStudio(page) {
       Math.abs((box.left + box.right) - (space.left + space.right)) < 2 &&
       document.elementFromPoint(dock.left + dock.width / 2, dock.top + dock.height / 2)?.closest('.mp-console-dock')
   })
+  await page.waitForFunction(() => {
+    const layers = Array.from(document.querySelectorAll('.mp-np [data-paper-shader]'))
+    return layers.length >= 2 && layers.every(el => el.paperShaderMount?.currentSpeed === 0) &&
+      document.querySelectorAll('.mp-folia-studio section [data-paper-shader] canvas').length === 2
+  })
+  await page.evaluate(() => { window.Worker = window.originalWorker })
   // 保持浏览器宽度不变，只改 DSH 工作区。布局应随音乐窗口改变。
   await page.evaluate(() => { document.getElementById('stage').style.left = '1040px' })
   await page.waitForSelector('.mp-folia-studio[data-split="false"]')
@@ -209,6 +227,8 @@ export async function checkStudio(page) {
   await page.keyboard.press('Escape')
   await studio.waitFor({ state: 'detached' })
   await lyricEntry.getByText('绘光', { exact: true }).waitFor()
+  await page.waitForFunction(() => Array.from(document.querySelectorAll('.mp-np [data-paper-shader]'))
+    .some(el => el.paperShaderMount?.currentSpeed > 0))
   await page.evaluate(() => { document.getElementById('stage').style.left = '320px' })
   await player.locator('.mp-card-tabs').getByText('外观', { exact: true }).click()
   await player.getByText('背景类型', { exact: true }).waitFor()

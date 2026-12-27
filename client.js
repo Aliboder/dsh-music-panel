@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "b35ff67ffb94"
+    var CLIENT_BUILD = "6c816c180d1e"
 
     // ── src/client/app/runtime.js
     /**
@@ -23763,7 +23763,7 @@ window.__ModuleLoader__.load({
         setFrameReady: props.setFrameReady,
         isPanelOpen: !!props.panelOpen,
         visualizerOpacity: Number.isFinite(prefs.visualizerOpacity) ? prefs.visualizerOpacity : 1,
-        backgroundStaticMode: !!(props.ambient && background && background.mode === 'latent' && background.latent.tuning.dynamicOnlyInPlayer),
+        backgroundStaticMode: props.studioOpen === true || !!(props.ambient && background && background.mode === 'latent' && background.latent.tuning.dynamicOnlyInPlayer),
         currentTime: clock,
         currentLineIndex: currentLineIndex,
         lines: lines,
@@ -23814,7 +23814,7 @@ window.__ModuleLoader__.load({
         subtitleOverlayLayout: layout || undefined,
         isPlayerChromeHidden: props.chromeVisible !== true,
         isPreviewMode: false,
-        paused: props.external ? props.externalPaused : snapshot.playing !== true,
+        paused: props.external ? props.externalPaused : props.studioOpen === true || snapshot.playing !== true,
         staticMode: false,
         seed: seed,
         coverUrl: foliaAbsoluteUrl(typeof props.coverUrl === 'string' ? props.coverUrl : ''),
@@ -52625,9 +52625,12 @@ window.__ModuleLoader__.load({
         return function () { clearTimeout(timer) }
       }, [presentation.mounted, presentation.visible, waveActive])
       // 进场时背景和歌词同时挂载、各自按需加载。退场时也一起保留到面板滑出。
+      // 工作室拥有独立预览，背后仍保留当前歌曲和歌词时钟。
+      var studioOpen = useStore(overlayStore).layers.some(function (layer) { return layer.kind === 'lyricStudio' })
       var lyricStyleId = visuals.styleId
       var lyricStage = presentation.mounted
         ? h(LyricStage, Object.assign({}, visuals.stage, {
+            studioOpen: studioOpen,
             setBackgroundReady: presentation.setBackgroundReady, chromeVisible: chromeVisible, panelOpen: sheetOpen || settingsOpen, setFrameReady: presentation.setStyleReady,
           }))
         : null

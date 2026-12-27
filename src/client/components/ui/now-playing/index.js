@@ -242,9 +242,12 @@ function NowPlaying(props) {
     return function () { clearTimeout(timer) }
   }, [presentation.mounted, presentation.visible, waveActive])
   // 进场时背景和歌词同时挂载、各自按需加载。退场时也一起保留到面板滑出。
+  // 工作室拥有独立预览，背后仍保留当前歌曲和歌词时钟。
+  var studioOpen = useStore(overlayStore).layers.some(function (layer) { return layer.kind === 'lyricStudio' })
   var lyricStyleId = visuals.styleId
   var lyricStage = presentation.mounted
     ? h(LyricStage, Object.assign({}, visuals.stage, {
+        studioOpen: studioOpen,
         setBackgroundReady: presentation.setBackgroundReady, chromeVisible: chromeVisible, panelOpen: sheetOpen || settingsOpen, setFrameReady: presentation.setStyleReady,
       }))
     : null

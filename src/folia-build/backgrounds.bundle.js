@@ -25,7 +25,7 @@ function __mpBackgroundsBundle() {
       return to;
     };
     var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-  
+
     // folia/src/types.ts
     var DEFAULT_CLASSIC_TUNING, DEFAULT_CADENZA_TUNING, DEFAULT_PARTITA_TUNING, DEFAULT_FUME_TUNING, DEFAULT_CLADDAGH_TUNING, DEFAULT_CAPPELLA_TUNING, DEFAULT_TILT_TUNING, DEFAULT_PENDOLO_TUNING, DEFAULT_SONNET_TUNING, TEMPERA_MAX_LAYER_IMAGES, DEFAULT_TEMPERA_LAYER_IMAGE, DEFAULT_TEMPERA_TUNING, DEFAULT_LUMIERE_TUNING, DEFAULT_DIORAMA_GEOMETRY_VISIBILITY, DIORAMA_PARTICLE_DENSITY_MIN, DIORAMA_PARTICLE_DENSITY_MAX, DIORAMA_PARTICLE_DENSITY_STEP, DIORAMA_MOTE_CIRCUMFERENCE_MIN, DIORAMA_MOTE_CIRCUMFERENCE_MAX, DIORAMA_MOTE_CIRCUMFERENCE_STEP, DIORAMA_MOTE_RADIAL_MIN, DIORAMA_MOTE_RADIAL_MAX, DIORAMA_MOTE_RADIAL_STEP, DIORAMA_PARTICLE_SCALE_MIN, DIORAMA_PARTICLE_SCALE_MAX, DIORAMA_PARTICLE_SIZE_MIN, DIORAMA_PARTICLE_SIZE_MAX, DIORAMA_PARTICLE_GLOW_INTENSITY_MIN, DIORAMA_PARTICLE_GLOW_INTENSITY_MAX, DEFAULT_DIORAMA_TUNING, MONET_CHROME_VISIBILITIES, DEFAULT_MONET_BACKGROUND_TUNING, DEFAULT_NOMAND_BACKGROUND_TUNING, DEFAULT_LATENT_BACKGROUND_TUNING, DEFAULT_SORA_BACKGROUND_TUNING, DEFAULT_MONET_TUNING;
     var init_types = __esm({
@@ -320,7 +320,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // folia/src/components/visualizer/tuningDefinition.ts
     var modNumber, MOD_SWITCH, modChoice, numberWithin, defineVisualizerTuning, defineBackgroundTuning;
     var init_tuningDefinition = __esm({
@@ -336,7 +336,7 @@ function __mpBackgroundsBundle() {
         defineBackgroundTuning = (definition) => definition;
       }
     });
-  
+
     // src/client/vendor/react-shim.js
     var BaseReact, React, react_shim_default, Children, createElement, cloneElement, isValidElement, createContext, forwardRef, memo, Component, Fragment, StrictMode, Activity, useState, useReducer, useEffect, useLayoutEffect, useInsertionEffect, useRef, useMemo, useCallback, useContext, useId, useImperativeHandle, useDebugValue, useSyncExternalStore, useTransition, useDeferredValue, startTransition, useOptimistic, use, createRef, Suspense, lazy, PureComponent, version;
     var init_react_shim = __esm({
@@ -387,7 +387,7 @@ function __mpBackgroundsBundle() {
         version = React.version;
       }
     });
-  
+
     // folia/src/utils/lyricRenderQuality.ts
     var LYRIC_RENDER_SCALES, DEFAULT_LYRIC_RENDER_OVERRIDE, isLyricRenderScale, normalizeLyricRenderOverride;
     var init_lyricRenderQuality = __esm({
@@ -404,7 +404,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // folia/src/components/visualizer/cadenza/tuning.ts
     var tuning_exports = {};
     __export(tuning_exports, {
@@ -446,7 +446,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/i18n/config.ts
     var i18n, config_default;
     var init_config = __esm({
@@ -459,7 +459,7 @@ function __mpBackgroundsBundle() {
         config_default = i18n;
       }
     });
-  
+
     // folia/src/stores/useStatusMessageStore.ts
     var setStatusMessage;
     var init_useStatusMessageStore = __esm({
@@ -467,7 +467,7 @@ function __mpBackgroundsBundle() {
         setStatusMessage = (_message) => void 0;
       }
     });
-  
+
     // folia/src/stores/useVisualizerAssetStore.ts
     var STATE, useVisualizerAssetStore;
     var init_useVisualizerAssetStore = __esm({
@@ -497,7 +497,7 @@ function __mpBackgroundsBundle() {
         useVisualizerAssetStore.getState = () => STATE;
       }
     });
-  
+
     // src/folia-adapters/components/visualizer/cappella/customPacks.ts
     var cappellaPackActions;
     var init_customPacks = __esm({
@@ -505,7 +505,7 @@ function __mpBackgroundsBundle() {
         cappellaPackActions = () => ({});
       }
     });
-  
+
     // folia/src/components/visualizer/cappella/tuning.ts
     var tuning_exports2 = {};
     __export(tuning_exports2, {
@@ -560,7 +560,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/claddagh/tuning.ts
     var tuning_exports3 = {};
     __export(tuning_exports3, {
@@ -628,7 +628,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/classic/tuning.ts
     var tuning_exports4 = {};
     __export(tuning_exports4, {
@@ -689,7 +689,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/diorama/cameraPath.ts
     var DEG_TO_RAD;
     var init_cameraPath = __esm({
@@ -698,7 +698,7 @@ function __mpBackgroundsBundle() {
         DEG_TO_RAD = Math.PI / 180;
       }
     });
-  
+
     // folia/src/components/visualizer/diorama/dioramaMoteField.ts
     var DIORAMA_MOTE_LINES_BEHIND, DIORAMA_MOTE_LINES_AHEAD, DIORAMA_MOTE_WINDOW_LINES, DIORAMA_MOTE_MAX_POINTS, resolveDioramaMoteCircumference, resolveDioramaMoteRadial;
     var init_dioramaMoteField = __esm({
@@ -725,7 +725,7 @@ function __mpBackgroundsBundle() {
         ));
       }
     });
-  
+
     // folia/src/components/visualizer/diorama/tuning.ts
     var tuning_exports5 = {};
     __export(tuning_exports5, {
@@ -827,7 +827,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/fume/tuning.ts
     var tuning_exports6 = {};
     __export(tuning_exports6, {
@@ -906,13 +906,13 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/pixi/pixiTextureBudget.ts
     var init_pixiTextureBudget = __esm({
       "folia/src/components/visualizer/pixi/pixiTextureBudget.ts"() {
       }
     });
-  
+
     // folia/src/components/visualizer/hanabi/types.ts
     var DEFAULT_HANABI_TUNING;
     var init_types2 = __esm({
@@ -939,7 +939,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // folia/src/components/visualizer/hanabi/hanabiTuning.ts
     var COLOR_MODES, RENDER_QUALITIES, normalizeHanabiTuning;
     var init_hanabiTuning = __esm({
@@ -976,7 +976,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // folia/src/components/visualizer/hanabi/tuning.ts
     var tuning_exports7 = {};
     __export(tuning_exports7, {
@@ -1023,7 +1023,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/utils/lumiereTuning.ts
     var clampNumber, pickBoolean, RENDER_QUALITIES2, normalizeLumiereTuning;
     var init_lumiereTuning = __esm({
@@ -1067,7 +1067,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // folia/src/components/visualizer/lumiere/tuning.ts
     var tuning_exports8 = {};
     __export(tuning_exports8, {
@@ -1120,13 +1120,13 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/visualizerSeedHash.ts
     var init_visualizerSeedHash = __esm({
       "folia/src/components/visualizer/visualizerSeedHash.ts"() {
       }
     });
-  
+
     // folia/src/components/visualizer/machi/types.ts
     var MACHI_SCENE_IDS, MACHI_TIMES_OF_DAY, MACHI_WEATHERS, MACHI_CAMERA_MODES, MACHI_FOCUS_MODES, MACHI_VIEW_LIMITS, MACHI_DOF_LIMITS, MACHI_MOTION_SPEED_LIMITS, MACHI_RENDER_SCALES, MACHI_ANTIALIAS_MODES, MACHI_FOLLOW_GLOBAL, MACHI_DETAIL_LEVELS, MACHI_QUALITY_REVISION, MACHI_QUALITY_PRESETS, DEFAULT_MACHI_QUALITY, DEFAULT_MACHI_VIEW, DEFAULT_MACHI_VIEWS, DEFAULT_MACHI_TUNING;
     var init_types3 = __esm({
@@ -1187,7 +1187,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // folia/src/components/visualizer/machi/machiTuning.ts
     var SCENE_CHOICES, normalizeMachiView, normalizeMachiViews, normalizeMachiQuality, normalizeMachiTuning;
     var init_machiTuning = __esm({
@@ -1246,7 +1246,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // folia/src/components/visualizer/machi/tuning.ts
     var tuning_exports9 = {};
     __export(tuning_exports9, {
@@ -1290,7 +1290,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/metaphor/types.ts
     var METAPHOR_LIMITS, METAPHOR_BOOLEAN_KEYS, DEFAULT_METAPHOR_TUNING;
     var init_types4 = __esm({
@@ -1320,7 +1320,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // folia/src/components/visualizer/metaphor/tuning.ts
     var tuning_exports10 = {};
     __export(tuning_exports10, {
@@ -1370,7 +1370,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/miro/tuning.ts
     var tuning_exports11 = {};
     __export(tuning_exports11, {
@@ -1407,7 +1407,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/services/monetPortraitImage.ts
     var isSupportedMonetPortraitFile, buildStoredMonetPortraitImage, saveMonetPortraitImage, clearMonetPortraitImage;
     var init_monetPortraitImage = __esm({
@@ -1418,7 +1418,7 @@ function __mpBackgroundsBundle() {
         clearMonetPortraitImage = async () => void 0;
       }
     });
-  
+
     // folia/src/components/visualizer/monet/portraitUpload.ts
     var monetPortraitActions;
     var init_portraitUpload = __esm({
@@ -1457,7 +1457,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/monet/tuning.ts
     var tuning_exports12 = {};
     __export(tuning_exports12, {
@@ -1557,7 +1557,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/nebbia/types.ts
     var NEBBIA_APPEAR_STYLES, NEBBIA_FADE_STYLES, NEBBIA_LAYOUTS, NEBBIA_SCENERY, NEBBIA_RAIN, NEBBIA_BEHIND, NEBBIA_GLASS, NEBBIA_GLASS_FOR, NEBBIA_MAX_JELLIES, NEBBIA_LIMITS, DEFAULT_NEBBIA_TUNING;
     var init_types5 = __esm({
@@ -1639,7 +1639,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // folia/src/components/visualizer/nebbia/tuning.ts
     var tuning_exports13 = {};
     __export(tuning_exports13, {
@@ -1730,7 +1730,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/partita/tuning.ts
     var tuning_exports14 = {};
     __export(tuning_exports14, {
@@ -1790,7 +1790,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/pendolo/pendoloDialProjection.ts
     var PENDOLO_TILT_LIMIT_DEG, PENDOLO_HUB_VIEW_HEIGHT_MIN, PENDOLO_HUB_VIEW_HEIGHT_MAX, PENDOLO_HUB_VIEW_BACK_MIN, PENDOLO_HUB_VIEW_BACK_MAX;
     var init_pendoloDialProjection = __esm({
@@ -1802,7 +1802,7 @@ function __mpBackgroundsBundle() {
         PENDOLO_HUB_VIEW_BACK_MAX = 3;
       }
     });
-  
+
     // folia/src/components/visualizer/pendolo/tuning.ts
     var tuning_exports15 = {};
     __export(tuning_exports15, {
@@ -1881,7 +1881,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/sonnet/tuning.ts
     var tuning_exports16 = {};
     __export(tuning_exports16, {
@@ -1956,7 +1956,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/tempera/tuning.ts
     var tuning_exports17 = {};
     __export(tuning_exports17, {
@@ -2062,7 +2062,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/tilt/tuning.ts
     var tuning_exports18 = {};
     __export(tuning_exports18, {
@@ -2100,7 +2100,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // folia/src/components/visualizer/tune/tuning.ts
     var tuning_exports19 = {};
     __export(tuning_exports19, {
@@ -2153,7 +2153,7 @@ function __mpBackgroundsBundle() {
         });
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toKebabCase.mjs
     var toKebabCase;
     var init_toKebabCase = __esm({
@@ -2161,7 +2161,7 @@ function __mpBackgroundsBundle() {
         toKebabCase = (string) => string?.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toLucideIconData.mjs
     function toLucideIconData(iconName, iconNode, aliases = []) {
       if (iconNode == null) {
@@ -2179,7 +2179,7 @@ function __mpBackgroundsBundle() {
         init_toKebabCase();
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toCamelCase.mjs
     var toCamelCase;
     var init_toCamelCase = __esm({
@@ -2203,7 +2203,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/toPascalCase.mjs
     var toPascalCase;
     var init_toPascalCase = __esm({
@@ -2215,7 +2215,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/mergeClasses.mjs
     var mergeClasses;
     var init_mergeClasses = __esm({
@@ -2225,7 +2225,7 @@ function __mpBackgroundsBundle() {
         }).join(" ").trim();
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/defaultAttributes.mjs
     var defaultAttributes;
     var init_defaultAttributes = __esm({
@@ -2243,7 +2243,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconNode.mjs
     function isDefined(value) {
       return value !== null && value !== void 0;
@@ -2302,7 +2302,7 @@ function __mpBackgroundsBundle() {
         init_mergeClasses();
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/build/buildLucideIconForReact.mjs
     function buildLucideIconForReact(icon, params = {}) {
       return buildLucideIconNode(icon, {
@@ -2322,7 +2322,7 @@ function __mpBackgroundsBundle() {
         init_buildLucideIconNode();
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/shared/src/utils/hasA11yProp.mjs
     var hasA11yProp;
     var init_hasA11yProp = __esm({
@@ -2337,7 +2337,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs
     var LucideContext, useLucideContext;
     var init_context = __esm({
@@ -2349,7 +2349,7 @@ function __mpBackgroundsBundle() {
         useLucideContext = () => useContext(LucideContext);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs
     var Icon;
     var init_Icon = __esm({
@@ -2415,7 +2415,7 @@ function __mpBackgroundsBundle() {
         );
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/createLucideIcon.mjs
     function createLucideIcon(iconDataOrName, iconNode = [], aliases = []) {
       const iconData = typeof iconDataOrName === "string" ? toLucideIconData(iconDataOrName, iconNode, aliases) : iconDataOrName;
@@ -2440,7 +2440,7 @@ function __mpBackgroundsBundle() {
         init_Icon();
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/moon.mjs
     var moon_exports = {};
     __export(moon_exports, {
@@ -2468,7 +2468,7 @@ function __mpBackgroundsBundle() {
         Moon = createLucideIcon(__iconData);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/cloud-rain.mjs
     var cloud_rain_exports = {};
     __export(cloud_rain_exports, {
@@ -2493,7 +2493,7 @@ function __mpBackgroundsBundle() {
         CloudRain = createLucideIcon(__iconData2);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/heart.mjs
     var heart_exports = {};
     __export(heart_exports, {
@@ -2521,7 +2521,7 @@ function __mpBackgroundsBundle() {
         Heart = createLucideIcon(__iconData3);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/leaf.mjs
     var leaf_exports = {};
     __export(leaf_exports, {
@@ -2550,7 +2550,7 @@ function __mpBackgroundsBundle() {
         Leaf = createLucideIcon(__iconData4);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sparkles.mjs
     var sparkles_exports = {};
     __export(sparkles_exports, {
@@ -2582,7 +2582,7 @@ function __mpBackgroundsBundle() {
         Sparkles2 = createLucideIcon(__iconData5);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/sun.mjs
     var sun_exports = {};
     __export(sun_exports, {
@@ -2612,7 +2612,7 @@ function __mpBackgroundsBundle() {
         Sun = createLucideIcon(__iconData6);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/flame.mjs
     var flame_exports = {};
     __export(flame_exports, {
@@ -2640,7 +2640,7 @@ function __mpBackgroundsBundle() {
         Flame = createLucideIcon(__iconData7);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/clock.mjs
     var clock_exports = {};
     __export(clock_exports, {
@@ -2663,7 +2663,7 @@ function __mpBackgroundsBundle() {
         Clock = createLucideIcon(__iconData8);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/eighth-notes.mjs
     var __iconData9, EighthNotes;
     var init_eighth_notes = __esm({
@@ -2683,7 +2683,7 @@ function __mpBackgroundsBundle() {
         EighthNotes = createLucideIcon(__iconData9);
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/music.mjs
     var music_exports = {};
     __export(music_exports, {
@@ -2694,7 +2694,7 @@ function __mpBackgroundsBundle() {
         init_eighth_notes();
       }
     });
-  
+
     // node_modules/.pnpm/lucide-react@1.73.0_react@19.3.1/node_modules/lucide-react/dist/esm/icons/star.mjs
     var star_exports = {};
     __export(star_exports, {
@@ -2722,7 +2722,7 @@ function __mpBackgroundsBundle() {
         Star2 = createLucideIcon(__iconData10);
       }
     });
-  
+
     // src/folia-adapters/shims/theme-icons.ts
     var theme_icons_exports = {};
     __export(theme_icons_exports, {
@@ -2745,7 +2745,7 @@ function __mpBackgroundsBundle() {
         };
       }
     });
-  
+
     // src/folia-build/backgrounds-entry.tsx
     var backgrounds_entry_exports = {};
     __export(backgrounds_entry_exports, {
@@ -2775,7 +2775,7 @@ function __mpBackgroundsBundle() {
       sanitizeUrlBackgroundItem: () => sanitizeUrlBackgroundItem,
       subtitleLayout: () => subtitleOverlayLayout_exports
     });
-  
+
     // folia/src/utils/urlBackground.ts
     var normalizeUrlBackgroundUrl = (value) => {
       if (typeof value !== "string") {
@@ -2806,7 +2806,7 @@ function __mpBackgroundsBundle() {
       const note = typeof item.note === "string" && item.note.trim() ? item.note.trim() : url;
       return { id, url, note };
     };
-  
+
     // folia/src/components/visualizer/backgrounds/latent/tuning.ts
     init_types();
     init_tuningDefinition();
@@ -2842,14 +2842,14 @@ function __mpBackgroundsBundle() {
         resetNotice: "notifications.latentBgReset"
       }
     });
-  
+
     // folia/src/components/visualizer/backgrounds/monet/tuning.ts
     init_types();
     init_tuningDefinition();
-  
+
     // src/folia-adapters/components/visualizer/backgrounds/monet/imageUpload.ts
     var monetBackgroundImageActions = () => ({});
-  
+
     // folia/src/components/visualizer/backgrounds/monet/tuning.ts
     var backgroundSource = (value) => value === "uploaded-global" ? "uploaded-global" : DEFAULT_MONET_BACKGROUND_TUNING.backgroundSource;
     var backgroundLayout = (value) => value === "full-overlay" || value === "half-pane-gradient" ? value : DEFAULT_MONET_BACKGROUND_TUNING.backgroundLayout;
@@ -2925,7 +2925,7 @@ function __mpBackgroundsBundle() {
         actions: monetBackgroundImageActions
       }
     });
-  
+
     // folia/src/components/visualizer/backgrounds/nomand/tuning.ts
     init_types();
     init_tuningDefinition();
@@ -3016,7 +3016,7 @@ function __mpBackgroundsBundle() {
         resetNotice: "notifications.nomandBgReset"
       }
     });
-  
+
     // folia/src/utils/lyrics/subtitleOverlayLayout.ts
     var subtitleOverlayLayout_exports = {};
     __export(subtitleOverlayLayout_exports, {
@@ -3094,7 +3094,7 @@ function __mpBackgroundsBundle() {
       if (mode === "none") return "current+next";
       return "translation";
     };
-  
+
     // folia/src/services/baseThemes.ts
     var DEFAULT_THEME = {
       name: "Midnight Default",
@@ -3122,7 +3122,7 @@ function __mpBackgroundsBundle() {
       fontStyle: "sans",
       animationIntensity: "normal"
     };
-  
+
     // folia/src/utils/textMeasureCache.ts
     var rememberBounded = (cache, key, value, limit) => {
       if (!cache.has(key) && cache.size >= limit) {
@@ -3139,7 +3139,7 @@ function __mpBackgroundsBundle() {
       }
       return offsets;
     };
-  
+
     // folia/src/utils/colorMix.ts
     var clamp = (value, min, max) => Math.max(min, Math.min(max, value));
     var mix = (from, to, amount) => from + (to - from) * amount;
@@ -3206,7 +3206,7 @@ function __mpBackgroundsBundle() {
       }
       return `rgba(${Math.round(mix(fromParsed.r, toParsed.r, normalizedAmount))}, ${Math.round(mix(fromParsed.g, toParsed.g, normalizedAmount))}, ${Math.round(mix(fromParsed.b, toParsed.b, normalizedAmount))}, ${clamp(alpha, 0, 1)})`;
     };
-  
+
     // folia/src/utils/themeColorMath.ts
     var clamp01 = (value) => Math.max(0, Math.min(1, value));
     var clampChannel = (value) => Math.max(0, Math.min(255, Math.round(value)));
@@ -3310,7 +3310,7 @@ function __mpBackgroundsBundle() {
       }
       return bestColor;
     };
-  
+
     // folia/src/utils/builtinTheme/coverPaletteAnalysis.ts
     var MIN_SUPPORT_SATURATION = 0.15;
     var MIN_SUPPORT_HUE_DISTANCE = 25;
@@ -3392,7 +3392,7 @@ function __mpBackgroundsBundle() {
         ])
       };
     };
-  
+
     // folia/src/utils/builtinTheme/themeDescriptionTable.ts
     var NEUTRAL_SATURATION_CEILING = 0.12;
     var LIGHT_DESCRIPTIONS = {
@@ -3499,7 +3499,7 @@ function __mpBackgroundsBundle() {
         dark: pickFrom(DARK_DESCRIPTIONS[family], random)
       };
     };
-  
+
     // folia/src/utils/builtinTheme/themeNameTable.ts
     var BUILTIN_NAME_SUFFIX = " Built-in";
     var NEUTRAL_SATURATION_CEILING2 = 0.12;
@@ -3527,7 +3527,7 @@ function __mpBackgroundsBundle() {
         dark: `${prefix}${pickFrom2(DARK_SUFFIXES, random)}${BUILTIN_NAME_SUFFIX}`
       };
     };
-  
+
     // folia/src/utils/builtinTheme/themeColorRanges.ts
     var PRIMARY_MIN_CONTRAST = 9;
     var ACCENT_MIN_CONTRAST = 3.2;
@@ -3565,7 +3565,7 @@ function __mpBackgroundsBundle() {
       light: { saturation: [0.15, 0.45], lightness: [0.32, 0.46] },
       dark: { saturation: [0.15, 0.45], lightness: [0.62, 0.76] }
     };
-  
+
     // folia/src/utils/builtinTheme/generateBuiltinDualTheme.ts
     var between = (random, [min, max]) => min + random() * (max - min);
     var lerpHue = (from, to, amount) => {
@@ -3651,7 +3651,7 @@ function __mpBackgroundsBundle() {
         dark: buildModeTheme("dark", palette, random, names.dark, descriptions.dark)
       };
     };
-  
+
     // folia/src/utils/colorPalette.ts
     var QUANTIZATION_SHIFT = 4;
     var MIN_ALPHA = 128;
@@ -3756,14 +3756,14 @@ function __mpBackgroundsBundle() {
       }
       return buckets.map(averageBucket).sort((a, b) => b.weight - a.weight).map(toHex);
     };
-  
+
     // folia/src/utils/colorExtractor.ts
     var loadImagePixels = (imageUrl, { silent = false } = {}) => new Promise((resolve7) => {
       const img = new Image();
       img.crossOrigin = "Anonymous";
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
         if (!ctx) {
           resolve7(null);
           return;
@@ -3839,10 +3839,10 @@ function __mpBackgroundsBundle() {
       const pixels = await loadImagePixels(imageUrl);
       return pixels ? extractRepresentativeColorsFromPixels(pixels, count) : [];
     };
-  
+
     // folia/src/components/visualizer/VisualizerRenderer.tsx
     init_react_shim();
-  
+
     // folia/src/components/visualizer/useHandoffCover.ts
     init_react_shim();
     var keepHandoffCover = (kept, songHandoff, shownSeed, shownCoverUrl) => {
@@ -3857,10 +3857,10 @@ function __mpBackgroundsBundle() {
       if (next !== kept) setKept(next);
       return next?.coverUrl ?? (songHandoff ? songHandoff.coverUrl : coverUrl);
     };
-  
+
     // src/folia-adapters/components/visualizer/registry.tsx
     init_react_shim();
-  
+
     // folia/src/components/visualizer/styleTransition/firstFrame.ts
     init_react_shim();
     var FirstFrameContext = createContext(null);
@@ -3873,7 +3873,7 @@ function __mpBackgroundsBundle() {
     };
     var LayerUnseenContext = createContext(false);
     var useLayerUnseen = () => useContext(LayerUnseenContext);
-  
+
     // src/client/vendor/jsx-runtime-shim.js
     var React2 = globalThis.__MP_REACT__ || {};
     var createElement2 = React2.createElement;
@@ -3896,7 +3896,7 @@ function __mpBackgroundsBundle() {
       return build(type, props, key);
     }
     var jsxs = jsx;
-  
+
     // src/folia-adapters/components/visualizer/registry.tsx
     var entries = {};
     var getVisualizerRegistryEntry = (mode) => entries[mode];
@@ -3932,7 +3932,7 @@ function __mpBackgroundsBundle() {
         };
       }
     }
-  
+
     // folia/src/components/visualizer/tuningRegistry.ts
     var tuningModules = { cadenza: (init_tuning(), __toCommonJS(tuning_exports)), cappella: (init_tuning2(), __toCommonJS(tuning_exports2)), claddagh: (init_tuning3(), __toCommonJS(tuning_exports3)), classic: (init_tuning4(), __toCommonJS(tuning_exports4)), diorama: (init_tuning5(), __toCommonJS(tuning_exports5)), fume: (init_tuning6(), __toCommonJS(tuning_exports6)), hanabi: (init_tuning7(), __toCommonJS(tuning_exports7)), lumiere: (init_tuning8(), __toCommonJS(tuning_exports8)), machi: (init_tuning9(), __toCommonJS(tuning_exports9)), metaphor: (init_tuning10(), __toCommonJS(tuning_exports10)), miro: (init_tuning11(), __toCommonJS(tuning_exports11)), monet: (init_tuning12(), __toCommonJS(tuning_exports12)), nebbia: (init_tuning13(), __toCommonJS(tuning_exports13)), partita: (init_tuning14(), __toCommonJS(tuning_exports14)), pendolo: (init_tuning15(), __toCommonJS(tuning_exports15)), sonnet: (init_tuning16(), __toCommonJS(tuning_exports16)), tempera: (init_tuning17(), __toCommonJS(tuning_exports17)), tilt: (init_tuning18(), __toCommonJS(tuning_exports18)), tune: (init_tuning19(), __toCommonJS(tuning_exports19)) };
     var adapters = Object.values(tuningModules).map((module) => module.default);
@@ -3961,7 +3961,7 @@ function __mpBackgroundsBundle() {
       });
       return bundle;
     };
-  
+
     // folia/src/types/visualizerModes.ts
     var BUILTIN_VISUALIZER_MODES = [
       "cadenza",
@@ -3996,7 +3996,7 @@ function __mpBackgroundsBundle() {
     var DEFAULT_VISUALIZER_BACKGROUND_MODE = "latent";
     var VISUALIZER_MODE_SET = new Set(BUILTIN_VISUALIZER_MODES);
     var VISUALIZER_BACKGROUND_MODE_SET = new Set(BUILTIN_VISUALIZER_BACKGROUND_MODES);
-  
+
     // src/folia-adapters/shims/lucide-react.js
     init_react_shim();
     var starPath = "M12 2.6l2.95 5.98 6.6.96-4.78 4.66 1.13 6.58L12 17.68l-5.9 3.1 1.13-6.58L2.45 9.54l6.6-.96L12 2.6z";
@@ -4064,10 +4064,10 @@ function __mpBackgroundsBundle() {
     var Replace = makeIcon(starPath);
     var Download = makeIcon(starPath);
     var Loader2 = makeIcon(starPath);
-  
+
     // folia/src/components/visualizer/backgrounds/definition.ts
     var defineVisualizerBackground = (entry) => entry;
-  
+
     // folia/src/components/shared/QuickControlChip.tsx
     var QuickControlChip = (_props) => null;
     var QuickControlToggle = (_props) => null;
@@ -4075,7 +4075,7 @@ function __mpBackgroundsBundle() {
       const index = values.indexOf(current);
       return values[(index + 1) % values.length] ?? values[0];
     };
-  
+
     // src/folia-adapters/shims/settings-card.tsx
     init_react_shim();
     var SettingsKitThemeContext = react_shim_default.createContext(null);
@@ -4083,10 +4083,10 @@ function __mpBackgroundsBundle() {
     var MonetBackgroundSettingsCard = Stub;
     var UrlBackgroundSettingsCard = Stub;
     var settings_card_default = Stub;
-  
+
     // folia/src/components/visualizer/backgrounds/common/FluidBackground.tsx
     init_react_shim();
-  
+
     // src/folia-adapters/shims/framer-motion.js
     init_react_shim();
     var framer = typeof MPFramer !== "undefined" && MPFramer !== null ? MPFramer : typeof globalThis !== "undefined" && globalThis.MPFramer || {};
@@ -4157,17 +4157,17 @@ function __mpBackgroundsBundle() {
     } }));
     var useIsPresent = framer.useIsPresent || (() => true);
     var Reorder = framer.Reorder;
-  
+
     // folia/src/components/visualizer/preview/frozenPicture.ts
     var ARRIVING_MARK = "data-picture-arriving";
-  
+
     // folia/src/components/visualizer/backgrounds/useBlendedColors.ts
     init_react_shim();
-  
+
     // folia/src/services/automix/handoffProgress.ts
     var clamp012 = (value) => Math.max(0, Math.min(1, value));
     var progressSince = (value, start) => start >= 1 ? 1 : clamp012((value - start) / (1 - start));
-  
+
     // folia/src/components/visualizer/backgrounds/useBlendedColors.ts
     var easeOut = (t) => 1 - (1 - t) ** 3;
     var sameColors = (left, right) => left.length === right.length && left.every((color, index) => color === right[index]);
@@ -4205,7 +4205,7 @@ function __mpBackgroundsBundle() {
       }, [target, durationMs, progress]);
       return durationMs <= 0 ? target : drawn;
     };
-  
+
     // folia/src/components/visualizer/backgrounds/common/FluidBackground.tsx
     var IOS_SOFT_FOCUS_SAMPLE_SIZE = 24;
     var IOS_SOFT_FOCUS_OUTPUT_SIZE = 96;
@@ -4695,13 +4695,13 @@ function __mpBackgroundsBundle() {
       return pTheme.backgroundColor === nTheme.backgroundColor && pTheme.primaryColor === nTheme.primaryColor && pTheme.secondaryColor === nTheme.secondaryColor;
     });
     var FluidBackground_default = FluidBackground;
-  
+
     // folia/src/components/visualizer/backgrounds/common/GeometricBackground.tsx
     init_react_shim();
-  
+
     // folia/src/hooks/useLucideIcons.ts
     init_react_shim();
-  
+
     // folia/src/services/lucideIconResolver.ts
     var table = null;
     var tablePromise = null;
@@ -4798,7 +4798,7 @@ function __mpBackgroundsBundle() {
       };
     };
     var getLucideIconRevision = () => revision;
-  
+
     // folia/src/hooks/useLucideIcons.ts
     var useLucideIcons = (names) => {
       const signature = names?.join("\n") ?? "";
@@ -4809,7 +4809,7 @@ function __mpBackgroundsBundle() {
       }, [signature]);
       return useSyncExternalStore(subscribeLucideIcons, getLucideIconRevision, getLucideIconRevision);
     };
-  
+
     // folia/src/components/visualizer/backgrounds/common/GeometricBackground.tsx
     var getShapeScaleKey = (shape) => {
       switch (shape.type) {
@@ -5030,7 +5030,7 @@ function __mpBackgroundsBundle() {
       return colorsEqual && iconsEqual;
     });
     var GeometricBackground_default = GeometricBackground;
-  
+
     // folia/src/components/visualizer/backgrounds/common/entry.tsx
     var entry_default = defineVisualizerBackground({
       mode: "common",
@@ -5123,16 +5123,16 @@ function __mpBackgroundsBundle() {
         actions?.common?.onDisableGeometricChange?.(false);
       }
     });
-  
+
     // folia/src/components/visualizer/backgrounds/latent/entry.tsx
     init_types();
-  
+
     // folia/src/components/visualizer/backgrounds/latent/LatentBackground.tsx
     init_react_shim();
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shader-mount.js
     init_react_shim();
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/vertex-shader.js
     var vertexShaderSource = `#version 300 es
   precision mediump float;
@@ -5185,7 +5185,7 @@ function __mpBackgroundsBundle() {
     mat2 graphicRotation = mat2(cos(r), sin(r), -sin(r), cos(r));
     vec2 graphicOffset = vec2(-u_offsetX, u_offsetY);
   
-  
+
     // ===================================================
   
     float fixedRatio = 1.;
@@ -5203,7 +5203,7 @@ function __mpBackgroundsBundle() {
     v_objectUV += graphicOffset;
     v_objectUV /= u_scale;
     v_objectUV = graphicRotation * v_objectUV;
-  
+
     // ===================================================
   
     v_responsiveBoxGivenSize = vec2(
@@ -5228,7 +5228,7 @@ function __mpBackgroundsBundle() {
     v_responsiveUV.x *= responsiveRatio;
     v_responsiveUV = graphicRotation * v_responsiveUV;
     v_responsiveUV.x /= responsiveRatio;
-  
+
     // ===================================================
   
     float patternBoxRatio = givenBoxSize.x / givenBoxSize.y;
@@ -5259,7 +5259,7 @@ function __mpBackgroundsBundle() {
     // x100 is a default multiplier between vertex and fragmant shaders
     // we use it to avoid UV presision issues
     v_patternUV *= .01;
-  
+
     // ===================================================
   
     vec2 imageBoxSize;
@@ -5285,7 +5285,7 @@ function __mpBackgroundsBundle() {
     v_imageUV += .5;
     v_imageUV.y = 1. - v_imageUV.y;
   }`;
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shader-mount.js
     var DEFAULT_MAX_PIXEL_COUNT = 1920 * 1080 * 4;
     var ShaderMount = class {
@@ -5783,7 +5783,7 @@ function __mpBackgroundsBundle() {
       }
       return ratio;
     }
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shader-sizing.js
     var defaultObjectSizing = {
       fit: "contain",
@@ -5812,7 +5812,7 @@ function __mpBackgroundsBundle() {
       contain: 1,
       cover: 2
     };
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shader-utils.js
     var declarePI = `
   #define TWO_PI 6.28318530718
@@ -5911,7 +5911,7 @@ function __mpBackgroundsBundle() {
     return length(vec2(n1 - n2, n3 - n4)) / (2.0 * epsilon);
   }
   `;
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shaders/mesh-gradient.js
     var meshGradientMeta = {
       maxColorCount: 10
@@ -6027,7 +6027,7 @@ function __mpBackgroundsBundle() {
     fragColor = vec4(color, opacity);
   }
   `;
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shaders/dithering.js
     var ditheringFragmentShader = `#version 300 es
   precision mediump float;
@@ -6286,7 +6286,7 @@ function __mpBackgroundsBundle() {
       "4x4": 3,
       "8x8": 4
     };
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shaders/paper-texture.js
     var paperTextureFragmentShader = `#version 300 es
   precision mediump float;
@@ -6525,7 +6525,7 @@ function __mpBackgroundsBundle() {
     fragColor = vec4(color, opacity);
   }
   `;
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shaders/fluted-glass.js
     var flutedGlassFragmentShader = `#version 300 es
   precision mediump float;
@@ -6872,7 +6872,7 @@ function __mpBackgroundsBundle() {
       cascade: 4,
       flat: 5
     };
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shaders/image-dithering.js
     var imageDitheringFragmentShader = `#version 300 es
   precision mediump float;
@@ -7057,7 +7057,7 @@ function __mpBackgroundsBundle() {
     fragColor = vec4(color, opacity);
   }
   `;
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shaders/lens-distortion.js
     var lensDistortionMeta = {
       maxSamples: 50
@@ -7323,7 +7323,7 @@ function __mpBackgroundsBundle() {
     }
   }
   `;
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/shaders/halftone-dots.js
     var halftoneDotsFragmentShader = `#version 300 es
   precision mediump float;
@@ -7633,7 +7633,7 @@ function __mpBackgroundsBundle() {
       square: 0,
       hex: 1
     };
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/get-shader-color-from-string.js
     function getShaderColorFromString(colorString) {
       if (Array.isArray(colorString)) {
@@ -7726,7 +7726,7 @@ function __mpBackgroundsBundle() {
     }
     var clamp2 = (n, min, max) => Math.min(Math.max(n, min), max);
     var fallbackColor = [0.5, 0.5, 0.5, 1];
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/get-shader-noise-texture.js
     function getShaderNoiseTexture() {
       if (typeof window === "undefined") {
@@ -7737,10 +7737,176 @@ function __mpBackgroundsBundle() {
       return img;
     }
     var noiseSrc = "data:image/png;base64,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";
-  
+
     // src/folia-adapters/vendor/paper-shaders/dist/empty-pixel.js
     var emptyPixel = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
-  
+
+    // src/folia-adapters/components/visualizer/backgrounds/latent/previewShader.js
+    function drawPreview() {
+      let gl, program;
+      const locations = /* @__PURE__ */ new Map();
+      function write(name, value) {
+        if (!locations.has(name)) locations.set(name, gl.getUniformLocation(program, name));
+        const location2 = locations.get(name);
+        if (location2 === null) return;
+        if (typeof value === "number") gl.uniform1f(location2, value);
+        else gl.uniform4fv(location2, Array.isArray(value[0]) ? value.flat() : value);
+      }
+      self.onmessage = ({ data }) => {
+        if (data.canvas) {
+          gl = data.canvas.getContext("webgl2", data.attributes);
+          if (!gl) throw Error("WebGL2 preview unavailable");
+          data.canvas.addEventListener("webglcontextlost", () => self.postMessage("lost"));
+          program = gl.createProgram();
+          for (const [type, source] of [[gl.VERTEX_SHADER, data.vertex], [gl.FRAGMENT_SHADER, data.fragment]]) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            gl.attachShader(program, shader);
+            gl.deleteShader(shader);
+          }
+          gl.linkProgram(program);
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+          gl.useProgram(program);
+          gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        }
+        if (data.size) {
+          const [width, height, scale] = data.size;
+          gl.canvas.width = width;
+          gl.canvas.height = height;
+          gl.viewport(0, 0, width, height);
+          gl.uniform2f(gl.getUniformLocation(program, "u_resolution"), width, height);
+          write("u_pixelRatio", scale);
+        }
+        for (const key in data.uniforms) write(key, data.uniforms[key]);
+        write("u_time", data.time);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        self.postMessage("drawn");
+      };
+    }
+    var ShaderMount2 = class {
+      constructor(parent, fragment, uniforms, attributes, speed = 0, frame = 0, minRatio, maxPixels, mipmaps) {
+        if (!parent.closest(".mp-folia-studio") || !("u_pxSize" in uniforms || "u_distortion" in uniforms) || !HTMLCanvasElement.prototype.transferControlToOffscreen || typeof Worker !== "function") {
+          return new ShaderMount(...arguments);
+        }
+        const canvas = document.createElement("canvas");
+        let worker, initial, native;
+        const values = { ...uniforms };
+        let pending = { ...uniforms };
+        let size, previous, raf, busy = false, visible = true, disposed = false;
+        const schedule = () => {
+          if ((size || !initial) && !busy && !raf && !disposed && !native && visible && !document.hidden) raf = requestAnimationFrame(tick);
+        };
+        const tick = (now) => {
+          raf = 0;
+          if (!visible || document.hidden) return;
+          if (previous != null) frame += (now - previous) * speed;
+          previous = now;
+          busy = true;
+          worker.postMessage({ ...initial, size, uniforms: pending, time: frame / 1e3 }, initial ? [initial.canvas] : []);
+          initial = size = void 0;
+          pending = {};
+        };
+        const measure = () => {
+          const rect = parent.getBoundingClientRect();
+          if (!rect.width || !rect.height || !parent.clientWidth) return;
+          const ratio = Math.min(devicePixelRatio, Math.sqrt(maxPixels / (rect.width * rect.height)));
+          const width = Math.max(1, Math.round(rect.width * ratio));
+          size = [width, Math.max(1, Math.round(rect.height * ratio)), width / parent.clientWidth];
+          schedule();
+        };
+        const resume = () => {
+          previous = void 0;
+          if (visible && !document.hidden) measure();
+        };
+        const observer = new ResizeObserver(measure);
+        const view = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          resume();
+        });
+        const stop = () => {
+          observer.disconnect();
+          view.disconnect();
+          document.removeEventListener("visibilitychange", resume);
+          if (raf) cancelAnimationFrame(raf);
+          worker?.terminate();
+          canvas.remove();
+          delete parent.paperShaderMount;
+        };
+        const fallback = () => {
+          if (disposed || native) return;
+          stop();
+          native = new ShaderMount(parent, fragment, values, attributes, speed, frame, minRatio, maxPixels, mipmaps);
+        };
+        try {
+          const url = URL.createObjectURL(new Blob(["(", drawPreview.toString(), ")()"], { type: "text/javascript" }));
+          try {
+            worker = new Worker(url);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+          initial = { canvas: canvas.transferControlToOffscreen(), vertex: vertexShaderSource, fragment, attributes };
+        } catch {
+          stop();
+          return new ShaderMount(...arguments);
+        }
+        worker.onerror = (event) => {
+          event.preventDefault();
+          fallback();
+        };
+        worker.onmessage = ({ data }) => {
+          if (data === "lost") return fallback();
+          busy = false;
+          if (!canvas.dataset.studioShader) canvas.dataset.studioShader = "ready";
+          if (speed || size || Object.keys(pending).length) schedule();
+        };
+        canvas.style.cssText = "display:block;width:100%;height:100%;contain:strict";
+        parent.prepend(canvas);
+        parent.paperShaderMount = this;
+        observer.observe(parent);
+        view.observe(parent);
+        document.addEventListener("visibilitychange", resume);
+        this.setSpeed = (next) => {
+          if (native) return native.setSpeed(next);
+          if (!speed) previous = void 0;
+          speed = next;
+          if (speed) schedule();
+        };
+        this.setFrame = (next) => {
+          if (native) return native.setFrame(next);
+          frame = next;
+          previous = void 0;
+          schedule();
+        };
+        this.setUniforms = this.setUniformValues = (patch) => {
+          if (native) return native.setUniforms(patch);
+          for (const key in patch) {
+            if (values[key] === patch[key]) continue;
+            pending[key] = values[key] = patch[key];
+            schedule();
+          }
+        };
+        this.setMaxPixelCount = (count) => {
+          if (native) return native.setMaxPixelCount(count);
+          if (maxPixels !== count) {
+            maxPixels = count;
+            measure();
+          }
+        };
+        this.setMinPixelRatio = (ratio) => {
+          if (native) native.setMinPixelRatio(ratio);
+        };
+        this.dispose = () => {
+          disposed = true;
+          if (native) native.dispose();
+          else stop();
+        };
+      }
+    };
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/use-merge-refs.js
     init_react_shim();
     function useMergeRefs(refs) {
@@ -7781,7 +7947,7 @@ function __mpBackgroundsBundle() {
         };
       }, refs);
     }
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/set-min-image-size.js
     function setMinImageSize(img) {
       if (img.naturalWidth < 1024 && img.naturalHeight < 1024) {
@@ -7793,7 +7959,7 @@ function __mpBackgroundsBundle() {
         img.height = Math.round(aspect > 1 ? 1024 : 1024 / aspect);
       }
     }
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shader-mount.js
     async function processUniforms(uniformsProp) {
       const processedUniforms = {};
@@ -7853,7 +8019,7 @@ function __mpBackgroundsBundle() {
       await Promise.all(imageLoadPromises);
       return processedUniforms;
     }
-    var ShaderMount2 = forwardRef(
+    var ShaderMount3 = forwardRef(
       function ShaderMountImpl({
         fragmentShader,
         uniforms: uniformsProp,
@@ -7876,7 +8042,7 @@ function __mpBackgroundsBundle() {
           const initShader = async () => {
             const uniforms = await processUniforms(uniformsProp);
             if (divRef.current && !shaderMountRef.current) {
-              shaderMountRef.current = new ShaderMount(
+              shaderMountRef.current = new ShaderMount2(
                 divRef.current,
                 fragmentShader,
                 uniforms,
@@ -7936,11 +8102,11 @@ function __mpBackgroundsBundle() {
         );
       }
     );
-    ShaderMount2.displayName = "ShaderMount";
-  
+    ShaderMount3.displayName = "ShaderMount";
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/mesh-gradient.js
     init_react_shim();
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/color-props-are-equal.js
     function colorPropsAreEqual(prevProps, nextProps) {
       if (Object.keys(prevProps).length !== Object.keys(nextProps).length) {
@@ -7970,7 +8136,7 @@ function __mpBackgroundsBundle() {
       }
       return true;
     }
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/mesh-gradient.js
     var defaultPreset = {
       name: "Default",
@@ -8066,7 +8232,7 @@ function __mpBackgroundsBundle() {
         u_worldHeight: worldHeight
       };
       return /* @__PURE__ */ jsx(
-        ShaderMount2,
+        ShaderMount3,
         {
           ...props,
           ref,
@@ -8077,7 +8243,7 @@ function __mpBackgroundsBundle() {
         }
       );
     }), colorPropsAreEqual);
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/dithering.js
     init_react_shim();
     var defaultPreset2 = {
@@ -8200,9 +8366,9 @@ function __mpBackgroundsBundle() {
         u_worldWidth: worldWidth,
         u_worldHeight: worldHeight
       };
-      return /* @__PURE__ */ jsx(ShaderMount2, { ...props, ref, speed, frame, fragmentShader: ditheringFragmentShader, uniforms });
+      return /* @__PURE__ */ jsx(ShaderMount3, { ...props, ref, speed, frame, fragmentShader: ditheringFragmentShader, uniforms });
     }));
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/paper-texture.js
     init_react_shim();
     var defaultPreset3 = {
@@ -8362,7 +8528,7 @@ function __mpBackgroundsBundle() {
         u_worldHeight: worldHeight
       };
       return /* @__PURE__ */ jsx(
-        ShaderMount2,
+        ShaderMount3,
         {
           ...props,
           ref,
@@ -8374,7 +8540,7 @@ function __mpBackgroundsBundle() {
         }
       );
     }), colorPropsAreEqual);
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/fluted-glass.js
     init_react_shim();
     var defaultPreset4 = {
@@ -8574,7 +8740,7 @@ function __mpBackgroundsBundle() {
         u_worldHeight: worldHeight
       };
       return /* @__PURE__ */ jsx(
-        ShaderMount2,
+        ShaderMount3,
         {
           ...props,
           ref,
@@ -8586,7 +8752,7 @@ function __mpBackgroundsBundle() {
         }
       );
     }));
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/image-dithering.js
     init_react_shim();
     var defaultPreset5 = {
@@ -8707,7 +8873,7 @@ function __mpBackgroundsBundle() {
         u_worldHeight: worldHeight
       };
       return /* @__PURE__ */ jsx(
-        ShaderMount2,
+        ShaderMount3,
         {
           ...props,
           ref,
@@ -8718,7 +8884,7 @@ function __mpBackgroundsBundle() {
         }
       );
     }), colorPropsAreEqual);
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/lens-distortion.js
     init_react_shim();
     var defaultPreset6 = {
@@ -8912,7 +9078,7 @@ function __mpBackgroundsBundle() {
         u_worldHeight: worldHeight
       };
       return /* @__PURE__ */ jsx(
-        ShaderMount2,
+        ShaderMount3,
         {
           ...props,
           ref,
@@ -8924,7 +9090,7 @@ function __mpBackgroundsBundle() {
         }
       );
     }), colorPropsAreEqual);
-  
+
     // src/folia-adapters/vendor/paper-shaders-react/dist/shaders/halftone-dots.js
     init_react_shim();
     var defaultPreset7 = {
@@ -9067,7 +9233,7 @@ function __mpBackgroundsBundle() {
         u_worldHeight: worldHeight
       };
       return /* @__PURE__ */ jsx(
-        ShaderMount2,
+        ShaderMount3,
         {
           ...props,
           ref,
@@ -9078,10 +9244,10 @@ function __mpBackgroundsBundle() {
         }
       );
     }), colorPropsAreEqual);
-  
+
     // folia/src/components/visualizer/backgrounds/latent/LatentBackground.tsx
     init_types();
-  
+
     // folia/src/utils/paperShaderUniforms.ts
     var updatePaperShaderUniforms = (mount, uniforms, animating) => {
       const writer = mount.setUniformValues;
@@ -9091,7 +9257,7 @@ function __mpBackgroundsBundle() {
       }
       mount.setUniforms(uniforms);
     };
-  
+
     // folia/src/utils/paperShaderContext.ts
     var PAPER_SHADER_CONTEXT_ATTRIBUTES = Object.freeze({
       antialias: false,
@@ -9111,14 +9277,14 @@ function __mpBackgroundsBundle() {
         });
       };
     });
-  
+
     // folia/src/utils/playerBottomBarLayout.ts
     var PLAYER_BOTTOM_BAR_BASE_OFFSET_PX = 32;
     var PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX = 80;
     var PLAYER_SUBTITLE_BOTTOM_PX = PLAYER_BOTTOM_BAR_BASE_OFFSET_PX + PLAYER_BOTTOM_BAR_SUBTITLE_CLEARANCE_PX;
     var COMPACT_CAPSULE_HEIGHT_PX = 56;
     var COMPACT_SUBTITLE_CLEARANCE_PX = COMPACT_CAPSULE_HEIGHT_PX + 16;
-  
+
     // folia/src/stores/motionSignals.ts
     var currentTime = motionValue(0);
     var lyricCurrentTime = motionValue(0);
@@ -9136,7 +9302,7 @@ function __mpBackgroundsBundle() {
     var playerBottomBarLiveOffset = motionValue(PLAYER_BOTTOM_BAR_BASE_OFFSET_PX);
     var ponderPointerX = motionValue(0);
     var ponderPointerY = motionValue(0);
-  
+
     // folia/src/services/beatFx/clock.ts
     var createBeatFxClockState = (events = [], trackScale = 1) => ({
       events,
@@ -9152,7 +9318,7 @@ function __mpBackgroundsBundle() {
       firedDownbeats: 0,
       lastFiredT: null
     });
-  
+
     // folia/src/services/beatFx/beatFxLive.ts
     var readDebugFlag = () => {
       try {
@@ -9181,7 +9347,7 @@ function __mpBackgroundsBundle() {
     var liveEffects = {};
     var getBeatEffectStrength = (id) => liveEffects[id] ?? 0;
     var isBeatFxReady = () => trackKey !== null && (state.events.length > 0 || holdUntil > 0 && performance.now() < holdUntil);
-  
+
     // folia/src/services/beatFx/beatEffects.ts
     var BEAT_EFFECT_DEFAULT = { on: true, strength: 1 };
     var BEAT_EFFECT_IDS = {
@@ -9212,7 +9378,7 @@ function __mpBackgroundsBundle() {
     ];
     var smartBeatActive = (settings) => settings.mode !== "off";
     var isBeatEffectLive = (settings, effect) => smartBeatActive(settings) && !effect.retired && resolveBeatEffectSetting(settings, effect.id).on;
-  
+
     // folia/src/components/visualizer/backgrounds/latent/LatentBackground.tsx
     var MAX_SHADER_PIXELS = 1280 * 720;
     var PAUSED_SPEED_SCALE = 0.12;
@@ -9497,7 +9663,7 @@ function __mpBackgroundsBundle() {
       );
     };
     var LatentBackground_default = react_shim_default.memo(LatentBackground);
-  
+
     // folia/src/components/visualizer/backgrounds/latent/entry.tsx
     var LATENT_DISPLAY_MODES = ["dithering", "mesh", "both"];
     var LATENT_DISPLAY_LABEL_KEYS = {
@@ -9591,14 +9757,14 @@ function __mpBackgroundsBundle() {
       },
       resetSettings: (actions) => actions?.latent?.onResetTuning?.()
     });
-  
+
     // folia/src/components/visualizer/backgrounds/monet/entry.tsx
     init_types();
-  
+
     // folia/src/components/visualizer/backgrounds/monet/MonetBackgroundLayer.tsx
     init_react_shim();
     init_types();
-  
+
     // folia/src/components/visualizer/monet/monetBackgroundPaint.ts
     var MONET_BACKGROUND_WIDTH = 1920;
     var MONET_BACKGROUND_HEIGHT = 1080;
@@ -9737,7 +9903,7 @@ function __mpBackgroundsBundle() {
       applyBackgroundPostProcessing(context, width, height, colors, tuning);
       paintMonetOverlay(context, width, height, colors, tuning);
     };
-  
+
     // src/folia-adapters/components/visualizer/backgrounds/monet/monetBackgroundPipeline.ts
     var monetBackgroundCache = /* @__PURE__ */ new Map();
     var clamp4 = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -9924,7 +10090,7 @@ function __mpBackgroundsBundle() {
         }
       };
     };
-  
+
     // folia/src/components/visualizer/backgrounds/monet/monetBackgroundDrift.ts
     var DRIFT_LOOP_SECONDS = 240;
     var DRIFT_LATTICE_POINTS = 76;
@@ -9983,7 +10149,7 @@ function __mpBackgroundsBundle() {
         minScale
       };
     };
-  
+
     // folia/src/hooks/useReducedMotionFor.ts
     var useReducedMotionFor = (_surface) => {
       if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
@@ -9993,7 +10159,7 @@ function __mpBackgroundsBundle() {
         return false;
       }
     };
-  
+
     // folia/src/components/visualizer/backgrounds/monet/MonetBackgroundLayer.tsx
     var PIPELINE_DEBOUNCE_MS = 180;
     var clamp5 = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -10211,7 +10377,7 @@ function __mpBackgroundsBundle() {
       ] });
     };
     var MonetBackgroundLayer_default = MonetBackgroundLayer;
-  
+
     // folia/src/utils/coverUrl.ts
     var NON_RESIZABLE_COVER_PROTOCOLS = /* @__PURE__ */ new Set(["blob:", "data:", "file:", "filesystem:"]);
     var KUGOU_COVER_HOST_PATTERN = /(?:^|\.)(?:kugou\.com|kgimg\.com)$/i;
@@ -10354,7 +10520,7 @@ function __mpBackgroundsBundle() {
       }
     };
     var COVER_MAX_SIZE = 1200;
-  
+
     // folia/src/components/visualizer/backgrounds/monet/entry.tsx
     var SOURCE_LABEL_KEYS = {
       "cover-derived": "options.monetBackgroundSourceCover",
@@ -10458,14 +10624,14 @@ function __mpBackgroundsBundle() {
       },
       resetSettings: (actions) => actions?.monet?.onResetTuning?.()
     });
-  
+
     // folia/src/components/visualizer/backgrounds/nomand/entry.tsx
     init_types();
-  
+
     // folia/src/components/visualizer/backgrounds/nomand/NomandBackgroundLayer.tsx
     init_react_shim();
     init_types();
-  
+
     // folia/src/components/visualizer/backgrounds/nomand/nomandShaderAdjustments.ts
     var MAX_OVERSCAN = 1.8;
     var OVERSCAN_MARGIN = 0.01;
@@ -10521,7 +10687,7 @@ function __mpBackgroundsBundle() {
       }
       return applyOverscanMargin(high);
     };
-  
+
     // folia/src/components/visualizer/backgrounds/nomand/NomandBackgroundLayer.tsx
     var useShaderDrawn = (shaderRef, shader) => {
       const drawn = useFirstFrameDrawn();
@@ -10683,7 +10849,7 @@ function __mpBackgroundsBundle() {
       );
     };
     var NomandBackgroundLayer_default = react_shim_default.memo(NomandBackgroundLayer);
-  
+
     // folia/src/components/visualizer/backgrounds/nomand/NomandBackgroundEffectSettings.tsx
     var EFFECTS = [
       "dithering",
@@ -10699,7 +10865,7 @@ function __mpBackgroundsBundle() {
       "halftone-dots": "options.nomandBackgroundEffectHalftoneDots",
       "lens-distortion": "options.nomandBackgroundEffectLensDistortion"
     };
-  
+
     // folia/src/components/visualizer/backgrounds/nomand/entry.tsx
     var SOURCE_LABEL_KEYS2 = {
       "cover-derived": "options.monetBackgroundSourceCover",
@@ -10788,13 +10954,13 @@ function __mpBackgroundsBundle() {
       },
       resetSettings: (actions) => actions?.nomand?.onResetTuning?.()
     });
-  
+
     // folia/src/components/visualizer/backgrounds/sora/entry.tsx
     init_types();
-  
+
     // folia/src/components/visualizer/backgrounds/sora/SoraBackground.tsx
     init_react_shim();
-  
+
     // src/folia-adapters/vendor/twgl/dist/7.x/twgl-full.module.js
     var VecType = Float32Array;
     function create$1(x, y, z) {
@@ -13768,7 +13934,7 @@ function __mpBackgroundsBundle() {
       }
       return false;
     }
-  
+
     // folia/src/components/visualizer/backgrounds/sora/SoraBackground.tsx
     var PARTICLE_COUNT = 150;
     var VERTEX_SHADER2 = `
@@ -13951,7 +14117,7 @@ function __mpBackgroundsBundle() {
       );
     };
     var SoraBackground_default = SoraBackground;
-  
+
     // folia/src/components/visualizer/backgrounds/sora/entry.tsx
     var entry_default5 = defineVisualizerBackground({
       mode: "sora",
@@ -13994,7 +14160,7 @@ function __mpBackgroundsBundle() {
       },
       resetSettings: (actions) => actions?.sora?.onResetTuning?.()
     });
-  
+
     // folia/src/components/visualizer/backgrounds/url/UrlBackgroundLayer.tsx
     init_react_shim();
     var UrlBackgroundLayer = ({
@@ -14059,7 +14225,7 @@ function __mpBackgroundsBundle() {
       ] });
     };
     var UrlBackgroundLayer_default = UrlBackgroundLayer;
-  
+
     // folia/src/components/visualizer/backgrounds/url/entry.tsx
     var entry_default6 = defineVisualizerBackground({
       mode: "url",
@@ -14096,7 +14262,7 @@ function __mpBackgroundsBundle() {
         }
       )
     });
-  
+
     // folia/src/components/visualizer/backgrounds/registry.tsx
     var ENTRIES = [
       entry_default,
@@ -14114,10 +14280,10 @@ function __mpBackgroundsBundle() {
     var hasVisualizerBackgroundMode = (mode) => typeof mode === "string" && Boolean(BY_MODE[mode]);
     var getVisualizerBackgroundRegistryEntry = (mode) => BY_MODE[mode] ?? BY_MODE[DEFAULT_VISUALIZER_BACKGROUND_MODE] ?? ENTRIES[0];
     var VISUALIZER_BACKGROUND_MODE_IDS = ENTRIES.map((entry) => entry.mode);
-  
+
     // folia/src/components/visualizer/VisualizerHarmonyOverlay.tsx
     init_react_shim();
-  
+
     // folia/src/utils/fontStacks.ts
     var MIN_FONT_WEIGHT = 100;
     var MAX_FONT_WEIGHT = 900;
@@ -14203,7 +14369,7 @@ function __mpBackgroundsBundle() {
       }
       return `${customFontStack.join(", ")}, ${fallbackStack}`;
     };
-  
+
     // folia/src/utils/lyrics/graphemeTiming.ts
     var graphemeSegmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
     var splitLyricGraphemes = (text) => {
@@ -14312,7 +14478,7 @@ function __mpBackgroundsBundle() {
       }
       return timeline;
     };
-  
+
     // src/folia-adapters/vendor/pretext/dist/generated/bidi-data.js
     var latin1BidiTypes = [
       "BN",
@@ -15288,7 +15454,7 @@ function __mpBackgroundsBundle() {
       [1048574, 1048575, "BN"],
       [1114110, 1114111, "BN"]
     ];
-  
+
     // src/folia-adapters/vendor/pretext/dist/bidi.js
     function classifyCodePoint(codePoint) {
       if (codePoint <= 255)
@@ -15460,7 +15626,7 @@ function __mpBackgroundsBundle() {
       }
       return segLevels;
     }
-  
+
     // src/folia-adapters/vendor/pretext/dist/analysis.js
     var collapsibleWhitespaceRunRe = /[ \t\n\r\f]+/g;
     var needsWhitespaceNormalizationRe = /[\t\n\r\f]| {2,}|^ | $/;
@@ -16739,7 +16905,7 @@ function __mpBackgroundsBundle() {
         ...segmentation
       };
     }
-  
+
     // src/folia-adapters/vendor/pretext/dist/measurement.js
     var measureContext = null;
     var segmentMetricCaches = /* @__PURE__ */ new Map();
@@ -16926,7 +17092,7 @@ function __mpBackgroundsBundle() {
       const emojiCorrection = needsEmojiCorrection ? getEmojiCorrection(font) : 0;
       return { cache, emojiCorrection };
     }
-  
+
     // src/folia-adapters/vendor/pretext/dist/line-break.js
     function isDiscretionaryLineEnd(kinds, endSegmentIndex, endGraphemeIndex) {
       return endGraphemeIndex === 0 && endSegmentIndex > 0 && endSegmentIndex < kinds.length && kinds[endSegmentIndex - 1] === "soft-hyphen";
@@ -17424,7 +17590,7 @@ function __mpBackgroundsBundle() {
       }
       return { lineCount, lastLineWidth };
     }
-  
+
     // src/folia-adapters/vendor/pretext/dist/line-text.js
     var sharedLineTextCaches = /* @__PURE__ */ new WeakMap();
     function getSegmentGraphemeOffsets(segmentIndex, segments, cache) {
@@ -17465,7 +17631,7 @@ function __mpBackgroundsBundle() {
       }
       return isDiscretionaryLineEnd(prepared.kinds, endSegmentIndex, endGraphemeIndex) ? text + "-" : text;
     }
-  
+
     // src/folia-adapters/vendor/pretext/dist/layout.js
     function createEmptyPrepared(includeSegments) {
       if (includeSegments) {
@@ -17688,7 +17854,7 @@ function __mpBackgroundsBundle() {
       });
       return { lineCount, height: lineCount * lineHeight, lines };
     }
-  
+
     // folia/src/utils/lyrics/alternateText.ts
     var resolveSingleTrackSubtitleMode = (mode) => mode === "both" ? "translation" : mode;
     var findAlternateText = (alternateTexts, role) => alternateTexts?.find((entry) => entry.role === role && entry.text.trim())?.text.trim() ?? null;
@@ -17704,7 +17870,7 @@ function __mpBackgroundsBundle() {
       return resolveTrackText(source, singleTrackMode);
     };
     var resolveSubtitleContentMode = (mode, legacyShowTranslation = true) => mode ?? (legacyShowTranslation ? "translation" : "none");
-  
+
     // folia/src/components/visualizer/wordColoring.ts
     var CJK_REGEX = /[\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/;
     var isCJK2 = (text) => CJK_REGEX.test(text);
@@ -17754,7 +17920,7 @@ function __mpBackgroundsBundle() {
       });
       return resolveWordColorEntryColor(matched) || fallbackColor2;
     };
-  
+
     // folia/src/components/visualizer/monet/monetLyricsModel.ts
     var ROOT_FONT_PX = 16;
     var VIEWPORT_WIDTH_FALLBACK_PX = 1280;
@@ -17792,7 +17958,7 @@ function __mpBackgroundsBundle() {
       );
       return rememberBounded(monetGraphemeOffsetsCache, cacheKey, offsets, MONET_GRAPHEME_OFFSETS_CACHE_LIMIT);
     };
-  
+
     // folia/src/components/visualizer/harmonyRuntime.ts
     var getLineBackgroundVocals = (line) => {
       if (!line) {
@@ -17856,7 +18022,7 @@ function __mpBackgroundsBundle() {
       const signature = lines.map((entry) => `${entry.key}:${entry.tokens.map((token) => token.status).join(",")}`).join("|");
       return { signature, lines };
     };
-  
+
     // folia/src/components/visualizer/VisualizerHarmonyOverlay.tsx
     var EMPTY_HARMONY_SNAPSHOT = { signature: "", lines: [] };
     var HARMONY_TOP_PX = 76;
@@ -18077,13 +18243,13 @@ function __mpBackgroundsBundle() {
       ) });
     };
     var VisualizerHarmonyOverlay_default = VisualizerHarmonyOverlay;
-  
+
     // folia/src/components/visualizer/VisualizerBackdrop.tsx
     init_react_shim();
-  
+
     // src/folia-adapters/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx
     init_react_shim();
-  
+
     // folia/src/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx
     var VisualizerBackgroundRenderer = (props) => {
       if (props.config?.transparent) {
@@ -18093,7 +18259,7 @@ function __mpBackgroundsBundle() {
       return getVisualizerBackgroundRegistryEntry(mode).render(props);
     };
     var VisualizerBackgroundRenderer_default = VisualizerBackgroundRenderer;
-  
+
     // src/folia-adapters/components/visualizer/backgrounds/VisualizerBackgroundRenderer.tsx
     function OpeningBackground(props) {
       const notify2 = useContext(OpeningContext);
@@ -18110,14 +18276,14 @@ function __mpBackgroundsBundle() {
       }, [ready, drawn]);
       return /* @__PURE__ */ jsx(FirstFrameContext.Provider, { value: report, children: /* @__PURE__ */ jsx("div", { className: "absolute inset-0", style: { visibility: ready ? void 0 : "hidden" }, children: /* @__PURE__ */ jsx(VisualizerBackgroundRenderer_default, { ...props }) }) });
     }
-  
+
     // src/folia-adapters/shims/mods.ts
     var FoliumStageLayerSlot = () => null;
     var mods_default = {};
-  
+
     // folia/src/components/visualizer/styleTransition/VisualizerBackgroundTransition.tsx
     init_react_shim();
-  
+
     // folia/src/components/visualizer/styleTransition/layerTransition.ts
     init_react_shim();
     var alongProgress = (transition, progress) => {
@@ -18262,7 +18428,7 @@ function __mpBackgroundsBundle() {
         };
       }, [ref, leaving, waits, transition, onLeft, key, hold]);
     };
-  
+
     // folia/src/components/visualizer/styleTransition/VisualizerBackgroundTransition.tsx
     var BACKGROUND_READY_LIMIT_MS = 1e3;
     var shownBackgroundMode = (config, drawn) => drawn && !config?.transparent ? config?.mode ?? DEFAULT_VISUALIZER_BACKGROUND_MODE : null;
@@ -18354,10 +18520,10 @@ function __mpBackgroundsBundle() {
       )) });
     };
     var VisualizerBackgroundTransition_default = VisualizerBackgroundTransition;
-  
+
     // src/folia-adapters/utils/appSurface.ts
     var isMainAppSurface = false;
-  
+
     // folia/src/components/visualizer/VisualizerBackdrop.tsx
     var VisualizerBackdropContext = createContext(null);
     var VisualizerBackdropLayers = ({
@@ -18421,10 +18587,10 @@ function __mpBackgroundsBundle() {
       ] });
     };
     var VisualizerBackdrop_default = VisualizerBackdrop;
-  
+
     // folia/src/components/visualizer/styleTransition/VisualizerStyleTransition.tsx
     init_react_shim();
-  
+
     // folia/src/components/visualizer/preview/pictureTurns.ts
     init_react_shim();
     var held = 0;
@@ -18446,7 +18612,7 @@ function __mpBackgroundsBundle() {
         runs.forEach((run) => run());
       };
     };
-  
+
     // folia/src/components/visualizer/styleTransition/VisualizerStyleTransition.tsx
     var FIRST_FRAME_LIMIT_MS = 1500;
     var StyleFrameContext = createContext(null);
@@ -18496,7 +18662,7 @@ function __mpBackgroundsBundle() {
       return /* @__PURE__ */ jsx(Fragment2, { children: styles.map((style) => /* @__PURE__ */ jsx(StyleLayer, { style, transition, onLeft, onStart, children: frameStyle ? frameStyle(style.value, renderStyle(style.value)) : renderStyle(style.value) }, style.key)) });
     };
     var VisualizerStyleTransition_default = VisualizerStyleTransition;
-  
+
     // folia/src/components/visualizer/styleTransition/softFocus.ts
     var softFocus = {
       leave: {
@@ -18512,7 +18678,7 @@ function __mpBackgroundsBundle() {
       }
     };
     var softFocus_default = softFocus;
-  
+
     // folia/src/components/visualizer/VisualizerRenderer.tsx
     var VisualizerRenderer = ({ mode, animateStyleSwitch = false, ...props }) => {
       const shownMode = useDeferredValue(mode);
@@ -18564,10 +18730,10 @@ function __mpBackgroundsBundle() {
       ] });
     };
     var VisualizerRenderer_default = VisualizerRenderer;
-  
+
     // src/folia-build/backgrounds-entry.tsx
     init_types();
-  
+
     // folia/src/components/visualizer/beatClockTargets.ts
     var backgroundOnScreen = (settings) => {
       const entry = getVisualizerRegistryEntry(settings.visualizerMode);
@@ -18585,7 +18751,7 @@ function __mpBackgroundsBundle() {
       return behind.length ? [...own, ...behind] : own;
     };
     var liveBeatEffects = (settings) => effectsOnScreen(settings).filter((effect) => isBeatEffectLive(settings.smartBeat, effect));
-  
+
     // folia/src/utils/aiThemeDecorations.ts
     var applyAiThemeDecorationPreference = (theme, wordColors, lyricsIcons) => {
       const keepWordColors = wordColors || !theme.wordColors?.length;

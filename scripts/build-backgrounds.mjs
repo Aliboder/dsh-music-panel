@@ -68,6 +68,17 @@ try {
               return { path: join(ROOT, 'src/folia-adapters/components/visualizer/backgrounds/monet/imageUpload.ts') }
             }
           })
+          // 只替换 React 挂载器的入口，样式、调色和两个着色器仍来自同一份 vendor。
+          context.onResolve({ filter: /^@paper-design\/shaders$/ }, ({ importer }) => {
+            if (importer.endsWith('shader-mount.js')) return { path: join(ROOT, 'src/folia-adapters/components/visualizer/backgrounds/latent/previewShader.js') }
+          })
+          // 封面缩至 50×50 后只读像素，避免同步等待正在绘制背景的 GPU。
+          context.onLoad({ filter: /[\\/]utils[\\/]colorExtractor\.ts$/ }, ({ path }) => {
+            const source = readFileSync(path, 'utf8')
+            const contents = source.replace("canvas.getContext('2d')", "canvas.getContext('2d', { willReadFrequently: true })")
+            if (source === contents) throw Error('请复核 Folia 封面取色的画布创建方式')
+            return { loader: 'ts', contents }
+          })
           // 对应 Vite 的 eager glob，只加载舞台用到的样式 tuning，不加载任何设置窗口。
           context.onLoad({ filter: /[\\/]visualizer[\\/]tuningRegistry\.ts$/ }, ({ path }) => {
             const dir = dirname(path)
@@ -90,7 +101,7 @@ try {
     throw new Error('no JavaScript output')
   }
   const text = js.text
-  const indented = text.replace(/\n/g, '\n  ')
+  const indented = text.replace(/\n(?!\n  \/\/ )/g, '\n  ')
   writeFileSync(
     OUT,
     'function __mpBackgroundsBundle() {\n  ' + indented + '\n  return typeof MPFoliaBackgrounds === "undefined" ? null : MPFoliaBackgrounds\n}\n',
