@@ -584,10 +584,23 @@ export async function checkFiaEditor(page) {
     await drop('\uFEFF' + JSON.stringify({format:'folia-lyricdata',version:1,offsetMs:125,
       song:{title:'External'}, extra:{value:2}, lyrics:{lines:[
         {startTime:1,endTime:2,fullText:'Test',words:[],translation:'Before'},
+        ...Array.from({length:80},(_,i)=>({
+          startTime:i+2,endTime:i+3,fullText:'A'.repeat(90),words:[{text:'A'.repeat(90),startTime:i+2,endTime:i+3}],
+        })),
       ]}}))
     const editor = page.locator('.mp-fia-editor')
     await editor.waitFor({timeout:2300})
     assert.equal(await page.getByText('保存到本曲',{exact:true}).count(),0)
+    const selector = editor.locator('.mp-select')
+    await selector.click()
+    const list = editor.locator('[role=listbox]')
+    assert.ok(await list.evaluate(el => el.scrollHeight > el.clientHeight && el.scrollWidth <= el.clientWidth + 1))
+    await list.getByRole('option').last().click({timeout:2300})
+    const word = editor.locator('.mp-fia-word').first()
+    assert.ok(await word.evaluate(el => el.scrollWidth > el.clientWidth && getComputedStyle(el).textOverflow === 'ellipsis'))
+    assert.equal(await word.textContent(), 'A'.repeat(90))
+    await selector.click()
+    await list.getByRole('option').first().click({timeout:2300})
     const translation = editor.locator('input[aria-label="本句译文"]')
     await translation.fill('After')
     await translation.press('Enter')

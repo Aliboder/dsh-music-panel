@@ -70,11 +70,11 @@ function FiaWordStrip(props) {
     } }, visible.words.map(function (word, index) {
       var active = props.selected === index
       return h('div', {
-        key: index, style: { minWidth: '44px', flex: Math.max(0.001, word.endTime - word.startTime) + ' 0 0',
+        key: index, style: { minWidth: '60px', flex: Math.max(0.001, word.endTime - word.startTime) + ' 0 0',
           cursor: 'ew-resize', touchAction: 'pan-y', userSelect: 'none' },
         onPointerDown: function (event) {
           if (props.disabled || event.button !== 0 || !event.isPrimary) return
-          var width = event.currentTarget.parentElement.getBoundingClientRect().width
+          var width = event.currentTarget.parentElement.scrollWidth
           if (!width) return
           drag.current = { id: event.pointerId, line: line, index: index, start: word.startTime, x: event.clientX, secondsPerPixel: duration / width }
           event.currentTarget.setPointerCapture(event.pointerId)
@@ -91,8 +91,9 @@ function FiaWordStrip(props) {
           props.change(MPFoliaLyrics.editTiming(line, index, 'move', word.startTime + step), false)
         },
       }, h(Button, { variant: active ? 'primary' : 'outline', disabled: props.disabled,
-        title: word.text, 'aria-pressed': active, onClick: function () { props.select(index) } }, word.text),
-      h('div', { style: { fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-secondary)' } },
+        title: word.text, 'aria-pressed': active, onClick: function () { props.select(index) } },
+        h('span', { className: 'mp-fia-word' }, word.text)),
+      h('div', { style: { textAlign: 'center', fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-secondary)' } },
         MPFoliaLyrics.ms(word.startTime)))
     })))
 }
@@ -165,6 +166,11 @@ function FiaEditor(props) {
   var external = !!props.fileName
   var busy = props.busy
   var group = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }
+  var choices = useMemo(function () {
+    return doc.lines.map(function (item, index) {
+      return { value: String(index), label: api.stamp(item.startTime) + '  ' + item.fullText }
+    })
+  }, [doc.lines])
   function select(index) { setRow(index); setWord(-1) }
   function change(next, lineOnly) {
     if (busy || next === line) return
@@ -208,7 +214,7 @@ function FiaEditor(props) {
       !external && h(KitCheckbox, { disabled: busy || !audition.enabled, checked: audition.loop, label: t('fia.loop'),
         onChange: function (on) { if (on) audition.preview(true); else audition.stop() } })),
     h(KitSelect, { label: t('fia.line'), disabled: busy, value: String(row),
-      options: doc.lines.map(function (item, index) { return { value: String(index), label: api.stamp(item.startTime) + '  ' + item.fullText } }),
+      options: choices,
       onChange: function (index) { select(Number(index)) } }),
     h('div', { style: group },
       h(Button, { disabled: busy, variant: word < 0 ? 'primary' : 'outline', 'aria-pressed': word < 0,

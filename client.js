@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "28de0d0f7283"
+    var CLIENT_BUILD = "a1889e51e91f"
 
     // ── src/client/app/runtime.js
     /**
@@ -45167,6 +45167,9 @@ window.__ModuleLoader__.load({
       '.mp-lym-danger{color:var(--dsw-alias-state-error-primary,#f25a5a)!important}',
       '@media (max-width:860px){.mp-lym-layer{padding:12px}.mp-lym-window{width:calc(100vw - 24px);height:calc(100dvh - 24px);max-height:none;border-radius:var(--dsw-radius-xl,20px)}.mp-lym-body{flex-direction:column;overflow-y:auto}.mp-lym-left,.mp-lym-right{width:100%;flex:0 0 auto;border-right:0}.mp-lym-left{min-height:260px}.mp-lym-right{border-top:.5px solid var(--dsw-alias-border-l2,#ffffff1a);overflow:visible}.mp-lym-right-scroll{overflow:visible}.mp-lym-tools{padding:12px 12px 8px}.mp-lym-results{max-height:320px}.mp-lym-foot{padding:10px 12px}.mp-lym-foot-left{width:100%}.mp-lym-foot-right{width:100%;margin-left:0;justify-content:flex-end}}',
       '.mp-fia-timeline > div > button{width:100%;min-width:0;overflow:hidden;cursor:ew-resize}',
+      '.mp-fia-editor .mp-select-wrap,.mp-fia-editor .mp-select{min-width:0;width:100%}',
+      '.mp-fia-editor .mp-select-pop{max-height:min(32vh,280px);width:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}',
+      '.mp-fia-editor .mp-select-item>span,.mp-fia-timeline .mp-fia-word{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.mp-fia-editor label,.mp-fia-editor input{min-width:0;max-width:100%}',
       '.mp-kit-modal.mp-lym-modal .mp-kit-content{max-height:min(80vh,calc(100vh - 48px))}',
       '.mp-kit-modal.is-sm{width:min(420px,calc(100vw - 48px))}',
@@ -71706,11 +71709,11 @@ window.__ModuleLoader__.load({
         } }, visible.words.map(function (word, index) {
           var active = props.selected === index
           return h('div', {
-            key: index, style: { minWidth: '44px', flex: Math.max(0.001, word.endTime - word.startTime) + ' 0 0',
+            key: index, style: { minWidth: '60px', flex: Math.max(0.001, word.endTime - word.startTime) + ' 0 0',
               cursor: 'ew-resize', touchAction: 'pan-y', userSelect: 'none' },
             onPointerDown: function (event) {
               if (props.disabled || event.button !== 0 || !event.isPrimary) return
-              var width = event.currentTarget.parentElement.getBoundingClientRect().width
+              var width = event.currentTarget.parentElement.scrollWidth
               if (!width) return
               drag.current = { id: event.pointerId, line: line, index: index, start: word.startTime, x: event.clientX, secondsPerPixel: duration / width }
               event.currentTarget.setPointerCapture(event.pointerId)
@@ -71727,8 +71730,9 @@ window.__ModuleLoader__.load({
               props.change(MPFoliaLyrics.editTiming(line, index, 'move', word.startTime + step), false)
             },
           }, h(Button, { variant: active ? 'primary' : 'outline', disabled: props.disabled,
-            title: word.text, 'aria-pressed': active, onClick: function () { props.select(index) } }, word.text),
-          h('div', { style: { fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-secondary)' } },
+            title: word.text, 'aria-pressed': active, onClick: function () { props.select(index) } },
+            h('span', { className: 'mp-fia-word' }, word.text)),
+          h('div', { style: { textAlign: 'center', fontVariantNumeric: 'tabular-nums', color: 'var(--dsw-alias-label-secondary)' } },
             MPFoliaLyrics.ms(word.startTime)))
         })))
     }
@@ -71801,6 +71805,11 @@ window.__ModuleLoader__.load({
       var external = !!props.fileName
       var busy = props.busy
       var group = { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }
+      var choices = useMemo(function () {
+        return doc.lines.map(function (item, index) {
+          return { value: String(index), label: api.stamp(item.startTime) + '  ' + item.fullText }
+        })
+      }, [doc.lines])
       function select(index) { setRow(index); setWord(-1) }
       function change(next, lineOnly) {
         if (busy || next === line) return
@@ -71844,7 +71853,7 @@ window.__ModuleLoader__.load({
           !external && h(KitCheckbox, { disabled: busy || !audition.enabled, checked: audition.loop, label: t('fia.loop'),
             onChange: function (on) { if (on) audition.preview(true); else audition.stop() } })),
         h(KitSelect, { label: t('fia.line'), disabled: busy, value: String(row),
-          options: doc.lines.map(function (item, index) { return { value: String(index), label: api.stamp(item.startTime) + '  ' + item.fullText } }),
+          options: choices,
           onChange: function (index) { select(Number(index)) } }),
         h('div', { style: group },
           h(Button, { disabled: busy, variant: word < 0 ? 'primary' : 'outline', 'aria-pressed': word < 0,
