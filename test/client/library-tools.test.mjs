@@ -80,9 +80,9 @@ const make = getJson => Function('getJson', 'API', model + '\nreturn { preview: 
 
 test('本地预览从文件推断缺失字段，批量设置合辑，支持逐曲恢复', () => {
   const { preview } = make()
-  const row = { path: 'music/Artist - Title.mp3', mtime: 200, title: 'Artist - Title', folder: 'Album' }
+  const row = { path: 'music/Artist - Title.mp3', mtime: 200, size: 1024, title: 'Artist - Title', folder: 'Album' }
   const changes = preview([row], 'auto', '', null, tools)
-  assert.deepEqual(changes[0].change, { path: row.path, mtime: 200, artist: 'Artist', title: 'Title', album: 'Album' })
+  assert.deepEqual(changes[0].change, { path: row.path, mtime: 200, size: 1024, origin: 'auto', artist: 'Artist', title: 'Title', album: 'Album' })
   assert.equal(row.artist, undefined)
   const pair = [row, { ...row, path: '2', artist: 'Other' }]
   assert.equal(preview(pair, 'album', 'ＮＥＷ  ＬＰ', null, tools).every(x => x.change.albumGroup === 'new lp'), true)
@@ -108,6 +108,7 @@ test('Folia 队列只查缺失信息，过滤错误时长与歌手，不覆盖�
   assert.equal(calls[0].includes('%2F1'), false)
   assert.equal(result.suggestions.get('/1').album, 'ok')
   const [row] = preview(tracks, 'online', '', result.suggestions, tools)
+  assert.equal(row.change.origin, 'online')
   assert.equal(row.change.album, 'ok')
   assert.equal(row.change.artist, undefined)
   job.dispose()

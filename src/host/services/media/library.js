@@ -3,7 +3,7 @@ import { createLibraryArtwork } from './library-artwork.js'
 import { basename, dirname, relative, resolve, sep } from 'node:path'
 import { pinyin } from 'pinyin-pro'
 import { extensionOf } from '../../stores/config.js'
-import { createLibraryLabels } from '../../stores/library-labels.js'
+import { createLibraryLabels, labelsForTrack } from '../../stores/library-labels.js'
 import { createLibraryIndex } from '../../stores/library-index.js'
 import { scanLibraryRoot, folderFilter } from './library-scan.js'
 import { assignLibraryGroups, reconcileLibraryGroups } from './library-groups.js'
@@ -241,7 +241,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
         const entry = snapshot[track.path]
         const missing = state.offline || state.unreadable?.has(track.path) || state.folders?.some(path => track.path.startsWith(path))
         if (missing) unavailable++
-        const names = overlay.values[track.path]
+        const names = labelsForTrack(overlay.values[track.path], track)
         let organized
         if (names) {
           const title = names.title || track.title

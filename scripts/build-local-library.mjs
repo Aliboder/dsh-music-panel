@@ -37,7 +37,7 @@ const service = [
   declarations('const clearWatchTimers =', 'const flushWatch =', autoScan),
   declarations('const scheduleWatchFlush =', 'const detachWatch =', autoScan),
   'return { clearWatchTimers, scheduleWatchFlush } }',
-  'export { collectImportDiffPlan, mapWithConcurrency, IMPORT_CONCURRENCY, fileHandleMap, getFolderCoverPriority }',
+  'export { buildFileSignature, collectImportDiffPlan, mapWithConcurrency, IMPORT_CONCURRENCY, fileHandleMap, getFolderCoverPriority }',
 ].join('\n')
 const result = await build({
   absWorkingDir: root, entryPoints: ['src/folia-build/local-library.ts'],
@@ -45,6 +45,10 @@ const result = await build({
   plugins: [{
     name: 'folia-local-scan',
     setup(builder) {
+      builder.onLoad({ filter: /localSongFieldPlan\.ts$/ }, ({ path }) => ({
+        contents: declarations('export const canFillFromOnlineMetadata', '/**', readFileSync(path, 'utf8')),
+        loader: 'ts',
+      }))
       // Host 自行读媒体时长并保存歌词状态，抽取上游无浏览器依赖的判定。
       builder.onLoad({ filter: /foliaPlaylistEntries\.ts$/ }, ({ path }) => {
         const source = readFileSync(path, 'utf8')

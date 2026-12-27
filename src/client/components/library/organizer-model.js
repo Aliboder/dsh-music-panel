@@ -49,7 +49,8 @@ function p3OrganizePreview(tracks, mode, name, suggestions, tools) {
       var folder = String(track.folder || '').split(/[\\/]/).pop()
       values.album = standard('album', track.album || folder)
     }
-    var change = { path: path, mtime: track.mtime }
+    var change = { path: path, mtime: track.mtime, size: track.size }
+    if (mode === 'auto' || mode === 'online') change.origin = mode
     var differences = []
     if (values.coverUrl) {
       change.coverUrl = values.coverUrl

@@ -339,6 +339,7 @@
       "src/utils/foliaPlaylistEntries.ts": "6106756a99dc2ef4d4c990fa65190dee418de4fe0539f9c6ca624927d0e37704",
       "src/utils/localLibraryIndex.ts": "ae2cc2fa1414b25783214f0bfa48de5809af327c171c3b15fe5f16a789366470",
       "src/utils/localLibraryNames.ts": "bfe4e31ce9f33edc6e332dd1d14cc77c92932a9044866776534d52aba39a0971",
+      "src/utils/localSongFieldPlan.ts": "466452fdbeca8303b204171ac5f7e9c72c877833d13c38db957dc47938e62c51",
       "src/utils/lyrics/autoMatchBestLyric.ts": "a6432bbf20287a57a5a5c7eafe7a40415c8e85df372fd2b912c6753af20b4cbf",
       "src/utils/lyrics/foliaLyricDocument.ts": "29c9fe47764ae09dd76f5be288295ddd07df4d54df9209cf3ca965282a227861",
       "src/utils/lyrics/formatDetection.ts": "d82199af67c096bf9c39204718c655be7f348fee5b0f958b89e919a098d1efc6",

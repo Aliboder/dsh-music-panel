@@ -674,6 +674,9 @@ var repairLatin1DecodedGbkText = (text) => {
 };
 var hasLegacyId3Tags = (tagTypes) => tagTypes?.some((tagType) => tagType === "ID3v1" || tagType.startsWith("ID3v2")) ?? false;
 
+// folia/src/utils/localSongFieldPlan.ts
+var canFillFromOnlineMetadata = (song) => !song.noAutoMatch && song.onlineMetadata?.matchMode === "strict" && song.onlineMetadata.fileSignature === song.fileSignature;
+
 // folia/src/utils/localLibraryWatchRecords.ts
 var RELEVANT_EXTENSIONS = /* @__PURE__ */ new Set([
   "mp3",
@@ -1737,7 +1740,9 @@ export {
   EMBEDDED_METADATA_VERSION,
   IMPORT_CONCURRENCY,
   NowPlayingProvider,
+  buildFileSignature,
   buildLocalLibraryIndex,
+  canFillFromOnlineMetadata,
   computeImportedAssignments,
   createFoliaIgnoreMatcher,
   createLyricFallbackGate,

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "8764fcdfcd9d"
+    var CLIENT_BUILD = "4cf14d561341"
 
     // ── src/client/app/runtime.js
     /**
@@ -41001,7 +41001,8 @@ window.__ModuleLoader__.load({
           var folder = String(track.folder || '').split(/[\\/]/).pop()
           values.album = standard('album', track.album || folder)
         }
-        var change = { path: path, mtime: track.mtime }
+        var change = { path: path, mtime: track.mtime, size: track.size }
+        if (mode === 'auto' || mode === 'online') change.origin = mode
         var differences = []
         if (values.coverUrl) {
           change.coverUrl = values.coverUrl
