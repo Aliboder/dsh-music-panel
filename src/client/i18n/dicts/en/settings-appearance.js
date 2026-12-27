@@ -5,6 +5,12 @@
  */
 
 var MP_I18N_EN_SETTINGS_APPEARANCE = {
+    'studio.title': "Lyric styles",
+    'studio.open': "Open lyric studio",
+    'studio.hint': "Preview changes to animation, background, fonts and subtitles in one place.",
+    'studio.loading': "Loading lyric styles…",
+    'studio.retry': "Could not load. Try again",
+    'studio.back': "Back",
     'settings.tabAppearance': 'Appearance & layout',
     'settings.performance': 'Performance',
     'settings.chatLyricsFrameRate': 'Chat background frame cap',

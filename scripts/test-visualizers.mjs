@@ -1,4 +1,4 @@
-// 在真实 Chromium 里运行提交进仓的客户端与三个按需分包，使用合成的时间轴和封面。
+// 在真实 Chromium 里运行提交进仓的客户端与按需分包，使用合成的时间轴和封面。
 // 运行 npm run test:visualizers；可用 DSH_CHROME_PATH 指定 Chromium 或用参数筛选样式。
 import { checkSheetStress, checkPanelControls, checkStageImages, checkColdStarts, checkSwitches } from './visualizer-checks.mjs'
 import assert from 'node:assert/strict'
@@ -23,7 +23,7 @@ const runtime = buildSync({
 const server = createServer(async (req, res) => {
   const pathname = req.url.split('?')[0].replace(/^\/music/, '')
   if (pathname.startsWith('/assets/') && await handleAssetRoutes(req, res, { method: req.method, pathname })) return
-  if (/^\/client\.(visual|backgrounds|pendolo)\.js$/.test(pathname)) {
+  if (/^\/client\.(visual|backgrounds|pendolo|studio)\.js$/.test(pathname)) {
     res.writeHead(200, { 'content-type': 'text/javascript' })
     res.end(readFileSync(pathname.slice(1)))
     return
@@ -145,12 +145,16 @@ try {
         now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
       }))
       return api.FOLIA_STYLE_META.map(item => item.id).concat('pendolo')
-    }, { cold, controls: sheetStress || process.argv.includes('--controls') || process.argv.includes('--pages'), images: !cold && process.argv.includes('--images') })
+    }, { cold: cold || process.argv.includes('--studio'), controls: process.argv.includes('--studio') || sheetStress || process.argv.includes('--controls') || process.argv.includes('--pages'), images: !cold && process.argv.includes('--images') })
   }
-  const modes = await setup(cold ? 'classic' : null)
+  const modes = await setup(cold || process.argv.includes('--studio') ? 'classic' : null)
   assert.equal(modes.length, 20)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
-  if (process.argv.includes('--pages')) {
+  if (process.argv.includes('--studio')) {
+    const { checkStudio } = await import('./studio-checks.mjs')
+    await checkStudio(page)
+    assert.deepEqual(errors, [])
+  } else if (process.argv.includes('--pages')) {
     const { checkPages } = await import('./browse-checks.mjs')
     await checkPages(page)
     assert.deepEqual(errors, [])
@@ -326,7 +330,7 @@ try {
     }
   }
   if (process.argv.includes('--images')) await checkStageImages(page)
-  if (!process.argv.includes('--controls') && !process.argv.includes('--pages')) console.log('歌词舞台渲染通过')
+  if (!process.argv.includes('--controls') && !process.argv.includes('--pages') && !process.argv.includes('--studio')) console.log('歌词舞台渲染通过')
 } finally {
   await browser.close()
   server.closeAllConnections()

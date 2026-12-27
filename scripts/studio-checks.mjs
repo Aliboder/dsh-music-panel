@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict'
+import { mountLibrary } from './browse-checks.mjs'
+
+// 通过真实设置页进入，使用发布分包。只用本地合成歌词与时钟，不请求音乐服务。
+export async function checkStudio(page) {
+  page.setDefaultTimeout(12000)
+  await page.setViewportSize({ width: 1260, height: 850 })
+  await mountLibrary(page)
+  await page.evaluate(() => {
+    const fetchAsset = window.fetch
+    window.fetch = async url => {
+      if (new URL(url, location.href).pathname === '/music/lyrics') {
+        const lines = Array.from({ length: 10 }, (_, i) => ({ time: 3 * i, end: 3 * i + 2.9, text: '实时测试行' + i }))
+        return Response.json({ ok: true, lines, offsetMs: 0 })
+      }
+      return fetchAsset(url)
+    }
+    const snap = panel.player.getSnapshot()
+    panel.player.getSnapshot = () => ({ ...snap, queue: [{ title: '本地预览', path: 'studio.mp3', durationSec: 30 }], index: 0 })
+    panel.player.getTime = panel.player.getPlaybackTime = () => ({ currentTime: 6.8, duration: 30 })
+    settingsTab('appearance')
+  })
+  const open = page.getByText('打开歌词样式面板', { exact: true }).first()
+  const studio = page.locator('.mp-folia-studio')
+  const side = studio.locator('aside')
+  const click = (scope, name) => scope.getByText(name, { exact: true }).first().evaluate(element => element.click())
+  const select = async name => {
+    await click(side, name)
+    await side.getByRole('tab', { name, selected: true }).waitFor()
+  }
+  await open.waitFor()
+  assert.ok(!(await page.evaluate(() => chunks.includes('client.studio.js'))))
+  await open.click()
+  await side.waitFor()
+  assert.equal(await side.getByRole('tab').count(), 5)
+  await page.waitForFunction(() => {
+    const imgs = document.querySelectorAll('.mp-folia-studio section [data-picture="image"] img')
+    return imgs.length === 20 && Array.from(imgs).every(img => img.naturalWidth > 0)
+  })
+  await click(studio, '实时')
+  await page.waitForFunction(() => document.querySelector('.mp-folia-studio section')?.textContent.includes('实时测试行'))
+  await studio.getByRole('button', { name: /暂停预览/ }).click()
+  await studio.getByRole('button', { name: /继续预览|恢复预览|播放预览/ }).click()
+  await click(studio, '内置')
+  await click(studio, '商籁')
+  await side.getByText('纹理分辨率', { exact: true }).waitFor()
+  const slider = side.locator('input[type=range]').first()
+  await slider.focus()
+  await page.keyboard.press('ArrowRight')
+  await page.waitForFunction(() => panel.prefsStore.get().sonnetTuning.textureResolution === 1.75)
+  await click(side, '默认')
+  await page.waitForFunction(() => panel.prefsStore.get().sonnetTuning.textureResolution === 1.5)
+  await side.getByRole('switch').first().click()
+  await select('背景')
+  await click(side, '通用')
+  await select('字体')
+  await click(side, '等宽')
+  await select('字幕')
+  await side.getByRole('switch').first().click()
+  await select('全局')
+  await click(side, '只用已分析')
+  await page.keyboard.press('Escape')
+  await studio.waitFor({ state: 'detached' })
+  assert.deepEqual(await page.evaluate(() => {
+    const prefs = JSON.parse(localStorage.getItem('music.prefs.v2'))
+    return [panel.overlayStore.get().layers.map(l => l.kind), prefs.lyricStyle, prefs.sonnetTuning.textureResolution,
+      prefs.lyricBeatEffects['sonnet.lensTear']?.on, prefs.bgMode, prefs.lyricFontStyle, prefs.hideTranslationSubtitle,
+      prefs.lyricBeatEnabled, prefs.lyricBeatCachedOnly]
+  }), [['settings'], 'sonnet', 1.5, false, 'common', 'mono', true, true, true])
+  await page.evaluate(() => settingsTab('lyrics'))
+  await open.click()
+  await side.getByText('纹理分辨率', { exact: true }).waitFor()
+  assert.equal(await side.getByRole('switch').first().getAttribute('aria-checked'), 'false')
+  assert.equal(await page.evaluate(() => chunks.filter(item => item === 'client.studio.js').length), 1)
+  const choices = ['调谐','商籁','凝彩','绘光','花火','町景','雾笺','米偌','隐喻','流光','心象','云阶','浮名','倾诉','回环','莫奈','时计','群唱','镜台','静止','随机']
+  for (const name of choices) {
+    await click(studio.locator('section'), name)
+    await page.waitForTimeout(200)
+    assert.doesNotMatch(await side.innerText(), /(?:options|ui|notifications|settings|common)\.\w+/)
+  }
+  assert.equal(await page.evaluate(() => panel.prefsStore.get().lyricStyle), 'random')
+  await page.setViewportSize({ width: 375, height: 700 })
+  await select('字幕')
+  assert.ok(await studio.evaluate(node => node.scrollWidth <= node.clientWidth + 1))
+  await studio.locator('header button').first().click()
+  await studio.waitFor({ state: 'detached' })
+  await page.evaluate(() => settingsTab(null))
+  console.log('Folia 歌词样式面板通过，含两个入口、按需加载、内置与实时预览、五个页签、21 个选项、保存和重开')
+}

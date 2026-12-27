@@ -105,6 +105,8 @@ Folia 的在线层架构。
 
 ## Folia
 
+- 歌词样式面板使用 Folia 的 VisPlayground、StudioWindow、设置控件、预览时钟、样式与背景参数、凝彩图片池归档和中英文文案。镜像见 `folia/src/`，上游提交 `770fe5c925249bd1ae43b91cf067cfd819c777ed`。预览封面使用上游 `assets/placeholder_cover.jpg` 和 `assets/placeholder_cover-2.jpg`，随插件的歌词缩略图一起提供。
+
 - 0.54.0 使用 Folia 的设置检索、面板测量、集合封面、Navidrome 曲库浏览、网格位置恢复、元数据搜索、封面处理和搜索历史实现。对应镜像位于 `folia/src/components/modal/settings/`、`folia/src/components/panelTab/`、`folia/src/library/core/`、`folia/src/library/suites/grid/shared/`、`folia/src/services/` 与 `folia/src/utils/`。插件沿用 DSH 的面板布局、导航和账号会话管理。
 
 - 0.53.0 新增的最近播放、歌手资源、歌单快照、目录树、曲库归组与排序、歌单转存、歌曲可用性、整曲检查和歌词请求控制沿用 Folia 的实现。镜像位于 `folia/src/components/app/`、`folia/src/library/core/`、`folia/src/services/` 与 `folia/src/utils/`。DSH 负责将这些功能接入本地索引、长期收听统计、音源与播放队列。
@@ -414,3 +416,59 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## react-window 2.3.3
+
+Bundled in `client.studio.js`.
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2018 Brian Vaughn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## react-colorful 5.8.1
+
+Bundled in `client.studio.js`.
+
+```text
+MIT License
+
+Copyright (c) 2020-present Vlad Shilov <omgovich@ya.ru>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

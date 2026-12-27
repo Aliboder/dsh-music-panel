@@ -843,6 +843,8 @@ function __mpPendoloBundle() {
     var useReducedMotion = framer.useReducedMotion || (() => false);
     var animate = framer.animate || (() => ({ stop: () => {
     } }));
+    var useIsPresent = framer.useIsPresent || (() => true);
+    var Reorder = framer.Reorder;
   
     // src/folia-adapters/shims/lucide-react.js
     init_react_shim();
@@ -878,6 +880,10 @@ function __mpPendoloBundle() {
     var Square = makeIcon("M4 4h16v16H4z");
     var ImagePlus = makeIcon(starPath);
     var Trash2 = makeIcon(starPath);
+    var PenLine = makeIcon("M4 16L16 4l4 4L8 20H4zM13 20h8");
+    var ArrowUpDown = makeIcon("M3 7l4-4 4 4M7 3v17M13 17l4 4 4-4M17 21V4");
+    var Snowflake = makeIcon("M12 2v20M3 7l18 10M3 17L21 7M9 4l3 3 3-3M9 20l3-3 3 3");
+    var Blend = makeIcon("M2 9a7 7 0 1 0 14 0 7 7 0 1 0-14 0M8 15a7 7 0 1 0 14 0 7 7 0 1 0-14 0");
     var Pencil = makeIcon(starPath);
     var Plus = makeIcon("M12 5v14M5 12h14");
     var Upload = makeIcon(starPath);

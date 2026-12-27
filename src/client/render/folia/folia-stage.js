@@ -305,7 +305,8 @@ function FoliaStyleStage(props) {
     ? prefs.lyricIntensity
     : 'normal'
   var styledTheme = Object.assign({}, theme, { animationIntensity: intensity,
-    fontStyle: prefs.lyricFontStyle || 'sans', fontFamilyStack: undefined,
+    fontStyle: prefs.lyricFontStyle || 'sans', fontFamilyStack: prefs.lyricFontFallbackFamilies,
+    fontFamily: prefs.lyricFontFamily || undefined, fontWeight: prefs.lyricFontWeight || undefined,
     lyricsIcons: ['Music', 'Heart', 'Sparkles', 'Star'].includes(prefs.lyricThemeIcon)
       ? [prefs.lyricThemeIcon] : theme.lyricsIcons && theme.lyricsIcons.length ? theme.lyricsIcons : ['Music'],
   })
@@ -389,13 +390,13 @@ function FoliaStyleStage(props) {
         var track = snap.queue[snap.index]
         if (!track || track.path !== props.trackPath || track.kind === 'podcast') return null
         return profileFor(props.trackPath, track)
-      }, prefs.lyricBeatEffects)
+      }, prefs.lyricBeatEffects, prefs.lyricBeatCachedOnly === true)
     beatRef.current = driver
     return function () {
       beatRef.current = null
       driver.stop()
     }
-  }, [props.mode, props.trackPath, props.external, props.ambient, prefs.lyricBeatEnabled,
+  }, [props.mode, props.trackPath, props.external, props.ambient, prefs.lyricBeatEnabled, prefs.lyricBeatCachedOnly,
     prefs.lyricBeatStrength, prefs.lyricBeatEffects, prefs[props.mode + 'Tuning'], background])
   var separateBackground = entry.background !== false && (!entry.showsBackground || entry.showsBackground(tunings))
   useLayoutEffect(function () {
@@ -408,13 +409,16 @@ function FoliaStyleStage(props) {
     background: background,
     setFrameReady: props.setFrameReady,
     isPanelOpen: !!props.panelOpen,
-    visualizerOpacity: 1,
+    visualizerOpacity: Number.isFinite(prefs.visualizerOpacity) ? prefs.visualizerOpacity : 1,
     backgroundStaticMode: !!(props.ambient && background && background.mode === 'latent' && background.latent.tuning.dynamicOnlyInPlayer),
     currentTime: clock,
     currentLineIndex: currentLineIndex,
     lines: lines,
     theme: styledTheme,
-    subtitleTheme: styledTheme,
+    subtitleTheme: prefs.subtitleFontInheritsLyrics === false ? Object.assign({}, styledTheme, {
+      fontStyle: prefs.subtitleFontStyle, fontFamily: prefs.subtitleFontFamily || undefined,
+      fontFamilyStack: prefs.subtitleFontFallbackFamilies, fontWeight: prefs.subtitleFontWeight || undefined,
+    }) : styledTheme,
     audioPower: power,
     audioBands: bandsRef.current,
     showText: true,
@@ -452,7 +456,7 @@ function FoliaStyleStage(props) {
     // Folia scales translation (and the upcoming line) with this, independently of the lyric size.
     subtitleFontScale: subtitleFontScale,
     subtitleOverlayBackground: subtitleOverlayBackground,
-    hideTranslationSubtitle: !showTranslation,
+    hideTranslationSubtitle: prefs.hideTranslationSubtitle === true || !showTranslation,
     // 调谐的横幅已有下一句。底部只放译文，避免在小窗口重复预告并遮住角色。
     subtitleOverlayLayout: layout || undefined,
     isPlayerChromeHidden: props.chromeVisible !== true,

@@ -7,6 +7,9 @@
     "backgrounds": [
       "src/folia-build/backgrounds.bundle.js"
     ],
+    "studio": [
+      "src/folia-build/studio.bundle.js"
+    ],
     "pendolo": [
       "src/folia-build/pendolo.bundle.js"
     ]

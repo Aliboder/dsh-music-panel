@@ -586,6 +586,8 @@ function SettingsSheet(props) {
     ]
 
     var formatRows = [
+      h(SetRow, { key: 'studio', label: t('studio.title'), desc: t('studio.hint') },
+        h(Button, { variant: 'ghost', onClick: function () { pushLayer('lyricStudio') } }, t('studio.open'))),
       h(SetRow, { key: 'fia', label: t('fia.external'), desc: t('fia.externalHint') },
         h(Button, { className: 'mp-open-fia-file', variant: 'ghost', onClick: function () { pushLayer('fiaFile') } }, t('fia.open'))),
       h(

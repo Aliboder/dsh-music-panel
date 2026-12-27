@@ -57,7 +57,7 @@ export const getStageBeatSource = () => source
 
 export function createStageBeatClock(key: string, ambient: boolean, ids: string[], strength: number,
                                      readProfile: () => Profile | null,
-                                     effects: Record<string, { strength?: number }> = {}) {
+                                     effects: Record<string, { strength?: number }> = {}, cachedOnly = false) {
   const stage = { ambient }
   const strengths = Object.fromEntries(ids.map(id => {
     const factor = effects?.[id]?.strength
@@ -127,7 +127,7 @@ export function createStageBeatClock(key: string, ambient: boolean, ids: string[
       if (measured) {
         if (now < start || now >= end) install(measured, now)
       } else {
-        const grid = bands?.spectrum.length ? detect(bands, now, previous === undefined ? 0 : dt) : null
+        const grid = !cachedOnly && bands?.spectrum.length ? detect(bands, now, previous === undefined ? 0 : dt) : null
         if (grid) {
           // 同一节奏尽量复用节拍表。上游安装新表时会重置游标，
           // 若恰好在起音帧重装就可能漏掉这一拍。

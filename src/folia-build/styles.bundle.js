@@ -1073,7 +1073,7 @@ function __mpStylesBundle() {
     });
   
     // src/folia-adapters/shims/framer-motion.js
-    var framer, motionFallback, motion, AnimatePresence, MotionConfig, LayoutGroup, useMotionValue, useSpring, useTransform, useMotionValueEvent, useDragControls, motionValue, useReducedMotion, animate;
+    var framer, motionFallback, motion, AnimatePresence, MotionConfig, LayoutGroup, useMotionValue, useSpring, useTransform, useMotionValueEvent, useDragControls, motionValue, useReducedMotion, animate, useIsPresent, Reorder;
     var init_framer_motion = __esm({
       "src/folia-adapters/shims/framer-motion.js"() {
         init_react_shim();
@@ -1143,6 +1143,8 @@ function __mpStylesBundle() {
         useReducedMotion = framer.useReducedMotion || (() => false);
         animate = framer.animate || (() => ({ stop: () => {
         } }));
+        useIsPresent = framer.useIsPresent || (() => true);
+        Reorder = framer.Reorder;
       }
     });
   
@@ -145118,7 +145120,7 @@ function __mpStylesBundle() {
     var owner;
     var source = null;
     var getStageBeatSource = () => source;
-    function createStageBeatClock(key, ambient, ids, strength, readProfile, effects = {}) {
+    function createStageBeatClock(key, ambient, ids, strength, readProfile, effects = {}, cachedOnly = false) {
       const stage3 = { ambient };
       const strengths = Object.fromEntries(ids.map((id4) => {
         const factor = effects?.[id4]?.strength;
@@ -145184,7 +145186,7 @@ function __mpStylesBundle() {
           if (measured) {
             if (now < start || now >= end) install(measured, now);
           } else {
-            const grid = bands?.spectrum.length ? detect(bands, now, previous === void 0 ? 0 : dt2) : null;
+            const grid = !cachedOnly && bands?.spectrum.length ? detect(bands, now, previous === void 0 ? 0 : dt2) : null;
             if (grid) {
               const phase = live ? (now - live.anchor) / live.period : 0;
               if (!live || now >= extendAt || Math.abs(phase - Math.round(phase)) > 0.12 || Math.abs(grid.period - live.period) > 0.06 * live.period) {

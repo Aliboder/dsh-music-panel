@@ -2,3 +2,5 @@
 # Preserve embedded GLSL indentation in esbuild-generated visual chunks.
 client.*.js whitespace=-space-before-tab
 client.backgrounds.js whitespace=-space-before-tab,-blank-at-eol
+client.studio.js whitespace=-space-before-tab,-blank-at-eol
+src/folia-build/studio.bundle.js whitespace=-blank-at-eol

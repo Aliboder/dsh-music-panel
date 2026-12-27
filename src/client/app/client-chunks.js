@@ -11,6 +11,7 @@
 var MP_CHUNK_FILES = {
   visual: 'client.visual.js',
   backgrounds: 'client.backgrounds.js',
+  studio: 'client.studio.js',
   pendolo: 'client.pendolo.js',
 }
 

@@ -5,6 +5,8 @@ export {
   AnimatePresence,
   MotionConfig,
   LayoutGroup,
+  useIsPresent,
+  Reorder,
   useReducedMotion,
   useMotionValue,
   useTransform,

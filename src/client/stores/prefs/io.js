@@ -51,6 +51,20 @@ function readPrefs() {
   var dropped = false
   if (migratePrefs(merged, parsed)) dropped = true
   normalizeTuningPrefs(merged)
+  merged.lyricBeatCachedOnly = merged.lyricBeatCachedOnly === true
+  merged.visualizerOpacity = Number.isFinite(merged.visualizerOpacity) ? Math.max(0, Math.min(1, merged.visualizerOpacity)) : 1
+  merged.hideTranslationSubtitle = merged.hideTranslationSubtitle === true
+  merged.subtitleFontInheritsLyrics = merged.subtitleFontInheritsLyrics !== false
+  if (!['sans', 'serif', 'mono'].includes(merged.subtitleFontStyle)) merged.subtitleFontStyle = 'sans'
+  function fontName(value) { return typeof value === 'string' && value.trim() ? value.trim().slice(0, 160) : null }
+  ;['lyric', 'subtitle'].forEach(function (part) {
+    var key = part + 'Font'
+    var weight = merged[key + 'Weight']
+    merged[key + 'Weight'] = Number.isFinite(weight) && weight >= 100 && weight <= 1000 ? weight : null
+    merged[key + 'Family'] = fontName(merged[key + 'Family'])
+    var names = merged[key + 'FallbackFamilies']
+    merged[key + 'FallbackFamilies'] = Array.isArray(names) ? names.map(fontName).filter(Boolean).slice(0, 32) : []
+  })
   merged.lyricBeatEnabled = merged.lyricBeatEnabled === true
   var beatStrength = Number(merged.lyricBeatStrength)
   merged.lyricBeatStrength = beatStrength >= 0.25 && beatStrength <= 2 ? beatStrength : 1

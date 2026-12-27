@@ -16,13 +16,14 @@ export async function handleAssetRoutes(req, res, route) {
     // renderer ids, so the client asks for exactly the style it draws.
     if (pathname.startsWith('/assets/lyric-style-thumbs/') && method === 'GET') {
       const name = pathname.slice('/assets/lyric-style-thumbs/'.length)
-      if (!/^[a-z]+\.webp$/.test(name)) {
+      const preview = name === 'placeholder_cover.jpg' || name === 'placeholder_cover-2.jpg'
+      if (!preview && !/^[a-z]+\.webp$/.test(name)) {
         return failAndReport(res, 404, 'NOT_FOUND', '资源不存在')
       }
       try {
         const file = await readFile(fileURLToPath(new URL('../../assets/lyric-style-thumbs/' + name, import.meta.url)))
         res.writeHead(200, {
-          'content-type': 'image/webp',
+          'content-type': preview ? 'image/jpeg' : 'image/webp',
           'content-length': file.length,
           'cache-control': 'public, max-age=31536000, immutable',
         })

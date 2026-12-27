@@ -1,0 +1,335 @@
+// 适配 Folia VisPlayground。使用播放器已有的偏好、图片库与歌词时钟，不另建存档。
+function mpStudioEntry(id) {
+  return id === 'pendolo' ? foliaPendoloEntry() : foliaStyleEntry(id)
+}
+
+function mpStudioSettings(api, prefs, mode, changeMode) {
+  var state = Object.assign({}, prefs, {
+    visualizerMode: mode,
+    visualizerBackgroundMode: prefs.bgMode,
+    smartBeat: { mode: prefs.lyricBeatEnabled ? prefs.lyricBeatCachedOnly ? 'cached' : 'on' : 'off', effects: prefs.lyricBeatEffects || {} },
+    lyricRenderQuality: { scale: prefs.lyricRenderScale, antialias: prefs.lyricAntialias },
+    randomVisualizerModePerSong: prefs.lyricStyle === MP_RANDOM_STYLE_ID,
+    randomVisualizerModes: mpStyleRandomPool(prefs.lyricStyleRandomPool),
+    handleSetVisualizerMode: changeMode,
+    handleToggleRandomVisualizerModePerSong: function (enabled) { changeMode(enabled ? MP_RANDOM_STYLE_ID : mode) },
+    handleSetRandomVisualizerModes: function (ids) { savePrefs({ lyricStyleRandomPool: mpStyleRandomPool(ids) }) },
+    handleSetSmartBeat: function (patch) {
+      var result = {}
+      if (patch.mode) {
+        result.lyricBeatEnabled = patch.mode !== 'off'
+        result.lyricBeatCachedOnly = patch.mode === 'cached'
+      }
+      if (patch.effects) {
+        var effects = Object.assign({}, readPrefs().lyricBeatEffects)
+        Object.keys(patch.effects).forEach(function (key) {
+          var old = effects[key] || {}
+          var value = patch.effects[key]
+          effects[key] = Object.assign({}, old, value)
+          if (value.parts) effects[key].parts = Object.assign({}, old.parts, value.parts)
+        })
+        result.lyricBeatEffects = effects
+      }
+      savePrefs(result)
+    },
+  })
+  api.getStoredVisualizerTunings().forEach(function (def) {
+    var key = def.settingsKey
+    var storage = def.storage
+    // 三项在 DSH 旧偏好中与上游同义异名。播放页快捷调节仍读写旧键。
+    var aliases = { tempera: 'temperaColorMode', hanabi: 'hanabiColorMode', claddagh: 'translationFontScale' }
+    var legacy = aliases[def.mode]
+    var field = def.mode === 'claddagh' ? 'translationScale' : 'colorMode'
+    function read(source) {
+      var raw = source[key] || {}
+      var value = storage.read(legacy ? Object.assign({}, raw, { [field]: raw[legacy] }) : raw)
+      if (key === 'latentBackgroundTuning') {
+        return Object.assign({}, value, { displayMode: source.latentDisplayMode, colorSource: source.latentColorSource })
+      }
+      if (def.defaults.render) value = Object.assign({}, value, { render: mpStyleOverride(source, def.mode) })
+      return value
+    }
+    function update(patch) {
+      // 按提交时的最新值合并，防止滑杆松手覆盖同次操作中另一项设置。
+      var held = readPrefs()
+      var value = patch === null ? def.defaults : storage.merge(read(held), patch)
+      var stored = Object.assign({}, value)
+      if (legacy) { stored[legacy] = value[field]; delete stored[field] }
+      delete stored.render
+      var next = { [key]: stored }
+      if (def.defaults.render && (!patch || patch.render)) {
+        Object.assign(next, mpStyleQualityPatch(held, def.mode, patch ? value.render : null))
+      }
+      if (key === 'latentBackgroundTuning') {
+        next.latentDisplayMode = value.displayMode
+        next.latentColorSource = value.colorSource
+      }
+      if (key === 'temperaTuning' && (patch === null || patch.layerImages)) {
+        return mpStudioCommitPool(api, next)
+      }
+      savePrefs(next)
+    }
+    state[key] = read(prefs)
+    state[def.settingsSetterKey] = update
+    state[def.settingsResetterKey] = function () { update(null) }
+  })
+  return Object.assign(state, mpStudioImages())
+}
+
+async function mpStudioReadImage(id) {
+  var item = (readPrefs().temperaLayerImageAssets || []).find(function (entry) { return entry.id === id })
+  if (!item || !item.assetKey) return null
+  var blob
+  await mpImageTransaction('readonly', function (store) {
+    var request = store.get(item.assetKey)
+    request.onsuccess = function () { blob = request.result }
+  })
+  return blob ? { id: id, name: item.name, mimeType: blob.type, blob: blob } : null
+}
+
+function mpStudioCommitPool(api, patch) {
+  return mpQueueImages(async function () {
+    var saved = readPrefs().temperaLayerImageAssets || []
+    var fresh = new Map()
+    var items = patch.temperaTuning.layerImages.map(function (placement) {
+      var existing = saved.find(function (item) { return item.id === placement.id })
+      if (existing) return existing
+      var image = api.draftImage(placement.id)
+      if (!image) throw new Error(t('data.imageMissing'))
+      var item = { id: image.id, name: image.name }
+      fresh.set(item, image.blob)
+      return item
+    })
+    if (items.length > MP_IMAGE_SLOTS.temperaLayerImageAssets) throw new Error(t('data.imageLimit', { n: MP_IMAGE_SLOTS.temperaLayerImageAssets }))
+    patch.temperaLayerImageAssets = items
+    await mpCommitImages(patch, fresh)
+    items.forEach(function (item) { if (fresh.has(item)) api.clearTemperaLayerImage(item.id) })
+  }).catch(mpImageFailure)
+}
+
+function mpStudioImages() {
+  function change(key, field, option, enabled, disabled) {
+    return function (files) {
+      return mpPrepareImages(key, files, function (prefs) {
+        if (key === 'monetBackgroundImage') {
+          if (!files.length) return {
+            monetBackgroundTuning: Object.assign({}, prefs.monetBackgroundTuning, { backgroundSource: 'cover-derived' }),
+            nomandBackgroundTuning: Object.assign({}, prefs.nomandBackgroundTuning, { imageSource: 'cover-derived' }),
+          }
+          if (prefs.bgMode === 'nomand') return {
+            nomandBackgroundTuning: Object.assign({}, prefs.nomandBackgroundTuning, { imageSource: 'uploaded-global' }),
+          }
+        }
+        return { [field]: Object.assign({}, prefs[field], { [option]: files && files.length ? enabled : disabled }) }
+      }).then(function () { return { ok: true } }, function (error) {
+        return { ok: false, error: errorText(error) }
+      })
+    }
+  }
+  var portrait = change('monetPortraitImage', 'monetTuning', 'portraitSource', 'custom', 'cover')
+  var emoji = change('cappellaCustomEmojiImages', 'cappellaTuning', 'emojiPackSource', 'custom', 'builtin')
+  var avatar = change('cappellaCustomAvatarImages', 'cappellaTuning', 'avatarSource', 'custom', 'cover')
+  var background = change('monetBackgroundImage', 'monetBackgroundTuning', 'backgroundSource', 'uploaded-global', 'cover-derived')
+  return {
+    handleUploadMonetPortraitImage: portrait, handleClearMonetPortraitImage: function () { return portrait([]) },
+    handleImportCustomCappellaEmojiPack: emoji, handleClearCustomCappellaEmojiPack: function () { return emoji([]) },
+    handleImportCustomCappellaAvatar: avatar, handleClearCustomCappellaAvatar: function () { return avatar([]) },
+    handleUploadMonetBackgroundImage: background, handleClearMonetBackgroundImage: function () { return background([]) },
+  }
+}
+
+function mpStudioBackgroundActions(settings) {
+  function common(key) {
+    return function (value) {
+      savePrefs({ commonBackgroundTuning: Object.assign({}, readPrefs().commonBackgroundTuning, { [key]: value }) })
+    }
+  }
+  function changeUrls(transform, selected) {
+    var prefs = readPrefs()
+    var list = foliaBackgroundConfig('url', prefs.bgUrl, false, null, null, prefs).url
+    var items = transform(list.items).map(FOLIA_BG.sanitizeUrlBackgroundItem).filter(Boolean)
+    var id = selected === undefined ? list.selectedId : selected
+    var item = items.find(function (candidate) { return candidate.id === id }) || items[0]
+    savePrefs({ bgUrls: items, bgUrlSelectedId: item ? item.id : null, bgUrl: item ? item.url : '' })
+  }
+  return {
+    onModeChange: function (id) { savePrefs({ bgMode: id }) },
+    common: {
+      onCoverColorChange: common('useCoverColorBg'), onOpacityChange: common('opacity'),
+      onDisableGeometricChange: common('disableGeometricBackground'), onDisableVignetteChange: common('disableVignette'),
+    },
+    customImage: { onUpload: settings.handleUploadMonetBackgroundImage, onClear: settings.handleClearMonetBackgroundImage },
+    url: {
+      onAdd: function (item) { changeUrls(function (items) { return items.concat(item) }, item.id) },
+      onUpdate: function (id, patch) {
+        changeUrls(function (items) { return items.map(function (item) { return item.id === id ? Object.assign({}, item, patch) : item }) })
+      },
+      onDelete: function (id) { changeUrls(function (items) { return items.filter(function (item) { return item.id !== id }) }) },
+      onSelect: function (id) { changeUrls(function (items) { return items }, id) },
+    },
+  }
+}
+
+// Folia 的实时源只读取播放状态，使用独立 MotionValue，暂停预览不会暂停音乐。
+function mpStudioFollow(host, notify, signals) {
+  var frame
+  var active = true
+  var previous
+  function tick() {
+    if (!active) return
+    var time = player.getPlaybackTime()
+    var now = (Number(time.currentTime) || 0) + (Number(time.clipStartMs) || 0) / 1000
+    var current = host.playback
+    var clock = lyricClock(now, current.offset, current.globalOffset)
+    signals.currentTime.set(now)
+    signals.lyricCurrentTime.set(clock)
+    var bands = foliaAudioBands(foliaAudioIsPlaying())
+    if (bands) {
+      signals.audioPower.set(bands.power)
+      Object.keys(signals.audioBands).forEach(function (key) { signals.audioBands[key].set(bands[key]) })
+    }
+    var index = foliaLineIndex(current.lyrics.lines, clock)
+    if (previous !== current || current.currentLineIndex !== index) {
+      previous = current
+      current.currentLineIndex = index
+      notify()
+    }
+    if (active) frame = window.requestAnimationFrame(tick)
+  }
+  // 先让 Folia 挂好 MotionValue 的监听，再写第一帧。暂停的歌也能定位到当前时间。
+  frame = window.requestAnimationFrame(tick)
+  return function () { active = false; window.cancelAnimationFrame(frame) }
+}
+
+function MpStudioContent(props) {
+  var prefs = usePrefs()
+  var snap = usePlayerSnapshot()
+  var track = snap.queue[snap.index] || null
+  var lyric = useAmbientTrackLyrics(track, prefs)
+  var host = props.host
+  var api = props.api
+  var cover = track ? foliaAbsoluteUrl(trackCoverSrc(track) || '') : ''
+  var theme = useFoliaCoverTheme(cover, track ? track.path : 'studio', '#56b1f2', prefs)
+  var playback = React.useMemo(function () {
+    var time = player.getTime()
+    return {
+      song: track && { name: track.title, id: track.path },
+      duration: track ? effectivePlayerDuration(time.duration, track.durationSec, time.preview === true) : 0,
+      lyrics: { lines: lyric.lines.length ? foliaStyleLines(lyric.lines, track && track.title, track && track.artist) : [] },
+      offset: lyric.offsetMs, globalOffset: prefs.lyricGlobalOffsetMs, coverUrl: cover, currentLineIndex: -1,
+    }
+  }, [track, cover, lyric.lines, lyric.offsetMs, prefs.lyricGlobalOffsetMs])
+  var reroll = useState(null)
+  var mode = React.useMemo(function () {
+    return prefs.lyricStyle === MP_RANDOM_STYLE_ID && reroll[0] && reroll[0].track === track &&
+      mpStyleRandomPool(prefs.lyricStyleRandomPool).includes(reroll[0].id) ? reroll[0].id :
+      mpResolveLyricStyle(prefs.lyricStyle, { pool: prefs.lyricStyleRandomPool, duration: playback.duration, time: player.getTime().currentTime })
+  }, [prefs.lyricStyle, prefs.lyricStyleRandomPool, playback, reroll[0]])
+  var changeMode = React.useCallback(function (id, options) {
+    if (options && options.preserveRandom) { reroll[1]({ id: id, track: track }); return }
+    reroll[1](null)
+    savePrefs({ lyricStyle: id, lyricStyleChosen: true })
+  }, [track])
+  var settings = React.useMemo(function () { return mpStudioSettings(api, prefs, mode, changeMode) }, [api, prefs, mode, changeMode])
+  host.settings = settings
+  host.playback = playback
+  var background = React.useMemo(function () {
+    return foliaBackgroundConfig(prefs.bgMode, prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
+  }, [prefs])
+  var actions = React.useMemo(function () { return mpStudioBackgroundActions(settings) }, [settings])
+  var bindings = {
+    theme: theme, isDaylight: prefs.lyricColorMode === 'light', visualizerMode: mode,
+    initialEditSection: props.section, onVisualizerModeChange: changeMode,
+    backgroundConfig: background, backgroundActions: actions, onClose: props.close,
+    customFontFamily: prefs.lyricFontFamily, customFontLabel: prefs.lyricFontFamily,
+    onCustomFontChange: function (font) { savePrefs({ lyricFontFamily: font ? font.family : null }) },
+    hideTranslationSubtitle: prefs.hideTranslationSubtitle,
+    showSubtitleTranslation: prefs.showTranslation,
+    subtitleContentMode: prefs.showTranslation ? prefs.subtitleContentMode : 'none',
+    onSubtitleContentModeChange: function (id) {
+      savePrefs(id === 'none' ? { showTranslation: false } : { showTranslation: true, subtitleContentMode: id })
+    },
+    subtitleOverlayLayout: prefs.subtitleOverlayLayout === 'auto' ? undefined : prefs.subtitleOverlayLayout,
+  }
+  function bind(prop, key, event) {
+    bindings[prop] = prefs[key || prop]
+    var name = prop[0].toUpperCase() + prop.slice(1)
+    bindings[event === 'toggle' ? 'onToggle' + name : 'on' + name + 'Change'] = function (value) {
+      savePrefs({ [key || prop]: value })
+    }
+  }
+  bind('visualizerOpacity')
+  bind('fontStyle', 'lyricFontStyle')
+  bind('fontScale', 'lyricsFontScale')
+  bind('fontWeight', 'lyricFontWeight')
+  bind('fontFallbackFamilies', 'lyricFontFallbackFamilies')
+  ;['subtitleFontScale', 'subtitleFontInheritsLyrics', 'subtitleFontStyle', 'subtitleFontFamily', 'subtitleFontWeight',
+    'subtitleFontFallbackFamilies', 'subtitleOverlayOpacity'].forEach(function (name) { bind(name) })
+  ;['hideTranslationSubtitle', 'subtitleOverlayBackground', 'subtitleUpcomingLyricsBlur', 'showHarmonySubtitle',
+    'harmonySubtitleBackground'].forEach(function (name) { bind(name, name, 'toggle') })
+  bindings.onToggleShowSubtitleTranslation = function (show) { savePrefs({ showTranslation: show }) }
+  bindings.onSubtitleOverlayLayoutChange = function (layout) { savePrefs({ subtitleOverlayLayout: layout }) }
+  return h(api.StudioContext.Provider, { value: settings }, h(api.VisPlayground, bindings))
+}
+
+function FoliaStudioDialog(props) {
+  var root = useRef(null)
+  var daylight = usePrefs().lyricColorMode === 'light'
+  var loaded = useState(null)
+  var attempt = useState(0)
+  var portal = require('react-dom').createPortal
+  var close = React.useCallback(function () { removeLayer('lyricStudio') }, [])
+  useEffect(function () {
+    var previous = document.activeElement
+    root.current.focus()
+    return function () { if (previous && previous.isConnected) previous.focus({ preventScroll: true }) }
+  }, [])
+  useEffect(function () {
+    var current = true
+    Promise.all([mpLoadChunk('studio'), loadFoliaVisual()]).then(function (results) {
+      if (!current) return
+      if (!results[0] || !foliaVisualLoaded()) throw new Error('Folia Studio unavailable')
+      if (results[0].setFrameScheduler) results[0].setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
+      var host = {
+        readImage: mpStudioReadImage, validateImage: mpValidateImage,
+        language: LANG, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
+        toast: showToast, translate: t, thumbnail: mpLyricStyleThumb,
+        cover: function (id) { return foliaAbsoluteUrl(API + 'assets/lyric-style-thumbs/placeholder_cover' + (id === 2 ? '-2' : '') + '.jpg') },
+        portal: function (child, target, key) { return portal(child, target === document.body ? root.current : target, key) },
+        follow: function (listener, signals) { return mpStudioFollow(host, listener, signals) },
+      }
+      loaded[1]({ host: host, api: results[0].studio(host) })
+    }).catch(function (error) {
+      if (!current) return
+      console.warn('[Music:Studio]', error)
+      loaded[1]({ failed: true })
+    })
+    return function () { current = false }
+  }, [attempt[0]])
+  // 内层选择器先处理 Escape。切页签时焦点可能回到 body，此时也只退一层。
+  useEffect(function () {
+    function back(event) {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      event.preventDefault()
+      event.stopPropagation()
+      close()
+    }
+    document.addEventListener('keydown', back)
+    return function () { document.removeEventListener('keydown', back) }
+  }, [loaded[0], close])
+  var session = loaded[0]
+  var content = session && session.api
+    ? h(React.Fragment, null,
+        h('style', null, '@scope (.mp-folia-studio){' + session.api.css + '}'),
+        h(MpStudioContent, { api: session.api, host: session.host, section: props.layer.props && props.layer.props.section, close: close }))
+    : h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, height: '100%' } },
+        session ? h('button', { onClick: function () { delete MP_CHUNK_STATE.studio; loaded[1](null); attempt[1](attempt[0] + 1) } }, t('studio.retry')) : t('studio.loading'),
+        h('button', { onClick: close }, t('studio.back')))
+  return portal(h('div', {
+    ref: root, tabIndex: -1, className: 'mp-folia-studio mp-folia-visualizer', 'aria-label': t('studio.title'),
+    style: { position: 'fixed', inset: 0, zIndex: 2147483600, color: 'var(--text-primary)', '--text-primary': daylight ? '#18181b' : '#fafafa',
+      colorScheme: daylight ? 'light' : 'dark', fontFamily: 'system-ui, sans-serif', outline: 'none' },
+    onClick: function (event) { event.stopPropagation() },
+    onPointerDown: function (event) { event.stopPropagation() },
+  }, content), document.fullscreenElement || document.body)
+}

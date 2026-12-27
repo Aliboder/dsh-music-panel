@@ -136,6 +136,7 @@ function OverlayRoot() {
     if (layer.kind === 'batchEdit') return h(BatchEditDialog, { key: 'batchEdit', layer: layer })
     if (layer.kind === 'duplicates') return h(DuplicatesDialog, { key: 'duplicates', layer: layer })
     if (layer.kind === 'lyricMatch') return h(LyricMatchDialog, { key: 'lyricMatch', layer: layer })
+    if (layer.kind === 'lyricStudio') return h(FoliaStudioDialog, { key: 'lyricStudio', layer: layer })
     if (layer.kind === 'fiaFile') return h(FiaFileTool, { key: 'fiaFile', close: popLayer })
     if (layer.kind === 'lyricFile') return h(LyricFileDialog, { key: 'lyricFile', layer: layer })
     if (layer.kind === 'lyricSeg') return h(LyricSegmentationDialog, { key: 'lyricSeg', layer: layer })

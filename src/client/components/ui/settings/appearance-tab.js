@@ -45,6 +45,8 @@ function createAppearanceTab(deps) {
       }))
     }
     var lookRows = [
+      h(SetRow, { key: 'studio', label: t('studio.title'), desc: t('studio.hint') },
+        h(Button, { variant: 'ghost', onClick: function () { pushLayer('lyricStudio') } }, t('studio.open'))),
       settingsDisclosure('lyric-style', t('sheet.lyricStyle'), styleLabel,
         h(LookChoiceGrid, {
           kind: 'lyricStyle',

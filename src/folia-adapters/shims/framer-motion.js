@@ -73,3 +73,6 @@ export const motionValue = framer.motionValue || ((initial) => {
 export const useReducedMotion = framer.useReducedMotion || (() => false)
 export const animate = framer.animate || (() => ({ stop: () => {} }))
 export const MotionValue = function MotionValue() {}
+
+export const useIsPresent = framer.useIsPresent || (() => true)
+export const Reorder = framer.Reorder

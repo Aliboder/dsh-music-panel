@@ -309,6 +309,7 @@ function createLookPane(deps) {
         h(
           'div',
           null,
+          mpNavRow(t('studio.open'), '', 'note', function () { pushLayer('lyricStudio', { section: 'background' }) }),
           // Folia's rows: a glyph, the name, the current value and a chevron that opens
           // the same place the old 「打开」 button did.
           mpNavRow(

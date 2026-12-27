@@ -29,6 +29,7 @@ const bundleMarkers = [
   ['styles', 'DEFAULT_TUNE_TUNING'],
   ['backgrounds', 'VISUALIZER_BACKGROUND_REGISTRY'],
   ['pendolo', 'VisualizerPendolo'],
+  ['studio', 'VisPlayground'],
 ]
 for (const [label, marker] of bundleMarkers) {
   const name = label === 'styles' ? chunkFile : 'client.' + label + '.js'
@@ -37,8 +38,8 @@ for (const [label, marker] of bundleMarkers) {
   if (name !== chunkFile) assert.ok(!content.includes('DEFAULT_TUNE_TUNING'))
   assert.ok(content.includes(marker), `${label} bundle must live in ${chunkFile}`)
 }
-// 入口不能残留三个 bundle 的定义或调用（属性名会出现在入口，所以按 bundle 包装名判断）。
-for (const name of ['__mpStylesBundle', '__mpBackgroundsBundle', '__mpPendoloBundle']) {
+// 入口不能残留四个 bundle 的定义或调用（属性名会出现在入口，所以按 bundle 包装名判断）。
+for (const name of ['__mpStylesBundle', '__mpBackgroundsBundle', '__mpPendoloBundle', '__mpStudioBundle']) {
   assert.ok(!entry.includes(name), `${name} must not appear in client.js`)
 }
 assert.ok(entry.includes("require.async('./' + file)"), 'the entry must load chunks through require.async')
@@ -59,7 +60,7 @@ for (const files of Object.values(chunks.chunks)) {
     assert.ok(manifest.fragments.includes(file), `${file} must stay listed in src/client/manifest.json`)
   }
 }
-assert.deepEqual(chunks.chunks, {"visual":["src/folia-build/styles.bundle.js"],"backgrounds":["src/folia-build/backgrounds.bundle.js"],"pendolo":["src/folia-build/pendolo.bundle.js"]})
+assert.deepEqual(chunks.chunks, {"visual":["src/folia-build/styles.bundle.js"],"backgrounds":["src/folia-build/backgrounds.bundle.js"],"pendolo":["src/folia-build/pendolo.bundle.js"],"studio":["src/folia-build/studio.bundle.js"]})
 
 // 5) 打包与加载方式。
 assert.ok(pkg.files.includes(chunkFile), `${chunkFile} must ship in package.json files`)

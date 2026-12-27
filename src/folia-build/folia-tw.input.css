@@ -6,5 +6,6 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 
 @source "../../folia/src";
+@source not "../../folia/src/i18n";
 @source "../folia-adapters";
 @source not "../folia-adapters/vendor";

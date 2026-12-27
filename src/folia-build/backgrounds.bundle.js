@@ -4155,6 +4155,8 @@ function __mpBackgroundsBundle() {
     var useReducedMotion = framer.useReducedMotion || (() => false);
     var animate = framer.animate || (() => ({ stop: () => {
     } }));
+    var useIsPresent = framer.useIsPresent || (() => true);
+    var Reorder = framer.Reorder;
   
     // folia/src/components/visualizer/preview/frozenPicture.ts
     var ARRIVING_MARK = "data-picture-arriving";

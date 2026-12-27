@@ -13,7 +13,7 @@ const routes = [
   ['navidrome','songs'], ['fnmusic','playlists'], ['lxmusic','search',null,'白川'],
 ]
 
-async function mountLibrary(page) {
+export async function mountLibrary(page) {
   await page.evaluate(() => {
     const h = React.createElement
     const p = window.panel
@@ -44,8 +44,10 @@ async function mountLibrary(page) {
       artists: [{ id: '11', name: '白川' }], sections: [{ title: '歌单推荐', items: songs.map(song => ({ kind: 'song', song })) }],
       stats: { [tracks[0].path]: { plays: 2, playSeconds: 350 } },
     }
+    const originalFetch = window.fetch.bind(window)
     window.fetch = async url => {
       const path = new URL(url, location.href).pathname
+      if (path.includes('/assets/') || String(url).startsWith('blob:')) return originalFetch(url)
       const data = path.endsWith('/stats') ? { tracks: mock.stats }
         : path.endsWith('/online/cache') ? { songs: 0, bytes: 0 }
         : path.endsWith('/online/lxmusic') ? {} // 缺少脚本清单也应能重试

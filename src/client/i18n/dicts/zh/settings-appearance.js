@@ -5,6 +5,12 @@
  */
 
 var MP_I18N_ZH_SETTINGS_APPEARANCE = {
+    'studio.title': "歌词样式",
+    'studio.open': "打开歌词样式面板",
+    'studio.hint': "边预览边调节歌词动画、背景、字体和字幕。",
+    'studio.loading': "正在加载歌词样式…",
+    'studio.retry': "加载失败，点击重试",
+    'studio.back': "返回",
     'settings.tabAppearance': '外观与布局',
     'settings.performance': '性能',
     'settings.chatLyricsFrameRate': '聊天背景帧率上限',

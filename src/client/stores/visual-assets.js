@@ -144,6 +144,10 @@ function mpImageFailure(error) {
 }
 
 function mpChangeImages(key, input, patchFor) {
+  return mpPrepareImages(key, input, patchFor).catch(mpImageFailure)
+}
+
+function mpPrepareImages(key, input, patchFor) {
   var list = Array.from(input || [])
   return mpQueueImages(async function () {
     var previous = key === 'temperaLayerImageAssets' && list.length ? readPrefs()[key] || [] : []
@@ -159,7 +163,7 @@ function mpChangeImages(key, input, patchFor) {
     var patch = patchFor(readPrefs(), items.slice(previous.length))
     patch[key] = items
     await mpCommitImages(patch, files)
-  }).catch(mpImageFailure)
+  })
 }
 
 function mpPickImages(key, patchFor) {
