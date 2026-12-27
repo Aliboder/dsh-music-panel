@@ -1,6 +1,44 @@
-// 适配 Folia VisPlayground。使用播放器已有的偏好、图片库与歌词时钟，不另建存档。
+// 设置表能独立渲染。大预览和悬停后启动的小图按各自样式请求分包。
 function mpStudioEntry(id) {
-  return id === 'pendolo' ? foliaPendoloEntry() : foliaStyleEntry(id)
+  return { render: function (props) { return h(MpStudioPreview, { mode: id, picture: props }) } }
+}
+
+function MpStudioPreview(props) {
+  var mode = props.mode
+  var part = foliaStyleChunk(mode)
+  var ready = part === 'pendolo' ? !!FOLIA_PENDOLO : !!FOLIA_STYLES
+  var settled = useState(null)
+  var retry = useState(0)
+  useEffect(function () {
+    if (settled[0] && ready) return
+    var active = true
+    // 先让控件和缩略图呈现一帧。用宿主帧时钟，避免被用户的歌词帧率设置拖慢。
+    var frame = window.requestAnimationFrame(function () {
+      frame = window.requestAnimationFrame(function () {
+        if (ready) { settled[1]({ part: part }); return }
+        loadFoliaPart(part).then(function (result) {
+          if (active) settled[1]({ part: part, failed: !result })
+        })
+      })
+    })
+    return function () { active = false; window.cancelAnimationFrame(frame) }
+  }, [part, retry[0]])
+  if (settled[0] && ready) {
+    if (!props.picture) return h(FOLIA_BG.VisualizerRenderer, props.stage)
+    var entry = mode === 'pendolo' ? foliaPendoloEntry() : foliaStyleEntry(mode)
+    return entry.render(props.picture)
+  }
+  if (props.picture) return null
+  if (settled[0] && settled[0].part === part && settled[0].failed) {
+    // 预览会缩放，且上面有跳转热区。把重试按钮挂到窗口，避免按钮缩小或点不到。
+    return props.portal(h('div', { className: 'mp-studio-ui', style: {
+      position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', zIndex: 141, // Folia StudioWindow 在 140 层
+    } }, h(Button, { variant: 'primary', onClick: function () {
+      settled[1](null)
+      retry[1](retry[0] + 1)
+    } }, t('studio.retry'))), document.body)
+  }
+  return h('img', { alt: '', src: mpLyricStyleThumb(mode), style: { width: '100%', height: '100%', objectFit: 'cover' } })
 }
 
 function mpStudioSettings(api, prefs, mode, changeMode) {
@@ -374,15 +412,16 @@ function FoliaStudioDialog(props) {
   }, [])
   useEffect(function () {
     var current = true
-    Promise.all([mpLoadChunk('studio'), loadFoliaVisual()]).then(function (results) {
+    Promise.all([mpLoadChunk('studio'), loadFoliaPart('backgrounds')]).then(function (results) {
       if (!current) return
-      if (!results[0] || !foliaVisualLoaded()) throw new Error('Folia Studio unavailable')
+      if (!results[0] || !FOLIA_BG) throw new Error('Folia Studio unavailable')
       if (results[0].setFrameScheduler) results[0].setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
       var host = {
         controls: { Button, Switch, KitInput, KitSegmented, KitSegmentedTabs, KitSelect, Tooltip: hostComponent('Tooltip') },
         viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
         resetPool: function () { savePrefs({ lyricStyleRandomPool: null }) },
-        language: LANG, clock: fmtClock, rangeFill: mpRangeFill, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
+        language: LANG, clock: fmtClock, rangeFill: mpRangeFill, entry: mpStudioEntry,
+        Renderer: function (props) { return h(MpStudioPreview, { mode: props.mode, stage: props, portal: host.portal }) },
         toast: showToast, translate: t, thumbnail: mpLyricStyleThumb,
         cover: function (id) { return foliaAbsoluteUrl(API + 'assets/lyric-style-thumbs/placeholder_cover' + (id === 2 ? '-2' : '') + '.jpg') },
         portal: function (child, target, key) { return portal(child, target === document.body ? root.current : target, key) },

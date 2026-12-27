@@ -43,8 +43,19 @@ export async function checkStudio(page) {
   await settingsChoice.waitFor()
   assert.ok((await settingsChoice.innerText()).trim())
   assert.ok(!(await page.evaluate(() => chunks.includes('client.studio.js'))))
+  // 模拟主视觉包仍在下载，设置应已可用，且不需要时计分包。
+  let release
+  const delayed = new Promise(resolve => { release = resolve })
+  await page.route('**/client.visual.js', async route => { await delayed; await route.continue() }, { times: 1 })
   await open.click()
-  await side.waitFor()
+  try {
+    await side.waitFor()
+    await page.waitForFunction(() => chunks.includes('client.visual.js'))
+    assert.ok(!(await page.evaluate(() => chunks.includes('client.pendolo.js'))))
+    assert.equal(await studio.locator('[data-visualizer-style]').count(), 0)
+    await select('字幕')
+    await select('歌词动画')
+  } finally { release() }
   assert.equal(await tabs.getByRole('tab').count(), 5)
   if (process.env.DSH_STUDIO_UI_ROOT) {
     const rail = tabs.locator('div').first()
@@ -138,6 +149,10 @@ export async function checkStudio(page) {
       await page.setViewportSize({ width: 1260, height: 850 })
     }
     if (name === '时计' || name === '莫奈') {
+      if (name === '时计') {
+        await studio.locator('section [data-visualizer-style=pendolo]').first().waitFor({ state: 'attached' })
+        assert.equal(await page.evaluate(() => chunks.filter(item => item === 'client.pendolo.js').length), 1)
+      }
       const label = name === '时计' ? '垂直位置' : '肖像位置'
       await side.getByText(label, { exact: true }).waitFor()
     }
