@@ -125,8 +125,9 @@ Folia 的在线层架构。
 - License: AGPL-3.0-only
 - 用途：在线层架构参考（provider 能力位 / 注册表 / 统一门面 / 失败分类 / 本地服务生命周期），
   以及**可视化渲染器的源代码移植**。
-- 歌词舞台、样式过渡、字幕、19 款样式和六种背景的源码位于 `folia/src/components/visualizer/`。节拍时钟和动效信号位于 `folia/src/services/beatFx/` 和 `folia/src/stores/motionSignals.ts`。插件在 `src/folia-adapters/` 接入宿主与本机音频分析，构建入口位于 `src/folia-build/`。
-- 舞台使用 `folia-major-main` 0.8.2 基准及 [Folia 0.8.4 补充镜像](https://github.com/chthollyphile/folia-major/tree/20381e2ad5faa65f5effd6419c918ab10c8d1761)。文件校验值和适配清单见 `folia/mirror.manifest.json`。
+- 歌词舞台、样式过渡、字幕、20 款样式和六种背景的源码位于 `folia/src/components/visualizer/`。节拍时钟和动效信号位于 `folia/src/services/beatFx/` 和 `folia/src/stores/motionSignals.ts`。插件在 `src/folia-adapters/` 接入宿主与本机音频分析，构建入口位于 `src/folia-build/`。
+- 舞台使用 `folia-major-main` 0.8.2 基准及 [Folia 0.8.6](https://github.com/chthollyphile/folia-major/tree/770fe5c925249bd1ae43b91cf067cfd819c777ed) 补充镜像。文件校验值和适配清单见 `folia/mirror.manifest.json`。
+- 0.8.6 的米偌、雾笺、莫奈、FIA 编辑算法、歌词装饰和 QQ 音乐简介处理均保留原始路径。插件复用雾笺的字体骨架估算书写轨迹，不分发笔画推理模型。
 - 随本项目以 AGPL-3.0-only 分发；完整对应源码即本仓库的上述目录。
 
 ## Fusion Pixel Font

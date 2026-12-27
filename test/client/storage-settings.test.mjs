@@ -129,6 +129,7 @@ test('客户端清除会同时清内存，不只在下次启动生效', () => {
   assert.match(settings, /clearProfileStore\(\)/, 'analysis clear resets the live store')
   assert.match(settings, /clearBalanceStore\(\)/, 'balance clear resets the live store')
   const lyrics = lyricsSrc()
+  assert.match(lyrics, /FOLIA_STYLES\.clearFontStrokes\(\)/, '清空歌词时同步释放手写字形')
   assert.match(lyrics, /function clearLyricClientCaches/, 'the live lyric clear is defined')
   assert.match(lyrics, /clearLyricOffsets/, 'including the offset memory')
   const profile = readFileSync(join(root, 'src/client/services/player/effects/profile.js'), 'utf8')

@@ -18,6 +18,7 @@ var FOLIA_STYLE_META = [
   { id: 'hanabi', labelKey: 'sheet.foliaStyleHanabi', glyph: 'star', order: 26 },
   { id: 'machi', labelKey: 'sheet.foliaStyleMachi', glyph: 'disc', order: 27 },
   { id: 'nebbia', labelKey: 'sheet.foliaStyleNebbia', glyph: 'note', order: 29 },
+  { id: 'miro', labelKey: 'sheet.foliaStyleMiro', glyph: 'note', order: 29.25 },
   { id: 'metaphor', labelKey: 'sheet.foliaStyleMetaphor', glyph: 'disc', order: 29.5 },
   { id: 'classic', labelKey: 'sheet.foliaStyleClassic', glyph: 'note', order: 30 },
   { id: 'cadenza', labelKey: 'sheet.foliaStyleCadenza', glyph: 'note', order: 40 },

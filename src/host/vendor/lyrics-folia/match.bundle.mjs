@@ -6670,6 +6670,30 @@ var isValidWord = (value) => isRecord(value) && typeof value.text === "string" &
 var isValidLine = (value) => isRecord(value) && typeof value.fullText === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime) && Array.isArray(value.words) && value.words.every(isValidWord);
 var isValidBackgroundVocal = (value) => isRecord(value) && typeof value.text === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime) && Array.isArray(value.words) && value.words.every(isValidWord);
 var optionalString = (value) => typeof value === "string" ? value : void 0;
+var sanitizeSyllables = (item) => {
+  if (item.syllables === void 0) return item;
+  const copy = { ...item };
+  if (!Array.isArray(item.syllables) || !item.syllables.every(isValidWord)) {
+    delete copy.syllables;
+    return copy;
+  }
+  copy.syllables = item.syllables.map((part) => {
+    if (part.ruby === void 0 || Array.isArray(part.ruby) && part.ruby.every(isValidWord)) return part;
+    const { ruby: _ruby, ...rest } = part;
+    return rest;
+  });
+  return copy;
+};
+var sanitizeAlternates = (value) => {
+  if (!Array.isArray(value)) return void 0;
+  const tracks = value.filter((item) => isRecord(item) && typeof item.text === "string" && typeof item.role === "string");
+  return tracks.length ? tracks.map(sanitizeSyllables) : void 0;
+};
+var sanitizeVocal = (vocal) => ({
+  ...vocal,
+  words: vocal.words.map(sanitizeSyllables),
+  alternateTexts: sanitizeAlternates(vocal.alternateTexts)
+});
 var sanitizeLine = (line) => {
   const {
     translation,
@@ -6682,10 +6706,9 @@ var sanitizeLine = (line) => {
     autoWordSegments: _autoWordSegments,
     ...rest
   } = line;
-  const words = rest.words.map((word) => word.syllables !== void 0 && !(Array.isArray(word.syllables) && word.syllables.every(isValidWord)) ? { text: word.text, startTime: word.startTime, endTime: word.endTime } : word);
   const result = {
     ...rest,
-    words,
+    words: rest.words.map(sanitizeSyllables),
     endTime: Math.max(rest.endTime, rest.startTime)
   };
   const safeTranslation = optionalString(translation);
@@ -6695,14 +6718,12 @@ var sanitizeLine = (line) => {
   if (isValidWordSegmentation(result.fullText, wordSegments)) {
     result.wordSegments = wordSegments;
   }
-  if (Array.isArray(alternateTexts)) {
-    const kept2 = alternateTexts.filter((item) => isRecord(item) && typeof item.text === "string" && typeof item.role === "string");
-    if (kept2.length > 0) result.alternateTexts = kept2;
-  }
-  if (isValidBackgroundVocal(backgroundVocal)) result.backgroundVocal = backgroundVocal;
+  const tracks = sanitizeAlternates(alternateTexts);
+  if (tracks) result.alternateTexts = tracks;
+  if (isValidBackgroundVocal(backgroundVocal)) result.backgroundVocal = sanitizeVocal(backgroundVocal);
   if (Array.isArray(backgroundVocals)) {
     const kept2 = backgroundVocals.filter(isValidBackgroundVocal);
-    if (kept2.length > 0) result.backgroundVocals = kept2;
+    if (kept2.length > 0) result.backgroundVocals = kept2.map(sanitizeVocal);
   }
   return result;
 };
@@ -7566,8 +7587,10 @@ var convertLine = (line, buildTimedWords2) => {
     ...convertAlternateTexts("romanization", line.romanizations)
   ];
   const backgroundVocal = convertBackgroundVocal(line.backgroundVocal, buildTimedWords2);
+  const words = buildWordsFromSyllables(line.words, line.text, startTime, endTime, buildTimedWords2);
   return {
-    words: buildWordsFromSyllables(line.words, line.text, startTime, endTime, buildTimedWords2),
+    words,
+    ...words.length && !words[0].syllables ? { estimatedWordTiming: true } : {},
     startTime,
     endTime,
     fullText: line.text,
@@ -7914,6 +7937,7 @@ var parseLRC = (lrcString, translationString = "", options = {}, romanizationStr
     const endTime = estimateLrcLineEndTime(current.text, current.startTime, next?.startTime);
     lines.push({
       words: buildTimedWords(current.text, current.startTime, endTime),
+      estimatedWordTiming: true,
       startTime: current.startTime,
       endTime,
       fullText: current.text,
@@ -8163,6 +8187,7 @@ var parseVTT = (vttString, translationString = "", options = {}, romanizationStr
     const endTime = Math.max(current.endTime || fallbackEndTime, current.startTime + 0.1);
     lines.push({
       words: buildTimedWords(current.text, current.startTime, endTime),
+      estimatedWordTiming: true,
       startTime: current.startTime,
       endTime,
       fullText: current.text,
@@ -8282,6 +8307,7 @@ var parseEnhancedLRC = (lrcString, translationString = "", options = {}, romaniz
     }
     return {
       words,
+      ...draft.words.length === 0 ? { estimatedWordTiming: true } : {},
       startTime: draft.startTime,
       endTime: lineEndTime,
       fullText: draft.fullText,
@@ -8359,7 +8385,8 @@ var parseKRC = (krcString, translationString = "", options = {}, romanizationStr
       fullText += text;
     }
     const trimmedRest = rest.trim();
-    if (words.length === 0 && trimmedRest.length > 0 && !trimmedRest.startsWith("[") && !trimmedRest.startsWith("<")) {
+    const estimatedWordTiming = words.length === 0;
+    if (estimatedWordTiming && trimmedRest.length > 0 && !trimmedRest.startsWith("[") && !trimmedRest.startsWith("<")) {
       words.push(...buildTimedWords(trimmedRest, lineStartTime, lineEndTime));
       fullText = trimmedRest;
     }
@@ -8370,6 +8397,7 @@ var parseKRC = (krcString, translationString = "", options = {}, romanizationStr
       lastStartTime = lineStartTime;
       rawLinesData.push({
         words,
+        ...estimatedWordTiming ? { estimatedWordTiming } : {},
         startTime: lineStartTime,
         endTime: lineEndTime,
         fullText

@@ -279,6 +279,8 @@ ${shownName?.(row) ?? ""}`.toLowerCase().includes(wanted)) : [...rows];
         return "methods";
       case "ready":
         return "browser-ready";
+      case "form":
+        return "form";
       case "waiting":
         return inBrowser ? "browser" : "code";
       case "scanned":
@@ -641,7 +643,7 @@ ${shownName?.(row) ?? ""}`.toLowerCase().includes(wanted)) : [...rows];
       /* @__PURE__ */ jsx("span", { className: "relative tabular-nums", children: t("login.retryIn", { seconds: left }) })
     ] });
   };
-  var LoginMessage = ({ sceneKey, headline, note, quote, methods, actions, waitFor, details, steps }) => {
+  var LoginMessage = ({ sceneKey, headline, note, quote, methods, actions, waitFor, details, steps, form }) => {
     const { t } = useTranslation();
     const reduced = useKitReducedMotion();
     const [first, ...rest] = actions;
@@ -667,7 +669,7 @@ ${shownName?.(row) ?? ""}`.toLowerCase().includes(wanted)) : [...rows];
           quote.code && /* @__PURE__ */ jsx("code", { className: "shrink-0 font-mono text-[color:var(--st-t3)]", children: quote.code })
         ] })
       ] }, sceneKey),
-      /* @__PURE__ */ jsxs("div", { className: "mt-4 flex min-h-8 flex-wrap items-center gap-2", children: [
+      form ? /* @__PURE__ */ jsx("div", { className: "mt-2", children: form }) : /* @__PURE__ */ jsxs("div", { className: "mt-4 flex min-h-8 flex-wrap items-center gap-2", children: [
         first && (waitFor ? /* @__PURE__ */ jsx(WaitButton, { failure: waitFor, action: first }, waitFor.at) : /* @__PURE__ */ jsxs(Button, { variant: first.primary ? "primary" : void 0, onClick: first.onClick, disabled: first.busy || first.disabled, children: [
           first.busy && /* @__PURE__ */ jsx(Loader2, { size: 14, className: reduced ? void 0 : "animate-spin" }),
           first.label

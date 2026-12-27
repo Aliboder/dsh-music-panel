@@ -2162,9 +2162,6 @@ var normalizeQqSong = (raw) => {
   const item = record(raw);
   const made = isMadeSong(item);
   const data = made ? record(item.data) : {};
-  const pay = record(item.pay);
-  const payplay = Number(pick2(pay, "pay_play", "payplay") ?? pick2(item, "payplay"));
-  const vip = made ? data.vip === true : payplay === 1;
   const album = record(item.album);
   const file = record(item.file);
   const songMid = made ? text(pick2(data, "songMid") ?? pick2(record(item.lyricIds), "qq") ?? pick2(item, "id")) : text(pick2(item, "mid", "songmid", "qqMid"));
@@ -2208,10 +2205,18 @@ var normalizeQqSong = (raw) => {
       ["albumMid", albumMid],
       ["mediaMid", mediaMid],
       ["originalName", originalName && originalName !== name ? originalName : void 0],
-      ["takenDown", takenDown ? true : void 0],
-      ["vip", vip ? true : void 0]
+      ["takenDown", takenDown ? true : void 0]
     ])
   };
+};
+
+// src/folia-adapters/sources/qq/core/qqNormalize.ts
+var normalizeQqSong2 = (raw) => {
+  const song = normalizeQqSong(raw);
+  const item = raw;
+  const cached = typeof item?.title === "string" && Array.isArray(item.artists) && typeof item.id === "string" && item.data !== null && typeof item.data === "object";
+  const vip = cached ? item.data?.vip === true : Number(item?.pay?.pay_play ?? item?.pay?.payplay ?? item?.payplay) === 1;
+  return vip ? { ...song, data: { ...song.data, vip: true } } : song;
 };
 
 // src/folia-adapters/sources/qq/core/qqTransport.ts
@@ -2284,7 +2289,7 @@ async function searchQQSongs(keyword, page = 1, pageSize = 20) {
   const data = await requestQQ("DoSearchForQQMusicLite", "music.search.SearchCgiService", param);
   const body = fieldsOf(data?.body);
   const songs = Array.isArray(body?.item_song) ? body.item_song : [];
-  return songs.map(normalizeQqSong);
+  return songs.map(normalizeQqSong2);
 }
 
 // src/folia-adapters/source-host/errors.ts

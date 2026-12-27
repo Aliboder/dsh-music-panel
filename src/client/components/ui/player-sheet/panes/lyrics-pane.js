@@ -363,6 +363,7 @@ function createLyricsPane(deps) {
     if (style === 'diorama') blocks.push(dioramaTuningBlock())
     if (style === 'tempera') blocks.push(temperaTuningBlock())
     if (style === 'nebbia') blocks.push(nebbiaTuningBlock())
+    if (style === 'miro') blocks.push(deps.miroTuningBlock())
     if (style === 'tune') blocks.push(tuneTuningBlock())
     if (style === 'metaphor') blocks.push(metaphorTuningBlock())
     if (style === 'cadenza') blocks.push(cadenzaTuningBlock())
@@ -520,7 +521,9 @@ function createLyricsPane(deps) {
       }),
       choices('lyricTheme', prefs.lyricColorMode, [['dark', 'lyricDark'], ['light', 'lyricLight']], function (value) { patchDisplay({ lyricColorMode: value }) }),
       choices('lyricTypeface', prefs.lyricFontStyle, [['sans', 'fontSans'], ['serif', 'fontSerif'], ['mono', 'fontMono']], function (value) { patchDisplay({ lyricFontStyle: value }) }),
-      choices('lyricIcon', prefs.lyricThemeIcon, [['auto', 'iconAuto'], ['Music', 'iconMusic'], ['Heart', 'iconHeart'], ['Star', 'iconStar'], ['Sparkles', 'iconSparkles']], function (value) { patchDisplay({ lyricThemeIcon: value }) }),
+      toggle('lyricWordColors', 'lyricWordColors'),
+      toggle('lyricIcons', 'lyricIcons'),
+      prefs.lyricIcons !== false && choices('lyricIcon', prefs.lyricThemeIcon, [['auto', 'iconAuto'], ['Music', 'iconMusic'], ['Heart', 'iconHeart'], ['Star', 'iconStar'], ['Sparkles', 'iconSparkles']], function (value) { patchDisplay({ lyricThemeIcon: value }) }),
       mpPanelRow(t('sheet.globalLyricsSize'), mpScaleStepper(Math.round((Number(prefs.lyricsFontScale) || 1) * 100), 5, function (value) {
         patchDisplay({ lyricsFontScale: Math.min(140, Math.max(85, value)) / 100 })
       })),

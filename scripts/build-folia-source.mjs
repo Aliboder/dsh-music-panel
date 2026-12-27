@@ -28,6 +28,7 @@ const PLATFORMS = {
     external: ['playwright-core'],
     alias: {
       'node:fs': 'src/folia-adapters/source-host/lx-upload.ts',
+      './qqNormalize': 'src/folia-adapters/sources/qq/core/qqNormalize.ts',
       './qqTransport': 'src/folia-adapters/sources/qq/core/qqTransport.ts',
     },
     sandbox: 'folia/sources/lxmusic/main/sandbox/entry.ts',
@@ -49,6 +50,7 @@ const PLATFORMS = {
   },
   qq: {
     entry: 'src/folia-build/qq-host-entry.ts',
+    alias: { './qqNormalize': 'src/folia-adapters/sources/qq/core/qqNormalize.ts' },
     out: 'src/host/vendor/qq-folia/source.bundle.mjs',
     external: ['@yakult-green-tea/qq-music-api'],
   },

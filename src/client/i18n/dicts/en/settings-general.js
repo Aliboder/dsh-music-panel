@@ -5,6 +5,19 @@
  */
 
 var MP_I18N_EN_SETTINGS_GENERAL = {
+    'settings.handwriting': "Handwriting",
+    'settings.handwritingHint': "Trace Chinese characters and kana in the current font with approximate stroke order.",
+    'sheet.foliaStyleMiro': "Miro",
+    'settings.miroTuning': "Miro settings",
+    'settings.miroSnowNight': "Nebbia · Snowy street",
+    'settings.miroTransparent': "Use selected background",
+    'settings.miroSwap': "Swap lyrics and translation",
+    'settings.miroSwapHint': "Lines without a translation keep their original text.",
+    'settings.miroThemeMix': "Theme color mix",
+    'sheet.lyricWordColors': "Keyword colors",
+    'sheet.lyricIcons': "Lyric icons",
+    'settings.nebbiaDirectWrite': "Direct handwriting",
+    'settings.nebbiaDirectWriteHint': "Keep the soft focus without drops or wipe marks.",
     'settings.folderReadFailed': "Unable to read folder",
     'settings.folderStart': "Browse for a folder or enter its path. Scanning starts when you add it.",
     'settings.drives': "Locations",

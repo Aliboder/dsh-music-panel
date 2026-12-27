@@ -48,7 +48,7 @@ pnpm add dsh-music-panel
 
 ## 歌词舞台
 
-在播放页打开 **外观**，从 **19 款样式** 中选一种，或只让喜欢的几款随机轮换。下面四张图使用同一句示例歌词，展示不同样式的实际画面。
+在播放页打开 **外观**，从 **20 款样式** 中选一种，或只让喜欢的几款随机轮换。下面四张图使用同一句示例歌词，展示不同样式的实际画面。
 
 | 雾笺 · 雪夜车窗 | 调谐 · 像素飞行 |
 | :---: | :---: |
@@ -58,7 +58,8 @@ pnpm add dsh-music-panel
 
 - **看懂每一句。** 在「歌词 → 歌词显示」分别调整原文与副字幕字号。按歌词提供的内容，组合译文、音译、和声与下一句预览，最多排三行。
 - **让画面跟上节拍。** 开启「智能动感」后，7 款样式共提供 8 项特效。可以只开花火的「随拍开花」，关掉「随拍推镜」。分析在本机完成，无需下载额外模型。
-- **调出喜欢的画面。** 莫奈可以拖动封面，町景可以调整取景，雾笺可以改变雪地亮度。六款背景支持各自的调节选项，12 款样式可以单独保存画质。
+- **让歌词写在纸上。** 米偌可以把译文写在主行，也能换成雪夜街景。雾笺支持在柔焦玻璃上直接手写。
+- **调出喜欢的画面。** 莫奈可以拖动封面，町景可以调整取景，雾笺可以改变雪地亮度。六款背景支持各自的调节选项，13 款样式可以单独保存画质。
 - **回到对话也能看歌词。** 打开「设置 → 歌词 → 插件 → 输入框歌词」，打字时动效会减弱。聊天背景和待机全屏可在「设置 → 外观与布局 → 聊天与待机」分别开启，聊天背景还能单独限帧。
 
 [字幕与背景设置](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#歌词舞台与字幕) · [像素歌词](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#调谐像素歌词) · [跟随外部播放器](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#跟随外部播放器)
@@ -183,7 +184,7 @@ npm run test:visualizers:stress
 
 Search for **`dsh-music-panel`** in the DSH plugin marketplace, install it and fully restart DSH. Open **Music** in the sidebar, then add a local folder or connect a provider. Desktop and Web are supported. Native mpv output is available on Windows and macOS desktops for local files and Navidrome.
 
-Choose from 19 lyric styles, customize translations and phonetic readings, or enable lightweight beat effects. Local playback requires no account. Online availability depends on the provider and your account.
+Choose from 20 lyric styles, customize translations and phonetic readings, or enable lightweight beat effects. Local playback requires no account. Online availability depends on the provider and your account.
 
 [English guide](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情-英文.md) · [Releases](https://github.com/Aliboder/dsh-music-panel/releases) · [Report an issue](https://github.com/Aliboder/dsh-music-panel/issues/new)
 

@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const UPSTREAM = join(ROOT, 'A_other', 'upstream', 'folia-major-main')
-const SUPPLEMENT = join(ROOT, 'A_other', 'upstream', 'folia-current')
+const SUPPLEMENT = process.env.FOLIA_SUPPLEMENT || join(ROOT, 'A_other', 'upstream', 'folia-0.8.6')
 export const MIRROR = join(ROOT, 'folia')
 export const MANIFEST = join(MIRROR, 'mirror.manifest.json')
 export const TREES = ['src', 'sources', 'packages']

@@ -79,7 +79,9 @@ var PREF_DEFAULTS = {
   lyricStyleRandomPool: null,
   tuneTuning: { character: 'original', scene: 'auto', keywordColors: true },
   /** Folia classic's own tuning; defaults are the upstream DEFAULT_CLASSIC_TUNING. */
+  miroTuning: { snowNight: false, swapTranslation: false, transparent: false, keywordColors: true, themeColorMix: 1 },
   nebbiaTuning: {
+    directWrite: false,
     appear: ['write', 'fade'],
     fade: ['fog'],
     layouts: ['ribbon', 'lines2', 'lines3', 'cross', 'pillar', 'header', 'badge', 'columns', 'orbit'],
@@ -283,6 +285,7 @@ var PREF_DEFAULTS = {
     postProcessLensDispersion: 0.6,
   },
   cadenzaTuning: {
+    handwriting: false,
     fontScale: 1.12,
     widthRatio: 0.72,
     motionAmount: 1,
@@ -321,6 +324,7 @@ var PREF_DEFAULTS = {
     translationLetterSpacingOffset: 0,
   },
   fumeTuning: {
+    handwriting: false,
     hidePrintSymbols: false,
     disableGeometricBackground: true,
     backgroundObjectOpacity: 0.5,
@@ -331,6 +335,7 @@ var PREF_DEFAULTS = {
     heroScale: 1,
   },
   partitaTuning: {
+    handwriting: false,
     showGuideLines: true,
     useSemanticLayout: true,
     staggerMin: 20,
@@ -343,6 +348,7 @@ var PREF_DEFAULTS = {
     colorScheme: 'default',
   },
   classicTuning: {
+    handwriting: false,
     enableWordRotation: true,
     breathingFloatMultiplier: 1,
     useLegacyLayout: false,
@@ -373,6 +379,8 @@ var PREF_DEFAULTS = {
   lyricBeatStrength: 1,
   lyricBeatEffects: {},
   lyricColorMode: 'dark',
+  lyricWordColors: true,
+  lyricIcons: true,
   lyricThemeIcon: 'auto',
   /** 在线平台底层换新提示的确认版本：勾选「不再显示」后写入当前 notice id。 */
   onlineRelaunchNoticeAck: '',

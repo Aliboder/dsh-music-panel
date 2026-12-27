@@ -1204,7 +1204,7 @@ function __mpStylesBundle() {
         );
       };
     }
-    var starPath, Star2, Disc3, Aperture, Cone, Layers, Columns3, Wind, Square, ImagePlus, Trash2, Pencil, Plus, Upload, Smile, SeparatorVertical, Hourglass, EyeOff, RotateCcw, RotateCw, AlignLeft, AudioWaveform, Move, Spline, Frame, Sparkles2, WandSparkles, Scan, Ghost, Highlighter, Camera, Orbit, X, Contrast, Scissors, ChevronRight, ChevronDown, Replace, Download, Loader2;
+    var starPath, Star2, Disc3, Aperture, Cone, Layers, Columns3, Wind, Square, ImagePlus, Trash2, PenLine, ArrowUpDown, Snowflake, Blend, Pencil, Plus, Upload, Smile, SeparatorVertical, Hourglass, EyeOff, RotateCcw, RotateCw, AlignLeft, AudioWaveform, Move, Spline, Frame, Sparkles2, WandSparkles, Scan, Ghost, Highlighter, Camera, Orbit, X, Contrast, Scissors, ChevronRight, ChevronDown, Replace, Download, Loader2;
     var init_lucide_react = __esm({
       "src/folia-adapters/shims/lucide-react.js"() {
         init_react_shim();
@@ -1219,6 +1219,10 @@ function __mpStylesBundle() {
         Square = makeIcon("M4 4h16v16H4z");
         ImagePlus = makeIcon(starPath);
         Trash2 = makeIcon(starPath);
+        PenLine = makeIcon("M4 16L16 4l4 4L8 20H4zM13 20h8");
+        ArrowUpDown = makeIcon("M3 7l4-4 4 4M7 3v17M13 17l4 4 4-4M17 21V4");
+        Snowflake = makeIcon("M12 2v20M3 7l18 10M3 17L21 7M9 4l3 3 3-3M9 20l3-3 3 3");
+        Blend = makeIcon("M2 9a7 7 0 1 0 14 0 7 7 0 1 0-14 0M8 15a7 7 0 1 0 14 0 7 7 0 1 0-14 0");
         Pencil = makeIcon(starPath);
         Plus = makeIcon("M12 5v14M5 12h14");
         Upload = makeIcon(starPath);
@@ -1375,7 +1379,8 @@ function __mpStylesBundle() {
           breathingFloatMultiplier: 1,
           useLegacyLayout: false,
           wordSpacing: 0.7,
-          avoidOverlap: false
+          avoidOverlap: false,
+          handwriting: false
         };
         DEFAULT_CADENZA_TUNING = {
           render: { scale: "global", antialias: "global" },
@@ -1383,14 +1388,16 @@ function __mpStylesBundle() {
           widthRatio: 0.72,
           motionAmount: 1,
           glowIntensity: 1,
-          beamIntensity: 0
+          beamIntensity: 0,
+          handwriting: false
         };
         DEFAULT_PARTITA_TUNING = {
           showGuideLines: true,
           useSemanticLayout: true,
           staggerMin: 20,
           staggerMax: 100,
-          avoidOverlap: false
+          avoidOverlap: false,
+          handwriting: false
         };
         DEFAULT_FUME_TUNING = {
           render: { scale: "global", antialias: "global" },
@@ -1401,7 +1408,8 @@ function __mpStylesBundle() {
           cameraTrackingMode: "smooth",
           cameraSpeed: 1,
           glowIntensity: 1,
-          heroScale: 1
+          heroScale: 1,
+          handwriting: false
         };
         DEFAULT_CLADDAGH_TUNING = {
           focusScaleRatio: 0.65,
@@ -4030,7 +4038,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/services/fontStrokes/fontStrokesKey.ts
-    var STROKES_MODEL_REV, FONT_STROKES_FORMAT, UPLOADED_FAMILY_PREFIX, KEY_PREFIX, WEIGHT_SEP, DEFAULT_WEIGHT, normalizeFontStrokesWeight, fontStrokesKeyOf;
+    var STROKES_MODEL_REV, FONT_STROKES_FORMAT, UPLOADED_FAMILY_PREFIX, KEY_PREFIX, WEIGHT_SEP, DEFAULT_WEIGHT, normalizeFontStrokesWeight, fontStrokesKeyOf, splitKey, fontPartOfKey, fontWeightOfKey, fontStackOfKey;
     var init_fontStrokesKey = __esm({
       "folia/src/services/fontStrokes/fontStrokesKey.ts"() {
         init_fontStacks();
@@ -4049,17 +4057,227 @@ function __mpStylesBundle() {
           const parts = families.map((family2) => family2.startsWith(UPLOADED_FAMILY_PREFIX) ? `u:${encodeURIComponent(family2.slice(UPLOADED_FAMILY_PREFIX.length))}` : `c:${encodeURIComponent(family2)}`);
           return `${KEY_PREFIX}${parts.join(",")}/${style}${suffix}`;
         };
+        splitKey = (key) => {
+          if (!key.startsWith(KEY_PREFIX)) return null;
+          const rest = key.slice(KEY_PREFIX.length);
+          const at3 = rest.lastIndexOf(WEIGHT_SEP);
+          if (at3 < 0) return null;
+          const digits = rest.slice(at3 + WEIGHT_SEP.length);
+          if (!/^\d{3}$/.test(digits)) return null;
+          const weight = Number(digits);
+          if (weight !== normalizeFontStrokesWeight(weight)) return null;
+          return { part: rest.slice(0, at3), weight };
+        };
+        fontPartOfKey = (key) => splitKey(key)?.part ?? null;
+        fontWeightOfKey = (key) => splitKey(key)?.weight ?? null;
+        fontStackOfKey = (key) => {
+          const part = fontPartOfKey(key);
+          if (!part) return null;
+          if (part.startsWith("b:")) {
+            const style2 = part.slice(2);
+            return style2 in BUILTIN_FONT_STACKS ? BUILTIN_FONT_STACKS[style2] : null;
+          }
+          const slash = part.lastIndexOf("/");
+          const style = part.slice(slash + 1);
+          if (slash < 0 || !(style in BUILTIN_FONT_STACKS)) return null;
+          const quote = (family2) => `"${family2.replace(/["\\]/g, "\\$&")}"`;
+          try {
+            const families = part.slice(0, slash).split(",").map((piece) => {
+              const name = decodeURIComponent(piece.slice(2));
+              if (piece.startsWith("u:")) return quote(UPLOADED_FAMILY_PREFIX + name);
+              if (piece.startsWith("c:")) return quote(name);
+              throw new Error("unknown family kind");
+            });
+            return `${families.join(", ")}, ${BUILTIN_FONT_STACKS[style]}`;
+          } catch {
+            return null;
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaSkeleton.ts
+    var SK, canvas2, ctx2, thin, trace, rdp, chaikin, skeletonPolys;
+    var init_nebbiaSkeleton = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaSkeleton.ts"() {
+        SK = 96;
+        canvas2 = null;
+        ctx2 = null;
+        thin = (img) => {
+          const at3 = (x, y) => x < 0 || y < 0 || x >= SK || y >= SK ? 0 : img[y * SK + x];
+          let changed = true;
+          while (changed) {
+            changed = false;
+            for (let pass = 0; pass < 2; pass += 1) {
+              const del = [];
+              for (let y = 0; y < SK; y += 1) for (let x = 0; x < SK; x += 1) {
+                if (!img[y * SK + x]) continue;
+                const n = [at3(x, y - 1), at3(x + 1, y - 1), at3(x + 1, y), at3(x + 1, y + 1), at3(x, y + 1), at3(x - 1, y + 1), at3(x - 1, y), at3(x - 1, y - 1)];
+                const b = n.reduce((s40, v4) => s40 + v4, 0);
+                if (b < 2 || b > 6) continue;
+                let a = 0;
+                for (let i = 0; i < 8; i += 1) if (!n[i] && n[(i + 1) % 8]) a += 1;
+                if (a !== 1) continue;
+                if (pass === 0 ? n[0] * n[2] * n[4] || n[2] * n[4] * n[6] : n[0] * n[2] * n[6] || n[0] * n[4] * n[6]) continue;
+                del.push(y * SK + x);
+              }
+              for (const i of del) img[i] = 0;
+              if (del.length) changed = true;
+            }
+          }
+        };
+        trace = (img) => {
+          const N = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
+          const on3 = (x, y) => x >= 0 && y >= 0 && x < SK && y < SK && img[y * SK + x] === 1;
+          const deg = (x, y) => N.reduce((s40, [dx3, dy3]) => s40 + (on3(x + dx3, y + dy3) ? 1 : 0), 0);
+          const seen = new Uint8Array(SK * SK);
+          const polys = [];
+          const walk = (sx3, sy3) => {
+            let x = sx3, y = sy3;
+            const p = [[x, y]];
+            seen[y * SK + x] = 1;
+            let dir = null;
+            for (; ; ) {
+              let best = null, bestScore = -9;
+              for (const [dx3, dy3] of N) {
+                const nx3 = x + dx3, ny3 = y + dy3;
+                if (!on3(nx3, ny3) || seen[ny3 * SK + nx3]) continue;
+                const score = dir ? (dx3 * dir[0] + dy3 * dir[1]) / Math.hypot(dx3, dy3) : 0;
+                if (score > bestScore) {
+                  bestScore = score;
+                  best = [nx3, ny3, dx3, dy3];
+                }
+              }
+              if (!best) break;
+              [x, y] = best;
+              dir = [best[2], best[3]];
+              seen[y * SK + x] = 1;
+              p.push([x, y]);
+            }
+            if (p.length >= 4) polys.push(p);
+            else if (isolated(p)) polys.push(p.length > 1 ? p : [p[0], [p[0][0] + 1, p[0][1] + 1]]);
+          };
+          const isolated = (p) => p.every(([px3, py3]) => N.every(([dx3, dy3]) => !on3(px3 + dx3, py3 + dy3) || p.some(([qx3, qy3]) => qx3 === px3 + dx3 && qy3 === py3 + dy3)));
+          for (let y = 0; y < SK; y += 1) for (let x = 0; x < SK; x += 1) if (img[y * SK + x] && deg(x, y) === 1 && !seen[y * SK + x]) walk(x, y);
+          for (let y = 0; y < SK; y += 1) for (let x = 0; x < SK; x += 1) if (img[y * SK + x] && !seen[y * SK + x]) walk(x, y);
+          return polys;
+        };
+        rdp = (pts, eps) => {
+          if (pts.length < 3) return pts;
+          const a = pts[0], b = pts[pts.length - 1];
+          const L4 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          let idx = 0, dmax = 0;
+          for (let i = 1; i < pts.length - 1; i += 1) {
+            const d = Math.abs((b[0] - a[0]) * (a[1] - pts[i][1]) - (a[0] - pts[i][0]) * (b[1] - a[1])) / L4;
+            if (d > dmax) {
+              dmax = d;
+              idx = i;
+            }
+          }
+          return dmax > eps ? [...rdp(pts.slice(0, idx + 1), eps).slice(0, -1), ...rdp(pts.slice(idx), eps)] : [a, b];
+        };
+        chaikin = (input, iterations) => {
+          let pts = input;
+          for (let k = 0; k < iterations && pts.length > 2; k += 1) {
+            const o = [pts[0]];
+            for (let i = 0; i < pts.length - 1; i += 1) {
+              const p = pts[i], q = pts[i + 1];
+              o.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]);
+            }
+            o.push(pts[pts.length - 1]);
+            pts = o;
+          }
+          return pts;
+        };
+        skeletonPolys = (ch3, fontFamily, fontWeight) => {
+          if (typeof document === "undefined") return null;
+          if (!canvas2) {
+            canvas2 = document.createElement("canvas");
+            canvas2.width = canvas2.height = SK;
+            ctx2 = canvas2.getContext("2d", { willReadFrequently: true });
+          }
+          if (!ctx2) return null;
+          ctx2.fillStyle = "#000";
+          ctx2.fillRect(0, 0, SK, SK);
+          ctx2.fillStyle = "#fff";
+          ctx2.textAlign = "center";
+          ctx2.textBaseline = "alphabetic";
+          ctx2.font = `${fontWeight} ${SK * 0.78}px ${fontFamily}`;
+          ctx2.fillText(ch3, SK / 2, SK * 0.8);
+          const data = ctx2.getImageData(0, 0, SK, SK).data;
+          const img = new Uint8Array(SK * SK);
+          for (let i = 0; i < SK * SK; i += 1) img[i] = data[i * 4] > 110 ? 1 : 0;
+          thin(img);
+          const polys = trace(img).map((p) => chaikin(rdp(p, 1.2), 2).map(([x, y]) => [x / SK, y / SK]));
+          for (const p of polys) if (p[0][1] + p[0][0] * 0.6 > p[p.length - 1][1] + p[p.length - 1][0] * 0.6) p.reverse();
+          const minOf = (p, axis) => p.reduce((m, q) => Math.min(m, q[axis]), Infinity);
+          polys.sort((a, b) => (minOf(a, 1) - minOf(b, 1)) * 0.6 + (minOf(a, 0) - minOf(b, 0)));
+          return polys.length ? polys : null;
+        };
       }
     });
   
     // src/folia-adapters/services/fontStrokes/index.ts
-    var getFontStrokes, registerFontStrokesConsumer, subscribeFontStrokes;
+    function trace2(fontKey, ch3) {
+      const family2 = fontStackOfKey(fontKey);
+      const weight = fontWeightOfKey(fontKey);
+      if (!family2 || !weight) return null;
+      const paths = skeletonPolys(ch3, family2, weight)?.filter((path2) => path2.length > 1);
+      if (!paths?.length) return null;
+      const radius = Math.round(EM_UNITS * (0.034 + weight * 6e-5));
+      const pens = paths.map((path2) => Int16Array.from(path2.flat(), (value) => Math.round(value * EM_UNITS)));
+      const outlines = pens.map((pen) => {
+        const rings2 = [];
+        for (let i = 2; i < pen.length; i += 2) {
+          const x = pen[i - 2], y = pen[i - 1], endX = pen[i], endY = pen[i + 1];
+          const dx3 = endX - x, dy3 = endY - y;
+          const span3 = Math.hypot(dx3, dy3);
+          if (!span3) continue;
+          const u = radius * dx3 / span3, v4 = radius * dy3 / span3;
+          rings2.push(new Int16Array([
+            x - u - v4,
+            y - v4 + u,
+            x - u + v4,
+            y - v4 - u,
+            endX + u + v4,
+            endY + v4 - u,
+            endX + u - v4,
+            endY + v4 + u
+          ]));
+        }
+        return rings2;
+      });
+      const brush = new Uint8Array(pens.length).fill(Math.ceil(2.9 * radius * 256 / EM_UNITS));
+      return { pens, outlines, brush };
+    }
+    var glyphs, consumers, clearFontStrokes, getFontStrokes, registerFontStrokesConsumer, subscribeFontStrokes;
     var init_fontStrokes = __esm({
       "src/folia-adapters/services/fontStrokes/index.ts"() {
         init_fontStrokesKey();
+        init_fontStrokesOutline();
         init_fontStrokesRaster();
-        getFontStrokes = () => null;
-        registerFontStrokesConsumer = () => () => {
+        init_nebbiaSkeleton();
+        init_fontStrokesKey();
+        glyphs = /* @__PURE__ */ new Map();
+        consumers = 0;
+        clearFontStrokes = () => glyphs.clear();
+        getFontStrokes = (key, ch3) => {
+          if (!isModelChar(ch3) || typeof document === "undefined") return null;
+          const id4 = key + ":" + ch3;
+          if (glyphs.has(id4)) return glyphs.get(id4);
+          const glyph = trace2(key, ch3);
+          if (glyphs.size >= 256) glyphs.delete(glyphs.keys().next().value);
+          glyphs.set(id4, glyph);
+          return glyph;
+        };
+        registerFontStrokesConsumer = () => {
+          if (++consumers === 1) document.fonts?.addEventListener("loadingdone", clearFontStrokes);
+          return () => {
+            if (--consumers === 0) {
+              document.fonts?.removeEventListener("loadingdone", clearFontStrokes);
+              clearFontStrokes();
+            }
+          };
         };
         subscribeFontStrokes = () => () => {
         };
@@ -12648,14 +12866,14 @@ function __mpStylesBundle() {
             const ty3 = point.ty / length;
             for (let index = 0; index < perPoint; index += 1) {
               const direction = random2() < 0.5 ? 1 : -1;
-              const speed = 180 + random2() * 320;
+              const speed2 = 180 + random2() * 320;
               const spread = (random2() - 0.5) * 0.9;
               const life = 0.18 + random2() * 0.22;
               const at3 = state2.sparkCursor * PENDOLO_SPARK_STRIDE;
               state2.sparks[at3] = point.x;
               state2.sparks[at3 + 1] = point.y;
-              state2.sparks[at3 + 2] = (tx3 * direction + ty3 * spread) * speed;
-              state2.sparks[at3 + 3] = (ty3 * direction - tx3 * spread) * speed;
+              state2.sparks[at3 + 2] = (tx3 * direction + ty3 * spread) * speed2;
+              state2.sparks[at3 + 3] = (ty3 * direction - tx3 * spread) * speed2;
               state2.sparks[at3 + 4] = life;
               state2.sparks[at3 + 5] = life;
               state2.sparkCursor = (state2.sparkCursor + 1) % PENDOLO_MAX_SPARKS;
@@ -18739,13 +18957,13 @@ function __mpStylesBundle() {
           if (glow <= 0.01) return "none";
           return `drop-shadow(0 0 16px ${colorWithAlpha(color, Math.min(0.98, glow) * 0.7)}) drop-shadow(0 0 16px ${colorWithAlpha(color, Math.min(0.92, glow * 0.92))})`;
         };
-        hasModelGlyph = (glyphs) => glyphs.some(isModelChar);
-        attachCadenzaHandwriting = (nodes, glyphs, text) => {
+        hasModelGlyph = (glyphs2) => glyphs2.some(isModelChar);
+        attachCadenzaHandwriting = (nodes, glyphs2, text) => {
           const doc = nodes.body.ownerDocument;
-          const hw2 = { text, glyphs, wraps: [], inks: [], slots: [], filters: [] };
+          const hw2 = { text, glyphs: glyphs2, wraps: [], inks: [], slots: [], filters: [] };
           nodes.body.replaceChildren();
           let run = "";
-          glyphs.forEach((glyph, index) => {
+          glyphs2.forEach((glyph, index) => {
             hw2.wraps.push(null);
             hw2.inks.push(null);
             hw2.slots.push(null);
@@ -19727,8 +19945,8 @@ function __mpStylesBundle() {
                   placementText.ascent ??= textContext.measureText(placement.text).actualBoundingBoxAscent;
                   const measuredAscent = placementText.ascent || preparedState.fontPx * 0.78;
                   const overlayOffsetY = textY - measuredAscent;
-                  const glyphs = placementText.glyphs;
-                  const shouldSplitGlow = wordRevealMode === "normal" && !placementText.cjk && glyphs.length > 1;
+                  const glyphs2 = placementText.glyphs;
+                  const shouldSplitGlow = wordRevealMode === "normal" && !placementText.cjk && glyphs2.length > 1;
                   const blurScale = 1 + energy * 0.22;
                   let overlayWord = overlayNodes.get(placement.id);
                   if (overlayWord?.hw && overlayWord.hw.text !== placement.text) {
@@ -19737,7 +19955,7 @@ function __mpStylesBundle() {
                   }
                   if (!overlayWord) {
                     overlayWord = createOverlayWordNodes();
-                    if (handwriting && hasModelGlyph(glyphs)) attachCadenzaHandwriting(overlayWord, glyphs, placement.text);
+                    if (handwriting && hasModelGlyph(glyphs2)) attachCadenzaHandwriting(overlayWord, glyphs2, placement.text);
                     overlayNodes.set(placement.id, overlayWord);
                     overlay.appendChild(overlayWord.outer);
                   }
@@ -19756,7 +19974,7 @@ function __mpStylesBundle() {
                     opacity: animatedState.bodyAlpha.toString(),
                     filter: animatedState.blur > 0.05 ? `blur(${animatedState.blur.toFixed(2)}px)` : "none"
                   });
-                  const glowTexts = shouldSplitGlow || overlayWord.hw ? glyphs : [placement.text];
+                  const glowTexts = shouldSplitGlow || overlayWord.hw ? glyphs2 : [placement.text];
                   syncOverlayGlyphSpans(overlayWord, glowTexts);
                   if (shouldSplitGlow) {
                     for (let glyphIndex = 0; glyphIndex < overlayWord.glyphSpans.length; glyphIndex += 1) {
@@ -19765,7 +19983,7 @@ function __mpStylesBundle() {
                         time,
                         placement.word,
                         absoluteIndex,
-                        Math.max(placement.wordGraphemeCount, glyphs.length),
+                        Math.max(placement.wordGraphemeCount, glyphs2.length),
                         placement.wordGraphemeTimings
                       ) * clamp5(animatedState.glowAlpha, 0, 1) * Math.max(tuning.glowIntensity, 0);
                       writeOverlayGlyphShadow(overlayWord, glyphIndex, buildDomTextShadow(placement.color, intensity, blurScale));
@@ -23662,11 +23880,31 @@ function __mpStylesBundle() {
     });
   
     // src/folia-adapters/shims/settings-card.tsx
-    var Tooltip, SettingsKitThemeContext, settingsTokens;
+    var tGlobal, sectionStyle, groupTitleStyle, hintStyle, Group, Tooltip, SettingsKitThemeContext, settingsTokens;
     var init_settings_card = __esm({
       "src/folia-adapters/shims/settings-card.tsx"() {
         init_react_shim();
         init_jsx_runtime_shim();
+        tGlobal = (key, vars) => {
+          const fn3 = globalThis.MP_FOLIA_T;
+          if (typeof fn3 === "function") {
+            const value = fn3(key, vars);
+            if (typeof value === "string" && value !== key && value !== "") return value;
+          }
+          return "";
+        };
+        sectionStyle = { display: "flex", flexDirection: "column", gap: "2px", padding: "4px 0 8px" };
+        groupTitleStyle = { fontSize: "12px", lineHeight: "20px", fontWeight: 600, color: "var(--dsw-alias-label-secondary)", padding: "8px 2px 4px" };
+        hintStyle = { fontSize: "11px", lineHeight: "16px", color: "var(--dsw-alias-label-tertiary)", marginTop: "2px" };
+        Group = ({ def, bare, action, preview, foot, children }) => /* @__PURE__ */ jsxs("section", { style: sectionStyle, children: [
+          !bare && /* @__PURE__ */ jsxs("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }, children: [
+            /* @__PURE__ */ jsx("div", { style: groupTitleStyle, children: tGlobal(String(def && def.titleKey || "")) }),
+            action
+          ] }),
+          preview ? /* @__PURE__ */ jsx("div", { style: { padding: "4px 0" }, children: preview }) : null,
+          /* @__PURE__ */ jsx("div", { children }),
+          foot ? /* @__PURE__ */ jsx("div", { style: { ...hintStyle, padding: "4px 2px" }, children: foot }) : null
+        ] });
         Tooltip = ({ text, children }) => /* @__PURE__ */ jsx("span", { title: text, children });
         SettingsKitThemeContext = react_shim_default.createContext(null);
         settingsTokens = () => ({});
@@ -44120,8 +44358,8 @@ function __mpStylesBundle() {
             this.settle();
           }
           /** 开关运镜：开了从静止位置慢慢走起来，关了慢慢回到静止位置。speed 是快慢的倍数（只改往后走的快慢，不跳）。 */
-          setMotion(motion2, speed = 1) {
-            this.motionSpeed = speed;
+          setMotion(motion2, speed2 = 1) {
+            this.motionSpeed = speed2;
             if (motion2 === this.motion) return;
             this.motion = motion2;
             this.needsRender = true;
@@ -51334,9 +51572,9 @@ function __mpStylesBundle() {
             return this.text !== "";
           }
           update(frame3) {
-            const speed = (frame3.staticMode ? 0 : 70) * frame3.speed;
+            const speed2 = (frame3.staticMode ? 0 : 70) * frame3.speed;
             const used = this.material.uniforms.uUsed.value * TEXTURE.width;
-            this.scroll = (this.scroll + frame3.delta * speed / Math.max(1, used)) % 1;
+            this.scroll = (this.scroll + frame3.delta * speed2 / Math.max(1, used)) % 1;
             this.material.uniforms.uScroll.value = this.scroll;
             this.material.uniforms.uLed.value.copy(this.blend.get(this.colorKey));
             this.material.uniforms.uBright.value = 0.9 + 0.2 * frame3.audio;
@@ -51446,12 +51684,12 @@ function __mpStylesBundle() {
             width: box.width,
             height: box.height,
             rows: rows.map((tokens, rowIndex) => {
-              const glyphs = tokens.flatMap((token) => token.glyphs);
-              const text = glyphs.map((glyph) => glyph.text).join("");
+              const glyphs2 = tokens.flatMap((token) => token.glyphs);
+              const text = glyphs2.map((glyph) => glyph.text).join("");
               const width = measure(text.trimEnd()) * scale;
               const left = (box.width - width) / 2;
               let prefix = "";
-              const placed = glyphs.map((glyph) => {
+              const placed = glyphs2.map((glyph) => {
                 const x04 = left + measure(prefix) * scale;
                 prefix += glyph.text;
                 const x13 = left + measure(prefix) * scale;
@@ -53968,10 +54206,10 @@ function __mpStylesBundle() {
         NEON_BACKGROUND = "#130f19";
         resolveKowloonVerticalText = (text) => {
           const compact = text.replace(/\s+/g, "");
-          const glyphs = Array.from(compact);
-          if (glyphs.length === 0) return { mode: "stack", glyphs: [] };
-          if (CJK.test(compact) || glyphs.length <= 7) {
-            return { mode: "stack", glyphs: glyphs.length > 8 ? [...glyphs.slice(0, 7), "\u2026"] : glyphs };
+          const glyphs2 = Array.from(compact);
+          if (glyphs2.length === 0) return { mode: "stack", glyphs: [] };
+          if (CJK.test(compact) || glyphs2.length <= 7) {
+            return { mode: "stack", glyphs: glyphs2.length > 8 ? [...glyphs2.slice(0, 7), "\u2026"] : glyphs2 };
           }
           return { mode: "rotate", text: text.trim() };
         };
@@ -59212,7 +59450,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/monet/monetPortraitCrossfade.ts
-    var MONET_PORTRAIT_FADE_MS, MONET_PORTRAIT_MAX_LAYERS, monetPortraitTargetSource, pushMonetPortraitLayer, settleMonetPortraitLayers, endMonetPortraitHandoff, dropLeavingMonetPortraitLayers;
+    var MONET_PORTRAIT_FADE_MS, MONET_PORTRAIT_MAX_LAYERS, monetPortraitTargetSource, pushMonetPortraitLayer, settleMonetPortraitLayers, endMonetPortraitHandoff, monetPortraitLeavingKey, dropLeavingMonetPortraitLayers;
     var init_monetPortraitCrossfade = __esm({
       "folia/src/components/visualizer/monet/monetPortraitCrossfade.ts"() {
         MONET_PORTRAIT_FADE_MS = 900;
@@ -59224,6 +59462,7 @@ function __mpStylesBundle() {
           return null;
         };
         pushMonetPortraitLayer = (layers, src, key, handoffAt) => {
+          if (!layers.length) return [{ key, src }];
           if (monetPortraitTargetSource(layers) === src) {
             return layers;
           }
@@ -59232,7 +59471,9 @@ function __mpStylesBundle() {
             return [...layers.slice(0, -1), { key, src, handoffFrom: top.handoffFrom }];
           }
           const next = [...layers, handoffAt === void 0 ? { key, src } : { key, src, handoffFrom: handoffAt }];
-          return next.length > MONET_PORTRAIT_MAX_LAYERS ? next.slice(next.length - MONET_PORTRAIT_MAX_LAYERS) : next;
+          if (next.length <= MONET_PORTRAIT_MAX_LAYERS) return next;
+          const evict = Math.max(1, next.findIndex((layer) => layer.leaving));
+          return next.filter((_, index) => index !== evict);
         };
         settleMonetPortraitLayers = (layers, key) => {
           const index = layers.findIndex((layer) => layer.key === key);
@@ -59241,13 +59482,90 @@ function __mpStylesBundle() {
         endMonetPortraitHandoff = (layers, src) => {
           const handoffIndex = layers.findIndex((layer) => layer.handoffFrom !== void 0);
           if (handoffIndex < 0) return layers;
-          const wentBack = Boolean(src) && layers.slice(0, handoffIndex).some((layer) => layer.src === src && !layer.leaving);
+          const wentBack = Boolean(src) && layers[handoffIndex].src !== src && monetPortraitTargetSource(layers.slice(0, handoffIndex)) === src;
           return layers.map((layer) => {
             if (layer.handoffFrom === void 0) return layer;
             return wentBack ? { key: layer.key, src: layer.src, leaving: true } : { key: layer.key, src: layer.src };
           });
         };
-        dropLeavingMonetPortraitLayers = (layers) => layers.some((layer) => layer.leaving) ? layers.filter((layer) => !layer.leaving) : layers;
+        monetPortraitLeavingKey = (layers) => layers.filter((layer) => layer.leaving).at(-1)?.key;
+        dropLeavingMonetPortraitLayers = (layers, key = monetPortraitLeavingKey(layers)) => key && key === monetPortraitLeavingKey(layers) ? layers.filter((layer) => !layer.leaving) : layers;
+      }
+    });
+  
+    // folia/src/components/visualizer/monet/monetPortraitLoader.ts
+    var RETRY_DELAYS_MS, scheduleRetry, loadMonetPortrait;
+    var init_monetPortraitLoader = __esm({
+      "folia/src/components/visualizer/monet/monetPortraitLoader.ts"() {
+        RETRY_DELAYS_MS = [300, 1e3];
+        scheduleRetry = (callback, delayMs) => {
+          const timer = window.setTimeout(callback, delayMs);
+          return () => window.clearTimeout(timer);
+        };
+        loadMonetPortrait = (src, onReady, {
+          createImage = () => new Image(),
+          schedule = scheduleRetry,
+          onFailure = () => console.warn("[MonetPortrait] Cover unavailable, keeping the previous image.")
+        } = {}) => {
+          let active;
+          let cancelRetry;
+          const detach = (image) => {
+            active = void 0;
+            image.onload = null;
+            image.onerror = null;
+          };
+          const attempt = (index) => {
+            const image = createImage();
+            active = image;
+            const finish = (ready) => {
+              if (active !== image) return;
+              detach(image);
+              if (ready) {
+                onReady();
+                return;
+              }
+              if (index >= RETRY_DELAYS_MS.length || /^(blob|data):/i.test(src)) {
+                onFailure();
+                return;
+              }
+              const cancel = schedule(() => {
+                if (cancelRetry !== cancel) return;
+                cancelRetry = void 0;
+                attempt(index + 1);
+              }, RETRY_DELAYS_MS[index]);
+              cancelRetry = cancel;
+            };
+            let loaded2 = false;
+            let decoding = typeof image.decode === "function";
+            const checkLoadResult = () => {
+              decoding = false;
+              if (loaded2 || image.complete) finish(loaded2 || image.naturalWidth > 0);
+            };
+            image.onload = () => {
+              loaded2 = true;
+              if (!decoding) finish(true);
+            };
+            image.onerror = () => finish(false);
+            image.decoding = "async";
+            image.src = src;
+            if (active !== image) return;
+            if (decoding) {
+              image.decode().then(() => finish(true), checkLoadResult);
+            } else {
+              checkLoadResult();
+            }
+          };
+          attempt(0);
+          return () => {
+            cancelRetry?.();
+            cancelRetry = void 0;
+            if (active) {
+              const image = active;
+              detach(image);
+              image.removeAttribute("src");
+            }
+          };
+        };
       }
     });
   
@@ -59259,6 +59577,7 @@ function __mpStylesBundle() {
         init_framer_motion();
         init_handoffProgress();
         init_monetPortraitCrossfade();
+        init_monetPortraitLoader();
         init_jsx_runtime_shim();
         MonetPortraitLayerImage = ({ src, opacity: target, fadeMs, progress, from }) => {
           const opacity = useMotionValue(progress ? target * progressSince(progress.get(), from) : 0);
@@ -59296,32 +59615,18 @@ function __mpStylesBundle() {
             progressRef.current = progress;
             if (!progress) setLayers((current) => endMonetPortraitHandoff(current, srcRef.current));
           }, [progress]);
+          const nextSrc = src === monetPortraitTargetSource(layers) ? null : src;
           useEffect(() => {
-            if (!src) {
-              return void 0;
-            }
-            let cancelled2 = false;
-            const stack = () => {
-              if (cancelled2) return;
+            if (!nextSrc) return;
+            return loadMonetPortrait(nextSrc, () => {
+              if (srcRef.current !== nextSrc) return;
               layerKeyRef.current += 1;
               const key = `monet-portrait-${layerKeyRef.current}`;
               const handoffAt = progressRef.current?.get();
               const along = handoffAt !== void 0 && handoffAt < 1 ? Math.max(0, handoffAt) : void 0;
-              setLayers((current) => pushMonetPortraitLayer(current, src, key, along));
-            };
-            const loader = new Image();
-            loader.decoding = "async";
-            loader.src = src;
-            if (typeof loader.decode === "function") {
-              loader.decode().then(stack, () => {
-              });
-            } else {
-              loader.onload = stack;
-            }
-            return () => {
-              cancelled2 = true;
-            };
-          }, [src]);
+              setLayers((current) => pushMonetPortraitLayer(current, nextSrc, key, along));
+            });
+          }, [nextSrc]);
           const top = layers.length > 1 ? layers[layers.length - 1] : null;
           const settlingKey = top && top.handoffFrom === void 0 && !top.leaving ? top.key : null;
           useEffect(() => {
@@ -59334,14 +59639,17 @@ function __mpStylesBundle() {
             );
             return () => window.clearTimeout(timer);
           }, [fadeMs, settlingKey]);
-          const hasLeaving = layers.some((layer) => layer.leaving);
+          const leavingKey = monetPortraitLeavingKey(layers);
           useEffect(() => {
-            if (!hasLeaving) {
+            if (!leavingKey) {
               return void 0;
             }
-            const timer = window.setTimeout(() => setLayers(dropLeavingMonetPortraitLayers), fadeMs);
+            const timer = window.setTimeout(
+              () => setLayers((current) => dropLeavingMonetPortraitLayers(current, leavingKey)),
+              fadeMs
+            );
             return () => window.clearTimeout(timer);
-          }, [fadeMs, hasLeaving]);
+          }, [fadeMs, leavingKey]);
           const targetOpacity = src ? 1 : 0;
           return /* @__PURE__ */ jsx("div", { className: "relative h-full w-full", children: layers.map((layer) => /* @__PURE__ */ jsx(
             MonetPortraitLayerImage,
@@ -59360,10 +59668,15 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/monet/monetSongHandoff.ts
-    var MONET_HANDOFF_TEXT_SWITCH, monetTextShowsIncoming, resolveMonetSongText;
+    var MONET_HANDOFF_TEXT_SWITCH, resolveMonetPortraitCover, monetTextShowsIncoming, resolveMonetSongText;
     var init_monetSongHandoff = __esm({
       "folia/src/components/visualizer/monet/monetSongHandoff.ts"() {
         MONET_HANDOFF_TEXT_SWITCH = 0.5;
+        resolveMonetPortraitCover = (shown3, handoff, custom, preferCustom = false) => {
+          if (preferCustom && custom) return { src: custom };
+          if (handoff?.coverUrl && handoff.coverUrl !== shown3) return { src: handoff.coverUrl, progress: handoff.progress };
+          return { src: shown3 || custom || null };
+        };
         monetTextShowsIncoming = (progress) => progress >= MONET_HANDOFF_TEXT_SWITCH;
         resolveMonetSongText = (shown3, handoff, crossed) => handoff && crossed ? {
           seed: handoff.seed,
@@ -59550,8 +59863,7 @@ function __mpStylesBundle() {
           const primaryMetaLabel = songArtist?.trim() || "Monet";
           const secondaryMetaLabel = songAlbum?.trim() || "Monet";
           const capsuleLabel = monetTuning.customDescription?.trim() || theme.description?.trim() || theme.name?.trim() || "Monet";
-          const portraitCoverUrl = songHandoff ? songHandoff.coverUrl ?? (handoffCrossed ? null : coverUrl) : coverUrl;
-          const portraitUrl = monetTuning.portraitSource === "custom" ? monetPortraitImage?.url ?? portraitCoverUrl : portraitCoverUrl ?? monetPortraitImage?.url;
+          const portrait = resolveMonetPortraitCover(coverUrl, songHandoff, monetPortraitImage?.url, monetTuning.portraitSource === "custom");
           return /* @__PURE__ */ jsxs(
             VisualizerShell_default,
             {
@@ -59885,7 +60197,7 @@ function __mpStylesBundle() {
                                                 boxShadow: `0 36px 80px ${colorWithAlpha(theme.backgroundColor, 0.45)}, 0 20px 42px ${colorWithAlpha(theme.accentColor, 0.22)}, 0 0 0 1px ${colorWithAlpha(theme.primaryColor, 0.06)}`,
                                                 backgroundColor: colorWithAlpha(theme.primaryColor, 0.08)
                                               },
-                                              children: /* @__PURE__ */ jsx(MonetPortraitImage_default, { src: portraitUrl, progress: songHandoff?.progress })
+                                              children: /* @__PURE__ */ jsx(MonetPortraitImage_default, { ...portrait })
                                             }
                                           ) : /* @__PURE__ */ jsx(
                                             "div",
@@ -59903,7 +60215,7 @@ function __mpStylesBundle() {
                                                   style: {
                                                     backgroundColor: colorWithAlpha(theme.primaryColor, 0.08)
                                                   },
-                                                  children: /* @__PURE__ */ jsx(MonetPortraitImage_default, { src: portraitUrl, progress: songHandoff?.progress })
+                                                  children: /* @__PURE__ */ jsx(MonetPortraitImage_default, { ...portrait })
                                                 }
                                               )
                                             }
@@ -60859,7 +61171,7 @@ function __mpStylesBundle() {
           glare,
           ...modules
         });
-        familyOf = (family2, defaults2 = {}) => (profile) => ({
+        familyOf = (family2, defaults3 = {}) => (profile) => ({
           family: family2,
           motes: MOTES,
           front: FRONT,
@@ -60867,7 +61179,7 @@ function __mpStylesBundle() {
           region: { cx: 0.5, cy: 0.54, w: 0.72, h: 0.5 },
           heroSize: 0.085,
           camera: { push: 0.035, driftX: 0, driftY: -6e-3 },
-          ...defaults2,
+          ...defaults3,
           ...profile
         });
       }
@@ -86420,14 +86732,14 @@ function __mpStylesBundle() {
             glProgram: program(combineFragment, "lumiere-bloom-combine"),
             resources: { bloomCombine: combineUniforms, uAdd: pixi.Texture.EMPTY.source }
           });
-          const mapFor = (from, to3, target, clamp21, weight) => {
+          const mapFor = (from, to3, target, clamp22, weight) => {
             target[0] = from.source.width / to3.source.width;
             target[1] = from.source.height / to3.source.height;
             target[2] = weight;
-            clamp21[0] = 0.5 / to3.source.pixelWidth;
-            clamp21[1] = 0.5 / to3.source.pixelHeight;
-            clamp21[2] = to3.frame.width / to3.source.width - 0.5 / to3.source.pixelWidth;
-            clamp21[3] = to3.frame.height / to3.source.height - 0.5 / to3.source.pixelHeight;
+            clamp22[0] = 0.5 / to3.source.pixelWidth;
+            clamp22[1] = 0.5 / to3.source.pixelHeight;
+            clamp22[2] = to3.frame.width / to3.source.width - 0.5 / to3.source.pixelWidth;
+            clamp22[3] = to3.frame.height / to3.source.height - 0.5 / to3.source.pixelHeight;
           };
           class LumiereBloomFilter extends Filter {
             options;
@@ -87239,15 +87551,15 @@ function __mpStylesBundle() {
           const update = (time, beams, color, intensity) => {
             const omega = Math.PI * 2 / Math.max(spec.swirlPeriod, 0.1);
             for (const mote of motes) {
-              const speed = 0.45 + mote.depth * 0.9;
+              const speed2 = 0.45 + mote.depth * 0.9;
               const swirl = spec.swirl * (0.5 + mote.depth);
               const x = wrap(
-                mote.bx + spec.driftX * speed * time + swirl * Math.sin(time * omega * mote.freqA + mote.phaseA),
+                mote.bx + spec.driftX * speed2 * time + swirl * Math.sin(time * omega * mote.freqA + mote.phaseA),
                 -margin,
                 aspect + margin
               );
               const y = wrap(
-                mote.by + spec.driftY * speed * time + swirl * Math.cos(time * omega * mote.freqB + mote.phaseB),
+                mote.by + spec.driftY * speed2 * time + swirl * Math.cos(time * omega * mote.freqB + mote.phaseB),
                 -margin,
                 1 + margin
               );
@@ -87336,9 +87648,9 @@ function __mpStylesBundle() {
               sway: (rng() - 0.5) * 0.02
             };
           });
-          const place = (sprite, trail, x, y, size, alpha, speed, color) => {
+          const place = (sprite, trail, x, y, size, alpha, speed2, color) => {
             sprite.visible = alpha > 4e-3;
-            trail.visible = sprite.visible && speed > 0.05;
+            trail.visible = sprite.visible && speed2 > 0.05;
             if (!sprite.visible) return;
             sprite.position.set(x * height, y * height);
             sprite.width = size * height;
@@ -87347,7 +87659,7 @@ function __mpStylesBundle() {
             sprite.tint = color;
             if (trail.visible) {
               trail.position.set(x * height, y * height);
-              trail.width = Math.min(0.25, speed * 0.09) * height;
+              trail.width = Math.min(0.25, speed2 * 0.09) * height;
               trail.height = Math.max(1.5, size * height * 0.7);
               trail.alpha = alpha * 0.6;
               trail.tint = color;
@@ -87363,14 +87675,14 @@ function __mpStylesBundle() {
               }
               const eased = easeOutCubic6(progress);
               const y = star2.fromY + (star2.y - star2.fromY) * eased;
-              const speed = progress < 1 ? (star2.y - star2.fromY) * 3 * (1 - progress) ** 2 / star2.fall : 0;
+              const speed2 = progress < 1 ? (star2.y - star2.fromY) * 3 * (1 - progress) ** 2 / star2.fall : 0;
               const landedAt = star2.delay + star2.fall;
               const flash = local >= landedAt ? Math.exp(-(local - landedAt) / 0.25) : 0;
               const twinkle = 0.55 + 0.45 * Math.sin(time * star2.twinkleFreq * Math.PI * 2 + star2.twinklePhase);
               const lit = compressLight(lightAt(beams, star2.x, y));
               const base = progress < 1 ? 0.9 : (star2.bright ? 0.7 : 0.45) * twinkle;
               const alpha = clamp014((base + lit * 0.8 + flash) * spec.brightness * fade);
-              place(star2.sprite, star2.trail, star2.x, y, star2.size * (1 + flash * 1.5), alpha, speed, color);
+              place(star2.sprite, star2.trail, star2.x, y, star2.size * (1 + flash * 1.5), alpha, speed2, color);
             }
             const rainIn = clamp014((local - spec.opening * 0.6) / 1.5);
             for (const drop of drops) {
@@ -88035,7 +88347,7 @@ function __mpStylesBundle() {
           const source2 = new pixi.CanvasSource({ resource: canvas4, resolution: 1, autoGarbageCollect: true });
           source2.resolution = resolution;
           const base = new pixi.Texture({ source: source2 });
-          const glyphs = graphemes2.map((char, index) => {
+          const glyphs2 = graphemes2.map((char, index) => {
             const x = offsets[index];
             const w = Math.max(0.5, offsets[index + 1] - x);
             const left = index === 0 ? 0 : pad + x;
@@ -88059,9 +88371,9 @@ function __mpStylesBundle() {
             fontPx,
             width,
             height,
-            glyphs,
+            glyphs: glyphs2,
             destroy: () => {
-              glyphs.forEach((glyph) => glyph.texture.destroy(false));
+              glyphs2.forEach((glyph) => glyph.texture.destroy(false));
               base.destroy(true);
             }
           };
@@ -88385,18 +88697,18 @@ function __mpStylesBundle() {
           };
         };
         OPENING = /^[([{（【《「『〈〔［“‘]+$/u;
-        spansOf = (glyphs, words) => {
-          const isSpace = (index) => glyphs[index].char.trim().length === 0;
+        spansOf = (glyphs2, words) => {
+          const isSpace = (index) => glyphs2[index].char.trim().length === 0;
           const ranges = [];
           let cursor = 0;
           for (const word of words) {
-            const start = Math.max(cursor, Math.min(glyphs.length, word.start));
-            const end = Math.min(glyphs.length, word.end);
+            const start = Math.max(cursor, Math.min(glyphs2.length, word.start));
+            const end = Math.min(glyphs2.length, word.end);
             for (let index = cursor; index < start; index += 1) ranges.push({ start: index, end: index + 1, word: false });
             if (end > start) ranges.push({ start, end, word: !word.blank });
             cursor = Math.max(cursor, end);
           }
-          for (let index = cursor; index < glyphs.length; index += 1) ranges.push({ start: index, end: index + 1, word: false });
+          for (let index = cursor; index < glyphs2.length; index += 1) ranges.push({ start: index, end: index + 1, word: false });
           const spans = [];
           for (const range of ranges) {
             let { start, end } = range;
@@ -88410,14 +88722,14 @@ function __mpStylesBundle() {
           }
           return spans;
         };
-        textOf = (glyphs, start, end) => glyphs.slice(start, end).map((glyph) => glyph.char).join("");
-        unitsOf = (glyphs, spans, heroPx) => {
+        textOf = (glyphs2, start, end) => glyphs2.slice(start, end).map((glyph) => glyph.char).join("");
+        unitsOf = (glyphs2, spans, heroPx) => {
           const pieces = [];
-          const pxOf = (index) => heroPx * glyphs[index].scale;
+          const pxOf = (index) => heroPx * glyphs2[index].scale;
           let pendingOpen = null;
           spans.forEach((span3, index) => {
             if (span3.kind === "space") {
-              if (pendingOpen) pieces.push({ kind: "unit", unit: { start: pendingOpen.start, end: pendingOpen.end, text: textOf(glyphs, pendingOpen.start, pendingOpen.end), px: pxOf(pendingOpen.start) } });
+              if (pendingOpen) pieces.push({ kind: "unit", unit: { start: pendingOpen.start, end: pendingOpen.end, text: textOf(glyphs2, pendingOpen.start, pendingOpen.end), px: pxOf(pendingOpen.start) } });
               pendingOpen = null;
               pieces.push({ kind: "space", span: span3 });
               return;
@@ -88425,7 +88737,7 @@ function __mpStylesBundle() {
             const previous = pieces[pieces.length - 1];
             const next = spans[index + 1];
             if (span3.kind === "punct") {
-              const text = textOf(glyphs, span3.start, span3.end);
+              const text = textOf(glyphs2, span3.start, span3.end);
               if (OPENING.test(text) && next && next.kind !== "space") {
                 pendingOpen = pendingOpen ? { ...pendingOpen, end: span3.end } : span3;
                 return;
@@ -88437,13 +88749,13 @@ function __mpStylesBundle() {
             }
             const start = pendingOpen ? pendingOpen.start : span3.start;
             pendingOpen = null;
-            pieces.push({ kind: "unit", unit: { start, end: span3.end, text: textOf(glyphs, span3.start, span3.end), px: pxOf(span3.start) } });
+            pieces.push({ kind: "unit", unit: { start, end: span3.end, text: textOf(glyphs2, span3.start, span3.end), px: pxOf(span3.start) } });
           });
           const open2 = pendingOpen;
-          if (open2) pieces.push({ kind: "unit", unit: { start: open2.start, end: open2.end, text: textOf(glyphs, open2.start, open2.end), px: pxOf(open2.start) } });
+          if (open2) pieces.push({ kind: "unit", unit: { start: open2.start, end: open2.end, text: textOf(glyphs2, open2.start, open2.end), px: pxOf(open2.start) } });
           return pieces;
         };
-        breakLines = (measurer, glyphs, pieces, advances, heroPx, lines) => {
+        breakLines = (measurer, glyphs2, pieces, advances, heroPx, lines) => {
           const extentOf = (unit2) => advances.slice(unit2.start, unit2.end).reduce((sum, advance2) => sum + advance2, 0);
           const items = [];
           const unitOfItem = [];
@@ -88451,8 +88763,8 @@ function __mpStylesBundle() {
           let widestGap = 0;
           for (const piece of pieces) {
             if (piece.kind === "space") {
-              const px3 = heroPx * glyphs[piece.span.start].scale;
-              items.push({ text: textOf(glyphs, piece.span.start, piece.span.end), font: measurer.font(px3), letterSpacing: measurer.spacing(px3) });
+              const px3 = heroPx * glyphs2[piece.span.start].scale;
+              items.push({ text: textOf(glyphs2, piece.span.start, piece.span.end), font: measurer.font(px3), letterSpacing: measurer.spacing(px3) });
               unitOfItem.push(null);
               widestGap = Math.max(widestGap, measurer.natural("a a", px3) - measurer.natural("aa", px3));
               continue;
@@ -88490,8 +88802,8 @@ function __mpStylesBundle() {
               rows = [...kept, { fragments, width: fragments.reduce((sum, f) => sum + f.gapBefore + f.occupiedWidth, 0), end: rest[rest.length - 1].end }];
             }
           }
-          const row = new Array(glyphs.length).fill(-1);
-          const offset = new Array(glyphs.length).fill(0);
+          const row = new Array(glyphs2.length).fill(-1);
+          const offset = new Array(glyphs2.length).fill(0);
           const lengths = rows.map((line2) => line2.width);
           rows.forEach((line2, r) => {
             let cursor = 0;
@@ -88500,7 +88812,7 @@ function __mpStylesBundle() {
               const gapStart = cursor;
               cursor += fragment6.gapBefore;
               if (!unit2) continue;
-              for (let index = unit2.start - 1; index >= 0 && row[index] === -1 && glyphs[index].char.trim().length === 0; index -= 1) {
+              for (let index = unit2.start - 1; index >= 0 && row[index] === -1 && glyphs2[index].char.trim().length === 0; index -= 1) {
                 row[index] = r;
                 offset[index] = gapStart + fragment6.gapBefore / 2;
               }
@@ -88516,7 +88828,7 @@ function __mpStylesBundle() {
               cursor += fragment6.occupiedWidth;
             }
           });
-          for (let index = 0; index < glyphs.length; index += 1) {
+          for (let index = 0; index < glyphs2.length; index += 1) {
             if (row[index] !== -1) continue;
             const previous = index > 0 ? index - 1 : -1;
             if (previous >= 0 && row[previous] !== -1) {
@@ -88524,49 +88836,49 @@ function __mpStylesBundle() {
               offset[index] = offset[previous] + advances[previous] / 2;
             }
           }
-          for (let index = glyphs.length - 1; index >= 0; index -= 1) {
+          for (let index = glyphs2.length - 1; index >= 0; index -= 1) {
             if (row[index] !== -1) continue;
-            row[index] = index + 1 < glyphs.length && row[index + 1] !== -1 ? row[index + 1] : 0;
-            offset[index] = index + 1 < glyphs.length ? Math.max(0, offset[index + 1] - advances[index + 1] / 2) : 0;
+            row[index] = index + 1 < glyphs2.length && row[index + 1] !== -1 ? row[index + 1] : 0;
+            offset[index] = index + 1 < glyphs2.length ? Math.max(0, offset[index + 1] - advances[index + 1] / 2) : 0;
           }
           return { row, offset, lengths: lengths.length ? lengths : [0] };
         };
-        splitLongUnits = (glyphs, pieces, advances, limit, heroPx) => pieces.flatMap((piece) => {
+        splitLongUnits = (glyphs2, pieces, advances, limit, heroPx) => pieces.flatMap((piece) => {
           if (piece.kind === "space") return [piece];
           const { unit: unit2 } = piece;
           const extent = advances.slice(unit2.start, unit2.end).reduce((sum, advance2) => sum + advance2, 0);
           if (extent <= limit || unit2.end - unit2.start < 2) return [piece];
           const out = [];
           for (let index = unit2.start; index < unit2.end; index += 1) {
-            const char = glyphs[index].char;
+            const char = glyphs2[index].char;
             const last = out[out.length - 1];
             if (last && last.kind === "unit" && !/[\p{L}\p{N}]/u.test(char)) {
               last.unit.end = index + 1;
               continue;
             }
-            out.push({ kind: "unit", unit: { start: index, end: index + 1, text: char, px: heroPx * glyphs[index].scale } });
+            out.push({ kind: "unit", unit: { start: index, end: index + 1, text: char, px: heroPx * glyphs2[index].scale } });
           }
           return out;
         });
-        flowLine = (measurer, glyphs, words, options) => {
+        flowLine = (measurer, glyphs2, words, options) => {
           const { heroPx } = options;
-          const spans = spansOf(glyphs, words);
-          const basePieces = unitsOf(glyphs, spans, heroPx);
-          const horizontal = new Array(glyphs.length).fill(0);
+          const spans = spansOf(glyphs2, words);
+          const basePieces = unitsOf(glyphs2, spans, heroPx);
+          const horizontal = new Array(glyphs2.length).fill(0);
           for (const span3 of spans) {
-            const px3 = heroPx * glyphs[span3.start].scale;
-            const text = textOf(glyphs, span3.start, span3.end);
+            const px3 = heroPx * glyphs2[span3.start].scale;
+            const text = textOf(glyphs2, span3.start, span3.end);
             const width = measurer.natural(text, px3);
-            const canvas4 = glyphs.slice(span3.start, span3.end).reduce((sum, glyph) => sum + glyph.advance, 0);
+            const canvas4 = glyphs2.slice(span3.start, span3.end).reduce((sum, glyph) => sum + glyph.advance, 0);
             for (let index = span3.start; index < span3.end; index += 1) {
-              horizontal[index] = canvas4 > 0 ? width * glyphs[index].advance / canvas4 : width / (span3.end - span3.start);
+              horizontal[index] = canvas4 > 0 ? width * glyphs2[index].advance / canvas4 : width / (span3.end - span3.start);
             }
           }
-          const vertical = glyphs.map((glyph, index) => glyph.upright ? heroPx * glyph.scale * (1 + measurer.spacing(1)) : horizontal[index]);
+          const vertical = glyphs2.map((glyph, index) => glyph.upright ? heroPx * glyph.scale * (1 + measurer.spacing(1)) : horizontal[index]);
           const variant = (orient, lines) => {
             const advances = orient === 0 ? horizontal : vertical;
-            const pieces = splitLongUnits(glyphs, basePieces, advances, orient === 0 ? options.limits.horizontal : options.limits.vertical, heroPx);
-            const { row, offset, lengths } = breakLines(measurer, glyphs, pieces, advances, heroPx, lines);
+            const pieces = splitLongUnits(glyphs2, basePieces, advances, orient === 0 ? options.limits.horizontal : options.limits.vertical, heroPx);
+            const { row, offset, lengths } = breakLines(measurer, glyphs2, pieces, advances, heroPx, lines);
             const count = lengths.length;
             const along = Math.max(...lengths);
             const pitch = (orient === 0 ? ROW_PITCH : COLUMN_PITCH) * heroPx;
@@ -88574,7 +88886,7 @@ function __mpStylesBundle() {
             const spots = [];
             let inkX = 0;
             let inkY = 0;
-            glyphs.forEach((glyph, index) => {
+            glyphs2.forEach((glyph, index) => {
               const r = row[index];
               const size = heroPx * glyph.scale;
               let point;
@@ -88691,7 +89003,7 @@ function __mpStylesBundle() {
           const haloLayer = new pixi.Container();
           const starLayer = new pixi.Container();
           holder.label = `line-${lineIndex}`;
-          const glyphs = layout.glyphs.map((slice, index) => {
+          const glyphs2 = layout.glyphs.map((slice, index) => {
             const glyph = new pixi.Sprite(slice.texture);
             glyph.anchor.set(slice.anchorX, slice.anchorY);
             holder.addChild(glyph);
@@ -88756,8 +89068,8 @@ function __mpStylesBundle() {
             holder,
             haloLayer,
             starLayer,
-            glyphs,
-            keywordGlyphs: glyphs.filter((glyph) => glyph.keyword !== null),
+            glyphs: glyphs2,
+            keywordGlyphs: glyphs2.filter((glyph) => glyph.keyword !== null),
             flow,
             // 落点用单独的随机流：排版换来换去时，别的随机量不受影响。
             placements: context2.placementsOf(lineIndex),
@@ -88767,8 +89079,8 @@ function __mpStylesBundle() {
             jitter: (rng() - 0.5) * 0.16,
             velocity: (() => {
               const angle = rng() * Math.PI * 2;
-              const speed = slow + rng() * (fast - slow);
-              return { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed };
+              const speed2 = slow + rng() * (fast - slow);
+              return { x: Math.cos(angle) * speed2, y: Math.sin(angle) * speed2 };
             })(),
             motionPhase: rng() * Math.PI * 2
           };
@@ -88834,24 +89146,24 @@ function __mpStylesBundle() {
           const start = lines[current].startTime - LEAD + (SLIDE_LAG[Math.max(-2, Math.min(2, relative))] ?? 0);
           return { phase: clamp018((time - start) / SLIDE), start };
         };
-        singingPosition = (glyphs, time) => {
+        singingPosition = (glyphs2, time) => {
           let position = 0;
-          for (const glyph of glyphs) position += glyphProgress(glyph.timing, time);
+          for (const glyph of glyphs2) position += glyphProgress(glyph.timing, time);
           return position;
         };
-        positionToX = (glyphs, position) => {
-          const n = glyphs.length;
+        positionToX = (glyphs2, position) => {
+          const n = glyphs2.length;
           if (n === 0) return 0;
           const index = Math.min(n - 1, Math.max(0, position - 0.5));
           const lower = Math.floor(index);
           const upper = Math.min(n - 1, lower + 1);
-          return glyphs[lower].center + (glyphs[upper].center - glyphs[lower].center) * (index - lower);
+          return glyphs2[lower].center + (glyphs2[upper].center - glyphs2[lower].center) * (index - lower);
         };
-        resolveSpotX = (glyphs, time, window2 = SPOT_WINDOW) => {
-          if (window2 <= 0) return positionToX(glyphs, singingPosition(glyphs, time));
+        resolveSpotX = (glyphs2, time, window2 = SPOT_WINDOW) => {
+          if (window2 <= 0) return positionToX(glyphs2, singingPosition(glyphs2, time));
           let x = 0;
           for (let s40 = 0; s40 < SPOT_SAMPLES; s40 += 1) {
-            x += positionToX(glyphs, singingPosition(glyphs, time - window2 * s40 / (SPOT_SAMPLES - 1)));
+            x += positionToX(glyphs2, singingPosition(glyphs2, time - window2 * s40 / (SPOT_SAMPLES - 1)));
           }
           return x / SPOT_SAMPLES;
         };
@@ -89060,13 +89372,13 @@ function __mpStylesBundle() {
           return drift + Math.abs(away) * (softAbs(along) - along) * sign2;
         };
         heldDrift = (vx3, vy3, age, axis) => {
-          const speed = Math.hypot(vx3, vy3);
-          if (speed < 1e-9) return 0;
-          const phi = speed * age / HOLD;
+          const speed2 = Math.hypot(vx3, vy3);
+          if (speed2 < 1e-9) return 0;
+          const phi = speed2 * age / HOLD;
           const along = HOLD * Math.sin(phi);
           const turn2 = HOLD * (1 - Math.cos(phi));
-          const ux3 = vx3 / speed;
-          const uy3 = vy3 / speed;
+          const ux3 = vx3 / speed2;
+          const uy3 = vy3 / speed2;
           return axis === 0 ? along * ux3 - turn2 * uy3 : along * uy3 + turn2 * ux3;
         };
         PROTECT_FLOOR = 0.4;
@@ -97050,11 +97362,11 @@ function __mpStylesBundle() {
     var resolveSonnetCameraTrackingGlyphs, resolveSonnetSegmentCameraFocus;
     var init_sonnetCameraTracking = __esm({
       "folia/src/components/visualizer/sonnet/sonnetCameraTracking.ts"() {
-        resolveSonnetCameraTrackingGlyphs = (glyphs) => glyphs.filter((glyph) => glyph.isBackgroundShape !== true);
-        resolveSonnetSegmentCameraFocus = (glyphs, time, trackingFactor = 0.5) => {
-          if (glyphs.length === 0) return { x: 0, y: 0 };
-          const first = glyphs[0];
-          const last = glyphs[glyphs.length - 1];
+        resolveSonnetCameraTrackingGlyphs = (glyphs2) => glyphs2.filter((glyph) => glyph.isBackgroundShape !== true);
+        resolveSonnetSegmentCameraFocus = (glyphs2, time, trackingFactor = 0.5) => {
+          if (glyphs2.length === 0) return { x: 0, y: 0 };
+          const first = glyphs2[0];
+          const last = glyphs2[glyphs2.length - 1];
           const segCenterX = (first.baseX + last.baseX) / 2;
           const segCenterY = (first.baseY + last.baseY) / 2;
           const applyFactor = (exactX, exactY) => ({
@@ -97063,9 +97375,9 @@ function __mpStylesBundle() {
           });
           if (time <= first.startTime) return applyFactor(first.baseX, first.baseY);
           if (time >= last.startTime) return applyFactor(last.baseX, last.baseY);
-          for (let index = 0; index < glyphs.length - 1; index += 1) {
-            const current = glyphs[index];
-            const next = glyphs[index + 1];
+          for (let index = 0; index < glyphs2.length - 1; index += 1) {
+            const current = glyphs2[index];
+            const next = glyphs2[index + 1];
             if (time < current.startTime || time > next.startTime) continue;
             const progress = (time - current.startTime) / Math.max(1e-3, next.startTime - current.startTime);
             return applyFactor(
@@ -97261,9 +97573,9 @@ function __mpStylesBundle() {
             }
             const burstProgress = Math.min(1, Math.max(0, (progress - 0.3) / 0.7));
             shapeData.forEach((s40) => {
-              const ease3 = 1 - Math.pow(1 - burstProgress, 3);
-              s40.obj.x = p32.x + Math.cos(s40.angle) * s40.speed * ease3;
-              s40.obj.y = p32.y + Math.sin(s40.angle) * s40.speed * ease3;
+              const ease4 = 1 - Math.pow(1 - burstProgress, 3);
+              s40.obj.x = p32.x + Math.cos(s40.angle) * s40.speed * ease4;
+              s40.obj.y = p32.y + Math.sin(s40.angle) * s40.speed * ease4;
               s40.obj.rotation = s40.rotSpeed * burstProgress;
               s40.obj.alpha = (1 - burstProgress) * (isHero ? 1 : 0.8);
               s40.obj.scale.set(1 - burstProgress * 0.4);
@@ -97625,7 +97937,7 @@ function __mpStylesBundle() {
               trackingGlyphs: [staffView]
             };
           }
-          const glyphs = buildSonnetGlyphLayout(
+          const glyphs2 = buildSonnetGlyphLayout(
             segment2,
             placement,
             fontSize,
@@ -97717,7 +98029,7 @@ function __mpStylesBundle() {
           const isChorusEffect = isChorusParagraph || textSeed % 100 < 35;
           const shapeThreshold = isChorusEffect ? 26 : 15;
           const hasFrameDecor = resolveSonnetFrameDecorSpec(segment2).applied;
-          const shouldAddBgShape = options.showFixedGeo && textSeed % 100 < shapeThreshold && !isDecoration && segment2.isWordLike && !hasFrameDecor && glyphs.length > 0;
+          const shouldAddBgShape = options.showFixedGeo && textSeed % 100 < shapeThreshold && !isDecoration && segment2.isWordLike && !hasFrameDecor && glyphs2.length > 0;
           if (shouldAddBgShape) {
             const bgWrapper = new pixi.Container();
             bgWrapper.position.set(placement.x, placement.y);
@@ -97732,7 +98044,7 @@ function __mpStylesBundle() {
             });
             bgWrapper.addChild(bgShape);
             options.textLayer.addChildAt(bgWrapper, 0);
-            const firstGlyph = glyphs[0];
+            const firstGlyph = glyphs2[0];
             const bgGlyph = {
               display: bgWrapper,
               halo: null,
@@ -97749,7 +98061,7 @@ function __mpStylesBundle() {
               isBackgroundShape: true,
               isTextGlyph: false
             };
-            glyphs.unshift(bgGlyph);
+            glyphs2.unshift(bgGlyph);
           }
           const guide = createSonnetGuide(
             pixi,
@@ -97757,7 +98069,7 @@ function __mpStylesBundle() {
             placement,
             options.theme,
             fontSize,
-            glyphs[0]?.startTime ?? options.shotStartTime
+            glyphs2[0]?.startTime ?? options.shotStartTime
           );
           if (!isDecoration) {
             options.guideLayer.addChild(guide.container);
@@ -97769,7 +98081,7 @@ function __mpStylesBundle() {
             fontSize,
             shotStartTime: options.shotStartTime,
             shotEndTime: options.shotEndTime,
-            firstGlyphStartTime: glyphs.find((glyph) => glyph.isTextGlyph !== false)?.startTime ?? segment2.startTime
+            firstGlyphStartTime: glyphs2.find((glyph) => glyph.isTextGlyph !== false)?.startTime ?? segment2.startTime
           });
           if (frameDecor) options.textLayer.addChildAt(frameDecor.container, 0);
           return {
@@ -97786,8 +98098,8 @@ function __mpStylesBundle() {
             timingPhase: placement.timingPhase,
             guide,
             frameDecor,
-            glyphs,
-            trackingGlyphs: resolveSonnetCameraTrackingGlyphs(glyphs)
+            glyphs: glyphs2,
+            trackingGlyphs: resolveSonnetCameraTrackingGlyphs(glyphs2)
           };
         };
       }
@@ -105043,15 +105355,15 @@ function __mpStylesBundle() {
         };
         measureTemperaGrapheme = (ctx3, char, fontSize) => char.trim().length === 0 ? fontSize * 0.3 : measureText3(ctx3, char, fontSize);
         buildTemperaWordUnit = (ctx3, segment2, lineIndex, segmentIndex, fontSize, scale) => {
-          const glyphs = segment2.graphemes.filter((grapheme) => grapheme.char.length > 0);
-          if (glyphs.length === 0) return null;
+          const glyphs2 = segment2.graphemes.filter((grapheme) => grapheme.char.length > 0);
+          if (glyphs2.length === 0) return null;
           const scaledSize = fontSize * scale;
-          const raw = glyphs.map((grapheme) => measureTemperaGrapheme(ctx3, grapheme.char, scaledSize));
+          const raw = glyphs2.map((grapheme) => measureTemperaGrapheme(ctx3, grapheme.char, scaledSize));
           const rawTotal = raw.reduce((sum, value) => sum + value, 0);
           const shaped = measureText3(ctx3, segment2.text.replace(/\s+$/u, ""), scaledSize);
           const correction = rawTotal > 0 ? shaped / rawTotal : 1;
           let offset = 0;
-          const placed = glyphs.map((grapheme, index) => {
+          const placed = glyphs2.map((grapheme, index) => {
             const width = raw[index] * correction;
             const glyph = {
               char: grapheme.char,
@@ -106045,7 +106357,7 @@ function __mpStylesBundle() {
               segmentColors,
               settleStretch: tuning.glyphSettleStretch
             });
-            const glyphs = buildTemperaTextViews(pixi, {
+            const glyphs2 = buildTemperaTextViews(pixi, {
               placements,
               palette: palette2,
               fontFamily,
@@ -106090,7 +106402,7 @@ function __mpStylesBundle() {
               back: [watermarkLayer, images.back],
               front: [images.front, echoLayer]
             });
-            const revealDoneTime = glyphs.length > 0 ? Math.max(...glyphs.map((glyph) => glyph.motion.settleTime)) : shot.startTime;
+            const revealDoneTime = glyphs2.length > 0 ? Math.max(...glyphs2.map((glyph) => glyph.motion.settleTime)) : shot.startTime;
             shotContainer.pivot.set(width / 2, height / 2);
             shotContainer.position.set(width / 2, height / 2);
             shotContainer.visible = false;
@@ -106098,7 +106410,7 @@ function __mpStylesBundle() {
             return {
               shot,
               container: shotContainer,
-              glyphs,
+              glyphs: glyphs2,
               blocks,
               images,
               baseX: shotContainer.x,
@@ -111340,10 +111652,10 @@ function __mpStylesBundle() {
               const k = 3.2;
               for (let i = 0; i < main; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, main);
-                const speed = R4 * k * (0.94 + rng() * 0.12);
+                const speed2 = R4 * k * (0.94 + rng() * 0.12);
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2,
                   drag: k,
                   fall: R4 * 0.3,
                   life: life(0.78, 0.98),
@@ -111360,10 +111672,10 @@ function __mpStylesBundle() {
               }
               for (let i = 0; i < core; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, core);
-                const speed = R4 * 3.6 * 0.42 * (0.95 + rng() * 0.1);
+                const speed2 = R4 * 3.6 * 0.42 * (0.95 + rng() * 0.1);
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2,
                   drag: 3.6,
                   fall: R4 * 0.2,
                   life: life(0.4, 0.55),
@@ -111384,10 +111696,10 @@ function __mpStylesBundle() {
               const k = 3.6;
               for (let i = 0; i < main; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, main, 0.12);
-                const speed = R4 * k * (0.97 + rng() * 0.06);
+                const speed2 = R4 * k * (0.97 + rng() * 0.06);
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2,
                   drag: k,
                   fall: R4 * 0.24,
                   life: life(0.85, 0.97),
@@ -111402,10 +111714,10 @@ function __mpStylesBundle() {
               }
               for (let i = 0; i < core; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, core, 0.12);
-                const speed = R4 * k * 0.5;
+                const speed2 = R4 * k * 0.5;
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2,
                   drag: k,
                   fall: R4 * 0.2,
                   life: life(0.6, 0.72),
@@ -111425,10 +111737,10 @@ function __mpStylesBundle() {
               const gold = mixColor(c03, GOLD2, 0.6);
               for (let i = 0; i < n; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, n, 0.4);
-                const speed = R4 * k * 0.72 * (0.9 + rng() * 0.2);
+                const speed2 = R4 * k * 0.72 * (0.9 + rng() * 0.2);
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed - R4 * 0.25,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2 - R4 * 0.25,
                   drag: k,
                   fall: R4 * 0.95,
                   life: life(0.88, 0.99),
@@ -111452,10 +111764,10 @@ function __mpStylesBundle() {
               const gold = mixColor(c03, GOLD2, 0.78);
               for (let i = 0; i < n; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, n, 0.2);
-                const speed = R4 * k * 1.05 * (0.95 + rng() * 0.1);
+                const speed2 = R4 * k * 1.05 * (0.95 + rng() * 0.1);
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed - R4 * 0.12,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2 - R4 * 0.12,
                   drag: k,
                   fall: R4 * 0.55,
                   life: life(0.9, 0.99),
@@ -111488,13 +111800,13 @@ function __mpStylesBundle() {
                 const color = c(f);
                 for (let i = 0; i < per; i += 1) {
                   const [dx3, dy3, dz] = sphere(i, per, 0.3);
-                  const speed = r * k * (0.92 + rng() * 0.16);
+                  const speed2 = r * k * (0.92 + rng() * 0.16);
                   add({
                     x0: ox3,
                     y0: oy3,
                     start: delay,
-                    vx: dx3 * speed,
-                    vy: dy3 * speed,
+                    vx: dx3 * speed2,
+                    vy: dy3 * speed2,
                     drag: k,
                     fall: R4 * 0.16,
                     life: D4 * (0.32 + rng() * 0.12),
@@ -111521,10 +111833,10 @@ function __mpStylesBundle() {
               const ringOf = (count, reach, color, size, lifeLow) => {
                 for (let i = 0; i < count; i += 1) {
                   const [dx3, dy3] = planar(Math.cos(TAU12 * i / count), Math.sin(TAU12 * i / count));
-                  const speed = R4 * k * reach * (0.99 + rng() * 0.02);
+                  const speed2 = R4 * k * reach * (0.99 + rng() * 0.02);
                   add({
-                    vx: dx3 * speed,
-                    vy: dy3 * speed,
+                    vx: dx3 * speed2,
+                    vy: dy3 * speed2,
                     drag: k,
                     fall: R4 * 0.18,
                     life: life(lifeLow, lifeLow + 0.12),
@@ -111542,8 +111854,8 @@ function __mpStylesBundle() {
               ringOf(inner, 0.58, c12, R4 * 0.018, 0.7);
               for (let i = 0; i < core; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, Math.max(1, core));
-                const speed = R4 * k * 0.18;
-                add({ vx: dx3 * speed, vy: dy3 * speed, drag: k, fall: R4 * 0.15, life: life(0.45, 0.6), size: R4 * 0.02, color: c22, depth: depthOf(dz) });
+                const speed2 = R4 * k * 0.18;
+                add({ vx: dx3 * speed2, vy: dy3 * speed2, drag: k, fall: R4 * 0.15, life: life(0.45, 0.6), size: R4 * 0.02, color: c22, depth: depthOf(dz) });
               }
               flash(0, 0, 0, R4 * 0.9, c03, 0.3);
               break;
@@ -111575,10 +111887,10 @@ function __mpStylesBundle() {
                   y = lerp4(ay3, by3, f);
                 }
                 const [dx3, dy3] = planar(x, y);
-                const speed = R4 * k * (0.99 + rng() * 0.02);
+                const speed2 = R4 * k * (0.99 + rng() * 0.02);
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2,
                   drag: k,
                   fall: R4 * 0.1,
                   life: life(0.8, 0.92),
@@ -111595,8 +111907,8 @@ function __mpStylesBundle() {
               const core = n - outline;
               for (let i = 0; i < core; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, Math.max(1, core));
-                const speed = R4 * k * 0.15;
-                add({ vx: dx3 * speed, vy: dy3 * speed, drag: k, fall: R4 * 0.1, life: life(0.4, 0.55), size: R4 * 0.018, color: c12, depth: depthOf(dz) });
+                const speed2 = R4 * k * 0.15;
+                add({ vx: dx3 * speed2, vy: dy3 * speed2, drag: k, fall: R4 * 0.1, life: life(0.4, 0.55), size: R4 * 0.018, color: c12, depth: depthOf(dz) });
               }
               flash(0, 0, 0, R4 * 0.8, c03, 0.28);
               break;
@@ -111612,10 +111924,10 @@ function __mpStylesBundle() {
                 const reach = 1 + up4 * 0.15 + (rng() - 0.5) * 0.1;
                 const dx3 = Math.cos(angle);
                 const dy3 = Math.sin(angle);
-                const speed = R4 * k * reach;
+                const speed2 = R4 * k * reach;
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2,
                   drag: k,
                   fall: R4 * 0.7,
                   life: life(0.88, 0.98),
@@ -111632,8 +111944,8 @@ function __mpStylesBundle() {
                 for (let j = 0; j < crumbs; j += 1) {
                   const f = 0.9 - j * 0.1;
                   add({
-                    vx: dx3 * speed * f + (rng() - 0.5) * R4 * 0.3,
-                    vy: dy3 * speed * f + (rng() - 0.5) * R4 * 0.3,
+                    vx: dx3 * speed2 * f + (rng() - 0.5) * R4 * 0.3,
+                    vy: dy3 * speed2 * f + (rng() - 0.5) * R4 * 0.3,
                     drag: k,
                     fall: R4 * 0.75,
                     life: life(0.55, 0.85),
@@ -111656,9 +111968,9 @@ function __mpStylesBundle() {
               const fall = R4 * 0.32;
               for (let p = 0; p < parents; p += 1) {
                 const angle = TAU12 * p / parents + (rng() - 0.5) * 0.4;
-                const speed = R4 * k * 0.72 * (0.9 + rng() * 0.2);
-                const vx3 = Math.cos(angle) * speed;
-                const vy3 = Math.sin(angle) * speed;
+                const speed2 = R4 * k * 0.72 * (0.9 + rng() * 0.2);
+                const vx3 = Math.cos(angle) * speed2;
+                const vy3 = Math.sin(angle) * speed2;
                 const split = D4 * (0.28 + rng() * 0.08);
                 add({
                   vx: vx3,
@@ -111710,10 +112022,10 @@ function __mpStylesBundle() {
               const white2 = mixColor(c03, WHITE3, 0.55);
               for (let i = 0; i < n; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, n, 0.6);
-                const speed = R4 * k * 0.88 * (0.8 + rng() * 0.3);
+                const speed2 = R4 * k * 0.88 * (0.8 + rng() * 0.3);
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2,
                   drag: k,
                   fall: R4 * 0.12,
                   life: life(0.85, 0.99),
@@ -111736,10 +112048,10 @@ function __mpStylesBundle() {
               const silver = mixColor(c03, WHITE3, 0.7);
               for (let i = 0; i < n; i += 1) {
                 const angle = rng() * TAU12;
-                const speed = R4 * k * (0.3 + rng() * 0.6);
+                const speed2 = R4 * k * (0.3 + rng() * 0.6);
                 add({
-                  vx: Math.cos(angle) * speed,
-                  vy: Math.sin(angle) * speed,
+                  vx: Math.cos(angle) * speed2,
+                  vy: Math.sin(angle) * speed2,
                   drag: k,
                   fall: R4 * 0.25,
                   life: life(0.5, 0.98),
@@ -111765,10 +112077,10 @@ function __mpStylesBundle() {
               const gold = mixColor(c12, GOLD2, 0.7);
               for (let i = 0; i < inner; i += 1) {
                 const [dx3, dy3] = planar(Math.cos(TAU12 * i / inner), Math.sin(TAU12 * i / inner));
-                const speed = R4 * 3.6 * 0.46;
+                const speed2 = R4 * 3.6 * 0.46;
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2,
                   drag: 3.6,
                   fall: R4 * 0.15,
                   life: life(0.45, 0.55),
@@ -111781,10 +112093,10 @@ function __mpStylesBundle() {
               }
               for (let i = 0; i < outer; i += 1) {
                 const [dx3, dy3, dz] = sphere(i, outer, 0.4);
-                const speed = R4 * 2.6 * (0.92 + rng() * 0.12);
+                const speed2 = R4 * 2.6 * (0.92 + rng() * 0.12);
                 add({
-                  vx: dx3 * speed,
-                  vy: dy3 * speed - R4 * 0.2,
+                  vx: dx3 * speed2,
+                  vy: dy3 * speed2 - R4 * 0.2,
                   drag: 2.6,
                   fall: R4 * 0.9,
                   life: life(0.88, 0.99),
@@ -111814,11 +112126,11 @@ function __mpStylesBundle() {
                 const lifeV = Math.min(0.9 + rng() * 0.5, D4 * 0.6);
                 for (let i = 0; i < per; i += 1) {
                   const angle = -Math.PI / 2 + lean + ((i + 0.5) / per - 0.5) * 1.3 + (rng() - 0.5) * 0.12;
-                  const speed = R4 * k * (1.45 + rng() * 0.45);
+                  const speed2 = R4 * k * (1.45 + rng() * 0.45);
                   add({
                     start: delay,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
+                    vx: Math.cos(angle) * speed2,
+                    vy: Math.sin(angle) * speed2,
                     drag: k,
                     fall: R4 * 0.9,
                     life: lifeV * (0.8 + rng() * 0.2),
@@ -112736,8 +113048,8 @@ function __mpStylesBundle() {
           const b = Math.round((color & 255) * k);
           return r << 16 | g << 8 | b;
         };
-        runFrame = (glyphs, indices, padL, padT) => {
-          const members = indices.map((index) => glyphs[index]).filter((glyph) => !glyph.blank);
+        runFrame = (glyphs2, indices, padL, padT) => {
+          const members = indices.map((index) => glyphs2[index]).filter((glyph) => !glyph.blank);
           if (members.length === 0) return null;
           let sin = 0;
           let cos = 0;
@@ -112813,7 +113125,7 @@ function __mpStylesBundle() {
           const glyphColor = /* @__PURE__ */ new Map();
           const pieces = [];
           const rng = createRng2(`${options.seed}:blocks`);
-          const glyphs = placement.glyphs;
+          const glyphs2 = placement.glyphs;
           const fontPx = placement.fontPx;
           const makeGraphics = (layer) => {
             const g = new pixi.Graphics();
@@ -112850,16 +113162,16 @@ function __mpStylesBundle() {
           const stairDrop = /* @__PURE__ */ new Map();
           if (style === "stair") {
             const groups = /* @__PURE__ */ new Map();
-            glyphs.forEach((glyph, index) => {
+            glyphs2.forEach((glyph, index) => {
               if (glyph.blank) return;
               const key = `${glyph.row}:${glyph.word}`;
               groups.set(key, [...groups.get(key) ?? [], index]);
             });
             groups.forEach((indices) => {
-              const first = glyphs[indices[0]];
+              const first = glyphs2[indices[0]];
               const nx3 = -Math.sin(first.angle), ny3 = Math.cos(first.angle);
               const bottoms = indices.map((index) => {
-                const glyph = glyphs[index];
+                const glyph = glyphs2[index];
                 return (glyph.x - first.x) * nx3 + (glyph.y - first.y) * ny3 + glyph.size * 0.56;
               });
               const lowest = Math.max(...bottoms);
@@ -112868,7 +113180,7 @@ function __mpStylesBundle() {
           }
           if (perGlyph) {
             let ordinal = 0;
-            glyphs.forEach((glyph, index) => {
+            glyphs2.forEach((glyph, index) => {
               if (glyph.blank || !Number.isFinite(options.enterStart[index])) return;
               const color = style === "marker" ? colorAt(glyph.word) : colorAt(ordinal);
               ordinal += 1;
@@ -112939,11 +113251,11 @@ function __mpStylesBundle() {
           const perWord = style === "slant" || style === "double" || style === "pill" || style === "split" || style === "ticket";
           if (perWord) {
             const groups = [];
-            glyphs.forEach((glyph, index) => {
+            glyphs2.forEach((glyph, index) => {
               if (glyph.blank) return;
               const punct = options.words[glyph.word]?.blank ?? false;
               const last = groups[groups.length - 1];
-              const lastGlyph = last ? glyphs[last.indices[last.indices.length - 1]] : null;
+              const lastGlyph = last ? glyphs2[last.indices[last.indices.length - 1]] : null;
               if (last && lastGlyph && lastGlyph.row === glyph.row && (last.word === glyph.word || punct)) {
                 last.indices.push(index);
                 return;
@@ -112951,7 +113263,7 @@ function __mpStylesBundle() {
               groups.push({ indices: [index], word: glyph.word });
             });
             groups.forEach((group2, ordinal) => {
-              const frame3 = runFrame(glyphs, group2.indices, fontPx * (style === "pill" ? 0.26 : 0.2), fontPx * 0.1);
+              const frame3 = runFrame(glyphs2, group2.indices, fontPx * (style === "pill" ? 0.26 : 0.2), fontPx * 0.1);
               if (!frame3) return;
               const times2 = timesOf(group2.indices);
               if (!Number.isFinite(times2.first)) return;
@@ -113008,13 +113320,13 @@ function __mpStylesBundle() {
             placement.rows.forEach((row, rowIndex) => {
               const padL = fontPx * (style === "band" ? 0.32 : 0.26);
               const padT = fontPx * (style === "band" ? 0.12 : 0.16);
-              const frame3 = runFrame(glyphs, row, padL, padT);
+              const frame3 = runFrame(glyphs2, row, padL, padT);
               if (!frame3) return;
               const times2 = timesOf(row);
               if (!Number.isFinite(times2.first)) return;
               const color = colorAt(rowIndex);
               row.forEach((index) => {
-                if (!glyphs[index].blank) glyphColor.set(index, color);
+                if (!glyphs2[index].blank) glyphColor.set(index, color);
               });
               const L4 = frame3.length;
               const T4 = frame3.thickness;
@@ -113082,7 +113394,7 @@ function __mpStylesBundle() {
               const stroke = Math.max(1.5, T4 * 0.07);
               const perimeter = 2 * (L4 + T4);
               const corners = [[-L4 / 2, -T4 / 2], [L4 / 2, -T4 / 2], [L4 / 2, T4 / 2], [-L4 / 2, T4 / 2]];
-              const trace2 = (g, startCorner, from, to3) => {
+              const trace3 = (g, startCorner, from, to3) => {
                 let travelled = 0;
                 let started2 = false;
                 for (let k = 0; k < 4 && travelled < to3 * perimeter; k += 1) {
@@ -113108,8 +113420,8 @@ function __mpStylesBundle() {
               piece.redraw = (g, a, b) => {
                 g.clear();
                 if (b <= a) return;
-                trace2(g, 0, a / 2, b / 2);
-                trace2(g, 2, a / 2, b / 2);
+                trace3(g, 0, a / 2, b / 2);
+                trace3(g, 2, a / 2, b / 2);
               };
               piece.parts[0].g.tint = color;
             });
@@ -113465,7 +113777,7 @@ function __mpStylesBundle() {
           const s40 = Math.sin(angle);
           return { x: x * c - y * s40, y: x * s40 + y * c };
         };
-        buildUnits = (glyphs, words) => {
+        buildUnits = (glyphs2, words) => {
           const units = [];
           words.forEach((word, index) => {
             if (word.end <= word.start) return;
@@ -113484,7 +113796,7 @@ function __mpStylesBundle() {
           return units.map((unit2) => {
             const indices = [];
             unit2.words.forEach((index) => {
-              for (let g = words[index].start; g < words[index].end; g += 1) if (g < glyphs.length) indices.push(g);
+              for (let g = words[index].start; g < words[index].end; g += 1) if (g < glyphs2.length) indices.push(g);
             });
             return { glyphs: indices, space: unit2.space };
           });
@@ -114025,10 +114337,10 @@ function __mpStylesBundle() {
             seed: options.seed,
             ...layoutParams
           });
-          const glyphs = placement.glyphs;
+          const glyphs2 = placement.glyphs;
           const centerX = placement.bounds.x + placement.bounds.width / 2;
           const centerY = placement.bounds.y + placement.bounds.height / 2;
-          const visibleIndices = glyphs.map((glyph, index) => glyph.blank ? -1 : index).filter((index) => index >= 0);
+          const visibleIndices = glyphs2.map((glyph, index) => glyph.blank ? -1 : index).filter((index) => index >= 0);
           const visibleCount = visibleIndices.length;
           const orderRanks = enterOrder(spec.enter, visibleCount, rng);
           const enterRanks = new Array(chars.length).fill(-1);
@@ -114087,7 +114399,7 @@ function __mpStylesBundle() {
           const charPx = /* @__PURE__ */ new Map();
           let maxSize = 0;
           visibleIndices.forEach((index) => {
-            const glyph = glyphs[index];
+            const glyph = glyphs2[index];
             const px3 = Math.ceil(glyph.size * 1.12);
             charPx.set(glyph.char, Math.max(charPx.get(glyph.char) ?? 0, px3));
             maxSize = Math.max(maxSize, px3);
@@ -114116,7 +114428,7 @@ function __mpStylesBundle() {
           };
           const slideDistance = Math.max(options.regionWidth, options.regionHeight) * 0.8 / Math.max(1, placement.fontPx) + 3;
           const rigs = visibleIndices.map((index, ordinal) => {
-            const glyph = glyphs[index];
+            const glyph = glyphs2[index];
             const entry = atlas.entry(glyph.char);
             const word = words[glyph.word];
             const keyword = options.keywordColor?.(word?.text ?? glyph.char) ?? options.keywordColor?.(glyph.char) ?? null;
@@ -114185,7 +114497,7 @@ function __mpStylesBundle() {
           if (spec.enter === "stamp") {
             const seen = /* @__PURE__ */ new Set();
             rigs.forEach((rig2) => {
-              const word = glyphs[rig2.index].word;
+              const word = glyphs2[rig2.index].word;
               if (seen.has(word)) return;
               seen.add(word);
               impacts.push(rig2.enterStart + enter.duration * STAMP_IMPACT);
@@ -114203,14 +114515,14 @@ function __mpStylesBundle() {
           if (spec.sing === "underline") {
             const groups = /* @__PURE__ */ new Map();
             rigs.forEach((rig2) => {
-              const glyph = glyphs[rig2.index];
+              const glyph = glyphs2[rig2.index];
               const key = `${glyph.word}`;
               const list = groups.get(key) ?? [];
-              if (list.length === 0 || glyphs[list[0]].row === glyph.row) list.push(rig2.index);
+              if (list.length === 0 || glyphs2[list[0]].row === glyph.row) list.push(rig2.index);
               groups.set(key, list);
             });
             groups.forEach((indices) => {
-              const frame3 = runFrame(glyphs, indices, 0, 0);
+              const frame3 = runFrame(glyphs2, indices, 0, 0);
               if (!frame3) return;
               const members = indices.map((index) => rigOf.get(index));
               const tx3 = Math.cos(frame3.angle), ty3 = Math.sin(frame3.angle);
@@ -114416,7 +114728,7 @@ function __mpStylesBundle() {
                   if (!rig2.visible) return;
                   const pose = rig2.pose;
                   const size = rig2.size;
-                  const glyph = glyphs[rig2.index];
+                  const glyph = glyphs2[rig2.index];
                   const tx3 = Math.cos(rig2.angle), ty3 = Math.sin(rig2.angle);
                   const nx3 = -ty3, ny3 = tx3;
                   const margin = size * 0.2;
@@ -114460,7 +114772,7 @@ function __mpStylesBundle() {
               if (!target || time < visibleFrom || time >= hideAt || !blinkOn) {
                 cursor.visible = false;
               } else {
-                const glyph = glyphs[target.index];
+                const glyph = glyphs2[target.index];
                 const tx3 = Math.cos(target.angle), ty3 = Math.sin(target.angle);
                 const side = current ? 1 : -1;
                 const offset = (glyph.advance / 2 + target.size * 0.1) * side;
@@ -114496,7 +114808,7 @@ function __mpStylesBundle() {
             if (time === anchorsAt) return anchorsCache;
             evaluateAll(time);
             anchorsAt = time;
-            anchorsCache = glyphs.map((glyph, index) => {
+            anchorsCache = glyphs2.map((glyph, index) => {
               const rig2 = rigOf.get(index);
               const timing = timeline[index];
               if (!rig2) {
@@ -115273,10 +115585,10 @@ function __mpStylesBundle() {
           const landed = initial.reduce((max, anchor) => Math.max(max, anchor.landedAt), ctx3.enterAt);
           const settle2 = Math.min(ctx3.exitAt - 1e-3, landed + 0.05);
           const settled = settle2 > ctx3.enterAt ? ctx3.anchorsAt(settle2) : initial;
-          const glyphs = [];
+          const glyphs2 = [];
           settled.forEach((anchor, index) => {
             if (anchor.blank) return;
-            glyphs.push({
+            glyphs2.push({
               index,
               char: anchor.char,
               x: anchor.x,
@@ -115287,16 +115599,16 @@ function __mpStylesBundle() {
               landedAt: anchor.landedAt
             });
           });
-          const sizes = glyphs.map((g) => g.size).sort((p, q) => p - q);
+          const sizes = glyphs2.map((g) => g.size).sort((p, q) => p - q);
           const base = sizes.length > 0 ? sizes[Math.floor(sizes.length / 2)] : Math.max(12, Math.min(hw2, hh3) * 0.8, Math.min(ctx3.width, ctx3.height) * 0.06);
           const size = base * Math.max(0.1, spec.scale);
           let vertical = false;
-          if (glyphs.length > 1) {
-            const xs3 = glyphs.map((g) => g.x);
-            const ys3 = glyphs.map((g) => g.y);
+          if (glyphs2.length > 1) {
+            const xs3 = glyphs2.map((g) => g.x);
+            const ys3 = glyphs2.map((g) => g.y);
             vertical = Math.max(...ys3) - Math.min(...ys3) > (Math.max(...xs3) - Math.min(...xs3)) * 1.3;
           }
-          const sung = glyphs.map((g) => g.sungAt).sort((p, q) => p - q);
+          const sung = glyphs2.map((g) => g.sungAt).sort((p, q) => p - q);
           const factor = Math.max(0, ctx3.amount) * (0.35 + 0.9 * clamp0113(spec.density));
           const count = (baseCount, min = 1) => factor <= 0 ? 0 : Math.max(min, Math.round(baseCount * factor));
           const pick3 = (list, i, fallback) => list.length > 0 ? list[(i % list.length + list.length) % list.length] : fallback;
@@ -115350,10 +115662,10 @@ function __mpStylesBundle() {
                 return [make2(0, 0, ctx3.width * 0.55, ctx3.height * 0.55, -Math.PI / 2)];
               case "glyphs":
               default: {
-                if (glyphs.length === 0) return [make2(cx3, cy3, hw2, hh3, -Math.PI / 2)];
-                const limit = Math.max(1, Math.min(glyphs.length, maxGlyphSites));
+                if (glyphs2.length === 0) return [make2(cx3, cy3, hw2, hh3, -Math.PI / 2)];
+                const limit = Math.max(1, Math.min(glyphs2.length, maxGlyphSites));
                 const chosen = [];
-                for (let i = 0; i < limit; i += 1) chosen.push(glyphs[Math.floor((i + 0.5) * glyphs.length / limit)]);
+                for (let i = 0; i < limit; i += 1) chosen.push(glyphs2[Math.floor((i + 0.5) * glyphs2.length / limit)]);
                 return chosen.map((g) => make2(g.x, g.y, g.size * 0.55, g.size * 0.55, -Math.PI / 2, {
                   glyph: g.index,
                   start: Math.max(start, g.sungAt)
@@ -115434,7 +115746,7 @@ function __mpStylesBundle() {
             start,
             end,
             size,
-            glyphs,
+            glyphs: glyphs2,
             vertical,
             cx: cx3,
             cy: cy3,
@@ -115941,7 +116253,7 @@ function __mpStylesBundle() {
             const sprite = kit.sprite(i % 3 === 2 ? "triangle" : "square");
             sprite.tint = kit.color(i);
             const angle = -Math.PI / 2 + (kit.rng() - 0.5) * 2.4;
-            const speed = kit.size * (3 + kit.rng() * 4);
+            const speed2 = kit.size * (3 + kit.rng() * 4);
             return {
               sprite,
               site,
@@ -115955,8 +116267,8 @@ function __mpStylesBundle() {
               size: kit.size * (0.2 + kit.rng() * 0.14),
               aspect: i % 3 === 2 ? 1 : 0.5 + kit.rng() * 0.3,
               delay: i % 5 * 0.02,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed
+              vx: Math.cos(angle) * speed2,
+              vy: Math.sin(angle) * speed2
             };
           });
           const p = newPos2();
@@ -116977,7 +117289,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/hanabi/scene.ts
-    var SHOT_PARTICLES, PREPARE_AHEAD, MAX_SUNG_BURSTS, MAX_DISSOLVE_BURSTS, DISSOLVE_SPARK, BRIDGE_KINDS, MOTION, toShot, sungRange, thin, createHanabiScene, planShotEvents;
+    var SHOT_PARTICLES, PREPARE_AHEAD, MAX_SUNG_BURSTS, MAX_DISSOLVE_BURSTS, DISSOLVE_SPARK, BRIDGE_KINDS, MOTION, toShot, sungRange, thin2, createHanabiScene, planShotEvents;
     var init_scene2 = __esm({
       "folia/src/components/visualizer/hanabi/scene.ts"() {
         init_hanabiBeatFx();
@@ -117015,7 +117327,7 @@ function __mpStylesBundle() {
           if (words.length === 0) return { first: line2?.startTime ?? null, last: line2?.endTime ?? null };
           return { first: words[0].startTime, last: Math.max(...words.map((word) => word.endTime)) };
         };
-        thin = (items, max) => {
+        thin2 = (items, max) => {
           if (items.length <= max) return items;
           const step = items.length / max;
           return Array.from({ length: max }, (_, k) => items[Math.floor(k * step)]);
@@ -117511,11 +117823,11 @@ function __mpStylesBundle() {
             });
           }
           if (text) {
-            const glyphs = text.anchors(timing.enterAt).map((anchor, k) => ({ anchor, k })).filter(({ anchor }) => !anchor.blank);
+            const glyphs2 = text.anchors(timing.enterAt).map((anchor, k) => ({ anchor, k })).filter(({ anchor }) => !anchor.blank);
             const sung = profile.sungBurst;
             if (sung) {
-              const candidates = glyphs.filter(({ anchor }) => anchor.sungAt >= timing.enterAt && anchor.sungAt < timing.exitAt);
-              thin(candidates, MAX_SUNG_BURSTS).forEach(({ anchor, k }, n) => {
+              const candidates = glyphs2.filter(({ anchor }) => anchor.sungAt >= timing.enterAt && anchor.sungAt < timing.exitAt);
+              thin2(candidates, MAX_SUNG_BURSTS).forEach(({ anchor, k }, n) => {
                 const now = text.anchors(anchor.sungAt)[k] ?? anchor;
                 const p = toShot(text.view, now.x, now.y);
                 const colors = sung.colors.length > 0 ? sung.colors.map((_, j) => sung.colors[(j + n) % sung.colors.length]) : [n];
@@ -117530,7 +117842,7 @@ function __mpStylesBundle() {
               });
             }
             if (profile.text.exit === "dissolve") {
-              const chosen = thin(glyphs, MAX_DISSOLVE_BURSTS);
+              const chosen = thin2(glyphs2, MAX_DISSOLVE_BURSTS);
               const step = Math.min(0.05, timing.exitDuration * 0.6 / Math.max(chosen.length, 1));
               chosen.forEach(({ k }, n) => {
                 const at3 = timing.exitAt + n * step;
@@ -118680,606 +118992,6 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/components/visualizer/nebbia/types.ts
-    var NEBBIA_APPEAR_STYLES, NEBBIA_FADE_STYLES, NEBBIA_LAYOUTS, NEBBIA_SCENERY, NEBBIA_RAIN, NEBBIA_BEHIND, NEBBIA_GLASS, NEBBIA_GLASS_FOR, NEBBIA_MAX_JELLIES, NEBBIA_MAX_BURSTS, NEBBIA_LIMITS, DEFAULT_NEBBIA_TUNING;
-    var init_types7 = __esm({
-      "folia/src/components/visualizer/nebbia/types.ts"() {
-        NEBBIA_APPEAR_STYLES = ["write", "fade", "breath"];
-        NEBBIA_FADE_STYLES = ["fog", "fingers"];
-        NEBBIA_LAYOUTS = ["ribbon", "lines2", "lines3", "cross", "pillar", "header", "badge", "columns", "orbit"];
-        NEBBIA_SCENERY = ["spot", "buildings", "lights", "cars", "road"];
-        NEBBIA_RAIN = ["slant", "straight", "off"];
-        NEBBIA_BEHIND = ["night", "snowNight", "aquarium", "backdrop"];
-        NEBBIA_GLASS = ["rain", "dew", "snow"];
-        NEBBIA_GLASS_FOR = { night: "rain", snowNight: "snow", aquarium: "dew" };
-        NEBBIA_MAX_JELLIES = 24;
-        NEBBIA_MAX_BURSTS = 12;
-        NEBBIA_LIMITS = {
-          jitter: { min: 0, max: 1.5 },
-          warp: { min: 0, max: 1.5 },
-          mist: { min: 0.2, max: 1 },
-          hold: { min: 0, max: 6 },
-          refog: { min: 0.5, max: 12 },
-          strokeWidth: { min: 0.04, max: 0.16 },
-          writeSpeed: { min: 0.4, max: 2.5 },
-          doodle: { min: 0, max: 1 },
-          busSpeed: { min: 0, max: 3 },
-          neon: { min: 0, max: 2 },
-          spot: { min: 0, max: 2 },
-          spotX: { min: 0, max: 1 },
-          rainHit: { min: 0, max: 3 },
-          rainBig: { min: 0, max: 2 },
-          bump: { min: 0, max: 2.5 },
-          jellies: { min: 0, max: NEBBIA_MAX_JELLIES },
-          jellySize: { min: 0.5, max: 1.8 },
-          bubbles: { min: 0, max: 1 },
-          dew: { min: 0, max: 1.5 },
-          dewSize: { min: 0.5, max: 2 },
-          dewGlint: { min: 0, max: 2 },
-          snow: { min: 0, max: 3 },
-          snowSize: { min: 0.5, max: 2 },
-          snowMelt: { min: 0.25, max: 3 },
-          snowGroundMelt: { min: 0.2, max: 3 },
-          snowGroundLight: { min: 0, max: 1 }
-        };
-        DEFAULT_NEBBIA_TUNING = {
-          render: { scale: "global", antialias: "global" },
-          appear: ["write", "fade"],
-          fade: ["fog"],
-          layouts: [...NEBBIA_LAYOUTS],
-          behind: "night",
-          glass: "rain",
-          scenery: [...NEBBIA_SCENERY],
-          rain: "slant",
-          credits: true,
-          jitter: 0.6,
-          warp: 0.6,
-          mist: 0.75,
-          hold: 1.2,
-          refog: 4,
-          strokeWidth: 0.09,
-          writeSpeed: 1,
-          doodle: 0.3,
-          busSpeed: 1,
-          neon: 1,
-          spot: 0.5,
-          spotX: 0.8,
-          rainHit: 1,
-          rainBig: 1,
-          bump: 1,
-          jellies: 16,
-          jellySize: 1,
-          bubbles: 0.6,
-          dew: 1,
-          dewSize: 1,
-          dewGlint: 1,
-          snow: 1,
-          snowSize: 1,
-          snowMelt: 1,
-          snowGroundMelt: 1,
-          snowGroundLight: 0.55
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/tuning.ts
-    var subsetOf, LEGACY_APPEAR, LEGACY_FADE, readRender, normalizeNebbiaTuning, tuning_default4;
-    var init_tuning2 = __esm({
-      "folia/src/components/visualizer/nebbia/tuning.ts"() {
-        init_lyricRenderQuality();
-        init_tuningDefinition();
-        init_types7();
-        subsetOf = (choices, value, fallback) => {
-          const picked = Array.isArray(value) ? choices.filter((c) => value.includes(c)) : [];
-          return picked.length ? picked : [...fallback];
-        };
-        LEGACY_APPEAR = { auto: ["write", "fade"], write: ["write"], fade: ["fade"] };
-        LEGACY_FADE = { fog: ["fog"], fingers: ["fingers"], mix: ["fog", "fingers"] };
-        readRender = (render, legacyResolution) => {
-          if (render !== void 0) return normalizeLyricRenderOverride(render);
-          const override = normalizeLyricRenderOverride(null);
-          if (legacyResolution === void 0) return override;
-          const resolution = numberWithin(legacyResolution, 1, 0.5, 2);
-          if (resolution === 1) return override;
-          const scale = LYRIC_RENDER_SCALES.reduce(
-            (best, next) => Math.abs(next - resolution) <= Math.abs(best - resolution) ? next : best,
-            LYRIC_RENDER_SCALES[0]
-          );
-          return { ...override, scale };
-        };
-        normalizeNebbiaTuning = (stored) => {
-          const values = stored && typeof stored === "object" ? stored : {};
-          const base = DEFAULT_NEBBIA_TUNING;
-          const numbers = Object.fromEntries(Object.keys(NEBBIA_LIMITS).map((key) => [
-            key,
-            numberWithin(values[key], base[key], NEBBIA_LIMITS[key].min, NEBBIA_LIMITS[key].max)
-          ]));
-          const appear = values.appear ?? LEGACY_APPEAR[String(values.appearMode)];
-          const fade = values.fade ?? LEGACY_FADE[String(values.fadeMode)];
-          const behind = NEBBIA_BEHIND.find((b) => b === values.behind) ?? base.behind;
-          return {
-            render: readRender(values.render, values.resolution),
-            appear: subsetOf(NEBBIA_APPEAR_STYLES, appear, base.appear),
-            fade: subsetOf(NEBBIA_FADE_STYLES, fade, base.fade),
-            layouts: subsetOf(NEBBIA_LAYOUTS, values.layouts, base.layouts),
-            behind,
-            // 没存过玻璃（旧的 tuning）时按窗外的默认搭配
-            glass: NEBBIA_GLASS.find((g) => g === values.glass) ?? NEBBIA_GLASS_FOR[behind] ?? base.glass,
-            // 窗外可以全关：只有没存过（旧的 tuning）才用默认
-            scenery: Array.isArray(values.scenery) ? NEBBIA_SCENERY.filter((c) => values.scenery.includes(c)) : [...base.scenery],
-            rain: NEBBIA_RAIN.find((r) => r === values.rain) ?? base.rain,
-            credits: typeof values.credits === "boolean" ? values.credits : base.credits,
-            ...numbers
-          };
-        };
-        tuning_default4 = defineVisualizerTuning({
-          mode: "nebbia",
-          defaults: DEFAULT_NEBBIA_TUNING,
-          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
-          modKeys: {
-            behind: modChoice(NEBBIA_BEHIND),
-            glass: modChoice(NEBBIA_GLASS),
-            rain: modChoice(NEBBIA_RAIN),
-            credits: MOD_SWITCH,
-            ...Object.fromEntries(Object.entries(NEBBIA_LIMITS).map(([key, { min, max }]) => [key, modNumber(min, max)])),
-            // A count of jellyfish: whole ones, as the panel's slider steps.
-            jellies: modNumber(NEBBIA_LIMITS.jellies.min, NEBBIA_LIMITS.jellies.max, 1)
-          },
-          settingsKey: "nebbiaTuning",
-          settingsSetterKey: "handleSetNebbiaTuning",
-          settingsResetterKey: "handleResetNebbiaTuning",
-          storage: {
-            key: "nebbia_tuning",
-            read: normalizeNebbiaTuning,
-            // 先合并再归一化：设置面板、导入、同步走同一套校验。
-            // 导入或同步来的旧配置只有 resolution、没有 render：先迁成 render，不然 held 里已有的 render 会把它盖掉。
-            merge: (held2, patch) => {
-              const legacyResolution = patch.resolution;
-              const migrated = patch.render === void 0 && legacyResolution !== void 0 ? { ...patch, render: readRender(void 0, legacyResolution) } : patch;
-              return normalizeNebbiaTuning({ ...held2, ...migrated });
-            },
-            resetNotice: "notifications.nebbiaReset"
-          }
-        });
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaBehind.ts
-    var nebbiaSeesThrough, nebbiaWindowScene, nebbiaBackgroundConfig, nebbiaShowsBackground, nebbiaBeatEffectOnScreen;
-    var init_nebbiaBehind = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaBehind.ts"() {
-        init_beatEffects();
-        init_tuning2();
-        nebbiaSeesThrough = (tuning, background, isPreview = false) => tuning.behind === "backdrop" || !isPreview && Boolean(background?.transparent);
-        nebbiaWindowScene = (behind) => behind === "aquarium" ? "aquarium" : behind === "snowNight" ? "snowNight" : "night";
-        nebbiaBackgroundConfig = (props) => nebbiaSeesThrough(tuning_default4.read(props.visualizerTunings), props.background, props.isPreviewMode) ? props.background : { ...props.background, transparent: true };
-        nebbiaShowsBackground = (tunings) => nebbiaSeesThrough(tuning_default4.read(tunings), void 0);
-        nebbiaBeatEffectOnScreen = (effectId, tunings) => {
-          const { behind, glass } = tuning_default4.read(tunings);
-          if (effectId === BEAT_EFFECT_IDS.nebbiaAquaBeat) return behind === "aquarium";
-          if (effectId === BEAT_EFFECT_IDS.nebbiaSnowRide) return behind === "snowNight";
-          if (effectId === BEAT_EFFECT_IDS.nebbiaDrizzleRide) return behind !== "snowNight" && (behind !== "aquarium" || glass === "rain");
-          return true;
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaChars.ts
-    var ICON_PREFIX, isIconChar, EMOJI_ICON, NEBBIA_DEFAULT_DOODLES, collectEmojiIcons, toChar, groupWords, buildNebbiaLines;
-    var init_nebbiaChars = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaChars.ts"() {
-        init_graphemeTiming();
-        init_renderHints();
-        init_wordSegmentation();
-        init_visualizerSeedHash();
-        ICON_PREFIX = "icon:";
-        isIconChar = (ch3) => ch3.startsWith(ICON_PREFIX);
-        EMOJI_ICON = {
-          "\u2764": "Heart",
-          "\u2665": "Heart",
-          "\u{1F497}": "Heart",
-          "\u2B50": "Star",
-          "\u2605": "Star",
-          "\u2606": "Star",
-          "\u{1F319}": "Moon",
-          "\u2600": "Sun",
-          "\u{1F31E}": "Sun",
-          "\u{1F3B5}": "Music",
-          "\u266A": "Music2",
-          "\u{1F3B6}": "Music",
-          "\u{1F338}": "Flower",
-          "\u273F": "Flower2",
-          "\u{1F337}": "Flower2",
-          "\u2728": "Sparkles",
-          "\u2601": "Cloud",
-          "\u{1F327}": "CloudRain",
-          "\u2602": "Umbrella",
-          "\u2614": "Umbrella",
-          "\u{1F431}": "Cat",
-          "\u{1F60A}": "Smile",
-          "\u{1F642}": "Smile",
-          "\u2744": "Snowflake",
-          "\u{1F343}": "Leaf",
-          "\u{1F33F}": "Leaf",
-          "\u{1FAB6}": "Feather"
-        };
-        NEBBIA_DEFAULT_DOODLES = ["Heart", "Star", "Moon", "Music", "Flower", "Sparkles", "CloudRain", "Umbrella", "Smile", "Leaf"];
-        collectEmojiIcons = (lines) => {
-          const out = /* @__PURE__ */ new Set();
-          for (const line2 of lines) for (const ch3 of line2.fullText.replace(/[️‍]/g, "")) if (EMOJI_ICON[ch3]) out.add(EMOJI_ICON[ch3]);
-          return [...out];
-        };
-        toChar = (grapheme) => {
-          const bare = grapheme.replace(/[️‍]/g, "");
-          return EMOJI_ICON[bare] ? ICON_PREFIX + EMOJI_ICON[bare] : bare;
-        };
-        groupWords = (line2, graphemes2, chars) => {
-          const starts = [];
-          let offset = 0;
-          for (const g of graphemes2) {
-            starts.push(offset);
-            offset += g.length;
-          }
-          const indexAt = (unit2) => {
-            let k = 0;
-            while (k + 1 < starts.length && starts[k + 1] <= unit2) k += 1;
-            return k;
-          };
-          const words = [];
-          for (const seg of segmentLyricWords(line2)) {
-            if (!seg.segment.trim()) continue;
-            const from = indexAt(seg.index), to3 = indexAt(seg.index + seg.segment.length - 1);
-            let run = [];
-            for (let k = from; k <= to3; k += 1) {
-              if (!chars[k].ch.trim()) continue;
-              if (isIconChar(chars[k].ch)) {
-                if (run.length) words.push(run);
-                words.push([k]);
-                run = [];
-              } else run.push(k);
-            }
-            if (run.length) words.push(run);
-          }
-          return words;
-        };
-        buildNebbiaLines = (lines, seed, doodle, doodles) => {
-          const base = hashVisualizerSeed(String(seed));
-          return lines.map((line2, index) => {
-            const timeline = buildLineGraphemeTimeline(line2);
-            const chars = timeline.map((g) => ({ ch: toChar(g.char), t: g.startTime, d: Math.max(0, g.endTime - g.startTime) }));
-            const words = groupWords(line2, timeline.map((g) => g.char), chars);
-            const end = Math.max(line2.startTime, getLineRenderEndTime(line2));
-            const next = lines[index + 1]?.startTime ?? Infinity;
-            const rng = createVisualizerRng(base + Math.imul(index + 1, 977) + 31 >>> 0);
-            const last = chars[chars.length - 1];
-            if (last && doodles.length && !chars.some((c) => isIconChar(c.ch)) && rng() < doodle) {
-              const at3 = last.t + last.d;
-              chars.push({ ch: " ", t: at3, d: 0 }, { ch: ICON_PREFIX + doodles[Math.floor(rng() * doodles.length)], t: at3 + 0.08, d: 1.1 });
-              words.push([chars.length - 1]);
-            }
-            return { chars, words, t: line2.startTime, end, next };
-          });
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaCredits.ts
-    var CREDITS_DELAY, graphemes, wordsOf, creditLine, appendNebbiaCredits;
-    var init_nebbiaCredits = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaCredits.ts"() {
-        CREDITS_DELAY = 2.5;
-        graphemes = (text) => {
-          const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
-          return seg ? [...seg.segment(text)].map((s40) => s40.segment) : [...text];
-        };
-        wordsOf = (text, chars) => {
-          const starts = [];
-          let offset = 0;
-          for (const g of chars) {
-            starts.push(offset);
-            offset += g.length;
-          }
-          const words = [];
-          const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(void 0, { granularity: "word" }) : null;
-          const pieces = seg ? [...seg.segment(text)].map((p) => ({ at: p.index, text: p.segment })) : [...text.matchAll(/\S+/g)].map((m) => ({ at: m.index ?? 0, text: m[0] }));
-          for (const p of pieces) {
-            if (!p.text.trim()) continue;
-            const run = starts.flatMap((u, i) => u >= p.at && u < p.at + p.text.length && chars[i].trim() ? [i] : []);
-            if (run.length) words.push(run);
-          }
-          return words;
-        };
-        creditLine = (text, t, credits) => {
-          const gs3 = graphemes(text);
-          const chars = gs3.map((ch3, i) => ({ ch: ch3, t: t + i * 0.1, d: 0.5 }));
-          const last = chars[chars.length - 1];
-          return { chars, words: wordsOf(text, gs3), t, end: last ? last.t + last.d : t, next: Infinity, credits };
-        };
-        appendNebbiaCredits = (source2, title, artist) => {
-          const name = title?.trim();
-          if (!source2.length || !name) return source2;
-          const at3 = Math.max(...source2.map((l) => l.end)) + CREDITS_DELAY;
-          const out = source2.map((l, i) => i === source2.length - 1 ? { ...l, next: Math.min(l.next, at3) } : l);
-          const titleLine3 = creditLine(name, at3, "title");
-          out.push(titleLine3);
-          const by3 = artist?.trim();
-          if (by3) {
-            out.push(creditLine(by3, titleLine3.end + 0.2, "artist"));
-          }
-          return out;
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaConstants.ts
-    var NEBBIA_FIXED, MASK_SCALE, FOG_DIV, clamp18, smooth12;
-    var init_nebbiaConstants = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaConstants.ts"() {
-        NEBBIA_FIXED = {
-          /** 擦痕边缘毛糙。 */
-          edge: 0.6,
-          /** 擦痕边上凝出的小水珠。 */
-          beads: 0.35,
-          /** 偶尔往下淌的水珠。 */
-          drip: 0.25,
-          /** 水珠折射、高光。 */
-          refract: 1,
-          glint: 1,
-          /** 雾上的凝结水珠密度。 */
-          fieldDrops: 0.5,
-          /** 风把下淌的水珠往后推（0 = 竖直往下）。 */
-          wind: 0,
-          /** 收笔处堆起的大水珠；字号小于 endBeadMin 像素的不留。 */
-          endBead: 1,
-          endBeadMin: 48,
-          /** 字被雾吞掉后水珠多挂几秒。 */
-          beadHold: 4,
-          /** 让位时哈气盖掉旧句子：白气从中线鼓开到整片的秒数、新句子唱完后再留几秒、散掉的秒数、浓度（nebbiaBreath.ts）。 */
-          breathSpread: 1.2,
-          breathHold: 1,
-          breathFade: 8,
-          breathThick: 0.7,
-          /** 颠簸频率、颠簸把大水珠震落的概率。 */
-          bumpRate: 1,
-          bumpFall: 0.5
-        };
-        MASK_SCALE = 0.5;
-        FOG_DIV = 4;
-        clamp18 = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
-        smooth12 = (t) => t * t * (3 - 2 * t);
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaDropSpring.ts
-    var RADII, FREQ, ZETA, GLASS, GAIN, PIN_R, FREE_R, STEP, NebbiaDropSpring;
-    var init_nebbiaDropSpring = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaDropSpring.ts"() {
-        init_nebbiaConstants();
-        RADII = [1.5, 3, 5, 8];
-        FREQ = [11, 8, 5.5, 3.6];
-        ZETA = 0.18;
-        GLASS = 0.35;
-        GAIN = 3;
-        PIN_R = 2.5;
-        FREE_R = 6;
-        STEP = 1 / 480;
-        NebbiaDropSpring = class {
-          u = RADII.map(() => [0, 0]);
-          v = RADII.map(() => [0, 0]);
-          last = -1;
-          /** 推进到 now：`shakeAt(t)` 是车身在 t 时刻的位移。frozen 时只记下时刻。 */
-          step(now, frozen, shakeAt) {
-            const from = this.last;
-            this.last = now;
-            if (frozen || from < 0 || now <= from) return;
-            let t = Math.max(from, now - 0.1);
-            while (t < now) {
-              const h = Math.min(STEP, now - t);
-              const g03 = shakeAt(t - STEP), g12 = shakeAt(t), g22 = shakeAt(t + STEP);
-              for (let axis = 0; axis < 2; axis += 1) {
-                const acc = -GAIN * GLASS * (g22[axis] - 2 * g12[axis] + g03[axis]) / (STEP * STEP);
-                RADII.forEach((_, i) => {
-                  const w = FREQ[i] * Math.PI * 2;
-                  const a = acc - 2 * ZETA * w * this.v[i][axis] - w * w * this.u[i][axis];
-                  this.v[i][axis] += a * h;
-                  this.u[i][axis] += this.v[i][axis] * h;
-                });
-              }
-              t += h;
-            }
-          }
-          /** 半径 r 的水珠这一帧相对玻璃的偏移 [dx, dy]，和顺着甩动方向的拉长量（正 = 竖着拉长）。 */
-          offset(r) {
-            let i = 0;
-            while (i < RADII.length - 2 && r > RADII[i + 1]) i += 1;
-            const f = clamp18((r - RADII[i]) / (RADII[i + 1] - RADII[i]));
-            const free = clamp18((r - PIN_R) / (FREE_R - PIN_R));
-            const dx3 = (this.u[i][0] + (this.u[i + 1][0] - this.u[i][0]) * f) * free;
-            const dy3 = (this.u[i][1] + (this.u[i + 1][1] - this.u[i][1]) * f) * free;
-            const stretch = clamp18((Math.abs(dy3) - Math.abs(dx3) * 0.5) / Math.max(r, 1) * 0.12, -0.25, 0.35);
-            return [dx3, dy3, stretch];
-          }
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaDrops.ts
-    var SMEAR_MIN, SMEAR_REST, windDrift, NebbiaGlassMotion;
-    var init_nebbiaDrops = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaDrops.ts"() {
-        init_nebbiaConstants();
-        init_nebbiaDropSpring();
-        init_visualizerSeedHash();
-        SMEAR_MIN = 0.6;
-        SMEAR_REST = 0.3;
-        windDrift = (dy3, busSpeed) => -dy3 * NEBBIA_FIXED.wind * busSpeed;
-        NebbiaGlassMotion = class {
-          /** 这一帧要画进水珠纹理的实例（擦痕边、下淌、雨点）。 */
-          drops = [];
-          trails = [];
-          smears = [];
-          fieldDrops = [];
-          bumps = [];
-          nextBump = 0;
-          rng = createVisualizerRng(777);
-          now = 0;
-          H = 0;
-          /** 上一次颠的时刻：颠得密（跟底鼓）时每一下震落的概率按间隔打折，不然几分钟里大水珠全掉光。 */
-          lastTrigger = -Infinity;
-          spring = new NebbiaDropSpring();
-          bump = 1;
-          /** 雾上的凝结水珠：下半部分略多略大。 */
-          buildField(W4, H4) {
-            const rnd = createVisualizerRng(4242), n = Math.round(W4 * H4 / 2200 * NEBBIA_FIXED.fieldDrops);
-            this.fieldDrops = [];
-            for (let i = 0; i < n; i += 1) {
-              const big = rnd() < 0.12;
-              const w = big ? 40 + rnd() * 34 : 14 + rnd() ** 1.4 * 22;
-              const sp3 = rnd() * 0.25;
-              const x = rnd() * W4, y = H4 * (1 - rnd() ** 1.25);
-              this.fieldDrops.push({ x, y, hx: x, hy: y, w: w * (1 + sp3 * 0.5), h: w * (1 + sp3), phase: rnd() * 6.28, fall: null, smear: null });
-            }
-            this.trails.length = 0;
-            this.smears.length = 0;
-            this.H = H4;
-          }
-          /** 每帧开头：清空实例，按时间偶尔颠一下（`randomBumps` 为 false 时颠簸跟鼓点，由外面 trigger）。paused 时不颠。 */
-          beginFrame(now, paused, randomBumps = true) {
-            this.now = now;
-            this.drops.length = 0;
-            this.spring.step(now, paused, (t) => this.shakeAt(t));
-            if (paused || !randomBumps || this.bump <= 0 || NEBBIA_FIXED.bumpRate <= 0) return;
-            if (now > this.nextBump) {
-              if (this.nextBump > 0) this.trigger(now, 0.5 + this.rng() * 0.7);
-              this.nextBump = now + (3 + this.rng() * 9) / NEBBIA_FIXED.bumpRate;
-            }
-          }
-          /** 颠一下：越大的水珠越容易被震落。 */
-          trigger(now, a) {
-            this.bumps.push({ t: now, a });
-            while (this.bumps.length && now - this.bumps[0].t > 3) this.bumps.shift();
-            const fallShare = clamp18((now - this.lastTrigger) / 7.5);
-            this.lastTrigger = now;
-            for (const d of this.fieldDrops) {
-              if (d.fall || d.w < 26) continue;
-              if (this.rng() < NEBBIA_FIXED.bumpFall * a * fallShare * (d.w - 24) / 45) {
-                if (d.smear && d.smear.end === null) d.smear.end = now;
-                d.smear = null;
-                const trail = { x: d.x, y0: d.y - d.h * 0.05, y1: d.y, w: d.w, end: null, seed: this.rng() * 100 };
-                d.fall = { t0: now + this.rng() * 0.12, y0: d.y, len: (30 + this.rng() * 150) * d.w / 50, dur: 1 + this.rng() * 2.2, trail };
-                this.trails.push(trail);
-              }
-            }
-          }
-          /** 这一帧的车身位移（CSS 像素）。 */
-          shake() {
-            return this.shakeAt(this.now);
-          }
-          /** 这一帧的颠簸能量（几下底鼓叠起来、震后衰减，已乘颠簸强度）：窗底的积雪按它抖落。 */
-          jolt() {
-            let e = 0;
-            for (const b of this.bumps) {
-              const dt2 = this.now - b.t;
-              if (dt2 >= 0) e += b.a * Math.exp(-dt2 * 6);
-            }
-            return e * this.bump;
-          }
-          /** t 时刻的车身位移：先往下一沉，再阻尼回弹，横向带一点。 */
-          shakeAt(t) {
-            let x = 0, y = 0;
-            for (const b of this.bumps) {
-              const dt2 = t - b.t;
-              if (dt2 < 0) continue;
-              const k = b.a * this.bump;
-              y += k * 7 * Math.exp(-dt2 * 4.5) * Math.sin(dt2 * Math.PI * 2 * 3.8);
-              x += k * 2 * Math.exp(-dt2 * 5.5) * Math.sin(dt2 * Math.PI * 2 * 2.7 + 1.2) * (1 - Math.exp(-dt2 * 60));
-            }
-            return [x, y];
-          }
-          /** 水珠表面的细颤：颠簸后自己来回压扁、拉长几下（被甩开的拉长另算，见 nebbiaDropSpring.ts）。 */
-          wobble(phase) {
-            let w = 0;
-            for (const b of this.bumps) {
-              const dt2 = this.now - b.t;
-              if (dt2 >= 0) w += b.a * this.bump * 0.07 * Math.exp(-dt2 * 3.2) * Math.sin(dt2 * Math.PI * 2 * 7 + phase);
-            }
-            return w;
-          }
-          /** 放一颗水珠：r 是看得见的半径，sx / sy 压扁拉长。 */
-          put(x, y, r, alpha, sx3 = 1, sy3 = 1) {
-            if (r < 0.5 || alpha <= 0.01) return;
-            const [dx3, dy3, st2] = this.spring.offset(r);
-            const wb3 = this.wobble(x * 0.05 + y * 0.03) - st2;
-            const w = r * 8 * sx3 * (1 + wb3), h = r * 8 * sy3 * (1 - wb3);
-            this.drops.push(x + dx3, y + dy3, w, h, w / 100, Math.min(1, alpha));
-          }
-          /** 雾上水珠这一帧的实例：晃动，掉落中的往下走走停停并拉长。 */
-          fieldInstances(out, busSpeed) {
-            out.length = 0;
-            for (const d of this.fieldDrops) {
-              let x = d.x, y = d.y, stretch = 0;
-              if (d.fall) {
-                const f = d.fall, tr3 = f.trail, u = clamp18((this.now - f.t0) / f.dur);
-                y = f.y0 + f.len * (u - Math.sin(u * 6 * Math.PI) / (6 * Math.PI));
-                x = tr3.x + Math.sin(y * 0.07 + tr3.seed) * 1.4 + Math.sin(y * 0.021 + tr3.seed * 2) * 2.2 + windDrift(y - tr3.y0, busSpeed);
-                stretch = 0.4 * (1 - Math.cos(u * 6 * Math.PI)) * (u < 1 ? 1 : 0);
-                tr3.y1 = y;
-                if (u >= 1) {
-                  tr3.end = this.now;
-                  d.fall = null;
-                  if (y - d.h / 8 > this.H) {
-                    d.x = d.hx;
-                    d.y = d.hy;
-                  } else {
-                    d.x = x;
-                    d.y = y;
-                  }
-                }
-              }
-              const [dx3, dy3, st2] = this.spring.offset(d.w / 8);
-              if (!d.fall) this.trackSmear(d, dx3, dy3);
-              const wb3 = this.wobble(d.phase) - st2;
-              out.push(x + dx3, y + dy3, d.w * (1 + wb3), d.h * (1 - wb3 + stretch), d.w / 100, 1);
-            }
-            return out;
-          }
-          /** 记下一颗水珠甩过的范围：沿着甩动方向的两头，甩得更远就往外扩；停下后由 nebbiaMask.ts 慢慢回雾。 */
-          trackSmear(d, dx3, dy3) {
-            const far = Math.hypot(dx3, dy3);
-            let m = d.smear;
-            if (far < SMEAR_REST) {
-              if (m && m.end === null) m.end = this.now;
-              return;
-            }
-            if (m?.gone) m = null;
-            if (!m) {
-              if (far < SMEAR_MIN) return;
-              m = { x: d.x, y: d.y, w: d.w, ax: 0, ay: 0, bx: 0, by: 0, end: null };
-              d.smear = m;
-              this.smears.push(m);
-            }
-            m.end = null;
-            if (dy3 < m.ay) {
-              m.ax = dx3;
-              m.ay = dy3;
-            }
-            if (dy3 > m.by) {
-              m.bx = dx3;
-              m.by = dy3;
-            }
-          }
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaRaindrop.png
-    var nebbiaRaindrop_default;
-    var init_nebbiaRaindrop = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaRaindrop.png"() {
-        nebbiaRaindrop_default = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH5QIZBzY36WJJGwAAABJ0RVh0RmlsZSBOYW1lAM60serM4i0xjMwnJwAAOd9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+Cjx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTQyIDc5LjE2MDkyNCwgMjAxNy8wNy8xMy0wMTowNjozOSAgICAgICAgIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIgogICAgICAgICAgICB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIKICAgICAgICAgICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgICAgICAgICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICAgICAgICAgICB4bWxuczpwaG90b3Nob3A9Imh0dHA6Ly9ucy5hZG9iZS5jb20vcGhvdG9zaG9wLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDx4bXA6Q3JlYXRvclRvb2w+QWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKTwveG1wOkNyZWF0b3JUb29sPgogICAgICAgICA8eG1wOkNyZWF0ZURhdGU+MjAyMS0wMi0yNVQxNTo1NDo1MyswODowMDwveG1wOkNyZWF0ZURhdGU+CiAgICAgICAgIDx4bXA6TWV0YWRhdGFEYXRlPjIwMjEtMDItMjVUMTU6NTQ6NTMrMDg6MDA8L3htcDpNZXRhZGF0YURhdGU+CiAgICAgICAgIDx4bXA6TW9kaWZ5RGF0ZT4yMDIxLTAyLTI1VDE1OjU0OjUzKzA4OjAwPC94bXA6TW9kaWZ5RGF0ZT4KICAgICAgICAgPHhtcE1NOkluc3RhbmNlSUQ+eG1wLmlpZDo4MjdmMjExZi1iNjczLWVlNDktYTc5NC05YTVjMWJmY2EzZmU8L3htcE1NOkluc3RhbmNlSUQ+CiAgICAgICAgIDx4bXBNTTpEb2N1bWVudElEPmFkb2JlOmRvY2lkOnBob3Rvc2hvcDoxNTVhOWVmYy1kMmYwLTBkNDItYTcwYS02ZGY5M2UwNjljYWE8L3htcE1NOkRvY3VtZW50SUQ+CiAgICAgICAgIDx4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ+eG1wLmRpZDo2NjBiMDZmYi0xZjczLWFkNDQtYWQwMS1kNGU5ZDlhOTE4NDM8L3htcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD4KICAgICAgICAgPHhtcE1NOkhpc3Rvcnk+CiAgICAgICAgICAgIDxyZGY6U2VxPgogICAgICAgICAgICAgICA8cmRmOmxpIHJkZjpwYXJzZVR5cGU9IlJlc291cmNlIj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmFjdGlvbj5jcmVhdGVkPC9zdEV2dDphY3Rpb24+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDppbnN0YW5jZUlEPnhtcC5paWQ6NjYwYjA2ZmItMWY3My1hZDQ0LWFkMDEtZDRlOWQ5YTkxODQzPC9zdEV2dDppbnN0YW5jZUlEPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6d2hlbj4yMDIxLTAyLTI1VDE1OjU0OjUzKzA4OjAwPC9zdEV2dDp3aGVuPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6c29mdHdhcmVBZ2VudD5BZG9iZSBQaG90b3Nob3AgQ0MgKFdpbmRvd3MpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSJSZXNvdXJjZSI+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDphY3Rpb24+c2F2ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDo4MjdmMjExZi1iNjczLWVlNDktYTc5NC05YTVjMWJmY2EzZmU8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMjEtMDItMjVUMTU6NTQ6NTMrMDg6MDA8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAoV2luZG93cyk8L3N0RXZ0OnNvZnR3YXJlQWdlbnQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpjaGFuZ2VkPi88L3N0RXZ0OmNoYW5nZWQ+CiAgICAgICAgICAgICAgIDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpTZXE+CiAgICAgICAgIDwveG1wTU06SGlzdG9yeT4KICAgICAgICAgPGRjOmZvcm1hdD5pbWFnZS9wbmc8L2RjOmZvcm1hdD4KICAgICAgICAgPHBob3Rvc2hvcDpDb2xvck1vZGU+MzwvcGhvdG9zaG9wOkNvbG9yTW9kZT4KICAgICAgICAgPHRpZmY6T3JpZW50YXRpb24+MTwvdGlmZjpPcmllbnRhdGlvbj4KICAgICAgICAgPHRpZmY6WFJlc29sdXRpb24+NzIwMDAwLzEwMDAwPC90aWZmOlhSZXNvbHV0aW9uPgogICAgICAgICA8dGlmZjpZUmVzb2x1dGlvbj43MjAwMDAvMTAwMDA8L3RpZmY6WVJlc29sdXRpb24+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDxleGlmOkNvbG9yU3BhY2U+NjU1MzU8L2V4aWY6Q29sb3JTcGFjZT4KICAgICAgICAgPGV4aWY6UGl4ZWxYRGltZW5zaW9uPjI1NjwvZXhpZjpQaXhlbFhEaW1lbnNpb24+CiAgICAgICAgIDxleGlmOlBpeGVsWURpbWVuc2lvbj4yNTY8L2V4aWY6UGl4ZWxZRGltZW5zaW9uPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgPC9yZGY6UkRGPgo8L3g6eG1wbWV0YT4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAKPD94cGFja2V0IGVuZD0idyI/PsD6WFoAAAAYdEVYdFNvZnR3YXJlAEFkb2JlIFBob3Rvc2hvcDTLjmcAAAAPdEVYdFdyaXRlcgBTdXBlclBOR8XEr90AACAASURBVHja7V3pduPMCgTZz32f/LO4P6KFpllb7YyTKOfMxIvseFEVRUHT+L//wf1z/9w/f/RnuT+C++f++bs/z/sj+DU/+M1/j+6P/CaA++d3gnvWa7pJ4iaA++eHA/0d7+cmhpsA7p9fCPjR930Twk0AN+B/KInQTQg3Adw/7wUn/tD3SDch3ARwg/4zwF59XnrT36SLz3OTwU0Avwr4+A/+5uznpgvPS4Ov6yaCmwD+FOi/W1nQxeemgceO/s2bDG4C+Hjg4xuO/WQFMEIKV8ngJoKbAD4K+DOBjG98nVdVAQ6SAk0mg5sIbgL4McDHN98/gxCo8Dw0AHYsksFNBDcBfCzwr4L+Hfd9x/unpArAAmFklAbdRHATwE8H/qzb300Eo8DHJCHQAHDxJoKbAP4l+HEi6N917L/4IQf4mduzJDFKBDcJ3ATwscDHCySAHwz+CPiUADROIoJbDdwE8Ba5j5NAP5MoRt8rfSMhkBHpI1VAF6P8TQQ3AUyJ+jNAPvv6VVWQdfDpIiFUySBLBHdacBPAFPC/E/jvuO9dKQEmSaACJg/8FvDfRQR/lgSeN/C/JZfHSZdHyWCEELJlOpwgxyX430EEtzdwE8D0qD8CTvwGYsi810pdPgI9CnDOANGIQojUyq0G/jABzKzXz4rwV++PSGGG4rFMOQ2MdJEQCOy+gqsKoaoG6CaAG/gRoEajPF68710kkAGkB0Z5WZLAjJQAA+DPKCn+mZTgeYN/atSv3oaTiOEdJDAD/B4JVKNs1E8wmhb8aTXwvMFfBv/M6D7r97sIwLtNu0wTgJ4loUxacJPAHyWAUfC/E/gVUF9RCBn1MkoCHujlbdZvjyQs0qDAo8iokigl+JMk8PyD4J8V9bMRvnrfyHNZt1XVABVIgJzbIqBnFYJFBJ4KyBiReMEXoJsAfjf4K8beDHBnLl9RBrNSgAjwGgF4pFAxCiPgZQnBSxGyf+tXkcDzj4N/NOpXCWDk8iipXPEDRvP+CgFYJEAwr5/AIgSA2DD8UyTwvME/BfxXAZ65PpsEqipgFPwaAXiEAFDrKch6CSMpwa8ngecN/rdHe+169rZRQngnAcwAvLwuSYDeADK6SeD3EcBM8M+M+hbAvdsrj8kQwVUSqEb/LNCj2zUiyIItW2EAw2/4cyTw/MPgH5H8o6CP7rtCEtZrtMhN+zwoIAFJAF5+b4E7ui8igplkAEmP4NeTwPMGvxk5RwhgBOxXSOEdSmBG5K+APSICCJTBSBoQpQR/hgSeN/hLkr8a9b/j3zu8gNHc/93/qsDTpD8MGoW/kgT+Qh/ATHd/NuCXNyiDiAQ8IoiafqqSP/tvfQMxjPgDM0jgVgD/KPp/B/irBLAUbl/g+5RARQW8K/Jz0GNABOuFcyZaqDSbBH4UQTxv8A/l+FeifPW6dR8UiWBGCpB19tcE8NEggnWCn3BVEfwZEnj+AvDDB4G/Au7M5ao6mKUCrkb/xSECFGSACjGsAQFUFUFl6fKMwSY/hgR+YyPQDPBnCSACa3Q5e1v0d71UpaoCMot8PGBGRIAG+NEhAakuljcQwqwOwtsD+IfSfxb4PQIYAf1SuK+iDEaVwIgCqER+C/QayFbntjV4DTvwlwEy+A4S+HiCeP5S8MNF8I9I/uXNv0fTgXekABlzbxERew2AxkFv/eavYxV/AxQyiLyBCgl4wP6xJPD8JeCvgH5mnp8lgCu3jZKAZwZq170SYJYAViUaL8ZvDWwa6KuexLvSgSs9AB9LAr+lEQi/AfwWCCvgto6pksA7VcCM6J8Bv0YEkgwgQQj8ecFQBe8ggV/RI/D8QSCvOP7vBH8W+BH4s+SQUQRVEhj1ALIEUAG/JIBVvP7VIATrdXIi+Bck8KOqAk9CAGQvi8QpIu9D5S3st/P79+fht8v75WXt+fnz8BN4OxblZe2D3+8n/DpmOxYJAffLJvAREEi5fF5vgYvbdWqA/XUbwqLeDuI23G4j9jfO25D9jfZ1nrcBe60n+M9TGNUMFoHYqb1fpu3y/sz7ZQLaAH/ev26P2m/n108SQAbyr/e2Nu/n63Hn9/B1fX/da0dU+2v9Oq71HpCRgji3kJ0xRACIQEQ9CSB+3d88dPsEib4us/vl9f6E7J/PvF87dn/d2nPIx3ZYFfc9NdBrALSuy9ut47X7tcs7SJXnR+e1Ib+sKQNx7HFy7Zdxv75dpg2c+HXMIoDWghpgYY9Z8CSCHuDYEYBNBnj8Te3vY3P5BAu/3KueyBFAAaz+Mh2XsQE7beBulQA20V8qgJYMUICeKTXELfLjgWPEDdi0gZS9zuNvbijeiccF3fZbdf6327vozx6nEoSlAjDQYvx+69jq7d3z7gpgeBJbVug4Q5hwjvSHq5Kf2stLcxmbiH6CkqkBYkAlUsCtR/8FxXXaCYU6xYBCSYx6AScN9N8Jse+rl/97pJfSn0d6rgx2gNMJSERY6ev6QbpCvZy3EZP75zm0P27db0OuXM53tQLCgjQxJcBNbFKnClykyGN3hYAjCcPkROJJ25OiJv+t2zrlKM6lwhgOGgO7mvfv50MEfmSRPp3voxOhNbD7tz8a4tCP3clnJwlNeUSVAb8SgIKOkZ38aLjsaDT94Al6RFhpv3xG+SMVQDzUQPsP4WWqmfP6qpwJPAHcyeYggcgX8AQwnac0Twma35nSoIzKiLWzvmEi7M0adIwcrwXyaQV/a/DaCvYQeLhGTqhdIfFZUa9ijt/kr+1HxeGKwL+nAWquTkoED/49sseSfhn3dKNoCF6tAoTGH7YG4H5d/suolRVAEIHzbyPzVZw7nASIEYNFAubGqBjvbHTESYpIYEIcrzS/WPuk8ftPD0DZeiEzED58wdSqiLQNzV4PiddG1EQvLw1AJe1BYThZKuAAGEEr93k01yI4SqB/GV0P83r+X/t68PQpjvupeU/ArvfxEg3wk+IBCOAfgKcu92+ifeofKdF/J4Ht9W/SW42cSMZ7oUYFQFNJIJEUtSHy9J7Pv0m74WcJc7SmD7yh9JVNXNChrdMDgPEX7M1U0lIISr53RPb68TjodP3BN/1ExO9B3gN/keafZvZlojvJaC/Aju31xwgJ8BSgec1ovs/zM0JVWfJPz4z+KKN/mxLUwQ/wYq/xxSO7uG8HIiqpjPYjgY/49d2sm0m7ds+gkAj7m5pB2Jzi23mJtB2HE7J5Tb4D2JselIrijQnovTTOGrzMR0w9cM1E7LfFGKSAmquFL+ZvzBOSrj4Zph87wbsyX1vKQ26qEQP7YeRtBiBKk+4rCj+a3J7gwYy7/vIGdmIKAAkWQnggMaOQm3/SPBTm4/F+EBbaIiaCqASQUQkAVSMSKwnS9gURi/an49+WA1fmBfDIrl/+AuKLlfZeR45Px2Vgig3Y98ffCYIombGot26f5/5eT/ATSwV2n4DMEtsZg87PqIupeDr8rS2p+AGbuXB+O+QbbZr0R46jqIPBMAWelDTt9j+wsuhrlf6sbBOV+wj8sqDy2tAwG9W8n9CP/ochiF09n9fYpdR/kDD1WOmvATto0f687bETCu2EsP0t5IYhGr0GmiGIisGJTgxARaCdcGsjPiruvzAAGyXwdfsLAVbCzRA8TcEXnG7+q1EAbaQ/btvjD+o6BhsgnL9X9j0CfpUGF8DmVO6I0TDpOPX4uX2hzAdCLpiRvPI8yb2inpSQ/tbWLZW8hnQpE27VhcZxlFvOyx9vlf8WVgbsTED0jTwu+x/itofwA1K/STwf+r0CphlIrZQeMgHRNwFX5Xfr9rN6PH4BWRqCnAi639prxwI8UKYEZ6on+xH0NNT20NSuQYENxIHdiTFw9md7Ck8qgDdrAOKgiWiUMtI78SqCAynoA0Db/ddMvodh9HEQS0A3t6FxnOIFNITgEIG3TkAlRcjNBMxM+1FJwKkAaNeR5egaGYTkVQSKRgRadUBLu3naavkBbqvwrG2rZ5AAegRQivQiT0kSBoL+CWPxTdlmHzY5MTQ5/9aGSgbwzcj/lYN/SXdSo71FBo9D6vPHfTWrRGRgEYHsVeiqHKSpABRWX98LsDvaeuMP6E0/CGZ9f8+5XzzqN4A/vYzX9tpfTGy/WG4NRUVjscbefqypAOEz6+Ygsew9BWz8aiK6UhZEtMFltRijE5ndFIAqjIXXUoMESaAwA9Eo+XUkQFYKgEeNv2uqMcp7CwE8sM/1rWivkUD/ODTTBS3VQEEEugJg7jnpqYD15RLyEiB2amCVJIAy9+cOv2j5RXu9/+n44wb483YtT4/UABnvDdlnyD2CstJANFMBUwWY7buFqpvhgXU5Ejm5zakAFO7B3eyj87eKWHlMItvZnH5rMQpqjidpX9CpOqwqQrsgZu/5FwtoqL1+Nv+0zvtjUwuPJt//Au7u4D+2KsAR4QnO6x0ZnMcvzfGcCFBUFs5qw7KZmwuSWBdAohTIKwCo9Prx0p9cCGQrgPUoCeLh8BN3+GXU3zoCcTt2d/53ExBZ1Ock/hIm3aurb4NfH0Pe5ryVBTdWXHkFZX89iMpnY8SpphOQDke/IQHqO9maGgHyNSqkLLUxWucxUb1bULUvhQJQKIIYCXiWi3mMxU6JygELERj0HiBfGNI5/ni4wiiqAm20RL8nn9XuzXyfdiLAI8I/mhQA4cHUwUkGyMig9w2+iACV9mJGVISiMxC7EiewVMCreQMr+VkKYAXZCCSbgFgZEM+FQK8j0qP4vYMeVdDziteLjEqS+h5QAFe49ofGx6Nn4DQFsemf8YTw0QFoNAjtbNZXB9A8Vv+DqDuG0XG8RmkrgMANUt8Yi/xkMDA6lqrMMVDU/WU/wBaVD/VAGBp7cpFPA3ykdhEKiWYfpPY6tTX/B5KQ8l++wKOR+udxD+W4RRDCst1/lAnpvL4gmesMkPb2YGr6Auw1AdSqKMURIOBdgciWAH/5A175T/MC9vo+MoCtTamP9BItJwS1FGR3Mx7/b4tvFnYsoegyPMB/fu8r+mq7O7VRLqxGsayqLWGaEDt6mEmJ9Hje7+XsmDBJMKoCeK+UrHo+9oA3V/xhrwy0XjXs/yZaJVPVDNSIQURU2e8vQLpgn7c3eT0q4N/q/G3kV45TIv5D9AAshO66A9x6B7z2ZlBTAXQLNXLp7y77tfJfXAFA1QNo8v5MPoz+awdULE4B/kV5/Mp8IStWU2BE67k+6uU+D25o1fI9ka1E/+hzfK7OMA7pnFi5VvNYkZt1PoJgBaQNsIrHgHKRD+v8Qk36933veER62kBPrAGIsb9l+u2dfMTycNyi+ObePzqJ/3X7s/EFdqBTkwI8WDfhg7ifwDsLt8vH6kASQ0P294CdxwH8czlSJ2O+DfJ41Ub9ry46FMNAWN6PbUfg3tm38siPfNgHsqhvtTHz+w1bDfsuN65e+FJhOTzklPet+lh2f+AriT+bA4/2Hx6UqEk59vtPI5CgdRXEsmAg28hT/IPO8ZcdgHJ1XOch8IEhuwLYX+2KzqRIazlv4BNQu9QYQ68gXuTTKYCmzNJH+mOgBOv44w03fJVdX3pDVvfHNqofuX8b0Z9N1D8vP1WyEOkAVxaIwoiERg1oy5R3Umt7ATAYCoLCDGyj/172anv/xfJfkG3A5ym19+S/GtNvIwO01Zp7bqBzHiEIMkDR4HReX6AvM61i/UHbhIQtNHZJj621ag3+6DsI0VYBizQgUDECnZqilfcjKo1A1f2UtFds3bc6HiE5SoYMammXEjQtvSDy/qbd17ivkdGCDNR1+6KZhwP6ib28f3bmn/JYtJuI+tWF51Jk2RW4qxlZDrXhbrdu8I5AswyIdirQ1f1F049m+LkDYoLIYI4CF/fvI8MWbE9pLV3UPjdCIzXQKnAsUJPWOhNVz5dkb4MUSJh4XGcCIth9kd4URAK/+096ghYpOPVXbP3C/EBPFBN+QKz0I9EEhD3gO/CKtl/tvgcy4B/KIEcEanuwQQJaH8MC9V2CKrsByUpARwAIote/FZhr5M8owEfLgmKv8eGQBF/NKN+bRQSyUxCDUj7PiPt83srz7X4fqvYLZMmC/zytrr1o0siVPmWrUKCYuzyVQXLeGCOFJhWyOv2g7fdHJ9J3hCCjtQLsp6MKPCL4ajRSGoLoJAe9AmCrgOZcM5bUaw00EjDN3H/sN/yQJiBv/eXm3ysCPsY+lzxVH6iDXVvOvIOUoB0asog/2EwtRmNtnbpKT5sd6HTHZMEeEE8q6svjn6v2aZNPpVAlBbeS2jr/zafLB39Qk8viMeWX2BJR2QCDyol2Tgc+pv0QtMtv8Wy20VTAotb0W9Dvtz8ZQZjpQZdSbOafjPpEjS/QqBhmDPqTgchwWUgUCTU5vU3cRW4Cnst8F2w7AJERQhv5iXX6YTucA33p3/fVU9O2Q9tn1pIBHR4GL1DRYRKeaYFFSrIyQG55kJo5AnHrL+kLWbLRHCG/fkDKmWdEPTns2rdt9GeXcPtPpTGrDtmvTBvGtrDVTPbVlvxuxzUlv6MtFJulvk25DtsVek3fvwP6Z4EIWjWA55JjbAeLaGPI+mnB0K0DkAagsci6lf/YD//kLcAL/43KPH/UV/v1TT9ns0w15z9MS2RpAIv2DwV58v0sTWnw9M/MNAoDFQBYUwFitqA7SMTK3zABfA2vz4zs94BOydu0pJ5qhNcCWsy9x3ZIyBchUN8MhMCafqjp8V/kbSCAj6yNd2sMsvJ/Lco/xXFPtDwAPJqGdsf/wVuBiZS+BW1lI6qDNCozAUmR1XJPvhXbef9nKkDHWv51W5T1cnJ/L+dvOxS18h5r+tlKq0cpE5WWZgRWISDgxTCLCMBKBxDVEt2+pqIp9lleQFfeq0R/hBBMaKQCzxXtbgccJIeUD4CuCZha7+0N+0A4+uWbXJ/E5F2UeT92q+/UNf+Ibf7Pga+A/klCDTiEIYmADwjZewaQ/AVB+kgwDJvDMgNBm403UJn3j+cQj2PNv4z62ZH2qBFBO9mQR3vaCJqQXd6jPYJJAotQPcjTAhQ7GWGv2kmb+ttM/DFUgPY5LAl33FAdpTRAVQARwDXH35s6pPUkgLGWwRkWost59llTS4hI/WRfWeZDzfSjYPgHBuD1FIEoCT6Nx8mlxDwdcKsAigoA0qNsOA8AlXkA2JYAtcEavK6/TwOSPf5ejm2ZfdKMVG9jr/nBAP4AZ64hKuVBRQ3IfgVYlEndihSXKYAHxmgKfytDIBz2kyKRZ/NpattyZTb5UPQ/7x4kZV4yux+F2des9CMtbWg73IAZgZIguC9wjM9CapUAisYftrrvaPndZwDyFmHcu/PONt/T4ac2+gNukp+247YOwb2bkNpW4WMdQKNAztfGZwc2MwGI59hkzATUvkd7SzDeC7DsDT+si44voMEuBds7/rbXgV/Xm0K4WBPSnSzI19xB07FIWyNVA/xN9h+Xt++n2diERX9CYXJuSpD4eQXtRia0nWvEUitCxcnm8wER++Eh+yYjqoTnppjofuTsTqQ3yKif434zaSkA6lNGOxVgFGbREu8IitHbC35lTQCAPckXjnHRotsv7AtAfQbAoQKwqQg0S3ux7dp7WGag1iXYEMHZTfiU1QVsVxE2TUlHF+C5RkDuW9DPAkRzhyAtPLQrAFFNBeQug8g6E9uBn1ufP/J+f2QVAClf2RZf0uxDsUYB+5JlI/uRpwB7Yx02TUz8uye2vr81K7VqEu8ARKMq0K5M1GWtoOWuYQgdmY9KyoC6YQFGM4OZAhg7eXlSX0sXwi3QBnoXpPdhjvwSqQDP95suQOpTgEPui+sdSKNUQBh+T3a/mQKQaAiSPQDU9y400l/KftkTEMhHT1qTyGMXBqQFQGz5da7vl+eeXOXnuf+Z1/PoSEDzBnTJTzzvl/ejbVryScBoNChFEh88TwAds7By3VuxfyoAEgpAWQzdOPe8fYp16qxiBQ9hyk/QmlTa5atiJjxfRMR2/m3BzzfPoNYUxLbO3+T/ghgOMHKDbusdOGQ7aR4BwXNfC0CkqoGGKFA0FyH3AKgpVba7BPPI3/YDgNsN2Js+fAkwr6ODmP+/y9qVmXsk+y2Y7OXmH6p9J62Rxmv0nAiINf5Qs1T53G9hTwEWlhIsR73/TB1aAjgXPu2BgR9/qAFsFyv124NRU7Hgi6/oWFyE7RjxZiGPTI8KYOfVA0Tf/e9NQBSbtAf9l1pKQNg2e2uGYKJqcEipFRqpKEc4d6kB2RUB3vzTynwF/E7Ub8uCyqAPEkt/tWOt6C/LjY38b3sAkJR+BhSfBUatwNboaxS9AKhE/35N4Yr9uDVQGmleENT9UHsNbbRu04D29e3Vk9O3OK8vLD1YGhWBqspp+ks6JYBKg9Dp/oNYIASoDA7BnhWRPY9q+pmRHn2DUPu6n6vwCqw0IFv+I9u7iEp+KD0MZWqY1tKqSjQypuYqJuFCbYrQTP6lVhF0YMe+XdesCKBdHdBSAL4OgFcDeOpi5//2BqGpKoDVBwDQ5dBc9q9KLoyexHfkPhg5PgewlPUkDMuFpQDyeN7SLKP7pVQA9UnATUwUi4QM++t8iiVRDZBfNiUqB08Ce/5x5jZMXI68AuNM7FbxoSgjUX4xkLqLrxH5NSXw0CoG8hipAEisHfCAr6QAi0EC1loAb8fjKBBopSutCUjzAfhvPiUuXNiDybKfkuNLItDWbzywLVkuwrdYVCXQGp3N54lGq7Dio2vvkay96zItu2bPgHNcYmewbSCI8U2SAuIsoJXbrIU/3dJgDNIDK/rLWriy119zP/Xm4CLMvwbkWIjkpCuFhwC3fMwilIBKAtlVgCy1RLJ7RUwlgL4KWFn0W7UaPzr7Nhjgf0gSQmNZMjqLfhTgc0JYWIRfHSWQVgFoTAR2Nv+JNtPSuwQHSCIimScNRnxLM6Ld/KOVezvzD43Izpt9ZDogG7DI3u3X2mEnVAVGk5BFCgsKM08hC0kC0vxzNw3l8j9QAZERDBDv4aIBDhkJcNsm7PCzwI+94Scl+8MCO2tRXlDfrVkSAo/+K/ZVAU8FSHf/IAFLAWBPrmgoKcu4C6sBmEuz4k7ASMJHt2OQXBreAAbqALTlrSi2waIe+N723wewpbT3oji1BqG6Pbgl75WIvyh5v2YEWkNAFohWAObmQ1Zbgnn076Q/Gl1+SqecBv6HVCFGVLckvyQHUo4n7Lv/PD9ATQeEMiBZy7e2yUS/9JcCswfs7PM8nQEeuuOvhA500gQpPS2vQKsSKJN/QPoBpMt7FBtAdBIatLUBjiJQyoQWyI/L1JuJD88sVI5ZQCcoVEzAKwQAWQKwHHkG/rVy8iom4KMp9bUR3EsDOgVgEIXlB6xc9qNWEbA9gSZzRqMvAGvg7yJ+hQi8BUEcY199AMrW37y2T9APDSWxJhKtzUVEr8BeKyWxNJVOV68d8qnX+tv8n413Pgw/MfYbxF4AHPzi8gn0czVe5wM095+DQ5s+gb31d1vMw03Br/upW+LbkgCv/ZNIX+QsQJ0Igc7BqO18BR/8KEw4FFuDU9MjwMt2ZJb22u4w+XysfXcbpU5bS/Ve7tuHpFKTv+8rI3E7lkt6ZPdD10ex4n4/NuBft5blswUYWbcgBz9vQcejewKRbSHOS2H7+2Zlr1Y1bGsTux1QleGg2tbg2vEonXVRdnsec/iFpibskzet17mZDHyecGDtN8CnBLPefmyIpa9tILVNFRroox4A5BN02cmDvMeeRK8AbkDcavkncLfR4cjWB0g5vzX/nBN/hQI4Jgvj1uizr/nnl3fC2Ft+6Zj+y1cF6nsBMAJVdrvBrv2H723Tzrfn+9nwARttuY71tWPbDNSV+RDFyYrH4x9sYi9tzVJHo87+2ePXWg06tiajBuQPTgKNJ8BIddvfgCuCdTsnVlHrb4INitZgRhaND7AvWVbHHG2fJ4qaIJDu2DbqAUXdXEwHNrdQllKcxEQgOenX7PcXVqYsAnfqALrpwNq6AzQ2AOO8BKy/vGkKUryA3ujD1jhjQzSaDTdQzgRE1v3HtwRjDUWyYWhfwiv9AunqH49HFv1RnQOIbFkw3xHo3OZMjgHD9pM0W7PbvvaW2s8odXa98X56vpS2nThA6kksOg95Aw6iafotbD/GM/qf4H4gNkuU+WPXJgXAk1yF9F+3v3POOzj3PVwYqOVagRPQWkUA274ARAXI0Na4O/CiI/Gxn1aSSr2QNQJZuYPWZGAZhY4ZWFm12EhYq2qgVAHQMfsaUuB5s2biac6/uO1BdnmwVQCKtDcMR9nnL3sN0NkVWK3/K4Gg0gikNbiQ4kJz5xzE/SufsqPUw9V8PuEByIaeFVu3f418AOW2VSEDvr6CjNxfVgGa3YHEbVqMBXFcF1u1BqGs2ZdZG/CkC+5+NIiQbNLAwiCRVgHkjC6tKsBBjxmjLwl+77EaCSyiBOhVIrqqhSj/WSag12sSbRmv7nsvbuOgXRkZrGLnqh1Ii2w0QmVsd9frz8DvAPlxhQTYfatCBlrzDw9EqZ6AJEglEVwCvezpMasAa/Gbt6I/OY/LNgg5VYGmqSXZ+SfbfZvWYBZZu8nBSULowK91CWpNRZYS8BRB1v3XtgK3PCGnZq/NorO6umVTzQ4+q9You/wa91+U+yLwWyQQHS9Bu/A0QJCB2Qno3EeGEjArAiMAz3T+Rcc/ySnPUVD/R719N/1csu1XyP9OwhrPkWkBlvPe0VABYVpgkYTWBhwQQ/o+cEaAE3s/RgtuNvp7ikCWpFB0BIIEEIgx24r1Q9jX+hch9UlEdk4QFcA349OM6I+G/F/RB71awpONQc7GWSmAW8uKE8e7ZKEqAK1mGA0GNe5DJ9Kjt8uQstYftGk/ZERAJS9eWPFhQSPSg9I74EVwEl171jEG0FHI/UbaC3DLY5ag7x+17eIqwMfEfShmBCrRc8HWQ14EwImpiEUoAOkByO6+TvoHZNCoPMMLQEEKiHYTkKUKTAVggBEdxchDmgAAIABJREFUX0DtEMz0BmRUwnM1ZAM5ch4dEkh4Bag1/iTWDlimn5r3yx2B5LoArV1YDAyJIn5GsltNRDx6W8/XpCWMFMLmHwP4w3u5oNvA2RBBY6ZxHwAcHwChW4cvFQBVorxxLIrbLTAvKKYFYT/oBKUPgIYpKAEepAFmO3BV+luNP2i1ApNhHERyXgMvObcrBgWSkg5oW50rXYUHOxPo6wgUIrBW/VkeAHqAHiEKUmSpjPbi76Pn/iuqp+r+Q8bfTTCK5qQvIv/n7bUL6Lv3aKqgA3Ym149uV57LSgc6oAtjUAJYqw6A4/iH0t0Cf/S9LM5zPSmI4tYKQUiSAgXPoZh7EHwGqIy40mT/As66AOz3C1gU6W21CGMEdo840F/UIzf3XBygV9t/r+zoFioEWcpWxmnLrbhkKkCoK4A1m9sbKgANUrBMvUYFoJISCA9ASwVIk/dyWEi0RDizhDgiCk8hHCkABcCNoj7UQgvWzyvVrUaKewGiVYFdZcCJ6OiAHckhEtQlvyvrveifAH91arRWBfamwls/i6gIaOvnF0PmN3392Jbz1mp0tzyAxHGr5/pr8j9w+Tu3HwMf4Lt+dybg6G8QA06xze9RmQKNzvOh8lvdE4Cbg8bvJbhf6w1oFgsF4F00w86I/OrfTTxf5Tcov7sKjVEjRjnIWUj37IklZfKCfSlQgl9biy/l/6qU7rroL8CODvhNgw+FgglIADTDUKkEUAL82vGaiphCFqYHQMlqABnHQK5igIpBaKogxRewIiYWFYHsGuxWDCobi4QyPwD3YpBAZjlzRfpf9QAyPq+n3po0IKkASGnMaSK1sdKvA70GeIMQMCKEpCrQgH38xr78h6CvGiz9Hjn2SwGQ3ggU6UR0DD4v9zfmACAZu6tA66yitmYiAXytGtDsGGREecvky5CACm6pADSgZ6P9pO4/D8Du6MdAzoIhlS0S0JpzVBJQcvhI0lsVARTqAZN5f9MObL1PL+JHvQBYyOk9oEfGYWMCes6/1RUo/xjFYaRritBSAGEOyv4BWXKJqgAy/9cahayGISsV0LYe8+S9avIVwQ4GUQDG/f9VBQCWCsA8OXSOOfpdnM1gDnS68sA39iTIF0Xaowb6jA+gvCd+Lkqgmx2BCn5KTT5ZMlic5+lMwGgfQHQKwl6XYEFXmu9blAxdgmNNP5p/IKU+KmpAI4fFMvucrkJzfp+lDrz0JuiGBHBXkw4pAGt8Ff/Ku+hvfSdKlCVl0c2ipQEJ0y8l/RW/AaM0AJVFewbwvUqASgIZ1z4Celb6p0xAz/0Pavpazt/IJP5UyeYfs2QoVgWqgEF7erDcIajbPFRz6Um/TxvIsQiD0TUng8gO6Hc8quRvVFyy24Ore9xDb1hZ7CG3i7AGajZjt7w0wCGREPzKbd19Ctg9IpApgKYAtOaerilIawhCY7wYFokium9oLYClLy2Zbzz/MThETLA5T9pzgk248g/6YSdgpQP7sAq2WYi1WjC7mEh2+6FDDOX7QN/pV3ZUXpf/7cQgNQ1gm4ICYHuMtgmU5wPwoS6ZFlujrGcC3PAI+H1u9E/m+W66ozn5SlOQRQqAYC8c8r70LEE0JqAl4z0b2Ovrj247xlU59X++3VHCo+ykP3jDQslPDZzo3XQVKmBelHQiUgxqvu94IXLPP62qwjsm09k/Klme2g5M/UYYAgzSO+jBQ31ElwtyxCo9qRwiEGuEYJFLRASolUMV09NdHKSYpTQA4H2MmBn1l0S6YG4OapX4otLejOMy3X+GAujyTUpUCZR+ALVHQCsJasSgPS8UwK91RzrOfxTtM1vFd/If9OIQCbIl5/mkCiDILaWVHkAGkEtC5qNzG2Zv41EejWE+qC8OGnb58YJXsASPaTwAzEXtVDHYMauudP+Z4NeahEh8GZSYHaBUAdSlxdo4clnDTwC9W8KrbeYhRr51fRPa4p/B/B8zPoBmBhpdcCCAT6DvqBMRg+rKO+VFM7pjkOsHUT+bJlilP3N1oCX1K4DO5v9tKzDppTw0GoIgUTLMuP1ReRCU/eSonw6kthhnorLh7ltkIe9fFMm/eKrAivJyD0VnJx+LPADs3ZUhSg+MD1xbHU7omIHKHyQj+pOxb2AG3Ch6ASRJhKC3PIOkEgDD6AOtQiCX9ypkkAJpBdDV+819AbQUIFr1h7nIb3X2dSdqYpebTGdcl04I4Kn+gAfihFJwo72XCoC+axIa6RMmldbIsg2VBDSycCYIAfRr46MInFIFXl5vPc4gBZV8lBw/Sg8AHSNQrv5DPdJjZAyOVgKsxz1Xyi0DBocYgkk/0QYgmEgdvEjXnHDUD1TVFgwB5MaJLZAAdoIwQNvIxIjs6pZpAbGBIBjAEQNQkfHQ7wpPTmOn1uGGFgk4gAcMVIHTv6+lD6H3IPJ30Ew/rjCd7j5ESOfyx66/aC8NluohTQLqUlrNBLTMOXSaeqK8P/IKODhIyChta3EjRUDxPOaW4V401/J0sKOze7nblEMnCgA7smuARuWYzGDVGct/rcgvVQCX/TwtiDbOVNMACFRB5nJEFAnDT/UBDFXQpQNaP4Ai//djqRrFq7frfQDU6rRuJx8SBWDqC8P8mK2+fibpoh7U7T4k4gqdIQ23DTBQbFVxbjxC7FxENo1+exxhu3vL9i0gsWNg23SEbawBrE+gJxNiKgGb3Yvw2BADFXJgfwvZ7kj7phKEHXF8gZ8EkpTdm5rp/RkKiFZ2gdPxBc1nTmgcx6Qfbrv7fAGAurn65+cmSYB9R4gsOtN5ff9O9udqLvOofG5ScpaeUXnsfjsHPtspaGPt/Xr7orf72fs5Ng5pQG9ECSBj4CAdyymb0l/T7IIiXwRl8YyyueZz5baxODcWagCplgeb2zcXrHkuMs4/6k4y7FYJ7TsHcaBT0z/Ad8E5VYWys90BfGj+VrN12AFSAXZT7lO7rRmcfx+VHB63A1pPgASwdSnPtzfrPjPx99vUioyoTmrhj6zjkW36xXYCaqgBWW/AuVdQ8/g2paCunbaV38SiLom0gZrU7/jMUV6W0ZyUyyQkPClDPOl8HSyQyecC9prbZo42khyfZwd86zFaHkvKZRLlIRASWVQTvlIAUW/iez+rEVsCmp3hK9ta7DjB2229GuBTvychNtuNEYs3O/vzM47Yr/NvnwBmUQbk7SwSMMCcgFUeyyPW/hx8+zFs9z481MqGzIOgush/Xm5VFDKQ798nGmVBYdlp5L0/n6EUzh3ulPKEu+8fbwpqo6AkjiayN8Hu/Dylt9PP4cc2OiMde+3hEYm5IqAjGgMDLRzPRS0J8S2/8PybB/A5azEgnioDlAggtgMzwbzn/VIZyCEZoI/Qln9b2xNwv/9IAYyI0JxEi1QIZzdfH9lJieSis49HLhHxkSuQ/cviAX3ZiUvbC09TF+dz8EgMIpJ3e+thG9UBhKznagGE+gIS8p9aaQ9t5G8+iy7C2+06CLpi0Muk5LcAsY1A5XnBI787/kGs2GoahpCpDAl0JDvXFzn4qdq4OuLfEQMui/CNqjjyb9LbfaFvLOlXA9IRTbFxdTlJnHslEovoUT+A2tgibj+fkwzjj4xlpF4rsGUIriIgrBAvHNeeh3LOE65Kq6sI/FbTizQADcLWUybQ6/GoKDV5X/M40A27rtOP+pQP0Fgwld1dKbHQKmX8ZfsGZClQ/m1lSm4Hbq0CIM1C6dArS29VwnBTDY1g2sdq1Ql1NaBoFcZFmQ2AmVbW5OWr93XzALySoNbkswRektc7sEA3PwALJ7RVAgzHiQtSAOH8N8+j9AxIt1qCMkMEaHxWCD34tf3+Sp/PpD6AbItmtw9elwIoew5g/x2pwJcOOyjbdkkCUWr1XfeeRxyid1/W/F1QK9fNsl7k7C9vIIVDAUAAWOsLXwvHG4oCk2ej9EWs6oYWlaWvAoYykClSk67JyAx6SREs4IPyeE0haKrGuD+ozk3/0dqCzUgvOgHl/TL6gxPxAfSlt2qdXjkWjL8la/ey1KepBgiIpXl8AMam2acC3FnXu+XAUSTHAllclKHJXhX7NmyBql1v0lXnuqUAtCYpVwE44I6uQ5IMormL3fFO26AVrSPQg0MC1nUP+Chbjjv/QK/Tg5UqGMQCmpS3avzaiC8sgNB5fsqCOFIJUfvs0Qmolfg0qQ9GirDY0R6LktUEttObqnkDakOURgISqKRsv67I865ZyFAAWkk9Qx4e+DEp/d8qBQKQW/ebKUCCaMBq/nHAH3oKUkUoj0Ev1zfAh5mIH4Bc9Q6SRJI6/kkUj/ICRepbqQAjg8rs/1TL6uH+F1QFdiXneE8FVMxsmUY4bdIo8uE0OUTLozNgfxch4BgppDetANtc6xY4GS2u3ah4NJ5XSHRL2mdAh0mFoAI7E/GZmUjVPH/JmoDWSYQF2Y+OLwCOeWg4TjKig3bdAh5pjSx2hEWDKLR838zhLekNvnw3zT2aRBCjhICDxxQe1223ZQDWk92qh2DcpkVtzX/Q1AOMpAeKskhVAqrSv3KMqQCykWXkhCPFtSXjTwqJjo4haC6MESDEKskY0d8jB8081OQ/ytxdOU5VEJhbNDVjFWBUEnSlvpLTA/ZLidXobzy2GxaL/WRpqRy66K74B5YKkAD2QA1GeqARFQV5P3hrApZBgFtq4egEXEWL71IAvgZ0pbSn3mahewVzy3CEvGLwyAGDx3nRXyMCLcd3b7MM0lFC/U4vQAEtZZUA2qTipg7J28LoboBaVRCKZEfLK0CDrEbBmo3uVcdfI5GzEzCR6xvgcx+Pxm2UfN5C45C+PtV4zgxoQUSQ4FhQonuXIoCtDqrgD43Aq6RQeKw1E6AEbqMagGCkAt4yW9RVgOtFJJ7XncmWAfVyQbpXb4fEa2hSgGyUR+fLpeRJmAU2DJCRQgJNlJRS3trjkOzcFbTynub0eyanB3zQj8d/4fhnicFKEVD5mrDmK6CRMrhegQLQMHUwVEOJEKLpNJXjMwRyRU0cMwGjHy09yBBDBehaujCqDozj0VMJ6ET0RLTPqIMM8EvRfNbtOAb20u1O5M8AHgLvwK0qFCI+Rq91JHKPRPrlImHI59JHglEe6GtwUlUUAA2QhReZNVPROt4y3gwTMAtulwwiWa+phndL/EkRv5Q6oNNinE0ZLGBrj3HUAcJAJI9Ip7qJBQ4+boQIMOMBaED3TsCFAXctgDqK3lBMESxwRvdZf88CaSXSR4+LQDyiCL6TGKoR/8p9qWGP4G+dlc3nK4/JuPRQSAkyBFCtCnj3nROBnMifMf0s6Z7dS5oGbhf3U4UMFOHjgjdxH2UeF9xPVoXhX4M/WgQUARqN76nwuOZtZsHrPHf3nReAQwOpRSmfvxLlK/c3y4HXC6bfOmD2YaLyEMj+atpAyUhNEtgGkcwAfRq8dPHxV13/d92vnJyUjf5gNNcoREFJhUDR68PC/XjhfpwEcu9+NQWYkZdnjL2K5M/m88YxJJYyExnRn4yXgW2U5p8LgV4LJ2VATwXY3UAfdDD+XW3CCZCTx3+YJAp0vlIGaMKADDT1oTXdKK+RMj7DSO4+6uZf9RVKBEAJKZU5sSpVgExUzzxfZq6lNr0YnBOPBIk4NXoSgCXxkokKoHI+24YgvrM8iL7ASZ03GKQHcAKc0LdwIgURkUIY4TOArPoOV6V/JoXIPJdKAJmoXY3i3iZz8rgV+tWGQY4vv3BSjiclwnfKQAOydZxFMIMpgDHCLyRfysxUyJIE1r5vyhwXEUY2fQhIxYvglD0OdY+hISP5nGikERU3v0I2S4G8IqXxpACE2R9KEMf+4bLnRu848jMLTXqTACOB3YDSRHdxYhDpeT6J55ZgaCYiOkYhOWcwB7QpFqK0YaLqpwE5T5KIMUiDGOgoIA0JRPkYC+wS6JRQMAT96yEjFbG29ybNtET979CMfoPKFlqhB5A188iQ1FGUMbaZMTeeVHJwK5fX8npCQwXI5yFdkjZ/X1MbZD+vChJGPqkuv8gInJH7VxmjsnmMPOmVFMnM1dEmmY5EIIj+EER/8KsEVPEYgsekvIBsxaKaBpgEIAG2Js08NmMw5Uux7jxaWbNGBHIKXHpLrpLIKclQC8aJQ4bSAOdxzYlKyZbYGcC/IgG+4zGJ3N0CuOcfEPQSPRv9rRTArDJkyCEgCkqAmEaAf1kBaCRQzSOpcA6yCIuoRFNHXUijiESEVb9sJve1x0vzTzvB9seSlgI4+T8FeNUqALMN/dk/FOTqFNhEFNX+DVLl0plkNAfje0X9cVo6YaYzAegoeo8J8A4DP1sJSJUBrRORBsgAjd76zN8XJECJfNUCHCmOPGFfHiRsVQNpJ5OU/vIY1B+jdk3LDZgSaQQGdw6TBcZpjPs1OrV177rMmYlJego8B+kVdOVCp7JASbBSUL241LMPE6J99vFQ9QCglfjmqPCsouARX5OQ5EQAtL/4Jr/WfAAtkgvAaEAndn/TAwCtCnAjD/QlwWZ/VvSnqmduMz/P0R90FFSCDLqo6Ul8L2ILE5AEOTTHaN8f6mVG0H6D4/MYhqSqKDSfZIFcw1MV/MvA8zxphbgZXplAITcVXencrJ3IWCBubB+MpxanYwsw5XRCuxuH70hH4nUSINBmNFhSnYhYxMbjOn/M10vcnucAfPueSOy6R0xmfBHF/j49aX9u0MXf23nNcFH5PtPi87ZVgN1ZRdaGB3qyclwm2D9LbPYQPL6jbvtlT12R+L74vkVff5+Q3X5sqbXdvl/m38txvd3hUMr83r0nINzOJfb7nBev7Nqy9OvSz+/e27IajP3eresc/N5212K81JcCyHC5MYmTqK/BIYimdq1OZ8UTahm6ycdJRATqThTdBzg3qiSnTNUc3wBcHi//FsG5xSL1vgOK9+Dkl+3GmtYGn+J+/rk731s+FdC2BgNBBO13RoFGIOU6MXBbuXifj1P3eEkU1JDGdhmpSSea67iRgmISNuoOAeSmp83zAxzEc1xuVII2spr0jXb3vy63Cduj/EJOukHBZUpWAbTcX1lHz3cJH3WKpekl9yLtyjeGe0+GD6BGfSN/7K6TfUxnRpFe4nJNwoROclMjtGLxWFGAEreTtaAmelziOEoYfd4/q8RoXQfDP9Dq+t3fwPY+ALt0Gfkg5TxfeiIV8+9QANq23wR9d5tW9tI64OhiRQqZGYaOcad03ZHo9SdsXfqDLNAGteUyQ3BCUXCCQebvSGHNOhJRqXiMpviZFchlf8Drzc8A/OJn1t3vkIUZ5QWoZfQnrYwHPUF4uX22CkDZrkEL+JA8vlEA2bl6jjM/VKeWJ6YzsYfIkPC8pGe8l4YIMD6hsv/ASj0gJg4gpxTIeyRy7kxKBYwAnQr3qW2zwQKbymcWfeaUJWtBWp0prICuMx0Nconcf7rSZ5HpUYi6CAGKnYCTIkwqJZAyWizEoUQZKH0yiC5BIkEk0Nf5ZVpAsmQI+RRAe+4RTv3OvgAqkoiVclnAMeW9YtCpgLa+M8WTKRGGRhJROVMpB19x/elKpSDsA8gs6IFA/nsFBaXdt3vaLeppC1xImt5cygsjnKiX+t1JIZt4lLTBA7tKCpg7kUy/Aszu6NRYwXcQAyWPiaS7VyZMfV4awBWCUO/DxOO1Y6wIb6UHUa+Ach+NABsStwHE49SfWgdLRjdi7mxtmltEFFelauAlNI05st8fe4+AsG/DdSO7+LdOThMy0abCqZlM7AoJUCKae1LeVQAJiU/v/Of1DWBc/9fSg9Dc087ngvka5vbWdTMFgPkpwIizbd3vyueL+bn1PFXQr0UiKBmBMGdY8EV7pn6CFr+zShpX/ezXC98VFM+1DKFBoIaGDdmRn+8igBHvwBugG52M1RNoLZ5o2vX93zLJSMw0WcZtOWMkQIkTkxLkCkmHnyZ8Z+sgMY8QeNUbyZLpt/98NwFkxt5F5teQ2XfhRBs9WbJkAEb0zyqAyIqpeAfZqBT5GJCM7jD4XawTvrd1gKSv9ndkwE+/mQBGCKMqtd4F+rWoGuRzYEEdeO0XngKopFxVJRAu4Bko53mf1wrjqmCdCPysZxFVFj7yZxYBjBpNlDC1qlJrhuyrpAarE/2lClgFuDMk4KkACohgpgfgAf9K/p+N9usgUYymedmUrZqaQuLzm1Wd+WcKoDqk1juRR9h2RF560SOKLOsEHyB6L94+p15TJiblfzX/r1Y3ZvyTnzMlv6OrKu7KOZchTvouwP+LFCCTm1aNwBkn2jrh5Ily0cUhhIwaGNn+IOsDjKYA2TJdhYjXC9F7nUDiK8xLCWZUU+idoP90D8A6iSnJojONvgz4V+PfIn5zD4CDPyICeSKMmoGZ6B+dtBXzb5SEPVCvhgrIksCMXo9MNKd/BeifQACV9ICMCDZiMmWl4wj4swqATzyflQYA6FPXvTTgqgK40kpb8VQiEFdJoJLKVaN+thvyYyoAn6IAsrtmXc3zl+SJlvlnRSxPAXhpgKcCshEkSw5Xpf/sMmtW/q+OBzDr+xtRBpn8H4I09k8pgCjn96QsTDr5PKmZjRyZf1oaIP95JCCHMWc2RfIqCLPy/3eUVj2QjgA76wesE8+nyP0n+LCmoJkEkKlFV5aropIKjKiAjCuflZGrk/9bUhLB7gNYFRLgP8uAjPTSgozSypT8Zrj3mfLemvyMqUAGlQpANhXIVgeumK1vIY1/pQCqPgAmZNTIibgWjT1K3r4UVEAmDZDPkwU+DHoBV6J/1rmnAnjXJOjXid/zVfe/av79EyR+ShUgM/Ciajhpef8yYCZVTzKNBNBJATQFgBfSgNnfx0z5PyrvafCYEfO22noMkFsL8XH5/yeZgF6/OoG9KGaEDK5G98o/TBIAKqVBmQZUVEDFJIxIoJpueQbpqGk3459l/kbGYiX6Z8qDH5P/f0IZMOMDgEIE71QBM09OiwC0sqBUP5IMliQJzJoOlB2eGsl6Snye9A8IIao+jBJBFej0Lwnh3QRwdXlqxgwcWZ13VW6+hMSX1/fbLAKILkvgE/jNRTBAqCMpgHaiR3X7KPpnP+/otteEVGL2gqHR/P/bSGE2AVxdFJQpa0GxJOipgJly/2XI+ogAAOLBr54CkKlF1kR9t/yfHa1f4t/VqJ8B/gr10l/lc4OJWPk1HsA7FIAWPVejLFc5IZcCMXCgvgYIABIKIPpMq/sCZOT/rNz+lbxtvXBcVFLMVDEA5imAP9sIVJWjM3oCLBK4AvqIBDj4pUJ4CaWT8QEgoQAQrvVfzCj/VXL7VyDnX0Xwj6qD6ipBgDny/9eXASs+gLfc1VogNGICziYBbu7J2/j1F9Q3eOWgl7ejoQL4/q3Z8WIjBuDV3N4D9MshiVeCOGaBP2sCggP+aATcPzMFP3kmoCwJWguEoik8qwLQCgm8xGOt2zTgaynAC/w9HbwynkYAVoORRQJgpBreCsBR99+K5q/BaP5yUoXssZWOwTVJAhCo0Y+T/u8kgFHTqTIrcIYXgEUl8AoAvziG4EuA9hWAXAPn4hxnKQpJApBQAdX231Hz72UYe9H1SAVUlEAV7DPdfxrE1o9XAJk59lY1AJIkELXVIujtuhWnfwmqAPK2TBqQ/ckSgPx8s81A73D/XwlwvpTfrwLoX4PgH+kOHJ2BmKm2/DoT8OoWV9pepVkloMljLQXACWU/q8PvpZDAlc9yKRCApywwIf8rBGCRgAVsSwGsDvC9x87I/6+uC4BkifAjTMFP9wA89XBFCVhdehWQLwVygMD9j9If/m8RRLD//hcEUJH/r0S+niGIalrxgrmdgRnwf6Tj/50EMJLTZxxqzwwEqCmBJSCAV6AKIgVgpQCQ8AKiE0WqAIsEvBJjNgXI1v+j6L8Wcv1MClAB+gvGFhJVNnLJKqZR+f9jh4KORPgZZqBWBfC8AAzAn5X8GQBWwR+pAGn4VVTAlfx/JPpnDcAr/7IkEI12zxqDs4H8baj85I1BMmZg5gSN/ADNFMSgtFdRA68iCKPlo9bU4CVJQt7fr1QAKuW/9QLQ1wFZHx2XXRMwa+OQj0XZOwngahpQmX47qgK0Y7TuvQzQrfthIAqDYyYtQgnw35EaqSiAkehPEHf0zYrwWQUQdRVWRsVlu1Azn+s/l///QgGMpAHkmFYju85E6/E18L8SQI+2bc8CnwDgEUThxVABUglA8XVkOgCj2YnV/H//998E8Hudg1eXCY9uA/+x8v+TUoDsLHtrB6GKCohSAWkKVong5UTdmTIcleivKYGqEfjdBmD07z/I5/yzgD8S/SFhElai/q8ggGwaMPK4GamAtUT3BXbzzssBfBVw2snzEEqAlMtySbNnBH4XAUgSiOT/agD8v4uKQCObiAzeKf0zFZ1/pgg+dWOQzAdwxRDUPIHVUAQRCUDB+c/Ifgn+h5D+i5MCfDcBzKoAVNOADBlkQT9jPDjAnDX/f3ZjkKoZOEMFRDP6ojbeqMZ/5fN4KKogWu0oKxoeOVUIgF+P1tHP8gD+c9TAfwHgX1BfUlxdDlyJ/lfMv19BANYqv5Hdg6sqQE7ZnUkCXqSvmG7yn5UCLMk0wHpfV0zAagXgBX4X4HeogBngH9kmLDMZOBv9/9zmoLMGWGgAQYUUrpJAtcaf+WJl1F+CNECbEPTOFKAyAehKFeC/giewTgC/Nx6s0hmYjf4f8fNpVYARFWClAVk1ABB39L3YcS8D8BkioKQC0KL+4vzjCsCbEPROBTDDA/Dk/qgPMDor8Oq251fNv19FAJU0oKoCvNzKOnEhSAU0gskSQfbz8BpuHooKsFKABfxOwBkewLtSgNUB+n/FykBm7UB245DRvQBHo/8/GxryE1YDVlVAJYKhkhKAogrkCr5XYPhh8Yt+KK93McCvRf5/mQJkewCyvQD/JTyB/yBfErReU3UGYGUw6I+I/p9AAO9QAVZVYFVAqqmBKCWokkFW+mvyn0S+L6U/isuWErCUCiad6pkEMGpeoyDYAAAJuElEQVQGjoJ+dOuxWTV/+mQy+CmrAa8OtLRGgGtEAJBbp6+t6MNB4GuR/5HwAT6ZAL67E3BkFkC0GvBqO/Ao4P/UasArKoCSaQAEqYDlCYCjCF7F95jxBGSfP5f3D4cA0CGBmSnA6DqAqF5fAf5/MD4L4GrOX+33/+jo/y8IYLYKwMKHb6UCngoAqM/ri75wL+pHnX9e9JeRfzHUzGgj0ArjKwGjduB39AeMbhM2YgD+yOj/SSZgVgVkJ9tiIRWQpBBJ5hG3P/r3UAhBRn1+HR0lcGUoyNUyIEE83vsdA0BG9wiojACDgir4EdH/XxHArMlAWdNtVAlEzj5O+Bw0FcCB7rn+URpQHQoyYxjIlYagdQLwM6sBrw7/9L7Lq5H9T64FGFEBOPChaq2zkRJYHePsqgp4gF32I8f5/ykeQNQMlFUDmeEf1WXAUeQf7Qf4UdH/0whgRAVUUgEtDVgDlx+S0tkD/sMhhEdAAJb5V6kAvCMFuFIJiMqClZmBldV/o9uCA1zv9f+TI8GuGn0VFVCpv1t+wJpMBbLv75EAfSbySxKI8v9/vRYg2xGYUQKZtf6v4Lmjnv939fpXoz/9JQIYIQrPEKxutiCJABwygCJwtMve8t6M9F+LKUBl49HoZJ65JdhrgAiugP6dMwAoafx9NML+JQFc2cO+mgpYlYFsOjDy3jTwaxN+tL7/KPfP5v/fqQBGzMA1AexXgTxGKgBV2X8F3B/nCXy6AsiogEyTkFQJO/CrvkBFWWhEkIn+1dw/owAA5nUCZseCZ3f+vfq7Cn4L+CvEe/1Vpf/Ho+vT1wJ4x0WpQLThaFQdWAdYPepCrET9Su5fXQk4ow8gu622BcqMOViN9K8i8Ed2AMpuB5adCEx/mQDeRRo0AFw+WAMSRJCNChzo2m1er3+U+2cqALNTgJFKQCUlGInyswd+/vhVfj+JAEZUgJUKZDsFZRqwQr9jMDAiWIPXHzXRANhDPjIDPyotwJVZAJnNQa9uDjJKAldAvwaqZFQJUCLd+zHR/5MUwKxUwForkPkCJAnICsGafB/WgpEH+D0AV8G/QF76V1KArAK4QgJZgFd3+l1hXoNPdpHPjwH/T00BsqRBhUin+QIS+DM6ALUegGWAAN6R/8/0AUYIYBTo2UGfVyL+j+ns+8kEMDsVQKMa4H1xMi3gj9FUwEgeuYA95lsb+T0j+l/tA5ihAuiNwKeL4IfA8MtUen5c9P9JCuCqH1B5l5Y3oJEAJiO/RQRZuX8l+l/ZlmzEB6ALBHBlCa93+UoKMDvvvxXAgArIHvsdJGABiQN7VCWsThUg2/hzpQJQVQDZxqArZHAF9O8E/yjY77Hgk1IBSCoCgHqJ0CMBq5FmMUC/JABkzfqXI7+94R/eLsWzFACA3zyzQr1JiKA2p29E6o8M+ohMPxoA+ceh7aeZgJlUIDIFsUgCCP3U3dUx1izQL+Bv7VUBflb6j2xaMmIEZgigogjoQrR/R9TPEOWPNAQ/lQBGU4HIFJydEqCjBDTQy+sI/lZf2u/R3P9KFaDqBVRJIEMOVZn/rnx/tNWXbgJ4Hzl8FwlYasAiAk0NoHK5Av5q6S9qAooiGUG9JHhFEWQBPwv4M8F/dwJ+kwrIDguZTQIWEUTRVlv4o72mLPhXeE/0n60CsiRw5feMMd5V8Fcj/D0Q5BtIoDpMJCIBMoC1CCKwlEC01j8iKUv2Z8D/LwkgisqZSH4l2leGembBHwH6R4L/p6QAoyTwrl6BNSADTXpboPeIQF5eC67/dxEAJMHngXz0/mr0B5hT4/814P+pHsAnkIBGBl5awElAI4TFIADL9It2AH43AYymA1lgR/J+Vp7/TvDfHsA/qgrMIoEZhCAjsyQBCX40Ug+NCACut/9mIlcW/JAE6Ai43zG66yr4f6Tr/5MVQNUUHCWB7Ouo5OEWCUgiwOD51wHXf2Si8UwVMKoORgngSq5fAT/9dPD/xBTgO0jgqgrwFIEFeiwSy1Xwj0xRfgcJzIrwM3L9Pwf+3+IBvJsEZioCiwjwm8B/NQV4Jwm8A/BZ0M8C/+0BfIAfcJUEQER/jwwyimTWP0iCPwL+lfHmUS5NbyQGmJDjV/r7R8B/NwL9cBK4KvtJAegs7yCz0Mfa/8/6rLITkzJjsapAnQX4d5h8fwL8Pz0FmEECMtJfMQmtcqQEKw0AH74h8r9DCcAEcM8EfWas158B/2/wAK6SgKcA8I1k4BHEVeDjBPBf9QIAanl69rYroB8d4vFrwf9bTMCZJAADJmDl9VFgAo4Cfnb0H1UBswgBBi9fMfj+HPh/CwG8kwSilACNEwmTlyUJZAhgBvixcEKPkgC8AeCzov0N/l9GAFdIAMCfHDRSGsyoAIsEqBDpK7L/igdQSQdGlQEM3nYlxx+d3PNrUPMX+gAy90d7CuAAIVT2MLBIAJzbLMBngD+qALJgmw3uUcC/Y2Lv3QfwC0gAJqUEkEgLMr0CHgmMAP9q9B9RAVeUQfbYUZk/Q/L/OvD/VgLIkEAlJQAYWzBkEUH2t7bVmfab/jEBVCT5jBx+NvD/LPh/MwFcIYGMGoBCWjDqHWQUxgzjr3LC0wUymAX8DAnc4L8J4C0kAJAbNV4FfbSzUWXp8jtI6CoJzI7uVWPvBv8fJQAv58/6ApBUAwBz5gtEJPBd4J9FAqPAniHxb+DfBDBNDQDEuw9nAD+y0jC6rD1v1OePxRO+AjaaTBazgH+D/w8TQIUE4EJaYIGRJr/+aCgqBfn/FSCMgvM7IvzVXXn+FCL+GgFkU4KKGpitECqklQU9Tfzc3kEG7wT+HfVvAnibGphBBFfSgoiocOJndTUteMf1GcD/s+D/6wRQAcksIsiAfyRdiNQKJFXP1YhJE46hwb81Cug/jYC/TgCVlCAjxyEhyavgn70yEd74XPRGosi+hzvq3wTwdm8AikQwohS+gxC+Iy1457E38G8C+Mi0wIr+GVVQJYRPI4AREH9Xvf4+228CeEtaEB0bqQKPJDxCiO77VCKYkcPfwL8J4COJYEQVeKCfAXx8A7hnS/R3lOrus/smgG8ngqoqsI6LHHwqAP5fmIgzAX0D/yaAH00EFTLIEkJWafzrNOA7Zft9Nt8E8JFEUCGDCtgr3x5+M5i+E8D3WXwTwD8lgneSwYgC+G6Q0D947H3m3gTw41VBVv7PAAF+CMDoHz/+/rkJ4CNVwaxI/0nA+cQOxvvnJoB/BoB3lOPww97jDfibAO6fNxPCbwPLfRbeBHATwgdE8xvwNwHcPx8IDLyBfv/cBHATA3yQF3CfOTcB3D93tL1/fvLPcn8E98/983d//g882+sbXKqwqgAAAABJRU5ErkJggg==";
-      }
-    });
-  
     // folia/src/components/visualizer/nebbia/nebbiaGlUtils.ts
     var compileShader2, startProgram, checkLinked, makeTex;
     var init_nebbiaGlUtils = __esm({
@@ -119317,446 +119029,51 @@ function __mpStylesBundle() {
       }
     });
   
-    // folia/src/components/visualizer/nebbia/nebbiaBuildingCache.ts
-    var LEVELS2, SPEED2, SHARP_SCALE, MARGIN2, SLACK, ringColumns, BLD_FILL_UNIFORMS, NebbiaBuildingCache;
-    var init_nebbiaBuildingCache = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaBuildingCache.ts"() {
-        init_nebbiaGlUtils();
-        LEVELS2 = [
-          { b: 12e-4, y0: 0.03, y1: 0.63, fog: false },
-          { b: 0.03, y0: 0, y1: 0.66, fog: true },
-          { b: 0.09, y0: -0.06, y1: 0.73, fog: true }
-        ];
-        SPEED2 = [0.02, 0.035];
-        SHARP_SCALE = 0.5;
-        MARGIN2 = 0.15;
-        SLACK = 0.2;
-        ringColumns = (a, b, span3, w) => {
-          const ca3 = Math.floor(a / span3 * w), n = Math.min(w, Math.ceil(b / span3 * w) - ca3);
-          const start = (ca3 % w + w) % w, first = Math.min(Math.max(n, 0), w - start);
-          const runs = n <= 0 ? [] : n > first ? [[start, first], [0, n - first]] : [[start, n]];
-          return { x0: ca3 * span3 / w, runs };
+    // folia/src/components/visualizer/nebbia/nebbiaPalette.ts
+    var rgbOf2, toHsl3, fromHsl2, asLight, asSky, nebbiaDayMode, RAIN_DAY_SKY, resolveNebbiaPalette;
+    var init_nebbiaPalette = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaPalette.ts"() {
+        init_colorMix();
+        rgbOf2 = (color, fallback) => {
+          const c = color ? parseColorChannels(color) : null;
+          return c ? [c.r / 255, c.g / 255, c.b / 255] : fallback;
         };
-        BLD_FILL_UNIFORMS = ["uFillB", "uFillLayer", "uFillX0", "uFillGeo", "uFillSize"];
-        NebbiaBuildingCache = class {
-          constructor(gl3, firstUnit) {
-            this.gl = gl3;
-            LEVELS2.forEach((_, level) => SPEED2.forEach((__3, layer) => {
-              const tex = makeTex(gl3, firstUnit + level * 2 + layer);
-              gl3.texParameteri(gl3.TEXTURE_2D, gl3.TEXTURE_WRAP_S, gl3.REPEAT);
-              this.caches.push({ tex, fb: gl3.createFramebuffer(), level, layer, w: 1, h: 1, lo: 0, hi: 0, valid: false });
-            }));
-          }
-          gl;
-          caches = [];
-          span = 1;
-          aspect = 1;
-          /** 用缓存的程序（编好后）：采样器 uBld0..5 指到各自的单元。 */
-          bindSamplers(prog) {
-            const { gl: gl3 } = this;
-            gl3.useProgram(prog);
-            this.caches.forEach((c, i) => gl3.uniform1i(gl3.getUniformLocation(prog, `uBld${i}`), c.tex.unit));
-          }
-          /** 配色变了：全部重画。 */
-          invalidate() {
-            for (const c of this.caches) c.valid = false;
-          }
-          /** 画布、雾的预渲染的像素高度（fogH 是 1/4 分辨率那张的高）。 */
-          resize(canvasW, canvasH, fogH) {
-            const { gl: gl3 } = this;
-            this.aspect = canvasW / canvasH;
-            this.span = this.aspect + 2 * MARGIN2 + SLACK;
-            const maxSize = gl3.getParameter(gl3.MAX_TEXTURE_SIZE);
-            for (const c of this.caches) {
-              const L4 = LEVELS2[c.level];
-              const dens = Math.min(L4.fog ? fogH : canvasH * SHARP_SCALE, maxSize / this.span);
-              c.w = Math.max(1, Math.ceil(this.span * dens));
-              c.h = Math.max(1, Math.ceil((L4.y1 - L4.y0) * dens));
-              gl3.activeTexture(gl3.TEXTURE0 + c.tex.unit);
-              gl3.bindTexture(gl3.TEXTURE_2D, c.tex.t);
-              gl3.texImage2D(gl3.TEXTURE_2D, 0, gl3.RGBA8, c.w, c.h, 0, gl3.RGBA, gl3.UNSIGNED_BYTE, null);
-              gl3.bindFramebuffer(gl3.FRAMEBUFFER, c.fb);
-              gl3.framebufferTexture2D(gl3.FRAMEBUFFER, gl3.COLOR_ATTACHMENT0, gl3.TEXTURE_2D, c.tex.t, 0);
-              c.valid = false;
-            }
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
-          }
-          /**
-           * 每帧在雾的预渲染之前调（全屏四边形已绑好），t = uTime × uBus：用补画程序 `prog`（uniform 位置 `F`）补画缓存，
-           * 返回取样要的 uBldOn、uBldGeo。调完当前程序可能是补画程序。
-           */
-          update(t, prog, F) {
-            const { gl: gl3 } = this;
-            let fullLevel = -1, drawing = false;
-            for (const c of this.caches) {
-              const off = t * SPEED2[c.layer], lo3 = off - MARGIN2, hi3 = off + this.aspect + MARGIN2;
-              if (c.valid && lo3 >= c.lo && hi3 <= c.hi) continue;
-              const ahead = c.valid && lo3 >= c.lo && hi3 - c.hi < this.span / 2;
-              if (!ahead && fullLevel >= 0 && fullLevel !== c.level) {
-                c.valid = false;
-                continue;
-              }
-              if (!drawing) {
-                gl3.useProgram(prog);
-                gl3.enable(gl3.SCISSOR_TEST);
-                drawing = true;
-              }
-              if (ahead) {
-                const next = hi3 + SLACK / 4;
-                this.fill(c, c.hi, next, F);
-                c.hi = next;
-                c.lo = next - this.span;
-              } else {
-                fullLevel = c.level;
-                c.lo = lo3 - SLACK / 4;
-                c.hi = c.lo + this.span;
-                this.fill(c, c.lo, c.hi, F);
-                c.valid = true;
-              }
-            }
-            if (drawing) {
-              gl3.disable(gl3.SCISSOR_TEST);
-              gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
-            }
-            const on3 = LEVELS2.map((_, level) => this.caches[level * 2].valid && this.caches[level * 2 + 1].valid ? 1 : 0);
-            return { on: [on3[0], on3[1], on3[2]], geo: LEVELS2.flatMap((L4) => [L4.y0, L4.y1, this.span]) };
-          }
-          // 补画世界横坐标 [a, b) 这一段
-          fill(c, a, b, U) {
-            const { gl: gl3 } = this;
-            const L4 = LEVELS2[c.level];
-            const { x0: x04, runs } = ringColumns(a, b, this.span, c.w);
-            if (!runs.length) return;
-            gl3.activeTexture(gl3.TEXTURE0 + c.tex.unit);
-            gl3.bindTexture(gl3.TEXTURE_2D, null);
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, c.fb);
-            gl3.viewport(0, 0, c.w, c.h);
-            gl3.uniform1f(U.uFillB, L4.b);
-            gl3.uniform1f(U.uFillLayer, c.layer);
-            gl3.uniform1f(U.uFillX0, x04);
-            gl3.uniform3f(U.uFillGeo, L4.y0, L4.y1, this.span);
-            gl3.uniform2f(U.uFillSize, c.w, c.h);
-            for (const [start, n] of runs) {
-              gl3.scissor(start, 0, n, c.h);
-              gl3.drawArrays(gl3.TRIANGLE_STRIP, 0, 4);
-            }
-            gl3.bindTexture(gl3.TEXTURE_2D, c.tex.t);
-          }
+        toHsl3 = ([r, g, b]) => {
+          const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+          if (d === 0) return [0, 0, l];
+          const s40 = d / (1 - Math.abs(2 * l - 1));
+          const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+          return [h / 6, s40, l];
         };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaFogGl.ts
-    var SHARP_DIV, NebbiaFogGl;
-    var init_nebbiaFogGl = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaFogGl.ts"() {
-        init_nebbiaConstants();
-        init_nebbiaGlUtils();
-        SHARP_DIV = 4;
-        NebbiaFogGl = class {
-          constructor(gl3, unit2, ok, sharpUnit = null) {
-            this.gl = gl3;
-            this.ok = ok;
-            this.layers = [
-              { tex: makeTex(gl3, unit2), fb: ok ? gl3.createFramebuffer() : null, div: FOG_DIV, b: 0.03, w: 1, h: 1 },
-              { tex: makeTex(gl3, unit2 + 1), fb: ok ? gl3.createFramebuffer() : null, div: FOG_DIV * 2, b: 0.09, w: 1, h: 1 }
-            ];
-            if (ok && sharpUnit !== null) this.layers.push({ tex: makeTex(gl3, sharpUnit), fb: gl3.createFramebuffer(), div: SHARP_DIV, b: 6e-3, w: 1, h: 1 });
-          }
-          gl;
-          ok;
-          /** 两层：0.03 的（主画面的 uFogBlur）、0.09 的（uFogGlow），纹理挂在 `unit`、`unit + 1`；凝露玻璃再加清晰的一层（uFogSharp）挂在 `sharpUnit`。 */
-          layers;
-          /** 画布的像素尺寸。帧缓冲能不能拼起来在建上下文时已经试过，这里不再同步查状态。 */
-          resize(canvasW, canvasH) {
-            const { gl: gl3 } = this;
-            if (!this.ok) return;
-            for (const L4 of this.layers) {
-              L4.w = Math.max(1, Math.ceil(canvasW / L4.div));
-              L4.h = Math.max(1, Math.ceil(canvasH / L4.div));
-              gl3.activeTexture(gl3.TEXTURE0 + L4.tex.unit);
-              gl3.bindTexture(gl3.TEXTURE_2D, L4.tex.t);
-              gl3.texImage2D(gl3.TEXTURE_2D, 0, gl3.RGBA16F, L4.w, L4.h, 0, gl3.RGBA, gl3.HALF_FLOAT, null);
-              gl3.bindFramebuffer(gl3.FRAMEBUFFER, L4.fb);
-              gl3.framebufferTexture2D(gl3.FRAMEBUFFER, gl3.COLOR_ATTACHMENT0, gl3.TEXTURE_2D, L4.tex.t, 0);
-            }
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
-          }
-          /**
-           * 每帧在主画面之前调：雾的预渲染程序是当前程序、街景 uniform 已设好、全屏四边形已绑好；`uFogB` 是那个程序里模糊半径的位置。
-           * 预渲染程序只采样楼群缓存，画进雾纹理不会和采样单元成反馈环。
-           */
-          draw(uFogB) {
-            const { gl: gl3 } = this;
-            if (!this.ok) return;
-            for (const L4 of this.layers) {
-              gl3.bindFramebuffer(gl3.FRAMEBUFFER, L4.fb);
-              gl3.viewport(0, 0, L4.w, L4.h);
-              gl3.uniform1f(uFogB, L4.b);
-              gl3.drawArrays(gl3.TRIANGLE_STRIP, 0, 4);
-            }
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
-          }
+        fromHsl2 = ([h, s40, l]) => {
+          const k = (n) => (n + h * 12) % 12, a = s40 * Math.min(l, 1 - l);
+          const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+          return [f(0), f(8), f(4)];
         };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaNoiseTex.ts
-    var NebbiaNoiseTex;
-    var init_nebbiaNoiseTex = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaNoiseTex.ts"() {
-        init_nebbiaGlUtils();
-        NebbiaNoiseTex = class {
-          constructor(gl3, unit2) {
-            this.gl = gl3;
-            this.tex = makeTex(gl3, unit2);
-            this.fb = gl3.createFramebuffer();
-          }
-          gl;
-          tex;
-          fb;
-          w = 1;
-          h = 1;
-          ok = false;
-          dirty = false;
-          /** 画布的像素尺寸。 */
-          resize(w, h) {
-            const { gl: gl3 } = this;
-            const max = gl3.getParameter(gl3.MAX_TEXTURE_SIZE);
-            this.w = w;
-            this.h = h;
-            this.ok = w <= max && h <= max;
-            if (!this.ok) return;
-            gl3.activeTexture(gl3.TEXTURE0 + this.tex.unit);
-            gl3.bindTexture(gl3.TEXTURE_2D, this.tex.t);
-            gl3.texImage2D(gl3.TEXTURE_2D, 0, gl3.RGBA8, w, h, 0, gl3.RGBA, gl3.UNSIGNED_BYTE, null);
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, this.fb);
-            gl3.framebufferTexture2D(gl3.FRAMEBUFFER, gl3.COLOR_ATTACHMENT0, gl3.TEXTURE_2D, this.tex.t, 0);
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
-            this.dirty = true;
-          }
-          /**
-           * 每帧在主画面之前调（全屏四边形已绑好）：改过尺寸就用 `prog`（NEBBIA_NOISE_FS）重算一次；返回主画面能不能取纹理（uNoiseOn）。
-           * 调完当前程序可能是 `prog`。
-           */
-          update(prog) {
-            const { gl: gl3 } = this;
-            if (this.ok && this.dirty) {
-              gl3.activeTexture(gl3.TEXTURE0 + this.tex.unit);
-              gl3.bindTexture(gl3.TEXTURE_2D, null);
-              gl3.useProgram(prog);
-              gl3.bindFramebuffer(gl3.FRAMEBUFFER, this.fb);
-              gl3.viewport(0, 0, this.w, this.h);
-              gl3.drawArrays(gl3.TRIANGLE_STRIP, 0, 4);
-              gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
-              gl3.bindTexture(gl3.TEXTURE_2D, this.tex.t);
-              this.dirty = false;
-            }
-            return this.ok;
-          }
+        asLight = (rgb) => {
+          const [h, s40, l] = toHsl3(rgb);
+          return fromHsl2([h, Math.max(0.55, s40), Math.min(0.78, Math.max(0.6, l))]);
         };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaSegments.ts
-    var SEGMENT_FLOATS, segDist, NebbiaSegments;
-    var init_nebbiaSegments = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaSegments.ts"() {
-        SEGMENT_FLOATS = 6;
-        segDist = (x, y, segs, p) => {
-          const ax3 = segs[p], ay3 = segs[p + 1], dx3 = segs[p + 2] - ax3, dy3 = segs[p + 3] - ay3, l22 = dx3 * dx3 + dy3 * dy3;
-          const u = l22 > 0 ? Math.max(0, Math.min(1, ((x - ax3) * dx3 + (y - ay3) * dy3) / l22)) : 0;
-          return Math.hypot(x - ax3 - dx3 * u, y - ay3 - dy3 * u);
+        asSky = (rgb, lightness) => {
+          const [h, s40] = toHsl3(rgb);
+          return fromHsl2([h, Math.min(0.55, s40), lightness]);
         };
-        NebbiaSegments = class {
-          data = new Float32Array(SEGMENT_FLOATS * 4096);
-          /** 这一帧收了几段。 */
-          count = 0;
-          a = 1;
-          b = 0;
-          c = 0;
-          d = 1;
-          e = 0;
-          f = 0;
-          /** 当前变换的缩放（矩阵都是旋转 × 等比缩放）。 */
-          k = 1;
-          /** 当前路径的点（已变换），一个子路径一段，NaN 分开。 */
-          path = [];
-          /** 每帧开头清空。 */
-          clear() {
-            this.count = 0;
-            this.path.length = 0;
-          }
-          setTransform(a, b, c, d, e, f) {
-            this.a = a;
-            this.b = b;
-            this.c = c;
-            this.d = d;
-            this.e = e;
-            this.f = f;
-            this.k = Math.hypot(a, b);
-          }
-          moveTo(x, y) {
-            if (this.path.length) this.path.push(NaN, NaN);
-            this.lineTo(x, y);
-          }
-          lineTo(x, y) {
-            this.path.push(this.a * x + this.c * y + this.e, this.b * x + this.d * y + this.f);
-          }
-          /** 描当前路径（宽度在当前变换下），再清掉路径。只有一个点的子路径不画（和画布一样）。 */
-          stroke(width, v4) {
-            const p = this.path, w = width * this.k;
-            for (let i = 2; i < p.length; i += 2) {
-              if (Number.isNaN(p[i]) || Number.isNaN(p[i - 2])) continue;
-              this.push(p[i - 2], p[i - 1], p[i], p[i + 1], w, v4);
-            }
-            p.length = 0;
-          }
-          /**
-           * 描当前路径，每一段的宽 = base × 两端倍数 rel 的平均（rel 按路径点的序号取，超出的用最后一个），不小于 minWidth（宽度在当前变换下）。
-           * 相邻段宽度不同时圆头线段互相盖住，接缝处不会有缺口。
-           */
-          strokeProfile(rel, base, minWidth, v4) {
-            const p = this.path, last = rel.length - 1;
-            for (let i = 2, j = 1; i < p.length; i += 2, j += 1) {
-              if (Number.isNaN(p[i]) || Number.isNaN(p[i - 2])) continue;
-              const w = Math.max(minWidth, base * (rel[Math.min(j - 1, last)] + rel[Math.min(j, last)]) * 0.5);
-              this.push(p[i - 2], p[i - 1], p[i], p[i + 1], w * this.k, v4);
-            }
-            p.length = 0;
-          }
-          push(x04, y03, x13, y12, w, v4) {
-            if ((this.count + 1) * SEGMENT_FLOATS > this.data.length) {
-              const grown = new Float32Array(this.data.length * 2);
-              grown.set(this.data);
-              this.data = grown;
-            }
-            const o = this.count * SEGMENT_FLOATS, dt2 = this.data;
-            dt2[o] = x04;
-            dt2[o + 1] = y03;
-            dt2[o + 2] = x13;
-            dt2[o + 3] = y12;
-            dt2[o + 4] = w;
-            dt2[o + 5] = v4;
-            this.count += 1;
-          }
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaMaskGl.ts
-    var NEBBIA_MASK_VS, NEBBIA_MASK_FS, NebbiaMaskGl;
-    var init_nebbiaMaskGl = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaMaskGl.ts"() {
-        init_nebbiaConstants();
-        init_nebbiaGlUtils();
-        init_nebbiaSegments();
-        NEBBIA_MASK_VS = /* glsl */
-        `#version 300 es
-  in vec2 aCorner; in vec4 aSeg; in vec2 aParam;
-  uniform vec2 uView;
-  out vec2 vP; flat out vec4 vSeg; flat out vec2 vParam;
-  void main() {
-    vec2 a = aSeg.xy, b = aSeg.zw, d = b - a;
-    float l = length(d);
-    vec2 t = l > 1e-5 ? d / l : vec2(1.0, 0.0), n = vec2(-t.y, t.x);
-    // \u6700\u5BBD\u90A3\u5C42\u7684\u534A\u5BBD\u518D\u7559 1 \u50CF\u7D20\u6297\u952F\u9F7F
-    float R = aParam.x * 0.65 + 1.0;
-    vec2 p = (a + b) * 0.5 + t * aCorner.x * (l * 0.5 + R) + n * aCorner.y * R;
-    vP = p; vSeg = aSeg; vParam = aParam;
-    gl_Position = vec4(p / uView * 2.0 - 1.0, 0.0, 1.0);
-  }`;
-        NEBBIA_MASK_FS = /* glsl */
-        `#version 300 es
-  precision highp float;
-  in vec2 vP; flat in vec4 vSeg; flat in vec2 vParam;
-  out vec4 o;
-  // \u534A\u5BBD r \u7684\u7EBF\u79BB\u50CF\u7D20\u4E2D\u5FC3 d \u65F6\u7684\u8986\u76D6\u5EA6\uFF081 \u50CF\u7D20\u7EBF\u6027\u8FC7\u6E21\uFF0C\u63A5\u8FD1\u753B\u5E03\u7684\u6297\u952F\u9F7F\uFF09
-  float cover(float r, float d) { return clamp(r + 0.5 - d, 0.0, 1.0); }
-  // \u753B\u5E03\u7684\u989C\u8272\u662F 8 \u4F4D\uFF1A\u5148\u91CF\u5316\u518D\u4E58\u8986\u76D6\u5EA6
-  float level(float x) { return floor(x * 255.0 + 0.5) / 255.0; }
-  void main() {
-    vec2 a = vSeg.xy, ba = vSeg.zw - a, pa = vP - a;
-    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
-    float d = length(pa - ba * h), w = vParam.x * 0.5, v = vParam.y;
-    // \u4E09\u5C42\u6309\u753B\u5E03\u7684 lighten \u4E00\u5C42\u5C42\u53E0\uFF1A\u6BCF\u5C42\u90FD\u6BD4\u4E0B\u9762\u4EAE\uFF0C\u8986\u76D6\u5EA6 a \u7684\u50CF\u7D20\u662F m + a \xD7 (\u8FD9\u5C42 \u2212 m)
-    float m = level(v * 0.38) * cover(w * 1.3, d);
-    m += cover(w, d) * (level(v * 0.72) - m);
-    m += cover(w * 0.62, d) * (level(v) - m);
-    o = vec4(m, 0.0, 0.0, 1.0);
-  }`;
-        NebbiaMaskGl = class {
-          /** 纹理挂在采样单元 `unit` 上（主程序的 uMask 由 nebbiaGl.ts 编好后指过来）。 */
-          constructor(gl3, unit2) {
-            this.gl = gl3;
-            this.tex = makeTex(gl3, unit2);
-            this.fb = gl3.createFramebuffer();
-            this.vao = gl3.createVertexArray();
-            gl3.bindVertexArray(this.vao);
-            gl3.bindBuffer(gl3.ARRAY_BUFFER, gl3.createBuffer());
-            gl3.bufferData(gl3.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl3.STATIC_DRAW);
-            gl3.enableVertexAttribArray(0);
-            gl3.vertexAttribPointer(0, 2, gl3.FLOAT, false, 0, 0);
-            this.buf = gl3.createBuffer();
-            gl3.bindBuffer(gl3.ARRAY_BUFFER, this.buf);
-            const stride = SEGMENT_FLOATS * 4;
-            gl3.enableVertexAttribArray(1);
-            gl3.vertexAttribPointer(1, 4, gl3.FLOAT, false, stride, 0);
-            gl3.vertexAttribDivisor(1, 1);
-            gl3.enableVertexAttribArray(2);
-            gl3.vertexAttribPointer(2, 2, gl3.FLOAT, false, stride, 16);
-            gl3.vertexAttribDivisor(2, 1);
-            gl3.bindVertexArray(null);
-          }
-          gl;
-          /** 主程序 uMask 采样的那张纹理。 */
-          tex;
-          prog = null;
-          vao;
-          buf;
-          uView = null;
-          fb;
-          w = 1;
-          h = 1;
-          /** 编好的遮罩程序（nebbiaPrograms.ts 的 `mask`）。 */
-          attach(prog) {
-            this.prog = prog;
-            this.uView = this.gl.getUniformLocation(prog, "uView");
-          }
-          /** W、H 是 CSS 像素，遮罩按 MASK_SCALE 缩（和原来的遮罩画布一样大）。 */
-          resize(W4, H4) {
-            const { gl: gl3 } = this;
-            this.w = Math.max(1, Math.round(W4 * MASK_SCALE));
-            this.h = Math.max(1, Math.round(H4 * MASK_SCALE));
-            gl3.activeTexture(gl3.TEXTURE0 + this.tex.unit);
-            gl3.bindTexture(gl3.TEXTURE_2D, this.tex.t);
-            gl3.texImage2D(gl3.TEXTURE_2D, 0, gl3.R8, this.w, this.h, 0, gl3.RED, gl3.UNSIGNED_BYTE, null);
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, this.fb);
-            gl3.framebufferTexture2D(gl3.FRAMEBUFFER, gl3.COLOR_ATTACHMENT0, gl3.TEXTURE_2D, this.tex.t, 0);
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
-          }
-          /** 清成全雾，再把这一帧的线段画上去。画完恢复默认的加法混合（水珠那一趟只设混合因子）。 */
-          draw(segs) {
-            const { gl: gl3 } = this;
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, this.fb);
-            gl3.viewport(0, 0, this.w, this.h);
-            gl3.clearColor(0, 0, 0, 0);
-            gl3.clear(gl3.COLOR_BUFFER_BIT);
-            if (segs.count && this.prog) {
-              gl3.useProgram(this.prog);
-              gl3.bindVertexArray(this.vao);
-              gl3.bindBuffer(gl3.ARRAY_BUFFER, this.buf);
-              gl3.bufferData(gl3.ARRAY_BUFFER, segs.data.subarray(0, segs.count * SEGMENT_FLOATS), gl3.DYNAMIC_DRAW);
-              gl3.uniform2f(this.uView, this.w, this.h);
-              gl3.enable(gl3.BLEND);
-              gl3.blendEquation(gl3.MAX);
-              gl3.drawArraysInstanced(gl3.TRIANGLE_STRIP, 0, 4, segs.count);
-              gl3.blendEquation(gl3.FUNC_ADD);
-              gl3.disable(gl3.BLEND);
-              gl3.bindVertexArray(null);
-            }
-            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
-          }
+        nebbiaDayMode = (behind, daylight) => !daylight ? "none" : behind === "snowNight" ? "snow" : behind === "night" ? "rain" : "none";
+        RAIN_DAY_SKY = [[0.3, 0.33, 0.37], [0.54, 0.56, 0.59]];
+        resolveNebbiaPalette = (theme, day = "none") => {
+          const accent = rgbOf2(theme.accentColor, [1, 0.81, 0.54]);
+          const bg4 = rgbOf2(theme.backgroundColor, [0.04, 0.06, 0.09]);
+          const vivid3 = [theme.secondaryColor, theme.primaryColor, ...(theme.wordColors ?? []).map((w) => w.color)].map((c) => rgbOf2(c, [0, 0, 0])).filter((c) => toHsl3(c)[1] > 0.3 && toHsl3(c)[2] > 0.25 && toHsl3(c)[2] < 0.9);
+          const [ah3, as3, al3] = toHsl3(accent);
+          const lb3 = vivid3[0] ?? fromHsl2([(ah3 + 0.55) % 1, as3, al3]);
+          const lc3 = vivid3[1] ?? fromHsl2([(ah3 + 0.9) % 1, as3, al3]);
+          return {
+            sky0: day === "rain" ? RAIN_DAY_SKY[0] : asSky(bg4, day === "snow" ? 0.62 : 0.05),
+            sky1: day === "rain" ? RAIN_DAY_SKY[1] : asSky(bg4.map((v4, i) => v4 * 0.7 + accent[i] * 0.3), day === "snow" ? 0.8 : 0.14),
+            la: asLight(accent),
+            lb: asLight(lb3),
+            lc: asLight(lc3)
+          };
         };
       }
     });
@@ -120483,14 +119800,43 @@ function __mpStylesBundle() {
   uniform bool uNoiseOn; uniform sampler2D uNoise;
   // \u900F\u660E\uFF08\u7A97\u5916\u662F\u5171\u7528\u80CC\u666F\u6216\u684C\u9762\uFF09\uFF1A\u4E0D\u753B\u7A97\u5916\uFF0C\u8F93\u51FA\u9884\u4E58\u7684\u900F\u660E\u5EA6\u3002\u96FE\u662F\u4E00\u5C42\u534A\u900F\u660E\u7684\u96FE\uFF0C\u64E6\u5F00\u7684\u5730\u65B9\u5168\u900F\u660E\uFF0C
   // \u5149\uFF08\u805A\u5149\u706F\u3001\u64E6\u75D5\u8FB9\u3001\u6C34\u73E0\u9AD8\u5149\uFF09\u53EA\u52A0\u989C\u8272\u4E0D\u52A0\u4E0D\u900F\u660E\u5EA6\uFF0C\u53E0\u5728\u540E\u9762\u7684\u4E1C\u897F\u4E0A\u3002\u96FE\u7684\u989C\u8272\u8DDF\u4E3B\u9898\u65E5\u591C\uFF1A\u65E5\u95F4\u4E73\u767D\u3001\u591C\u95F4\u6DF1\u8272
-  uniform bool uSeeThrough; uniform vec3 uMistTint;
+  uniform bool uSeeThrough, uDirectWrite; uniform vec3 uMistTint;
   ${STATIC_NOISE}
+  // \u76F4\u63A5\u624B\u5199\u548C\u64E6\u96FE\u5171\u7528\u73BB\u7483\u540E\u7684\u4E24\u5C42\u98CE\u666F\uFF0C\u7B14\u753B\u5728\u5408\u6210\u4E4B\u540E\u624D\u53E0\u4E0A\u53BB\u3002
+  void sampleGlass(vec2 q, out vec3 blur, out vec3 glow) {
+  #if NEBBIA_FOG_TEX
+    // \u9884\u6E32\u67D3\u7EB9\u7406\u7684\u7B2C 0 \u884C\u662F vUv.y = 1\uFF08\u5C4F\u5E55\u5E95\u90E8\uFF09\uFF0C\u6240\u4EE5\u7EB5\u5411\u7FFB\u4E00\u4E0B
+    vec2 fu = vec2(vUv.x, 1.0 - vUv.y);
+    blur = texture(uFogBlur, fu).rgb;
+    glow = texture(uFogGlow, fu).rgb;
+  #else
+    blur = scene(q, 0.03);
+    glow = scene(q, 0.09);
+  #endif
+  }
   void main() {
     // \u98A0\u7C38\uFF1A\u73BB\u7483\u4E0A\u7684\u4E1C\u897F\uFF08\u96FE\u3001\u64E6\u75D5\u3001\u6C34\u73E0\uFF09\u8DDF\u8F66\u8EAB\u4E00\u8D77\u6643\uFF0C\u7A97\u5916\u6643\u5F97\u66F4\u591A
     vec2 gv = vUv + uGlassShift, sv = vUv + uSceneShift;
     vec2 px = gv * uRes;
     float aspect = uRes.x / uRes.y;
     vec2 q = vec2(sv.x * aspect, sv.y);
+    if (uDirectWrite) {
+      float ink = smoothstep(0.12, 0.87, texture(uMask, vUv).r);
+      bool light = uMistTint.r > 0.5;
+      vec3 pen = light ? vec3(0.065, 0.094, 0.14) : vec3(1.0, 0.985, 0.93);
+      float rim = texture(uMask, vUv - vec2(1.0, 2.0) / uRes).r * 0.42 * (1.0 - ink);
+      vec4 textInk = vec4(pen * ink + vec3(light ? rim : 0.0), ink + rim);
+      if (uSeeThrough) {
+        outColor = textInk;
+        return;
+      }
+      vec3 base, bloom;
+      sampleGlass(q, base, bloom);
+      vec3 glass = mix(base, bloom, 0.65 * uMist);
+      glass = mix(glass, uMistTint, 0.32 * uMist);
+      outColor = vec4(textInk.rgb + glass * (1.0 - textInk.a), 1.0);
+      return;
+    }
     // \u64E6\u75D5\u8FB9\u7F18\uFF1A\u7EC6\u566A\u58F0\u8BA9\u8FB9\u7F18\u6BDB\u7CD9\uFF0C\u5927\u5757\u566A\u58F0\u8BA9\u91CD\u65B0\u8D77\u96FE\u65F6\u4E00\u7247\u7247\u56DE\u6765
     vec3 nz = uNoiseOn ? texture(uNoise, px / uRes).rgb : staticNoise(px);
     float fine = nz.r, blotch = nz.g;
@@ -120541,15 +119887,7 @@ function __mpStylesBundle() {
     vec3 haze = vec3(0.70, 0.74, 0.78);
     vec3 blur = vec3(0.0), glow = vec3(0.0);
     if (!uSeeThrough) {
-  #if NEBBIA_FOG_TEX
-    // \u9884\u6E32\u67D3\u7EB9\u7406\u7684\u7B2C 0 \u884C\u662F vUv.y = 1\uFF08\u5C4F\u5E55\u5E95\u90E8\uFF09\uFF0C\u6240\u4EE5\u7EB5\u5411\u7FFB\u4E00\u4E0B
-    vec2 fu = vec2(vUv.x, 1.0 - vUv.y);
-    blur = texture(uFogBlur, fu).rgb;
-    glow = texture(uFogGlow, fu).rgb;
-  #else
-    blur = scene(q, 0.03);
-    glow = scene(q, 0.09);
-  #endif
+      sampleGlass(q, blur, glow);
     }
     // \u5BC6\u5230\u666E\u901A\u96FE\u7684\u8303\u56F4\u4EE5\u4E0A\uFF08\u54C8\u6C14\uFF09\u65F6\uFF0C\u7A97\u5916\u518D\u6697\u4E00\u70B9\u3001\u4E73\u767D\u518D\u591A\u4E00\u70B9
     vec3 fog = blur * max(0.08, 1.0 - 0.45 * dens - 0.25 * breath) + glow * 0.9 * dens + haze * (0.2 * dens + 0.25 * breath);
@@ -120663,7 +120001,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/nebbia/nebbiaSnowFlakes.ts
-    var FLAKE_SPRITE, FLAKE_R, FLAKE_STAGES, FLAKE_FILL, TAU13, rand, smooth13, canvas2, shape, density, buildFlakeKind, buildFlakeAtlas;
+    var FLAKE_SPRITE, FLAKE_R, FLAKE_STAGES, FLAKE_FILL, TAU13, rand, smooth12, canvas3, shape, density, buildFlakeKind, buildFlakeAtlas;
     var init_nebbiaSnowFlakes = __esm({
       "folia/src/components/visualizer/nebbia/nebbiaSnowFlakes.ts"() {
         FLAKE_SPRITE = 64;
@@ -120672,11 +120010,11 @@ function __mpStylesBundle() {
         FLAKE_FILL = 0.84;
         TAU13 = Math.PI * 2;
         rand = (a, b) => a + Math.random() * (b - a);
-        smooth13 = (a, b, v4) => {
+        smooth12 = (a, b, v4) => {
           const t = Math.max(0, Math.min(1, (v4 - a) / (b - a)));
           return t * t * (3 - 2 * t);
         };
-        canvas2 = () => {
+        canvas3 = () => {
           const c = document.createElement("canvas");
           c.width = c.height = FLAKE_SPRITE;
           return c;
@@ -120738,7 +120076,7 @@ function __mpStylesBundle() {
           return { arms, discs, specks, lumps };
         };
         density = (sh3, blur2) => {
-          const c = canvas2(), x = c.getContext("2d"), R4 = FLAKE_R;
+          const c = canvas3(), x = c.getContext("2d"), R4 = FLAKE_R;
           x.translate(FLAKE_SPRITE / 2, FLAKE_SPRITE / 2);
           x.lineCap = "round";
           for (const d of sh3.discs) {
@@ -120777,7 +120115,7 @@ function __mpStylesBundle() {
             x.arc(s40.x * R4, s40.y * R4, s40.r * R4, 0, TAU13);
             x.fill();
           }
-          const out = canvas2(), ox3 = out.getContext("2d");
+          const out = canvas3(), ox3 = out.getContext("2d");
           ox3.filter = `blur(${blur2}px)`;
           ox3.drawImage(c, 0, 0);
           const px3 = ox3.getImageData(0, 0, FLAKE_SPRITE, FLAKE_SPRITE).data, a = new Uint8ClampedArray(FLAKE_SPRITE * FLAKE_SPRITE);
@@ -120794,12 +120132,12 @@ function __mpStylesBundle() {
             const img = new ImageData(FLAKE_SPRITE, FLAKE_SPRITE), o = img.data;
             for (let i = 0; i < D4.length; i += 1) {
               const d = D4[i] / 255, ds3 = S[i] / 255;
-              const keep = smooth13(t, t + 0.3, d), ice = keep * (0.88 - 0.45 * m);
-              const wet = m > 0 ? smooth13(t - 0.2, t, d) * smooth13(0.04, 0.12, d) * (1 - keep) * 0.32 * Math.min(1, m * 2) : 0;
+              const keep = smooth12(t, t + 0.3, d), ice = keep * (0.88 - 0.45 * m);
+              const wet = m > 0 ? smooth12(t - 0.2, t, d) * smooth12(0.04, 0.12, d) * (1 - keep) * 0.32 * Math.min(1, m * 2) : 0;
               const halo2 = Math.min(1, ds3 * 2) * (1 - keep) * 0.2 * (1 - m);
               const a22 = ice + wet;
               if (a22 + halo2 < 4e-3) continue;
-              const spec = smooth13(0.8, 1, d) * (1 - m), a = a22 + halo2 * (1 - a22);
+              const spec = smooth12(0.8, 1, d) * (1 - m), a = a22 + halo2 * (1 - a22);
               for (let ch3 = 0; ch3 < 3; ch3 += 1) {
                 const sc3 = snow[ch3] + (255 - snow[ch3]) * spec;
                 const c22 = a22 > 0 ? (sc3 * ice + wetCol[ch3] * wet) / a22 : 0;
@@ -121010,8 +120348,1703 @@ function __mpStylesBundle() {
       }
     });
   
+    // folia/src/components/visualizer/nebbia/nebbiaSnowFall.ts
+    var LAYERS, rand2, gustOf, slantOf, NebbiaSnowFall;
+    var init_nebbiaSnowFall = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaSnowFall.ts"() {
+        init_nebbiaSnowGl();
+        LAYERS = [
+          { n: 240, r: [0.9, 1.7], vy: [45, 75], alpha: 0.3, p: 0.2, sway: [1, 3] },
+          { n: 70, r: [2, 3.2], vy: [95, 140], alpha: 0.5, p: 0.55, sway: [2, 5] }
+        ];
+        rand2 = (a, b) => a + Math.random() * (b - a);
+        gustOf = (wind) => wind * (1 + 0.5 * (wind - 1));
+        slantOf = (wind) => -0.45 * Math.max(0, gustOf(wind));
+        NebbiaSnowFall = class {
+          constructor(rows) {
+            this.rows = rows;
+          }
+          rows;
+          layers = LAYERS.map(() => []);
+          W = 0;
+          H = 0;
+          k = 1;
+          resize(W4, H4) {
+            this.W = W4;
+            this.H = H4;
+            this.k = H4 / 1e3;
+            for (const l of this.layers) l.length = 0;
+          }
+          get count() {
+            return this.layers[0].length + this.layers[1].length;
+          }
+          /**
+           * 走 dt 秒：amount 是雪量（tuning.snow，0 = 不下），wind 是车速；片数按画面大小和雪量补足、多了从末尾去掉。
+           * onBottom(x, r) 在这一片落出画面下沿时叫一声（雪夜街道拿来在窗底积雪晶），从顶上再来。
+           */
+          step(dt2, amount, wind, onBottom) {
+            const { W: W4, H: H4, k } = this, slant = slantOf(wind), area = W4 * H4 / (1280 * 720);
+            LAYERS.forEach((spec, li3) => {
+              const list = this.layers[li3], want = Math.round(spec.n * amount * area);
+              while (list.length < want) list.push(this.make(li3, Math.random() * H4));
+              if (list.length > want) list.length = want;
+              const m = 20 * k;
+              for (const f of list) {
+                f.y += f.vy * dt2;
+                f.x += f.vy * slant * dt2;
+                f.rot += f.spin * dt2;
+                if (f.y > H4 + m) {
+                  onBottom?.(f.x, f.r);
+                  Object.assign(f, this.make(li3, -m));
+                }
+                if (f.x < -m) f.x += W4 + 2 * m;
+                else if (f.x > W4 + m) f.x -= W4 + 2 * m;
+              }
+            });
+          }
+          make(li3, y) {
+            const spec = LAYERS[li3], k = this.k;
+            return {
+              x: Math.random() * this.W,
+              y,
+              r: rand2(spec.r[0], spec.r[1]) * k,
+              rot: Math.random() * Math.PI * 2,
+              spin: rand2(-0.6, 0.6),
+              row: Math.floor(Math.random() * this.rows),
+              vy: rand2(spec.vy[0], spec.vy[1]) * k,
+              sa: rand2(spec.sway[0], spec.sway[1]) * k,
+              sf: rand2(0.8, 1.6),
+              sp: Math.random() * Math.PI * 2
+            };
+          }
+          /** 排进 out（从第 0 片起）：远层在前（先画、在底下）。 */
+          pack(out, t) {
+            let o = 0;
+            LAYERS.forEach((spec, li3) => {
+              for (const f of this.layers[li3]) {
+                out[o] = f.x + Math.sin(t * f.sf + f.sp) * f.sa;
+                out[o + 1] = f.y;
+                out[o + 2] = f.r;
+                out[o + 3] = f.rot;
+                out[o + 4] = 0;
+                out[o + 5] = f.row;
+                out[o + 6] = spec.alpha;
+                out[o + 7] = spec.p;
+                out[o + 8] = 1;
+                out[o + 9] = 1;
+                o += FLAKE_FLOATS;
+              }
+            });
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/miro/MiroSnowNight.tsx
+    var speed, MiroSnowNight, MiroSnowNight_default;
+    var init_MiroSnowNight = __esm({
+      "folia/src/components/visualizer/miro/MiroSnowNight.tsx"() {
+        init_react_shim();
+        init_frozenPicture();
+        init_nebbiaGlUtils();
+        init_nebbiaPalette();
+        init_nebbiaShaders();
+        init_nebbiaSnowFall();
+        init_nebbiaSnowGl();
+        init_jsx_runtime_shim();
+        speed = 0.55;
+        MiroSnowNight = ({ theme, currentTime: currentTime2, frozen }) => {
+          const street = useRef(null);
+          const flakes = useRef(null);
+          const latestTheme = useRef(theme);
+          const repaint = useRef(null);
+          useEffect(() => {
+            latestTheme.current = theme;
+            repaint.current?.();
+          }, [theme]);
+          useEffect(() => {
+            const canvas4 = street.current;
+            const snow = flakes.current;
+            const ctx3 = snow?.getContext("2d");
+            if (!canvas4 || !snow || !ctx3) return;
+            const gl3 = canvas4.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true });
+            const fall = new NebbiaSnowFall(1);
+            let data = new Float32Array(0);
+            let program = null;
+            let quad = null;
+            let time = null;
+            let res = null;
+            let frame3 = 0;
+            const release = () => {
+              repaint.current = null;
+              cancelAnimationFrame(frame3);
+              canvas4.removeAttribute(ARRIVING_MARK);
+              gl3?.deleteBuffer(quad);
+              gl3?.deleteProgram(program);
+              program = null;
+              quad = null;
+            };
+            const setup = (linked) => {
+              if (!gl3) return;
+              try {
+                checkLinked(gl3, linked);
+                gl3.useProgram(linked);
+                quad = gl3.createBuffer();
+                gl3.bindBuffer(gl3.ARRAY_BUFFER, quad);
+                gl3.bufferData(gl3.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl3.STATIC_DRAW);
+                gl3.enableVertexAttribArray(0);
+                gl3.vertexAttribPointer(0, 2, gl3.FLOAT, false, 0, 0);
+                const uniform = (name) => gl3.getUniformLocation(linked, name);
+                const sky0 = uniform("uSky0"), sky1 = uniform("uSky1");
+                const la3 = uniform("uLa"), lb3 = uniform("uLb"), lc3 = uniform("uLc");
+                repaint.current = () => {
+                  const palette2 = resolveNebbiaPalette(latestTheme.current);
+                  gl3.uniform3fv(sky0, palette2.sky0);
+                  gl3.uniform3fv(sky1, palette2.sky1);
+                  gl3.uniform3fv(la3, palette2.la);
+                  gl3.uniform3fv(lb3, palette2.lb);
+                  gl3.uniform3fv(lc3, palette2.lc);
+                  gl3.drawArrays(gl3.TRIANGLES, 0, 3);
+                };
+                gl3.uniform1f(uniform("uFogB"), 0.048);
+                gl3.uniform1f(uniform("uBus"), speed);
+                gl3.uniform1f(uniform("uNeon"), 1);
+                gl3.uniform1f(uniform("uSnowNight"), 1);
+                gl3.uniform1f(uniform("uSnowLight"), 0.18);
+                gl3.uniform1i(uniform("uScenery"), 1 | 2 | 4 | 8);
+                time = uniform("uTime");
+                res = uniform("uRes");
+                canvas4.style.visibility = "visible";
+              } catch (error) {
+                release();
+                console.warn("[Miro] Snowy street unavailable", error);
+              }
+            };
+            let previous = -Infinity;
+            const draw = () => {
+              const t = frozen ? 74 : currentTime2.get();
+              const dt2 = t - previous;
+              if (Math.abs(dt2) < 1 / 30) return;
+              previous = t;
+              if (gl3 && quad) {
+                gl3.uniform1f(time, t);
+                gl3.drawArrays(gl3.TRIANGLES, 0, 3);
+              }
+              fall.step(dt2 > 0 && dt2 < 0.25 ? dt2 : 0, 1, speed);
+              const end = fall.count * FLAKE_FLOATS;
+              if (data.length < end) data = new Float32Array(end);
+              fall.pack(data, t);
+              ctx3.clearRect(0, 0, snow.width, snow.height);
+              ctx3.fillStyle = "#fff";
+              for (let i = 0; i < end; i += FLAKE_FLOATS) {
+                ctx3.globalAlpha = data[i + 6];
+                ctx3.beginPath();
+                ctx3.arc(data[i], data[i + 1], data[i + 2], 0, 2 * Math.PI);
+                ctx3.fill();
+              }
+            };
+            const resize = () => {
+              const { clientWidth: w, clientHeight: h } = canvas4;
+              if (!w || !h) return;
+              const scale = Math.min(0.25, 384 / w, 216 / h);
+              canvas4.width = Math.max(1, Math.round(w * scale));
+              canvas4.height = Math.max(1, Math.round(h * scale));
+              if (gl3 && quad) {
+                gl3.viewport(0, 0, canvas4.width, canvas4.height);
+                gl3.uniform2f(res, w, h);
+              }
+              const ratio = Math.min(1, 1440 / w, 900 / h);
+              snow.width = Math.max(1, Math.round(w * ratio));
+              snow.height = Math.max(1, Math.round(h * ratio));
+              fall.resize(snow.width, snow.height);
+              previous = -Infinity;
+              draw();
+            };
+            const lost = (event) => {
+              event.preventDefault();
+              canvas4.style.visibility = "hidden";
+              release();
+            };
+            const restore = () => {
+              canvas4.style.visibility = "hidden";
+              resize();
+              if (!gl3 || gl3.isContextLost()) return;
+              const parallel = gl3.getExtension("KHR_parallel_shader_compile");
+              const vs3 = compileShader2(gl3, gl3.VERTEX_SHADER, NEBBIA_VS);
+              const fs3 = compileShader2(gl3, gl3.FRAGMENT_SHADER, NEBBIA_FOG_FS);
+              const linked = startProgram(gl3, vs3, fs3, { aPos: 0 });
+              gl3.deleteShader(vs3);
+              gl3.deleteShader(fs3);
+              program = linked;
+              canvas4.setAttribute(ARRIVING_MARK, "");
+              const paintStreet = () => {
+                if (gl3.isContextLost()) return;
+                if (parallel && !gl3.getProgramParameter(linked, parallel.COMPLETION_STATUS_KHR)) {
+                  frame3 = requestAnimationFrame(paintStreet);
+                  return;
+                }
+                setup(linked);
+                resize();
+                repaint.current?.();
+                canvas4.removeAttribute(ARRIVING_MARK);
+              };
+              paintStreet();
+            };
+            canvas4.addEventListener("webglcontextlost", lost);
+            canvas4.addEventListener("webglcontextrestored", restore);
+            restore();
+            const observer = new ResizeObserver(resize);
+            observer.observe(canvas4);
+            const stop = frozen ? void 0 : currentTime2.on("change", draw);
+            return () => {
+              stop?.();
+              observer.disconnect();
+              canvas4.removeEventListener("webglcontextlost", lost);
+              canvas4.removeEventListener("webglcontextrestored", restore);
+              release();
+              if (gl3 && !canvas4.isConnected && !gl3.isContextLost()) {
+                gl3.getExtension("WEBGL_lose_context")?.loseContext();
+              }
+            };
+          }, [currentTime2, frozen]);
+          return /* @__PURE__ */ jsxs("div", { "aria-hidden": "true", className: "pointer-events-none absolute inset-0 bg-[#172236]", children: [
+            /* @__PURE__ */ jsx("canvas", { ref: street, className: "absolute inset-0 h-full w-full opacity-70" }),
+            /* @__PURE__ */ jsx("div", { className: "absolute inset-0 bg-gradient-to-b from-[#fff1d840] via-[#17223633] to-[#101a3080]" }),
+            /* @__PURE__ */ jsx("canvas", { ref: flakes, className: "absolute inset-0 h-full w-full" })
+          ] });
+        };
+        MiroSnowNight_default = MiroSnowNight;
+      }
+    });
+  
+    // folia/src/components/visualizer/miro/miroTiming.ts
+    var clamp18, ease2, miroPage, miroPageMotion, hasWordTiming, miroTiming, readableMiroText, swapMiroLine;
+    var init_miroTiming = __esm({
+      "folia/src/components/visualizer/miro/miroTiming.ts"() {
+        init_alternateText();
+        init_estimatedLineTiming();
+        init_graphemeTiming();
+        init_wordColoring();
+        init_strokeWriteTiming();
+        clamp18 = (n) => Math.min(1, Math.max(0, n));
+        ease2 = (n) => 0.5 - 0.5 * Math.cos(Math.PI * clamp18(n));
+        miroPage = (line2, next) => {
+          const end = next <= line2.endTime + 0.6 ? next : line2.endTime;
+          const span3 = Math.max(0, end - line2.startTime);
+          return {
+            start: line2.startTime,
+            end,
+            enter: Math.min(1 / 6, span3 * 0.3),
+            exit: Math.min(0.16, span3 * 0.22),
+            duration: Math.max(1e-3, Math.min(next, line2.endTime) - line2.startTime)
+          };
+        };
+        miroPageMotion = (page, time, still = false) => {
+          const elapsed = time - page.start;
+          const visible = elapsed >= 0 && time < page.end;
+          const opacity = visible ? ease2(elapsed / page.enter) * ease2((page.end - time) / page.exit) : 0;
+          return {
+            opacity,
+            lift: still ? 0 : 24 * (1 - clamp18(elapsed * 3)) ** 3,
+            zoom: still ? 1 : 0.94 + 0.1 * clamp18(elapsed / page.duration)
+          };
+        };
+        hasWordTiming = (line2) => {
+          if (!line2.words.length) return false;
+          if (line2.estimatedWordTiming !== true || line2.words.some((word) => word.syllables?.length)) return true;
+          const estimated = buildTimedWords(line2.fullText, line2.startTime, line2.endTime);
+          return estimated.length !== line2.words.length || line2.words.some(
+            (word, i) => word.text !== estimated[i].text || word.startTime !== estimated[i].startTime || word.endTime !== estimated[i].endTime
+          );
+        };
+        miroTiming = (line2, next = Infinity, wordColors) => {
+          const page = miroPage(line2, next);
+          const end = Math.min(line2.endTime, next);
+          const span3 = Math.max(0, end - line2.startTime);
+          const finish = Math.min(end - Math.min(0.08, span3 * 0.12), page.end - page.exit - Math.min(0.04, span3 * 0.05));
+          const latestStart = finish - Math.min(0.12, span3 * 0.4);
+          const timed = hasWordTiming(line2);
+          const glyphs2 = buildLineGraphemeTimeline(timed ? line2 : { ...line2, words: [] });
+          const overlap = Math.max(1.35, glyphs2.length * 0.22);
+          const step = Math.min(span3 * 0.84, finish - line2.startTime) / (glyphs2.length - 1 + overlap);
+          const ranges = buildWordColorRanges(glyphs2.map((g) => g.char).join(""), wordColors);
+          let offset = 0;
+          let index = 0;
+          return glyphs2.map((g, i) => {
+            while (index < ranges.length && ranges[index].endOffset <= offset) index++;
+            const range = ranges.at(index);
+            offset += g.char.length;
+            const color = range && range.startOffset < offset ? range.color : void 0;
+            const startTime = timed ? Math.max(line2.startTime, Math.min(g.startTime, latestStart)) : line2.startTime + i * step;
+            const writeTime = timed ? Math.max(resolveWriteWindowEnd(startTime, g.endTime) - startTime, Math.min(1, span3 * overlap / glyphs2.length)) : step * overlap;
+            const duration = Math.max(1e-3, Math.min(writeTime, finish - startTime));
+            return { ...g, color, startTime, duration };
+          });
+        };
+        readableMiroText = (text) => /[\p{L}\p{N}]/u.test(text);
+        swapMiroLine = (line2, next = Infinity) => {
+          const text = resolveLyricAlternateText(line2, "translation");
+          if (!text || !readableMiroText(text) || text === line2.fullText.trim()) return line2;
+          const syllables = line2.alternateTexts?.find(
+            (track) => track.role === "translation" && track.text.trim() === text && track.syllables?.length
+          )?.syllables;
+          const words = syllables?.every((s40) => Number.isFinite(s40.startTime) && Number.isFinite(s40.endTime) && s40.endTime > s40.startTime && s40.endTime > line2.startTime && s40.startTime < line2.endTime) ? syllables : [];
+          return {
+            ...line2,
+            fullText: text,
+            words,
+            estimatedWordTiming: false,
+            endTime: Math.min(line2.endTime, next),
+            translation: line2.fullText,
+            alternateTexts: line2.alternateTexts?.filter((track) => track.role !== "translation")
+          };
+        };
+      }
+    });
+  
+    // folia/src/components/scenes/engine/lyricPhase.ts
+    var INTERLUDE_GAP_SEC, computeLyricPhase;
+    var init_lyricPhase = __esm({
+      "folia/src/components/scenes/engine/lyricPhase.ts"() {
+        INTERLUDE_GAP_SEC = 5;
+        computeLyricPhase = (lines, time, interludeGapSec = INTERLUDE_GAP_SEC) => {
+          if (lines.length === 0) return { phase: "instrumental", lineIndex: -1, nextLineIn: Infinity };
+          if (time < lines[0].startTime) return { phase: "intro", lineIndex: -1, nextLineIn: lines[0].startTime - time };
+          let low = 0;
+          let high = lines.length - 1;
+          while (low < high) {
+            const middle = low + high + 1 >> 1;
+            if (lines[middle].startTime <= time) low = middle;
+            else high = middle - 1;
+          }
+          const line2 = lines[low];
+          const next = lines[low + 1];
+          const nextLineIn = next ? next.startTime - time : Infinity;
+          if (time < line2.endTime) return { phase: "singing", lineIndex: low, nextLineIn };
+          if (!next) return { phase: "outro", lineIndex: low, nextLineIn };
+          const gap = next.startTime - line2.endTime;
+          return { phase: gap >= interludeGapSec ? "interlude" : "between-lines", lineIndex: low, nextLineIn };
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/miro/miroPaper.ts
+    var paperColors, miroPalette, drawMiroPaper;
+    var init_miroPaper = __esm({
+      "folia/src/components/visualizer/miro/miroPaper.ts"() {
+        init_colorMix();
+        paperColors = (light) => light ? { center: "#fffbee", edge: "#dbd7c6", wave: "#4946351a" } : { center: "#21485a", edge: "#070f20", wave: "#99e5ff32" };
+        miroPalette = (theme, subtitle, light, mix7) => {
+          const paper = paperColors(light);
+          const blend = (original, target) => mix7 === 0 ? original : mix7 === 1 ? target : mixColors(original, target, mix7);
+          return {
+            center: blend(paper.center, mixColors(theme.backgroundColor, theme.accentColor, 0.18)),
+            edge: blend(paper.edge, theme.backgroundColor),
+            wave: mixColors(light ? "#494635" : "#99e5ff", theme.accentColor, mix7, (light ? 26 : 50) / 255),
+            ink: blend(light ? "#111925" : "#fff9eb", theme.primaryColor),
+            caption: blend(light ? "#6a5941" : "#ffda98", subtitle.secondaryColor)
+          };
+        };
+        drawMiroPaper = (ctx3, time, power, light, powerMax = 255, palette2 = paperColors(light)) => {
+          const gradient = ctx3.createRadialGradient(800 + 440 * Math.cos(0.4 * time), 380, 10, 800, 450, 1060);
+          gradient.addColorStop(0, palette2.center);
+          gradient.addColorStop(1, palette2.edge);
+          ctx3.fillStyle = gradient;
+          ctx3.fillRect(0, 0, 1600, 900);
+          ctx3.strokeStyle = palette2.wave;
+          ctx3.lineWidth = 1;
+          const amplitude = 40 * Math.min(1, Math.max(0, power / powerMax));
+          for (let k = 0; k < 36; k++) {
+            ctx3.beginPath();
+            for (let x = -10; x <= 1620; x += 10) {
+              const y = 615 + 125 * Math.sin(x / 358 + time * 0.74 + k * 0.032) + 50 * Math.sin(x / 197 - time * 0.87 + k * 0.045) + k * 4 + amplitude * Math.cos(x / 200 + time);
+              ctx3.lineTo(x, y);
+            }
+            ctx3.stroke();
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/miro/VisualizerMiro.tsx
+    var VisualizerMiro_exports = {};
+    __export(VisualizerMiro_exports, {
+      default: () => VisualizerMiro_default
+    });
+    var VisualizerMiro, VisualizerMiro_default;
+    var init_VisualizerMiro = __esm({
+      "folia/src/components/visualizer/miro/VisualizerMiro.tsx"() {
+        init_react_shim();
+        init_fontStacks();
+        init_lyricRenderQuality();
+        init_alternateText();
+        init_MiroSnowNight();
+        init_miroTiming();
+        init_lyricPhase();
+        init_strokeWriteCanvas();
+        init_strokeWriteSource();
+        init_useStrokeWriteSource();
+        init_useLyricRenderQuality();
+        init_VisualizerShell();
+        init_miroPaper();
+        init_jsx_runtime_shim();
+        VisualizerMiro = (props) => {
+          const {
+            currentTime: currentTime2,
+            lines: original,
+            theme,
+            subtitleTheme = theme,
+            audioPower: audioPower2,
+            audioPowerMax,
+            audioBands,
+            showText = true,
+            isDaylight = false,
+            lyricsFontScale = 1,
+            subtitleFontScale = 1,
+            hideTranslationSubtitle,
+            subtitleContentMode,
+            showSubtitleTranslation,
+            songTitle,
+            songArtist,
+            staticMode,
+            backgroundStaticMode,
+            isPreviewMode
+          } = props;
+          const { transparent: hidePaper, swapTranslation, keywordColors, themeColorMix } = props.tuning;
+          const desktop = !isPreviewMode && Boolean(props.background?.transparent);
+          const snowNight = props.tuning.snowNight && !desktop;
+          const transparent = hidePaper || desktop || snowNight;
+          const lines = useMemo(() => swapTranslation ? original.map((item, i) => swapMiroLine(item, original[i + 1]?.startTime)) : original, [original, swapTranslation]);
+          const ref = useRef(null);
+          const paperTheme = useMemo(() => theme.fontFamily?.trim() ? theme : { ...theme, fontFamily: snowNight ? "KaiTi" : "SimSun" }, [theme, snowNight]);
+          const weight = resolveThemeFontWeight(paperTheme, 400);
+          const source2 = useStrokeWriteSource(showText, paperTheme, weight, lines);
+          const quality = useLyricRenderQuality();
+          const scale = isPreviewMode ? 1 : quality.scale;
+          useEffect(() => {
+            const canvas4 = ref.current;
+            const ctx3 = canvas4?.getContext("2d");
+            if (!canvas4 || !ctx3) return;
+            const family2 = resolveThemeFontStack(paperTheme);
+            const subFamily = subtitleTheme.fontFamily ? resolveThemeTranslationFontStack(subtitleTheme) : "Georgia, serif";
+            const mode = resolveSubtitleContentMode(subtitleContentMode, showSubtitleTranslation);
+            const subWeight = resolveThemeFontWeight(subtitleTheme, 400);
+            const palette2 = miroPalette(paperTheme, subtitleTheme, isDaylight, themeColorMix);
+            const color = snowNight ? "#fff9ee" : palette2.ink;
+            const frozen = staticMode || backgroundStaticMode;
+            let width = 0, height = 0, margin = 0;
+            const preparePage = (index) => {
+              const line2 = lines[index];
+              const next = lines[index + 1]?.startTime ?? Infinity;
+              const timeline = miroTiming(line2, next, keywordColors ? paperTheme.wordColors : void 0);
+              const tracks2 = resolveLyricSubtitleTracks(line2, hideTranslationSubtitle ? "none" : mode, readableMiroText);
+              ctx3.font = `${weight} 100px ${family2}`;
+              const advances = timeline.map((g) => ctx3.measureText(g.char).width / 100 + 0.065);
+              const total = advances.reduce((sum, v4) => sum + v4, 0);
+              const fontPx = Math.min(height * 0.23, height * (snowNight ? 0.108 : 0.136) * lyricsFontScale, width * 0.84 / Math.max(1, total));
+              let x = -total * fontPx / 2;
+              const glyphs2 = timeline.map((g, i) => {
+                const placed = { ...g, x, key: `${index}/${i}` };
+                x += advances[i] * fontPx;
+                return placed;
+              });
+              return { index, timing: miroPage(line2, next), tracks: tracks2, fontPx, glyphs: glyphs2 };
+            };
+            let page = null;
+            const draw = () => {
+              if (!width || !height) return;
+              const t = currentTime2.get();
+              ctx3.save();
+              ctx3.scale(canvas4.width / 1600, canvas4.height / 900);
+              if (transparent) ctx3.clearRect(0, 0, 1600, 900);
+              else drawMiroPaper(ctx3, frozen ? 74 : t, frozen ? 0 : audioPower2.get(), isDaylight, audioPowerMax, palette2);
+              ctx3.restore();
+              if (!showText) return;
+              const { lineIndex } = computeLyricPhase(lines, t);
+              if (page?.index !== lineIndex) page = lineIndex < 0 ? null : preparePage(lineIndex);
+              const motion2 = page && miroPageMotion(page.timing, t, staticMode);
+              ctx3.save();
+              ctx3.scale(canvas4.width / width, canvas4.height / height);
+              ctx3.textBaseline = "middle";
+              ctx3.fillStyle = color;
+              const small2 = Math.min(width / 85, height / 46);
+              if (snowNight) {
+                ctx3.textAlign = "center";
+                ctx3.font = `italic ${subWeight} ${small2 * 1.55}px Georgia, serif`;
+                ctx3.fillText(songTitle || "", width / 2, height * 0.936, width * 0.8);
+                ctx3.textAlign = "left";
+              } else {
+                ctx3.font = `500 ${small2}px sans-serif`;
+                ctx3.letterSpacing = `${small2 * 0.15}px`;
+                ctx3.fillText("FOLIA   /   MIRO", margin, height * 0.076, width * 0.36);
+                ctx3.textAlign = "right";
+                ctx3.fillText(songTitle || "", width - margin, height * 0.076, width * 0.48);
+                ctx3.letterSpacing = "0px";
+                ctx3.globalAlpha = 0.2;
+                ctx3.fillRect(margin, height * 0.122, width - margin * 2, 1);
+                ctx3.globalAlpha = 1;
+                ctx3.textAlign = "left";
+                ctx3.font = `italic ${small2 * 1.3}px Georgia, serif`;
+                ctx3.fillText(String(Math.max(0, lineIndex + 1)).padStart(2, "0"), margin, height * 0.92);
+                ctx3.fillRect(margin + small2 * 4, height * 0.92, small2 * 4, 1);
+                ctx3.font = `${small2 * 1.15}px sans-serif`;
+                ctx3.fillText(songArtist || "", margin + small2 * 10, height * 0.92, width * 0.64);
+              }
+              if (page && source2 && motion2 && motion2.opacity > 0) {
+                const { tracks: tracks2, glyphs: glyphs2, fontPx } = page;
+                const { zoom, opacity, lift } = motion2;
+                ctx3.translate(width / 2, height * ((tracks2.length ? snowNight ? 0.45 : 0.475 : 0.5) + lift / 900));
+                ctx3.scale(zoom, zoom);
+                const font = `${weight} ${fontPx}px ${family2}`;
+                ctx3.font = font;
+                for (const glyph of glyphs2) {
+                  const { char, startTime, x, key } = glyph;
+                  if (t < startTime) continue;
+                  ctx3.globalAlpha = opacity;
+                  const progress = Math.min(1, (t - startTime) / glyph.duration);
+                  const state2 = resolveSourceGlyphState(source2, key, char, progress, 0, 1);
+                  if (state2 === "hidden") continue;
+                  const ink2 = glyph.color ?? color;
+                  ctx3.fillStyle = ink2;
+                  const strokes = typeof state2 === "number" ? source2.getStrokes(char) : null;
+                  if (strokes && drawStrokeWriteGlyph(
+                    ctx3,
+                    strokes,
+                    progress,
+                    placeLeftMiddleGlyph(ctx3, char, x, 0, fontPx),
+                    (target) => {
+                      target.font = font;
+                      target.textAlign = "left";
+                      target.textBaseline = "middle";
+                      target.fillStyle = ink2;
+                      target.fillText(char, x, 0);
+                    }
+                  )) continue;
+                  ctx3.globalAlpha = opacity * progress;
+                  ctx3.fillText(char, x, 0);
+                }
+                if (tracks2.length) {
+                  ctx3.globalAlpha = opacity;
+                  ctx3.fillStyle = snowNight ? "#ffdda6" : palette2.caption;
+                  ctx3.textAlign = "center";
+                  const size = Math.min(height * 0.07, small2 * (snowNight ? 2.1 : 1.85) * subtitleFontScale);
+                  ctx3.font = `italic ${subWeight} ${size}px ${subFamily}`;
+                  tracks2.forEach(({ text }, i) => {
+                    ctx3.fillText(text, 0, Math.max(fontPx * 0.85, height * (snowNight ? 0.165 : 0.15)) + i * size * 1.25, width * 0.82);
+                  });
+                }
+              }
+              ctx3.restore();
+            };
+            const layout = () => {
+              width = canvas4.clientWidth;
+              height = canvas4.clientHeight;
+              if (!width || !height) return;
+              const ratio = resolveLyricPixelRatio(Math.min(2, window.devicePixelRatio || 1), scale);
+              canvas4.width = Math.round(width * ratio);
+              canvas4.height = Math.round(height * ratio);
+              margin = width * 0.054;
+              page = null;
+              draw();
+            };
+            const observer = new ResizeObserver(layout);
+            observer.observe(canvas4);
+            document.fonts.addEventListener("loadingdone", layout);
+            layout();
+            const stop = showText || !transparent && !frozen ? currentTime2.on("change", draw) : void 0;
+            return () => {
+              stop?.();
+              observer.disconnect();
+              document.fonts.removeEventListener("loadingdone", layout);
+            };
+          }, [
+            currentTime2,
+            lines,
+            snowNight,
+            transparent,
+            keywordColors,
+            themeColorMix,
+            showSubtitleTranslation,
+            paperTheme,
+            weight,
+            source2,
+            audioPower2,
+            audioPowerMax,
+            isDaylight,
+            showText,
+            scale,
+            lyricsFontScale,
+            subtitleFontScale,
+            subtitleTheme,
+            hideTranslationSubtitle,
+            subtitleContentMode,
+            songTitle,
+            songArtist,
+            staticMode,
+            backgroundStaticMode
+          ]);
+          return /* @__PURE__ */ jsxs(VisualizerShell_default, { theme, audioPower: audioPower2, audioBands, sharedProps: props, renderBackground: hidePaper, children: [
+            snowNight && /* @__PURE__ */ jsx(MiroSnowNight_default, { theme, currentTime: currentTime2, frozen: Boolean(staticMode || backgroundStaticMode) }),
+            /* @__PURE__ */ jsx("canvas", { ref, className: "pointer-events-none absolute inset-0 h-full w-full" })
+          ] });
+        };
+        VisualizerMiro_default = VisualizerMiro;
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/types.ts
+    var NEBBIA_APPEAR_STYLES, NEBBIA_FADE_STYLES, NEBBIA_LAYOUTS, NEBBIA_SCENERY, NEBBIA_RAIN, NEBBIA_BEHIND, NEBBIA_GLASS, NEBBIA_GLASS_FOR, NEBBIA_MAX_JELLIES, NEBBIA_MAX_BURSTS, NEBBIA_LIMITS, DEFAULT_NEBBIA_TUNING;
+    var init_types7 = __esm({
+      "folia/src/components/visualizer/nebbia/types.ts"() {
+        NEBBIA_APPEAR_STYLES = ["write", "fade", "breath"];
+        NEBBIA_FADE_STYLES = ["fog", "fingers"];
+        NEBBIA_LAYOUTS = ["ribbon", "lines2", "lines3", "cross", "pillar", "header", "badge", "columns", "orbit"];
+        NEBBIA_SCENERY = ["spot", "buildings", "lights", "cars", "road"];
+        NEBBIA_RAIN = ["slant", "straight", "off"];
+        NEBBIA_BEHIND = ["night", "snowNight", "aquarium", "backdrop"];
+        NEBBIA_GLASS = ["rain", "dew", "snow"];
+        NEBBIA_GLASS_FOR = { night: "rain", snowNight: "snow", aquarium: "dew" };
+        NEBBIA_MAX_JELLIES = 24;
+        NEBBIA_MAX_BURSTS = 12;
+        NEBBIA_LIMITS = {
+          jitter: { min: 0, max: 1.5 },
+          warp: { min: 0, max: 1.5 },
+          mist: { min: 0.2, max: 1 },
+          hold: { min: 0, max: 6 },
+          refog: { min: 0.5, max: 12 },
+          strokeWidth: { min: 0.04, max: 0.16 },
+          writeSpeed: { min: 0.4, max: 2.5 },
+          doodle: { min: 0, max: 1 },
+          busSpeed: { min: 0, max: 3 },
+          neon: { min: 0, max: 2 },
+          spot: { min: 0, max: 2 },
+          spotX: { min: 0, max: 1 },
+          rainHit: { min: 0, max: 3 },
+          rainBig: { min: 0, max: 2 },
+          bump: { min: 0, max: 2.5 },
+          jellies: { min: 0, max: NEBBIA_MAX_JELLIES },
+          jellySize: { min: 0.5, max: 1.8 },
+          bubbles: { min: 0, max: 1 },
+          dew: { min: 0, max: 1.5 },
+          dewSize: { min: 0.5, max: 2 },
+          dewGlint: { min: 0, max: 2 },
+          snow: { min: 0, max: 3 },
+          snowSize: { min: 0.5, max: 2 },
+          snowMelt: { min: 0.25, max: 3 },
+          snowGroundMelt: { min: 0.2, max: 3 },
+          snowGroundLight: { min: 0, max: 1 }
+        };
+        DEFAULT_NEBBIA_TUNING = {
+          render: { scale: "global", antialias: "global" },
+          appear: ["write", "fade"],
+          fade: ["fog"],
+          layouts: [...NEBBIA_LAYOUTS],
+          behind: "night",
+          glass: "rain",
+          scenery: [...NEBBIA_SCENERY],
+          rain: "slant",
+          directWrite: false,
+          credits: true,
+          jitter: 0.6,
+          warp: 0.6,
+          mist: 0.75,
+          hold: 1.2,
+          refog: 4,
+          strokeWidth: 0.09,
+          writeSpeed: 1,
+          doodle: 0.3,
+          busSpeed: 1,
+          neon: 1,
+          spot: 0.5,
+          spotX: 0.8,
+          rainHit: 1,
+          rainBig: 1,
+          bump: 1,
+          jellies: 16,
+          jellySize: 1,
+          bubbles: 0.6,
+          dew: 1,
+          dewSize: 1,
+          dewGlint: 1,
+          snow: 1,
+          snowSize: 1,
+          snowMelt: 1,
+          snowGroundMelt: 1,
+          snowGroundLight: 0.55
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/tuning.ts
+    var subsetOf, LEGACY_APPEAR, LEGACY_FADE, readRender, normalizeNebbiaTuning, nebbiaRenderTuning, tuning_default5;
+    var init_tuning2 = __esm({
+      "folia/src/components/visualizer/nebbia/tuning.ts"() {
+        init_lyricRenderQuality();
+        init_tuningDefinition();
+        init_types7();
+        subsetOf = (choices, value, fallback) => {
+          const picked = Array.isArray(value) ? choices.filter((c) => value.includes(c)) : [];
+          return picked.length ? picked : [...fallback];
+        };
+        LEGACY_APPEAR = { auto: ["write", "fade"], write: ["write"], fade: ["fade"] };
+        LEGACY_FADE = { fog: ["fog"], fingers: ["fingers"], mix: ["fog", "fingers"] };
+        readRender = (render, legacyResolution) => {
+          if (render !== void 0) return normalizeLyricRenderOverride(render);
+          const override = normalizeLyricRenderOverride(null);
+          if (legacyResolution === void 0) return override;
+          const resolution = numberWithin(legacyResolution, 1, 0.5, 2);
+          if (resolution === 1) return override;
+          const scale = LYRIC_RENDER_SCALES.reduce(
+            (best, next) => Math.abs(next - resolution) <= Math.abs(best - resolution) ? next : best,
+            LYRIC_RENDER_SCALES[0]
+          );
+          return { ...override, scale };
+        };
+        normalizeNebbiaTuning = (stored) => {
+          const values = stored && typeof stored === "object" ? stored : {};
+          const base = DEFAULT_NEBBIA_TUNING;
+          const numbers = Object.fromEntries(Object.keys(NEBBIA_LIMITS).map((key) => [
+            key,
+            numberWithin(values[key], base[key], NEBBIA_LIMITS[key].min, NEBBIA_LIMITS[key].max)
+          ]));
+          const appear = values.appear ?? LEGACY_APPEAR[String(values.appearMode)];
+          const fade = values.fade ?? LEGACY_FADE[String(values.fadeMode)];
+          const behind = NEBBIA_BEHIND.find((b) => b === values.behind) ?? base.behind;
+          return {
+            render: readRender(values.render, values.resolution),
+            appear: subsetOf(NEBBIA_APPEAR_STYLES, appear, base.appear),
+            fade: subsetOf(NEBBIA_FADE_STYLES, fade, base.fade),
+            layouts: subsetOf(NEBBIA_LAYOUTS, values.layouts, base.layouts),
+            behind,
+            // 没存过玻璃（旧的 tuning）时按窗外的默认搭配
+            glass: NEBBIA_GLASS.find((g) => g === values.glass) ?? NEBBIA_GLASS_FOR[behind] ?? base.glass,
+            // 窗外可以全关：只有没存过（旧的 tuning）才用默认
+            scenery: Array.isArray(values.scenery) ? NEBBIA_SCENERY.filter((c) => values.scenery.includes(c)) : [...base.scenery],
+            rain: NEBBIA_RAIN.find((r) => r === values.rain) ?? base.rain,
+            directWrite: values.directWrite === true,
+            credits: typeof values.credits === "boolean" ? values.credits : base.credits,
+            ...numbers
+          };
+        };
+        nebbiaRenderTuning = (tuning) => tuning.directWrite ? { ...tuning, appear: ["write"], fade: ["fog"], glass: "rain" } : tuning;
+        tuning_default5 = defineVisualizerTuning({
+          mode: "nebbia",
+          defaults: DEFAULT_NEBBIA_TUNING,
+          // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
+          modKeys: {
+            behind: modChoice(NEBBIA_BEHIND),
+            glass: modChoice(NEBBIA_GLASS),
+            rain: modChoice(NEBBIA_RAIN),
+            directWrite: MOD_SWITCH,
+            credits: MOD_SWITCH,
+            ...Object.fromEntries(Object.entries(NEBBIA_LIMITS).map(([key, { min, max }]) => [key, modNumber(min, max)])),
+            // A count of jellyfish: whole ones, as the panel's slider steps.
+            jellies: modNumber(NEBBIA_LIMITS.jellies.min, NEBBIA_LIMITS.jellies.max, 1)
+          },
+          settingsKey: "nebbiaTuning",
+          settingsSetterKey: "handleSetNebbiaTuning",
+          settingsResetterKey: "handleResetNebbiaTuning",
+          storage: {
+            key: "nebbia_tuning",
+            read: normalizeNebbiaTuning,
+            // 先合并再归一化：设置面板、导入、同步走同一套校验。
+            // 导入或同步来的旧配置只有 resolution、没有 render：先迁成 render，不然 held 里已有的 render 会把它盖掉。
+            merge: (held2, patch) => {
+              const legacyResolution = patch.resolution;
+              const migrated = patch.render === void 0 && legacyResolution !== void 0 ? { ...patch, render: readRender(void 0, legacyResolution) } : patch;
+              return normalizeNebbiaTuning({ ...held2, ...migrated });
+            },
+            resetNotice: "notifications.nebbiaReset"
+          }
+        });
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaBehind.ts
+    var nebbiaSeesThrough, nebbiaWindowScene, nebbiaBackgroundConfig, nebbiaShowsBackground, nebbiaBeatEffectOnScreen;
+    var init_nebbiaBehind = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaBehind.ts"() {
+        init_beatEffects();
+        init_tuning2();
+        nebbiaSeesThrough = (tuning, background, isPreview = false) => tuning.behind === "backdrop" || !isPreview && Boolean(background?.transparent);
+        nebbiaWindowScene = (behind) => behind === "aquarium" ? "aquarium" : behind === "snowNight" ? "snowNight" : "night";
+        nebbiaBackgroundConfig = (props) => nebbiaSeesThrough(tuning_default5.read(props.visualizerTunings), props.background, props.isPreviewMode) ? props.background : { ...props.background, transparent: true };
+        nebbiaShowsBackground = (tunings) => nebbiaSeesThrough(tuning_default5.read(tunings), void 0);
+        nebbiaBeatEffectOnScreen = (effectId, tunings, pageTransparent = false) => {
+          const { behind, glass, directWrite } = tuning_default5.read(tunings);
+          if (directWrite && (behind === "backdrop" || pageTransparent)) {
+            return behind === "snowNight" && effectId === BEAT_EFFECT_IDS.nebbiaSnowRide;
+          }
+          if (effectId === BEAT_EFFECT_IDS.nebbiaAquaBeat) return behind === "aquarium";
+          if (effectId === BEAT_EFFECT_IDS.nebbiaSnowRide) return behind === "snowNight";
+          if (effectId === BEAT_EFFECT_IDS.nebbiaDrizzleRide) return behind !== "snowNight" && (behind !== "aquarium" || !directWrite && glass === "rain");
+          return true;
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaChars.ts
+    var ICON_PREFIX, isIconChar, EMOJI_ICON, NEBBIA_DEFAULT_DOODLES, collectEmojiIcons, toChar, groupWords, buildNebbiaLines;
+    var init_nebbiaChars = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaChars.ts"() {
+        init_graphemeTiming();
+        init_renderHints();
+        init_wordSegmentation();
+        init_visualizerSeedHash();
+        ICON_PREFIX = "icon:";
+        isIconChar = (ch3) => ch3.startsWith(ICON_PREFIX);
+        EMOJI_ICON = {
+          "\u2764": "Heart",
+          "\u2665": "Heart",
+          "\u{1F497}": "Heart",
+          "\u2B50": "Star",
+          "\u2605": "Star",
+          "\u2606": "Star",
+          "\u{1F319}": "Moon",
+          "\u2600": "Sun",
+          "\u{1F31E}": "Sun",
+          "\u{1F3B5}": "Music",
+          "\u266A": "Music2",
+          "\u{1F3B6}": "Music",
+          "\u{1F338}": "Flower",
+          "\u273F": "Flower2",
+          "\u{1F337}": "Flower2",
+          "\u2728": "Sparkles",
+          "\u2601": "Cloud",
+          "\u{1F327}": "CloudRain",
+          "\u2602": "Umbrella",
+          "\u2614": "Umbrella",
+          "\u{1F431}": "Cat",
+          "\u{1F60A}": "Smile",
+          "\u{1F642}": "Smile",
+          "\u2744": "Snowflake",
+          "\u{1F343}": "Leaf",
+          "\u{1F33F}": "Leaf",
+          "\u{1FAB6}": "Feather"
+        };
+        NEBBIA_DEFAULT_DOODLES = ["Heart", "Star", "Moon", "Music", "Flower", "Sparkles", "CloudRain", "Umbrella", "Smile", "Leaf"];
+        collectEmojiIcons = (lines) => {
+          const out = /* @__PURE__ */ new Set();
+          for (const line2 of lines) for (const ch3 of line2.fullText.replace(/[️‍]/g, "")) if (EMOJI_ICON[ch3]) out.add(EMOJI_ICON[ch3]);
+          return [...out];
+        };
+        toChar = (grapheme) => {
+          const bare = grapheme.replace(/[️‍]/g, "");
+          return EMOJI_ICON[bare] ? ICON_PREFIX + EMOJI_ICON[bare] : bare;
+        };
+        groupWords = (line2, graphemes2, chars) => {
+          const starts = [];
+          let offset = 0;
+          for (const g of graphemes2) {
+            starts.push(offset);
+            offset += g.length;
+          }
+          const indexAt = (unit2) => {
+            let k = 0;
+            while (k + 1 < starts.length && starts[k + 1] <= unit2) k += 1;
+            return k;
+          };
+          const words = [];
+          for (const seg of segmentLyricWords(line2)) {
+            if (!seg.segment.trim()) continue;
+            const from = indexAt(seg.index), to3 = indexAt(seg.index + seg.segment.length - 1);
+            let run = [];
+            for (let k = from; k <= to3; k += 1) {
+              if (!chars[k].ch.trim()) continue;
+              if (isIconChar(chars[k].ch)) {
+                if (run.length) words.push(run);
+                words.push([k]);
+                run = [];
+              } else run.push(k);
+            }
+            if (run.length) words.push(run);
+          }
+          return words;
+        };
+        buildNebbiaLines = (lines, seed, doodle, doodles) => {
+          const base = hashVisualizerSeed(String(seed));
+          return lines.map((line2, index) => {
+            const timeline = buildLineGraphemeTimeline(line2);
+            const chars = timeline.map((g) => ({ ch: toChar(g.char), t: g.startTime, d: Math.max(0, g.endTime - g.startTime) }));
+            const words = groupWords(line2, timeline.map((g) => g.char), chars);
+            const end = Math.max(line2.startTime, getLineRenderEndTime(line2));
+            const next = lines[index + 1]?.startTime ?? Infinity;
+            const rng = createVisualizerRng(base + Math.imul(index + 1, 977) + 31 >>> 0);
+            const last = chars[chars.length - 1];
+            if (last && doodles.length && !chars.some((c) => isIconChar(c.ch)) && rng() < doodle) {
+              const at3 = last.t + last.d;
+              chars.push({ ch: " ", t: at3, d: 0 }, { ch: ICON_PREFIX + doodles[Math.floor(rng() * doodles.length)], t: at3 + 0.08, d: 1.1 });
+              words.push([chars.length - 1]);
+            }
+            return { chars, words, t: line2.startTime, end, writeEnd: line2.endTime, next };
+          });
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaCredits.ts
+    var CREDITS_DELAY, graphemes, wordsOf, creditLine, appendNebbiaCredits;
+    var init_nebbiaCredits = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaCredits.ts"() {
+        CREDITS_DELAY = 2.5;
+        graphemes = (text) => {
+          const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(void 0, { granularity: "grapheme" }) : null;
+          return seg ? [...seg.segment(text)].map((s40) => s40.segment) : [...text];
+        };
+        wordsOf = (text, chars) => {
+          const starts = [];
+          let offset = 0;
+          for (const g of chars) {
+            starts.push(offset);
+            offset += g.length;
+          }
+          const words = [];
+          const seg = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter(void 0, { granularity: "word" }) : null;
+          const pieces = seg ? [...seg.segment(text)].map((p) => ({ at: p.index, text: p.segment })) : [...text.matchAll(/\S+/g)].map((m) => ({ at: m.index ?? 0, text: m[0] }));
+          for (const p of pieces) {
+            if (!p.text.trim()) continue;
+            const run = starts.flatMap((u, i) => u >= p.at && u < p.at + p.text.length && chars[i].trim() ? [i] : []);
+            if (run.length) words.push(run);
+          }
+          return words;
+        };
+        creditLine = (text, t, credits) => {
+          const gs3 = graphemes(text);
+          const chars = gs3.map((ch3, i) => ({ ch: ch3, t: t + i * 0.1, d: 0.5 }));
+          const last = chars[chars.length - 1];
+          return { chars, words: wordsOf(text, gs3), t, end: last ? last.t + last.d : t, next: Infinity, credits };
+        };
+        appendNebbiaCredits = (source2, title, artist) => {
+          const name = title?.trim();
+          if (!source2.length || !name) return source2;
+          const at3 = Math.max(...source2.map((l) => l.end)) + CREDITS_DELAY;
+          const out = source2.map((l, i) => i === source2.length - 1 ? { ...l, next: Math.min(l.next, at3) } : l);
+          const titleLine3 = creditLine(name, at3, "title");
+          out.push(titleLine3);
+          const by3 = artist?.trim();
+          if (by3) {
+            out.push(creditLine(by3, titleLine3.end + 0.2, "artist"));
+          }
+          return out;
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaConstants.ts
+    var NEBBIA_FIXED, MASK_SCALE, FOG_DIV, clamp19, smooth13;
+    var init_nebbiaConstants = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaConstants.ts"() {
+        NEBBIA_FIXED = {
+          /** 擦痕边缘毛糙。 */
+          edge: 0.6,
+          /** 擦痕边上凝出的小水珠。 */
+          beads: 0.35,
+          /** 偶尔往下淌的水珠。 */
+          drip: 0.25,
+          /** 水珠折射、高光。 */
+          refract: 1,
+          glint: 1,
+          /** 雾上的凝结水珠密度。 */
+          fieldDrops: 0.5,
+          /** 风把下淌的水珠往后推（0 = 竖直往下）。 */
+          wind: 0,
+          /** 收笔处堆起的大水珠；字号小于 endBeadMin 像素的不留。 */
+          endBead: 1,
+          endBeadMin: 48,
+          /** 字被雾吞掉后水珠多挂几秒。 */
+          beadHold: 4,
+          /** 让位时哈气盖掉旧句子：白气从中线鼓开到整片的秒数、新句子唱完后再留几秒、散掉的秒数、浓度（nebbiaBreath.ts）。 */
+          breathSpread: 1.2,
+          breathHold: 1,
+          breathFade: 8,
+          breathThick: 0.7,
+          /** 颠簸频率、颠簸把大水珠震落的概率。 */
+          bumpRate: 1,
+          bumpFall: 0.5
+        };
+        MASK_SCALE = 0.5;
+        FOG_DIV = 4;
+        clamp19 = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
+        smooth13 = (t) => t * t * (3 - 2 * t);
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaDropSpring.ts
+    var RADII, FREQ, ZETA, GLASS, GAIN, PIN_R, FREE_R, STEP, NebbiaDropSpring;
+    var init_nebbiaDropSpring = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaDropSpring.ts"() {
+        init_nebbiaConstants();
+        RADII = [1.5, 3, 5, 8];
+        FREQ = [11, 8, 5.5, 3.6];
+        ZETA = 0.18;
+        GLASS = 0.35;
+        GAIN = 3;
+        PIN_R = 2.5;
+        FREE_R = 6;
+        STEP = 1 / 480;
+        NebbiaDropSpring = class {
+          u = RADII.map(() => [0, 0]);
+          v = RADII.map(() => [0, 0]);
+          last = -1;
+          /** 推进到 now：`shakeAt(t)` 是车身在 t 时刻的位移。frozen 时只记下时刻。 */
+          step(now, frozen, shakeAt) {
+            const from = this.last;
+            this.last = now;
+            if (frozen || from < 0 || now <= from) return;
+            let t = Math.max(from, now - 0.1);
+            while (t < now) {
+              const h = Math.min(STEP, now - t);
+              const g03 = shakeAt(t - STEP), g12 = shakeAt(t), g22 = shakeAt(t + STEP);
+              for (let axis = 0; axis < 2; axis += 1) {
+                const acc = -GAIN * GLASS * (g22[axis] - 2 * g12[axis] + g03[axis]) / (STEP * STEP);
+                RADII.forEach((_, i) => {
+                  const w = FREQ[i] * Math.PI * 2;
+                  const a = acc - 2 * ZETA * w * this.v[i][axis] - w * w * this.u[i][axis];
+                  this.v[i][axis] += a * h;
+                  this.u[i][axis] += this.v[i][axis] * h;
+                });
+              }
+              t += h;
+            }
+          }
+          /** 半径 r 的水珠这一帧相对玻璃的偏移 [dx, dy]，和顺着甩动方向的拉长量（正 = 竖着拉长）。 */
+          offset(r) {
+            let i = 0;
+            while (i < RADII.length - 2 && r > RADII[i + 1]) i += 1;
+            const f = clamp19((r - RADII[i]) / (RADII[i + 1] - RADII[i]));
+            const free = clamp19((r - PIN_R) / (FREE_R - PIN_R));
+            const dx3 = (this.u[i][0] + (this.u[i + 1][0] - this.u[i][0]) * f) * free;
+            const dy3 = (this.u[i][1] + (this.u[i + 1][1] - this.u[i][1]) * f) * free;
+            const stretch = clamp19((Math.abs(dy3) - Math.abs(dx3) * 0.5) / Math.max(r, 1) * 0.12, -0.25, 0.35);
+            return [dx3, dy3, stretch];
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaDrops.ts
+    var SMEAR_MIN, SMEAR_REST, windDrift, NebbiaGlassMotion;
+    var init_nebbiaDrops = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaDrops.ts"() {
+        init_nebbiaConstants();
+        init_nebbiaDropSpring();
+        init_visualizerSeedHash();
+        SMEAR_MIN = 0.6;
+        SMEAR_REST = 0.3;
+        windDrift = (dy3, busSpeed) => -dy3 * NEBBIA_FIXED.wind * busSpeed;
+        NebbiaGlassMotion = class {
+          /** 这一帧要画进水珠纹理的实例（擦痕边、下淌、雨点）。 */
+          drops = [];
+          trails = [];
+          smears = [];
+          fieldDrops = [];
+          bumps = [];
+          nextBump = 0;
+          rng = createVisualizerRng(777);
+          now = 0;
+          H = 0;
+          /** 上一次颠的时刻：颠得密（跟底鼓）时每一下震落的概率按间隔打折，不然几分钟里大水珠全掉光。 */
+          lastTrigger = -Infinity;
+          spring = new NebbiaDropSpring();
+          bump = 1;
+          /** 雾上的凝结水珠：下半部分略多略大。 */
+          buildField(W4, H4) {
+            const rnd = createVisualizerRng(4242), n = Math.round(W4 * H4 / 2200 * NEBBIA_FIXED.fieldDrops);
+            this.fieldDrops = [];
+            for (let i = 0; i < n; i += 1) {
+              const big = rnd() < 0.12;
+              const w = big ? 40 + rnd() * 34 : 14 + rnd() ** 1.4 * 22;
+              const sp3 = rnd() * 0.25;
+              const x = rnd() * W4, y = H4 * (1 - rnd() ** 1.25);
+              this.fieldDrops.push({ x, y, hx: x, hy: y, w: w * (1 + sp3 * 0.5), h: w * (1 + sp3), phase: rnd() * 6.28, fall: null, smear: null });
+            }
+            this.trails.length = 0;
+            this.smears.length = 0;
+            this.H = H4;
+          }
+          /** 每帧开头：清空实例，按时间偶尔颠一下（`randomBumps` 为 false 时颠簸跟鼓点，由外面 trigger）。paused 时不颠。 */
+          beginFrame(now, paused, randomBumps = true) {
+            this.now = now;
+            this.drops.length = 0;
+            this.spring.step(now, paused, (t) => this.shakeAt(t));
+            if (paused || !randomBumps || this.bump <= 0 || NEBBIA_FIXED.bumpRate <= 0) return;
+            if (now > this.nextBump) {
+              if (this.nextBump > 0) this.trigger(now, 0.5 + this.rng() * 0.7);
+              this.nextBump = now + (3 + this.rng() * 9) / NEBBIA_FIXED.bumpRate;
+            }
+          }
+          /** 颠一下：越大的水珠越容易被震落。 */
+          trigger(now, a) {
+            this.bumps.push({ t: now, a });
+            while (this.bumps.length && now - this.bumps[0].t > 3) this.bumps.shift();
+            const fallShare = clamp19((now - this.lastTrigger) / 7.5);
+            this.lastTrigger = now;
+            for (const d of this.fieldDrops) {
+              if (d.fall || d.w < 26) continue;
+              if (this.rng() < NEBBIA_FIXED.bumpFall * a * fallShare * (d.w - 24) / 45) {
+                if (d.smear && d.smear.end === null) d.smear.end = now;
+                d.smear = null;
+                const trail = { x: d.x, y0: d.y - d.h * 0.05, y1: d.y, w: d.w, end: null, seed: this.rng() * 100 };
+                d.fall = { t0: now + this.rng() * 0.12, y0: d.y, len: (30 + this.rng() * 150) * d.w / 50, dur: 1 + this.rng() * 2.2, trail };
+                this.trails.push(trail);
+              }
+            }
+          }
+          /** 这一帧的车身位移（CSS 像素）。 */
+          shake() {
+            return this.shakeAt(this.now);
+          }
+          /** 这一帧的颠簸能量（几下底鼓叠起来、震后衰减，已乘颠簸强度）：窗底的积雪按它抖落。 */
+          jolt() {
+            let e = 0;
+            for (const b of this.bumps) {
+              const dt2 = this.now - b.t;
+              if (dt2 >= 0) e += b.a * Math.exp(-dt2 * 6);
+            }
+            return e * this.bump;
+          }
+          /** t 时刻的车身位移：先往下一沉，再阻尼回弹，横向带一点。 */
+          shakeAt(t) {
+            let x = 0, y = 0;
+            for (const b of this.bumps) {
+              const dt2 = t - b.t;
+              if (dt2 < 0) continue;
+              const k = b.a * this.bump;
+              y += k * 7 * Math.exp(-dt2 * 4.5) * Math.sin(dt2 * Math.PI * 2 * 3.8);
+              x += k * 2 * Math.exp(-dt2 * 5.5) * Math.sin(dt2 * Math.PI * 2 * 2.7 + 1.2) * (1 - Math.exp(-dt2 * 60));
+            }
+            return [x, y];
+          }
+          /** 水珠表面的细颤：颠簸后自己来回压扁、拉长几下（被甩开的拉长另算，见 nebbiaDropSpring.ts）。 */
+          wobble(phase) {
+            let w = 0;
+            for (const b of this.bumps) {
+              const dt2 = this.now - b.t;
+              if (dt2 >= 0) w += b.a * this.bump * 0.07 * Math.exp(-dt2 * 3.2) * Math.sin(dt2 * Math.PI * 2 * 7 + phase);
+            }
+            return w;
+          }
+          /** 放一颗水珠：r 是看得见的半径，sx / sy 压扁拉长。 */
+          put(x, y, r, alpha, sx3 = 1, sy3 = 1) {
+            if (r < 0.5 || alpha <= 0.01) return;
+            const [dx3, dy3, st2] = this.spring.offset(r);
+            const wb3 = this.wobble(x * 0.05 + y * 0.03) - st2;
+            const w = r * 8 * sx3 * (1 + wb3), h = r * 8 * sy3 * (1 - wb3);
+            this.drops.push(x + dx3, y + dy3, w, h, w / 100, Math.min(1, alpha));
+          }
+          /** 雾上水珠这一帧的实例：晃动，掉落中的往下走走停停并拉长。 */
+          fieldInstances(out, busSpeed) {
+            out.length = 0;
+            for (const d of this.fieldDrops) {
+              let x = d.x, y = d.y, stretch = 0;
+              if (d.fall) {
+                const f = d.fall, tr3 = f.trail, u = clamp19((this.now - f.t0) / f.dur);
+                y = f.y0 + f.len * (u - Math.sin(u * 6 * Math.PI) / (6 * Math.PI));
+                x = tr3.x + Math.sin(y * 0.07 + tr3.seed) * 1.4 + Math.sin(y * 0.021 + tr3.seed * 2) * 2.2 + windDrift(y - tr3.y0, busSpeed);
+                stretch = 0.4 * (1 - Math.cos(u * 6 * Math.PI)) * (u < 1 ? 1 : 0);
+                tr3.y1 = y;
+                if (u >= 1) {
+                  tr3.end = this.now;
+                  d.fall = null;
+                  if (y - d.h / 8 > this.H) {
+                    d.x = d.hx;
+                    d.y = d.hy;
+                  } else {
+                    d.x = x;
+                    d.y = y;
+                  }
+                }
+              }
+              const [dx3, dy3, st2] = this.spring.offset(d.w / 8);
+              if (!d.fall) this.trackSmear(d, dx3, dy3);
+              const wb3 = this.wobble(d.phase) - st2;
+              out.push(x + dx3, y + dy3, d.w * (1 + wb3), d.h * (1 - wb3 + stretch), d.w / 100, 1);
+            }
+            return out;
+          }
+          /** 记下一颗水珠甩过的范围：沿着甩动方向的两头，甩得更远就往外扩；停下后由 nebbiaMask.ts 慢慢回雾。 */
+          trackSmear(d, dx3, dy3) {
+            const far = Math.hypot(dx3, dy3);
+            let m = d.smear;
+            if (far < SMEAR_REST) {
+              if (m && m.end === null) m.end = this.now;
+              return;
+            }
+            if (m?.gone) m = null;
+            if (!m) {
+              if (far < SMEAR_MIN) return;
+              m = { x: d.x, y: d.y, w: d.w, ax: 0, ay: 0, bx: 0, by: 0, end: null };
+              d.smear = m;
+              this.smears.push(m);
+            }
+            m.end = null;
+            if (dy3 < m.ay) {
+              m.ax = dx3;
+              m.ay = dy3;
+            }
+            if (dy3 > m.by) {
+              m.bx = dx3;
+              m.by = dy3;
+            }
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaRaindrop.png
+    var nebbiaRaindrop_default;
+    var init_nebbiaRaindrop = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaRaindrop.png"() {
+        nebbiaRaindrop_default = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH5QIZBzY36WJJGwAAABJ0RVh0RmlsZSBOYW1lAM60serM4i0xjMwnJwAAOd9pVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+Cjx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTQyIDc5LjE2MDkyNCwgMjAxNy8wNy8xMy0wMTowNjozOSAgICAgICAgIj4KICAgPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4KICAgICAgPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIKICAgICAgICAgICAgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIgogICAgICAgICAgICB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIKICAgICAgICAgICAgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIKICAgICAgICAgICAgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIgogICAgICAgICAgICB4bWxuczpwaG90b3Nob3A9Imh0dHA6Ly9ucy5hZG9iZS5jb20vcGhvdG9zaG9wLzEuMC8iCiAgICAgICAgICAgIHhtbG5zOnRpZmY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vdGlmZi8xLjAvIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDx4bXA6Q3JlYXRvclRvb2w+QWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKTwveG1wOkNyZWF0b3JUb29sPgogICAgICAgICA8eG1wOkNyZWF0ZURhdGU+MjAyMS0wMi0yNVQxNTo1NDo1MyswODowMDwveG1wOkNyZWF0ZURhdGU+CiAgICAgICAgIDx4bXA6TWV0YWRhdGFEYXRlPjIwMjEtMDItMjVUMTU6NTQ6NTMrMDg6MDA8L3htcDpNZXRhZGF0YURhdGU+CiAgICAgICAgIDx4bXA6TW9kaWZ5RGF0ZT4yMDIxLTAyLTI1VDE1OjU0OjUzKzA4OjAwPC94bXA6TW9kaWZ5RGF0ZT4KICAgICAgICAgPHhtcE1NOkluc3RhbmNlSUQ+eG1wLmlpZDo4MjdmMjExZi1iNjczLWVlNDktYTc5NC05YTVjMWJmY2EzZmU8L3htcE1NOkluc3RhbmNlSUQ+CiAgICAgICAgIDx4bXBNTTpEb2N1bWVudElEPmFkb2JlOmRvY2lkOnBob3Rvc2hvcDoxNTVhOWVmYy1kMmYwLTBkNDItYTcwYS02ZGY5M2UwNjljYWE8L3htcE1NOkRvY3VtZW50SUQ+CiAgICAgICAgIDx4bXBNTTpPcmlnaW5hbERvY3VtZW50SUQ+eG1wLmRpZDo2NjBiMDZmYi0xZjczLWFkNDQtYWQwMS1kNGU5ZDlhOTE4NDM8L3htcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD4KICAgICAgICAgPHhtcE1NOkhpc3Rvcnk+CiAgICAgICAgICAgIDxyZGY6U2VxPgogICAgICAgICAgICAgICA8cmRmOmxpIHJkZjpwYXJzZVR5cGU9IlJlc291cmNlIj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0OmFjdGlvbj5jcmVhdGVkPC9zdEV2dDphY3Rpb24+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDppbnN0YW5jZUlEPnhtcC5paWQ6NjYwYjA2ZmItMWY3My1hZDQ0LWFkMDEtZDRlOWQ5YTkxODQzPC9zdEV2dDppbnN0YW5jZUlEPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6d2hlbj4yMDIxLTAyLTI1VDE1OjU0OjUzKzA4OjAwPC9zdEV2dDp3aGVuPgogICAgICAgICAgICAgICAgICA8c3RFdnQ6c29mdHdhcmVBZ2VudD5BZG9iZSBQaG90b3Nob3AgQ0MgKFdpbmRvd3MpPC9zdEV2dDpzb2Z0d2FyZUFnZW50PgogICAgICAgICAgICAgICA8L3JkZjpsaT4KICAgICAgICAgICAgICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSJSZXNvdXJjZSI+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDphY3Rpb24+c2F2ZWQ8L3N0RXZ0OmFjdGlvbj4KICAgICAgICAgICAgICAgICAgPHN0RXZ0Omluc3RhbmNlSUQ+eG1wLmlpZDo4MjdmMjExZi1iNjczLWVlNDktYTc5NC05YTVjMWJmY2EzZmU8L3N0RXZ0Omluc3RhbmNlSUQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDp3aGVuPjIwMjEtMDItMjVUMTU6NTQ6NTMrMDg6MDA8L3N0RXZ0OndoZW4+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpzb2Z0d2FyZUFnZW50PkFkb2JlIFBob3Rvc2hvcCBDQyAoV2luZG93cyk8L3N0RXZ0OnNvZnR3YXJlQWdlbnQ+CiAgICAgICAgICAgICAgICAgIDxzdEV2dDpjaGFuZ2VkPi88L3N0RXZ0OmNoYW5nZWQ+CiAgICAgICAgICAgICAgIDwvcmRmOmxpPgogICAgICAgICAgICA8L3JkZjpTZXE+CiAgICAgICAgIDwveG1wTU06SGlzdG9yeT4KICAgICAgICAgPGRjOmZvcm1hdD5pbWFnZS9wbmc8L2RjOmZvcm1hdD4KICAgICAgICAgPHBob3Rvc2hvcDpDb2xvck1vZGU+MzwvcGhvdG9zaG9wOkNvbG9yTW9kZT4KICAgICAgICAgPHRpZmY6T3JpZW50YXRpb24+MTwvdGlmZjpPcmllbnRhdGlvbj4KICAgICAgICAgPHRpZmY6WFJlc29sdXRpb24+NzIwMDAwLzEwMDAwPC90aWZmOlhSZXNvbHV0aW9uPgogICAgICAgICA8dGlmZjpZUmVzb2x1dGlvbj43MjAwMDAvMTAwMDA8L3RpZmY6WVJlc29sdXRpb24+CiAgICAgICAgIDx0aWZmOlJlc29sdXRpb25Vbml0PjI8L3RpZmY6UmVzb2x1dGlvblVuaXQ+CiAgICAgICAgIDxleGlmOkNvbG9yU3BhY2U+NjU1MzU8L2V4aWY6Q29sb3JTcGFjZT4KICAgICAgICAgPGV4aWY6UGl4ZWxYRGltZW5zaW9uPjI1NjwvZXhpZjpQaXhlbFhEaW1lbnNpb24+CiAgICAgICAgIDxleGlmOlBpeGVsWURpbWVuc2lvbj4yNTY8L2V4aWY6UGl4ZWxZRGltZW5zaW9uPgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgPC9yZGY6UkRGPgo8L3g6eG1wbWV0YT4KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAKPD94cGFja2V0IGVuZD0idyI/PsD6WFoAAAAYdEVYdFNvZnR3YXJlAEFkb2JlIFBob3Rvc2hvcDTLjmcAAAAPdEVYdFdyaXRlcgBTdXBlclBOR8XEr90AACAASURBVHja7V3pduPMCgTZz32f/LO4P6KFpllb7YyTKOfMxIvseFEVRUHT+L//wf1z/9w/f/RnuT+C++f++bs/z/sj+DU/+M1/j+6P/CaA++d3gnvWa7pJ4iaA++eHA/0d7+cmhpsA7p9fCPjR930Twk0AN+B/KInQTQg3Adw/7wUn/tD3SDch3ARwg/4zwF59XnrT36SLz3OTwU0Avwr4+A/+5uznpgvPS4Ov6yaCmwD+FOi/W1nQxeemgceO/s2bDG4C+Hjg4xuO/WQFMEIKV8ngJoKbAD4K+DOBjG98nVdVAQ6SAk0mg5sIbgL4McDHN98/gxCo8Dw0AHYsksFNBDcBfCzwr4L+Hfd9x/unpArAAmFklAbdRHATwE8H/qzb300Eo8DHJCHQAHDxJoKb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";
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaBuildingCache.ts
+    var LEVELS2, SPEED2, SHARP_SCALE, MARGIN2, SLACK, ringColumns, BLD_FILL_UNIFORMS, NebbiaBuildingCache;
+    var init_nebbiaBuildingCache = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaBuildingCache.ts"() {
+        init_nebbiaGlUtils();
+        LEVELS2 = [
+          { b: 12e-4, y0: 0.03, y1: 0.63, fog: false },
+          { b: 0.03, y0: 0, y1: 0.66, fog: true },
+          { b: 0.09, y0: -0.06, y1: 0.73, fog: true }
+        ];
+        SPEED2 = [0.02, 0.035];
+        SHARP_SCALE = 0.5;
+        MARGIN2 = 0.15;
+        SLACK = 0.2;
+        ringColumns = (a, b, span3, w) => {
+          const ca3 = Math.floor(a / span3 * w), n = Math.min(w, Math.ceil(b / span3 * w) - ca3);
+          const start = (ca3 % w + w) % w, first = Math.min(Math.max(n, 0), w - start);
+          const runs = n <= 0 ? [] : n > first ? [[start, first], [0, n - first]] : [[start, n]];
+          return { x0: ca3 * span3 / w, runs };
+        };
+        BLD_FILL_UNIFORMS = ["uFillB", "uFillLayer", "uFillX0", "uFillGeo", "uFillSize"];
+        NebbiaBuildingCache = class {
+          constructor(gl3, firstUnit) {
+            this.gl = gl3;
+            LEVELS2.forEach((_, level) => SPEED2.forEach((__3, layer) => {
+              const tex = makeTex(gl3, firstUnit + level * 2 + layer);
+              gl3.texParameteri(gl3.TEXTURE_2D, gl3.TEXTURE_WRAP_S, gl3.REPEAT);
+              this.caches.push({ tex, fb: gl3.createFramebuffer(), level, layer, w: 1, h: 1, lo: 0, hi: 0, valid: false });
+            }));
+          }
+          gl;
+          caches = [];
+          span = 1;
+          aspect = 1;
+          /** 用缓存的程序（编好后）：采样器 uBld0..5 指到各自的单元。 */
+          bindSamplers(prog) {
+            const { gl: gl3 } = this;
+            gl3.useProgram(prog);
+            this.caches.forEach((c, i) => gl3.uniform1i(gl3.getUniformLocation(prog, `uBld${i}`), c.tex.unit));
+          }
+          /** 配色变了：全部重画。 */
+          invalidate() {
+            for (const c of this.caches) c.valid = false;
+          }
+          /** 画布、雾的预渲染的像素高度（fogH 是 1/4 分辨率那张的高）。 */
+          resize(canvasW, canvasH, fogH) {
+            const { gl: gl3 } = this;
+            this.aspect = canvasW / canvasH;
+            this.span = this.aspect + 2 * MARGIN2 + SLACK;
+            const maxSize = gl3.getParameter(gl3.MAX_TEXTURE_SIZE);
+            for (const c of this.caches) {
+              const L4 = LEVELS2[c.level];
+              const dens = Math.min(L4.fog ? fogH : canvasH * SHARP_SCALE, maxSize / this.span);
+              c.w = Math.max(1, Math.ceil(this.span * dens));
+              c.h = Math.max(1, Math.ceil((L4.y1 - L4.y0) * dens));
+              gl3.activeTexture(gl3.TEXTURE0 + c.tex.unit);
+              gl3.bindTexture(gl3.TEXTURE_2D, c.tex.t);
+              gl3.texImage2D(gl3.TEXTURE_2D, 0, gl3.RGBA8, c.w, c.h, 0, gl3.RGBA, gl3.UNSIGNED_BYTE, null);
+              gl3.bindFramebuffer(gl3.FRAMEBUFFER, c.fb);
+              gl3.framebufferTexture2D(gl3.FRAMEBUFFER, gl3.COLOR_ATTACHMENT0, gl3.TEXTURE_2D, c.tex.t, 0);
+              c.valid = false;
+            }
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
+          }
+          /**
+           * 每帧在雾的预渲染之前调（全屏四边形已绑好），t = uTime × uBus：用补画程序 `prog`（uniform 位置 `F`）补画缓存，
+           * 返回取样要的 uBldOn、uBldGeo。调完当前程序可能是补画程序。
+           */
+          update(t, prog, F) {
+            const { gl: gl3 } = this;
+            let fullLevel = -1, drawing = false;
+            for (const c of this.caches) {
+              const off = t * SPEED2[c.layer], lo3 = off - MARGIN2, hi3 = off + this.aspect + MARGIN2;
+              if (c.valid && lo3 >= c.lo && hi3 <= c.hi) continue;
+              const ahead = c.valid && lo3 >= c.lo && hi3 - c.hi < this.span / 2;
+              if (!ahead && fullLevel >= 0 && fullLevel !== c.level) {
+                c.valid = false;
+                continue;
+              }
+              if (!drawing) {
+                gl3.useProgram(prog);
+                gl3.enable(gl3.SCISSOR_TEST);
+                drawing = true;
+              }
+              if (ahead) {
+                const next = hi3 + SLACK / 4;
+                this.fill(c, c.hi, next, F);
+                c.hi = next;
+                c.lo = next - this.span;
+              } else {
+                fullLevel = c.level;
+                c.lo = lo3 - SLACK / 4;
+                c.hi = c.lo + this.span;
+                this.fill(c, c.lo, c.hi, F);
+                c.valid = true;
+              }
+            }
+            if (drawing) {
+              gl3.disable(gl3.SCISSOR_TEST);
+              gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
+            }
+            const on3 = LEVELS2.map((_, level) => this.caches[level * 2].valid && this.caches[level * 2 + 1].valid ? 1 : 0);
+            return { on: [on3[0], on3[1], on3[2]], geo: LEVELS2.flatMap((L4) => [L4.y0, L4.y1, this.span]) };
+          }
+          // 补画世界横坐标 [a, b) 这一段
+          fill(c, a, b, U) {
+            const { gl: gl3 } = this;
+            const L4 = LEVELS2[c.level];
+            const { x0: x04, runs } = ringColumns(a, b, this.span, c.w);
+            if (!runs.length) return;
+            gl3.activeTexture(gl3.TEXTURE0 + c.tex.unit);
+            gl3.bindTexture(gl3.TEXTURE_2D, null);
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, c.fb);
+            gl3.viewport(0, 0, c.w, c.h);
+            gl3.uniform1f(U.uFillB, L4.b);
+            gl3.uniform1f(U.uFillLayer, c.layer);
+            gl3.uniform1f(U.uFillX0, x04);
+            gl3.uniform3f(U.uFillGeo, L4.y0, L4.y1, this.span);
+            gl3.uniform2f(U.uFillSize, c.w, c.h);
+            for (const [start, n] of runs) {
+              gl3.scissor(start, 0, n, c.h);
+              gl3.drawArrays(gl3.TRIANGLE_STRIP, 0, 4);
+            }
+            gl3.bindTexture(gl3.TEXTURE_2D, c.tex.t);
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaFogGl.ts
+    var SHARP_DIV, NebbiaFogGl;
+    var init_nebbiaFogGl = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaFogGl.ts"() {
+        init_nebbiaConstants();
+        init_nebbiaGlUtils();
+        SHARP_DIV = 4;
+        NebbiaFogGl = class {
+          constructor(gl3, unit2, ok, sharpUnit = null) {
+            this.gl = gl3;
+            this.ok = ok;
+            this.layers = [
+              { tex: makeTex(gl3, unit2), fb: ok ? gl3.createFramebuffer() : null, div: FOG_DIV, b: 0.03, w: 1, h: 1 },
+              { tex: makeTex(gl3, unit2 + 1), fb: ok ? gl3.createFramebuffer() : null, div: FOG_DIV * 2, b: 0.09, w: 1, h: 1 }
+            ];
+            if (ok && sharpUnit !== null) this.layers.push({ tex: makeTex(gl3, sharpUnit), fb: gl3.createFramebuffer(), div: SHARP_DIV, b: 6e-3, w: 1, h: 1 });
+          }
+          gl;
+          ok;
+          /** 两层：0.03 的（主画面的 uFogBlur）、0.09 的（uFogGlow），纹理挂在 `unit`、`unit + 1`；凝露玻璃再加清晰的一层（uFogSharp）挂在 `sharpUnit`。 */
+          layers;
+          /** 画布的像素尺寸。帧缓冲能不能拼起来在建上下文时已经试过，这里不再同步查状态。 */
+          resize(canvasW, canvasH) {
+            const { gl: gl3 } = this;
+            if (!this.ok) return;
+            for (const L4 of this.layers) {
+              L4.w = Math.max(1, Math.ceil(canvasW / L4.div));
+              L4.h = Math.max(1, Math.ceil(canvasH / L4.div));
+              gl3.activeTexture(gl3.TEXTURE0 + L4.tex.unit);
+              gl3.bindTexture(gl3.TEXTURE_2D, L4.tex.t);
+              gl3.texImage2D(gl3.TEXTURE_2D, 0, gl3.RGBA16F, L4.w, L4.h, 0, gl3.RGBA, gl3.HALF_FLOAT, null);
+              gl3.bindFramebuffer(gl3.FRAMEBUFFER, L4.fb);
+              gl3.framebufferTexture2D(gl3.FRAMEBUFFER, gl3.COLOR_ATTACHMENT0, gl3.TEXTURE_2D, L4.tex.t, 0);
+            }
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
+          }
+          /**
+           * 每帧在主画面之前调：雾的预渲染程序是当前程序、街景 uniform 已设好、全屏四边形已绑好；`uFogB` 是那个程序里模糊半径的位置。
+           * 预渲染程序只采样楼群缓存，画进雾纹理不会和采样单元成反馈环。
+           */
+          draw(uFogB) {
+            const { gl: gl3 } = this;
+            if (!this.ok) return;
+            for (const L4 of this.layers) {
+              gl3.bindFramebuffer(gl3.FRAMEBUFFER, L4.fb);
+              gl3.viewport(0, 0, L4.w, L4.h);
+              gl3.uniform1f(uFogB, L4.b);
+              gl3.drawArrays(gl3.TRIANGLE_STRIP, 0, 4);
+            }
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaNoiseTex.ts
+    var NebbiaNoiseTex;
+    var init_nebbiaNoiseTex = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaNoiseTex.ts"() {
+        init_nebbiaGlUtils();
+        NebbiaNoiseTex = class {
+          constructor(gl3, unit2) {
+            this.gl = gl3;
+            this.tex = makeTex(gl3, unit2);
+            this.fb = gl3.createFramebuffer();
+          }
+          gl;
+          tex;
+          fb;
+          w = 1;
+          h = 1;
+          ok = false;
+          dirty = false;
+          /** 画布的像素尺寸。 */
+          resize(w, h) {
+            const { gl: gl3 } = this;
+            const max = gl3.getParameter(gl3.MAX_TEXTURE_SIZE);
+            this.w = w;
+            this.h = h;
+            this.ok = w <= max && h <= max;
+            if (!this.ok) return;
+            gl3.activeTexture(gl3.TEXTURE0 + this.tex.unit);
+            gl3.bindTexture(gl3.TEXTURE_2D, this.tex.t);
+            gl3.texImage2D(gl3.TEXTURE_2D, 0, gl3.RGBA8, w, h, 0, gl3.RGBA, gl3.UNSIGNED_BYTE, null);
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, this.fb);
+            gl3.framebufferTexture2D(gl3.FRAMEBUFFER, gl3.COLOR_ATTACHMENT0, gl3.TEXTURE_2D, this.tex.t, 0);
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
+            this.dirty = true;
+          }
+          /**
+           * 每帧在主画面之前调（全屏四边形已绑好）：改过尺寸就用 `prog`（NEBBIA_NOISE_FS）重算一次；返回主画面能不能取纹理（uNoiseOn）。
+           * 调完当前程序可能是 `prog`。
+           */
+          update(prog) {
+            const { gl: gl3 } = this;
+            if (this.ok && this.dirty) {
+              gl3.activeTexture(gl3.TEXTURE0 + this.tex.unit);
+              gl3.bindTexture(gl3.TEXTURE_2D, null);
+              gl3.useProgram(prog);
+              gl3.bindFramebuffer(gl3.FRAMEBUFFER, this.fb);
+              gl3.viewport(0, 0, this.w, this.h);
+              gl3.drawArrays(gl3.TRIANGLE_STRIP, 0, 4);
+              gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
+              gl3.bindTexture(gl3.TEXTURE_2D, this.tex.t);
+              this.dirty = false;
+            }
+            return this.ok;
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaSegments.ts
+    var SEGMENT_FLOATS, segDist, NebbiaSegments;
+    var init_nebbiaSegments = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaSegments.ts"() {
+        SEGMENT_FLOATS = 6;
+        segDist = (x, y, segs, p) => {
+          const ax3 = segs[p], ay3 = segs[p + 1], dx3 = segs[p + 2] - ax3, dy3 = segs[p + 3] - ay3, l22 = dx3 * dx3 + dy3 * dy3;
+          const u = l22 > 0 ? Math.max(0, Math.min(1, ((x - ax3) * dx3 + (y - ay3) * dy3) / l22)) : 0;
+          return Math.hypot(x - ax3 - dx3 * u, y - ay3 - dy3 * u);
+        };
+        NebbiaSegments = class {
+          data = new Float32Array(SEGMENT_FLOATS * 4096);
+          /** 这一帧收了几段。 */
+          count = 0;
+          a = 1;
+          b = 0;
+          c = 0;
+          d = 1;
+          e = 0;
+          f = 0;
+          /** 当前变换的缩放（矩阵都是旋转 × 等比缩放）。 */
+          k = 1;
+          /** 当前路径的点（已变换），一个子路径一段，NaN 分开。 */
+          path = [];
+          /** 每帧开头清空。 */
+          clear() {
+            this.count = 0;
+            this.path.length = 0;
+          }
+          setTransform(a, b, c, d, e, f) {
+            this.a = a;
+            this.b = b;
+            this.c = c;
+            this.d = d;
+            this.e = e;
+            this.f = f;
+            this.k = Math.hypot(a, b);
+          }
+          moveTo(x, y) {
+            if (this.path.length) this.path.push(NaN, NaN);
+            this.lineTo(x, y);
+          }
+          lineTo(x, y) {
+            this.path.push(this.a * x + this.c * y + this.e, this.b * x + this.d * y + this.f);
+          }
+          /** 描当前路径（宽度在当前变换下），再清掉路径。只有一个点的子路径不画（和画布一样）。 */
+          stroke(width, v4) {
+            const p = this.path, w = width * this.k;
+            for (let i = 2; i < p.length; i += 2) {
+              if (Number.isNaN(p[i]) || Number.isNaN(p[i - 2])) continue;
+              this.push(p[i - 2], p[i - 1], p[i], p[i + 1], w, v4);
+            }
+            p.length = 0;
+          }
+          /**
+           * 描当前路径，每一段的宽 = base × 两端倍数 rel 的平均（rel 按路径点的序号取，超出的用最后一个），不小于 minWidth（宽度在当前变换下）。
+           * 相邻段宽度不同时圆头线段互相盖住，接缝处不会有缺口。
+           */
+          strokeProfile(rel, base, minWidth, v4) {
+            const p = this.path, last = rel.length - 1;
+            for (let i = 2, j = 1; i < p.length; i += 2, j += 1) {
+              if (Number.isNaN(p[i]) || Number.isNaN(p[i - 2])) continue;
+              const w = Math.max(minWidth, base * (rel[Math.min(j - 1, last)] + rel[Math.min(j, last)]) * 0.5);
+              this.push(p[i - 2], p[i - 1], p[i], p[i + 1], w * this.k, v4);
+            }
+            p.length = 0;
+          }
+          push(x04, y03, x13, y12, w, v4) {
+            if ((this.count + 1) * SEGMENT_FLOATS > this.data.length) {
+              const grown = new Float32Array(this.data.length * 2);
+              grown.set(this.data);
+              this.data = grown;
+            }
+            const o = this.count * SEGMENT_FLOATS, dt2 = this.data;
+            dt2[o] = x04;
+            dt2[o + 1] = y03;
+            dt2[o + 2] = x13;
+            dt2[o + 3] = y12;
+            dt2[o + 4] = w;
+            dt2[o + 5] = v4;
+            this.count += 1;
+          }
+        };
+      }
+    });
+  
+    // folia/src/components/visualizer/nebbia/nebbiaMaskGl.ts
+    var NEBBIA_MASK_VS, NEBBIA_MASK_FS, NebbiaMaskGl;
+    var init_nebbiaMaskGl = __esm({
+      "folia/src/components/visualizer/nebbia/nebbiaMaskGl.ts"() {
+        init_nebbiaConstants();
+        init_nebbiaGlUtils();
+        init_nebbiaSegments();
+        NEBBIA_MASK_VS = /* glsl */
+        `#version 300 es
+  in vec2 aCorner; in vec4 aSeg; in vec2 aParam;
+  uniform vec2 uView;
+  out vec2 vP; flat out vec4 vSeg; flat out vec2 vParam;
+  void main() {
+    vec2 a = aSeg.xy, b = aSeg.zw, d = b - a;
+    float l = length(d);
+    vec2 t = l > 1e-5 ? d / l : vec2(1.0, 0.0), n = vec2(-t.y, t.x);
+    // \u6700\u5BBD\u90A3\u5C42\u7684\u534A\u5BBD\u518D\u7559 1 \u50CF\u7D20\u6297\u952F\u9F7F
+    float R = aParam.x * 0.65 + 1.0;
+    vec2 p = (a + b) * 0.5 + t * aCorner.x * (l * 0.5 + R) + n * aCorner.y * R;
+    vP = p; vSeg = aSeg; vParam = aParam;
+    gl_Position = vec4(p / uView * 2.0 - 1.0, 0.0, 1.0);
+  }`;
+        NEBBIA_MASK_FS = /* glsl */
+        `#version 300 es
+  precision highp float;
+  in vec2 vP; flat in vec4 vSeg; flat in vec2 vParam;
+  out vec4 o;
+  // \u534A\u5BBD r \u7684\u7EBF\u79BB\u50CF\u7D20\u4E2D\u5FC3 d \u65F6\u7684\u8986\u76D6\u5EA6\uFF081 \u50CF\u7D20\u7EBF\u6027\u8FC7\u6E21\uFF0C\u63A5\u8FD1\u753B\u5E03\u7684\u6297\u952F\u9F7F\uFF09
+  float cover(float r, float d) { return clamp(r + 0.5 - d, 0.0, 1.0); }
+  // \u753B\u5E03\u7684\u989C\u8272\u662F 8 \u4F4D\uFF1A\u5148\u91CF\u5316\u518D\u4E58\u8986\u76D6\u5EA6
+  float level(float x) { return floor(x * 255.0 + 0.5) / 255.0; }
+  void main() {
+    vec2 a = vSeg.xy, ba = vSeg.zw - a, pa = vP - a;
+    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+    float d = length(pa - ba * h), w = vParam.x * 0.5, v = vParam.y;
+    // \u4E09\u5C42\u6309\u753B\u5E03\u7684 lighten \u4E00\u5C42\u5C42\u53E0\uFF1A\u6BCF\u5C42\u90FD\u6BD4\u4E0B\u9762\u4EAE\uFF0C\u8986\u76D6\u5EA6 a \u7684\u50CF\u7D20\u662F m + a \xD7 (\u8FD9\u5C42 \u2212 m)
+    float m = level(v * 0.38) * cover(w * 1.3, d);
+    m += cover(w, d) * (level(v * 0.72) - m);
+    m += cover(w * 0.62, d) * (level(v) - m);
+    o = vec4(m, 0.0, 0.0, 1.0);
+  }`;
+        NebbiaMaskGl = class {
+          /** 纹理挂在采样单元 `unit` 上（主程序的 uMask 由 nebbiaGl.ts 编好后指过来）。 */
+          constructor(gl3, unit2) {
+            this.gl = gl3;
+            this.tex = makeTex(gl3, unit2);
+            this.fb = gl3.createFramebuffer();
+            this.vao = gl3.createVertexArray();
+            gl3.bindVertexArray(this.vao);
+            gl3.bindBuffer(gl3.ARRAY_BUFFER, gl3.createBuffer());
+            gl3.bufferData(gl3.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl3.STATIC_DRAW);
+            gl3.enableVertexAttribArray(0);
+            gl3.vertexAttribPointer(0, 2, gl3.FLOAT, false, 0, 0);
+            this.buf = gl3.createBuffer();
+            gl3.bindBuffer(gl3.ARRAY_BUFFER, this.buf);
+            const stride = SEGMENT_FLOATS * 4;
+            gl3.enableVertexAttribArray(1);
+            gl3.vertexAttribPointer(1, 4, gl3.FLOAT, false, stride, 0);
+            gl3.vertexAttribDivisor(1, 1);
+            gl3.enableVertexAttribArray(2);
+            gl3.vertexAttribPointer(2, 2, gl3.FLOAT, false, stride, 16);
+            gl3.vertexAttribDivisor(2, 1);
+            gl3.bindVertexArray(null);
+          }
+          gl;
+          /** 主程序 uMask 采样的那张纹理。 */
+          tex;
+          prog = null;
+          vao;
+          buf;
+          uView = null;
+          fb;
+          w = 1;
+          h = 1;
+          /** 编好的遮罩程序（nebbiaPrograms.ts 的 `mask`）。 */
+          attach(prog) {
+            this.prog = prog;
+            this.uView = this.gl.getUniformLocation(prog, "uView");
+          }
+          /** W、H 是 CSS 像素，遮罩按 MASK_SCALE 缩（和原来的遮罩画布一样大）。 */
+          resize(W4, H4) {
+            const { gl: gl3 } = this;
+            this.w = Math.max(1, Math.round(W4 * MASK_SCALE));
+            this.h = Math.max(1, Math.round(H4 * MASK_SCALE));
+            gl3.activeTexture(gl3.TEXTURE0 + this.tex.unit);
+            gl3.bindTexture(gl3.TEXTURE_2D, this.tex.t);
+            gl3.texImage2D(gl3.TEXTURE_2D, 0, gl3.R8, this.w, this.h, 0, gl3.RED, gl3.UNSIGNED_BYTE, null);
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, this.fb);
+            gl3.framebufferTexture2D(gl3.FRAMEBUFFER, gl3.COLOR_ATTACHMENT0, gl3.TEXTURE_2D, this.tex.t, 0);
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
+          }
+          /** 清成全雾，再把这一帧的线段画上去。画完恢复默认的加法混合（水珠那一趟只设混合因子）。 */
+          draw(segs) {
+            const { gl: gl3 } = this;
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, this.fb);
+            gl3.viewport(0, 0, this.w, this.h);
+            gl3.clearColor(0, 0, 0, 0);
+            gl3.clear(gl3.COLOR_BUFFER_BIT);
+            if (segs.count && this.prog) {
+              gl3.useProgram(this.prog);
+              gl3.bindVertexArray(this.vao);
+              gl3.bindBuffer(gl3.ARRAY_BUFFER, this.buf);
+              gl3.bufferData(gl3.ARRAY_BUFFER, segs.data.subarray(0, segs.count * SEGMENT_FLOATS), gl3.DYNAMIC_DRAW);
+              gl3.uniform2f(this.uView, this.w, this.h);
+              gl3.enable(gl3.BLEND);
+              gl3.blendEquation(gl3.MAX);
+              gl3.drawArraysInstanced(gl3.TRIANGLE_STRIP, 0, 4, segs.count);
+              gl3.blendEquation(gl3.FUNC_ADD);
+              gl3.disable(gl3.BLEND);
+              gl3.bindVertexArray(null);
+            }
+            gl3.bindFramebuffer(gl3.FRAMEBUFFER, null);
+          }
+        };
+      }
+    });
+  
     // folia/src/components/visualizer/nebbia/nebbiaFireflies.ts
-    var FIREFLY_FLOATS, fireflyParams, TAU14, GLOW_END, HOLD_AVG, rand2, smooth14, turn, NebbiaFireflies;
+    var FIREFLY_FLOATS, fireflyParams, TAU14, GLOW_END, HOLD_AVG, rand3, smooth14, turn, NebbiaFireflies;
     var init_nebbiaFireflies = __esm({
       "folia/src/components/visualizer/nebbia/nebbiaFireflies.ts"() {
         init_nebbiaConstants();
@@ -121020,7 +122053,7 @@ function __mpStylesBundle() {
         TAU14 = Math.PI * 2;
         GLOW_END = 0.4;
         HOLD_AVG = 4.5 * (7.5 - 1 + GLOW_END + 0.05);
-        rand2 = (a, b) => a + Math.random() * (b - a);
+        rand3 = (a, b) => a + Math.random() * (b - a);
         smooth14 = (t) => t * t * (3 - 2 * t);
         turn = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
         NebbiaFireflies = class {
@@ -121065,23 +122098,23 @@ function __mpStylesBundle() {
           }
           spawn() {
             const { k } = this, s40 = fireflyParams.speed || 1;
-            const a = Math.random() * TAU14, D4 = rand2(80, 220) * k;
-            const x = Math.random() * this.W, y = Math.random() * this.H, ox3 = Math.cos(a) * D4, oy3 = Math.sin(a) * D4 - rand2(0, 50) * k;
-            const app = rand2(1.5, 3) / s40, blink = rand2(3, 6), flashes = 5 + Math.floor(Math.random() * 6);
+            const a = Math.random() * TAU14, D4 = rand3(80, 220) * k;
+            const x = Math.random() * this.W, y = Math.random() * this.H, ox3 = Math.cos(a) * D4, oy3 = Math.sin(a) * D4 - rand3(0, 50) * k;
+            const app = rand3(1.5, 3) / s40, blink = rand3(3, 6), flashes = 5 + Math.floor(Math.random() * 6);
             return {
               x,
               y,
-              r: (Math.random() < 0.3 ? rand2(4.5, 6) : rand2(2.5, 4.5)) * k * fireflyParams.size,
+              r: (Math.random() < 0.3 ? rand3(4.5, 6) : rand3(2.5, 4.5)) * k * fireflyParams.size,
               app,
               ox: ox3,
               oy: oy3,
-              zig: rand2(12, 30) * k,
-              zf: rand2(1.2, 2.2),
+              zig: rand3(12, 30) * k,
+              zf: rand3(1.2, 2.2),
               fp: Math.random() * TAU14,
               hold: blink * (flashes - 1 + GLOW_END + 0.05),
-              leave: rand2(0.8, 1.4) / s40,
+              leave: rand3(0.8, 1.4) / s40,
               dir: Math.random() * TAU14,
-              far: rand2(120, 260) * k,
+              far: rand3(120, 260) * k,
               age: 0,
               crawl: Math.random() * TAU14,
               blink,
@@ -121114,7 +122147,7 @@ function __mpStylesBundle() {
             let x = f.x, y = f.y, sc3 = 1, alpha = 0.92, focus = 1, flap = 0;
             const p = Math.min(1, f.age / f.app), lt2 = (f.age - f.app - f.hold) / f.leave;
             if (p < 1) {
-              const c4 = TAU14 * 2.5, pe2 = clamp18(p + 0.85 * (Math.sin(c4 * p + f.fp) - Math.sin(f.fp) * (1 - p) - Math.sin(c4 + f.fp) * p) / c4), q = (1 - pe2) ** 2;
+              const c4 = TAU14 * 2.5, pe2 = clamp19(p + 0.85 * (Math.sin(c4 * p + f.fp) - Math.sin(f.fp) * (1 - p) - Math.sin(c4 + f.fp) * p) / c4), q = (1 - pe2) ** 2;
               const L4 = Math.hypot(f.ox, f.oy) || 1, nx3 = -f.oy / L4, ny3 = f.ox / L4;
               const z = f.zig * (1 - pe2) * (Math.sin(f.age * f.zf * TAU14 + f.fp) + 0.5 * Math.sin(f.age * f.zf * 2.7 * TAU14 + f.fp * 2));
               x += f.ox * q + nx3 * z;
@@ -121124,7 +122157,7 @@ function __mpStylesBundle() {
               focus = p;
               flap = (0.6 + 0.4 * Math.abs(Math.sin(f.age * 47 + f.fp))) * (1 - p ** 4);
             } else if (lt2 < 0) {
-              const st2 = f.age - f.app, go3 = smooth14(clamp18((Math.sin(st2 * 0.9 + f.fp) - 0.2) / 0.4));
+              const st2 = f.age - f.app, go3 = smooth14(clamp19((Math.sin(st2 * 0.9 + f.fp) - 0.2) / 0.4));
               f.crawl += (Math.random() - 0.5) * 0.78 * Math.sqrt(dt2);
               f.x += Math.cos(f.crawl) * 7 * k * go3 * dt2;
               f.y += Math.sin(f.crawl) * 7 * k * go3 * dt2;
@@ -121406,7 +122439,7 @@ function __mpStylesBundle() {
           "uBeatRows",
           "uWeedIdle"
         ];
-        MAIN_UNIFORMS = [...SCENE_UNIFORMS2, "uDewGlint", "uMist", "uEdge", "uRefract", "uGlint", "uGlassShift", "uBreathOn", "uBreathThick", "uNoiseOn", "uSeeThrough", "uMistTint"];
+        MAIN_UNIFORMS = [...SCENE_UNIFORMS2, "uDewGlint", "uMist", "uEdge", "uRefract", "uGlint", "uGlassShift", "uBreathOn", "uBreathThick", "uNoiseOn", "uSeeThrough", "uMistTint", "uDirectWrite"];
         SCN_BUILDINGS = 1;
         NO_BUILDINGS = { on: [0, 0, 0], geo: [0, 1, 1, 0, 1, 1, 0, 1, 1] };
         locate = (gl3, prog, names) => Object.fromEntries(names.map((n) => [n, gl3.getUniformLocation(prog, n)]));
@@ -121686,14 +122719,14 @@ function __mpStylesBundle() {
               this.breathW = c.width;
               this.breathH = c.height;
             }
-            this.renderDrops(this.drop, drops);
-            if (fieldChanged || !this.fieldValid) {
+            if (!u.directWrite) this.renderDrops(this.drop, drops);
+            if (!u.directWrite && (fieldChanged || !this.fieldValid)) {
               this.renderDrops(this.field, field);
               this.fieldValid = this.spriteReady;
             }
             gl3.bindVertexArray(this.quadVao);
             const buildings = u.scenery & SCN_BUILDINGS && !this.seeThrough && bldFill && this.bld ? this.bld.update(u.time * u.bus, bldFill, this.B) : NO_BUILDINGS;
-            const noiseOn = this.noise.update(noise2);
+            const noiseOn = !u.directWrite && this.noise.update(noise2);
             if (fog && !this.seeThrough) {
               gl3.useProgram(fog);
               this.setScene(this.F, u);
@@ -121710,6 +122743,7 @@ function __mpStylesBundle() {
             gl3.uniform2fv(U.uGlassShift, u.glassShift);
             gl3.uniform1i(U.uBreathOn, breath ? 1 : 0);
             gl3.uniform1i(U.uNoiseOn, noiseOn ? 1 : 0);
+            gl3.uniform1i(U.uDirectWrite, u.directWrite ? 1 : 0);
             gl3.uniform3fv(U.uMistTint, this.mistTint);
             gl3.viewport(0, 0, this.canvas.width, this.canvas.height);
             gl3.drawArrays(gl3.TRIANGLE_STRIP, 0, 4);
@@ -121730,127 +122764,6 @@ function __mpStylesBundle() {
           destroy() {
             this.gl.getExtension("WEBGL_lose_context")?.loseContext();
           }
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaSkeleton.ts
-    var SK, canvas3, ctx2, thin2, trace, rdp, chaikin, skeletonPolys;
-    var init_nebbiaSkeleton = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaSkeleton.ts"() {
-        SK = 96;
-        canvas3 = null;
-        ctx2 = null;
-        thin2 = (img) => {
-          const at3 = (x, y) => x < 0 || y < 0 || x >= SK || y >= SK ? 0 : img[y * SK + x];
-          let changed = true;
-          while (changed) {
-            changed = false;
-            for (let pass = 0; pass < 2; pass += 1) {
-              const del = [];
-              for (let y = 0; y < SK; y += 1) for (let x = 0; x < SK; x += 1) {
-                if (!img[y * SK + x]) continue;
-                const n = [at3(x, y - 1), at3(x + 1, y - 1), at3(x + 1, y), at3(x + 1, y + 1), at3(x, y + 1), at3(x - 1, y + 1), at3(x - 1, y), at3(x - 1, y - 1)];
-                const b = n.reduce((s40, v4) => s40 + v4, 0);
-                if (b < 2 || b > 6) continue;
-                let a = 0;
-                for (let i = 0; i < 8; i += 1) if (!n[i] && n[(i + 1) % 8]) a += 1;
-                if (a !== 1) continue;
-                if (pass === 0 ? n[0] * n[2] * n[4] || n[2] * n[4] * n[6] : n[0] * n[2] * n[6] || n[0] * n[4] * n[6]) continue;
-                del.push(y * SK + x);
-              }
-              for (const i of del) img[i] = 0;
-              if (del.length) changed = true;
-            }
-          }
-        };
-        trace = (img) => {
-          const N = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
-          const on3 = (x, y) => x >= 0 && y >= 0 && x < SK && y < SK && img[y * SK + x] === 1;
-          const deg = (x, y) => N.reduce((s40, [dx3, dy3]) => s40 + (on3(x + dx3, y + dy3) ? 1 : 0), 0);
-          const seen = new Uint8Array(SK * SK);
-          const polys = [];
-          const walk = (sx3, sy3) => {
-            let x = sx3, y = sy3;
-            const p = [[x, y]];
-            seen[y * SK + x] = 1;
-            let dir = null;
-            for (; ; ) {
-              let best = null, bestScore = -9;
-              for (const [dx3, dy3] of N) {
-                const nx3 = x + dx3, ny3 = y + dy3;
-                if (!on3(nx3, ny3) || seen[ny3 * SK + nx3]) continue;
-                const score = dir ? (dx3 * dir[0] + dy3 * dir[1]) / Math.hypot(dx3, dy3) : 0;
-                if (score > bestScore) {
-                  bestScore = score;
-                  best = [nx3, ny3, dx3, dy3];
-                }
-              }
-              if (!best) break;
-              [x, y] = best;
-              dir = [best[2], best[3]];
-              seen[y * SK + x] = 1;
-              p.push([x, y]);
-            }
-            if (p.length >= 4) polys.push(p);
-            else if (isolated(p)) polys.push(p.length > 1 ? p : [p[0], [p[0][0] + 1, p[0][1] + 1]]);
-          };
-          const isolated = (p) => p.every(([px3, py3]) => N.every(([dx3, dy3]) => !on3(px3 + dx3, py3 + dy3) || p.some(([qx3, qy3]) => qx3 === px3 + dx3 && qy3 === py3 + dy3)));
-          for (let y = 0; y < SK; y += 1) for (let x = 0; x < SK; x += 1) if (img[y * SK + x] && deg(x, y) === 1 && !seen[y * SK + x]) walk(x, y);
-          for (let y = 0; y < SK; y += 1) for (let x = 0; x < SK; x += 1) if (img[y * SK + x] && !seen[y * SK + x]) walk(x, y);
-          return polys;
-        };
-        rdp = (pts, eps) => {
-          if (pts.length < 3) return pts;
-          const a = pts[0], b = pts[pts.length - 1];
-          const L4 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-          let idx = 0, dmax = 0;
-          for (let i = 1; i < pts.length - 1; i += 1) {
-            const d = Math.abs((b[0] - a[0]) * (a[1] - pts[i][1]) - (a[0] - pts[i][0]) * (b[1] - a[1])) / L4;
-            if (d > dmax) {
-              dmax = d;
-              idx = i;
-            }
-          }
-          return dmax > eps ? [...rdp(pts.slice(0, idx + 1), eps).slice(0, -1), ...rdp(pts.slice(idx), eps)] : [a, b];
-        };
-        chaikin = (input, iterations) => {
-          let pts = input;
-          for (let k = 0; k < iterations && pts.length > 2; k += 1) {
-            const o = [pts[0]];
-            for (let i = 0; i < pts.length - 1; i += 1) {
-              const p = pts[i], q = pts[i + 1];
-              o.push([p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25], [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]);
-            }
-            o.push(pts[pts.length - 1]);
-            pts = o;
-          }
-          return pts;
-        };
-        skeletonPolys = (ch3, fontFamily, fontWeight) => {
-          if (typeof document === "undefined") return null;
-          if (!canvas3) {
-            canvas3 = document.createElement("canvas");
-            canvas3.width = canvas3.height = SK;
-            ctx2 = canvas3.getContext("2d", { willReadFrequently: true });
-          }
-          if (!ctx2) return null;
-          ctx2.fillStyle = "#000";
-          ctx2.fillRect(0, 0, SK, SK);
-          ctx2.fillStyle = "#fff";
-          ctx2.textAlign = "center";
-          ctx2.textBaseline = "alphabetic";
-          ctx2.font = `${fontWeight} ${SK * 0.78}px ${fontFamily}`;
-          ctx2.fillText(ch3, SK / 2, SK * 0.8);
-          const data = ctx2.getImageData(0, 0, SK, SK).data;
-          const img = new Uint8Array(SK * SK);
-          for (let i = 0; i < SK * SK; i += 1) img[i] = data[i * 4] > 110 ? 1 : 0;
-          thin2(img);
-          const polys = trace(img).map((p) => chaikin(rdp(p, 1.2), 2).map(([x, y]) => [x / SK, y / SK]));
-          for (const p of polys) if (p[0][1] + p[0][0] * 0.6 > p[p.length - 1][1] + p[p.length - 1][0] * 0.6) p.reverse();
-          const minOf = (p, axis) => p.reduce((m, q) => Math.min(m, q[axis]), Infinity);
-          polys.sort((a, b) => (minOf(a, 1) - minOf(b, 1)) * 0.6 + (minOf(a, 0) - minOf(b, 0)));
-          return polys.length ? polys : null;
         };
       }
     });
@@ -121906,7 +122819,7 @@ function __mpStylesBundle() {
         interpolateAt = (cum, values, s40) => {
           let i = 1;
           while (i < cum.length - 1 && cum[i] < s40) i += 1;
-          const L4 = Math.max(1e-6, cum[i] - cum[i - 1]), k = clamp18((s40 - cum[i - 1]) / L4);
+          const L4 = Math.max(1e-6, cum[i] - cum[i - 1]), k = clamp19((s40 - cum[i - 1]) / L4);
           return values[i - 1] + (values[i] - values[i - 1]) * k;
         };
         PEN_STEP = 0.012;
@@ -121923,7 +122836,7 @@ function __mpStylesBundle() {
           for (let k = 0; k < n; k += 1) {
             const l = len2 * k / (n - 1);
             while (j < pts.length - 1 && cum[j] < l) j += 1;
-            const L4 = Math.max(1e-9, cum[j] - cum[j - 1]), t = clamp18((l - cum[j - 1]) / L4);
+            const L4 = Math.max(1e-9, cum[j] - cum[j - 1]), t = clamp19((l - cum[j - 1]) / L4);
             out.push([pts[j - 1][0] + (pts[j][0] - pts[j - 1][0]) * t, pts[j - 1][1] + (pts[j][1] - pts[j - 1][1]) * t]);
           }
           return out;
@@ -121951,12 +122864,12 @@ function __mpStylesBundle() {
             const raw = [];
             for (let j = 0; j < sp3.n; j += 1) if (hit[k][j]) raw.push(sums[k][j] / (j === 0 || j === sp3.n - 1 ? h / 2 : h));
             const med = median4(raw) || FONT_REF_WIDTH;
-            let w = Array.from({ length: sp3.n }, (_, j) => hit[k][j] ? clamp18(sums[k][j] / (j === 0 || j === sp3.n - 1 ? h / 2 : h), med * 0.5, med * 1.6) : med);
+            let w = Array.from({ length: sp3.n }, (_, j) => hit[k][j] ? clamp19(sums[k][j] / (j === 0 || j === sp3.n - 1 ? h / 2 : h), med * 0.5, med * 1.6) : med);
             for (let pass = 0; pass < 3; pass += 1) w = w.map((v4, j) => (w[Math.max(0, j - 1)] + 2 * v4 + w[Math.min(w.length - 1, j + 1)]) / 4);
             return w;
           });
         };
-        relativeWidth = (w) => 1 + FONT_PROFILE_BLEND * (clamp18(w / FONT_REF_WIDTH, 0.35, 2.2) - 1);
+        relativeWidth = (w) => 1 + FONT_PROFILE_BLEND * (clamp19(w / FONT_REF_WIDTH, 0.35, 2.2) - 1);
       }
     });
   
@@ -122026,7 +122939,7 @@ function __mpStylesBundle() {
           for (let i = 0; i + 1 < pen.length; i += 1) {
             const ax3 = pen[i][0], ay3 = pen[i][1], vx3 = pen[i + 1][0] - ax3, vy3 = pen[i + 1][1] - ay3;
             const l22 = vx3 * vx3 + vy3 * vy3;
-            const t = l22 > 0 ? clamp18(((x - ax3) * vx3 + (y - ay3) * vy3) / l22) : 0;
+            const t = l22 > 0 ? clamp19(((x - ax3) * vx3 + (y - ay3) * vy3) / l22) : 0;
             const d22 = (ax3 + t * vx3 - x) ** 2 + (ay3 + t * vy3 - y) ** 2;
             if (d22 < best) {
               best = d22;
@@ -122297,7 +123210,7 @@ function __mpStylesBundle() {
             v4 += by3 * Math.sin(u * Math.PI * 1.6 + py3);
             return [u + 0.5, v4 + 0.5];
           };
-          const sj = clamp18(8 / g.strokes.length, 0.35, 1);
+          const sj = clamp19(8 / g.strokes.length, 0.35, 1);
           const polys = g.strokes.map((st2) => {
             const pts = st2.pts, n = pts.length;
             const cx3 = pts.reduce((a, p) => a + p[0], 0) / n, cy3 = pts.reduce((a, p) => a + p[1], 0) / n;
@@ -122329,7 +123242,7 @@ function __mpStylesBundle() {
           const { pts, cum } = st2;
           let i = 1;
           while (i < pts.length - 1 && cum[i] < s40) i += 1;
-          const a = pts[i - 1], b = pts[i], L4 = Math.max(1e-6, cum[i] - cum[i - 1]), k = clamp18((s40 - cum[i - 1]) / L4);
+          const a = pts[i - 1], b = pts[i], L4 = Math.max(1e-6, cum[i] - cum[i - 1]), k = clamp19((s40 - cum[i - 1]) / L4);
           const dx3 = (b[0] - a[0]) / L4, dy3 = (b[1] - a[1]) / L4;
           return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, -dy3, dx3];
         };
@@ -122374,7 +123287,7 @@ function __mpStylesBundle() {
         scoreWord = (chars, w) => {
           const len2 = w.filter((k) => chars[k].ch.trim()).length;
           const t03 = chars[w[0]].t, last = chars[w[w.length - 1]];
-          return Math.min(len2, 8) * 14 + clamp18(last.t + last.d - t03, 0, 2.5) * 18;
+          return Math.min(len2, 8) * 14 + clamp19(last.t + last.d - t03, 0, 2.5) * 18;
         };
         assignRoles = (chars, words) => {
           const scores = words.map((w) => scoreWord(chars, w));
@@ -122425,7 +123338,7 @@ function __mpStylesBundle() {
         gapOf = (a, b) => a.cjk && b.cjk ? 0.04 : 0.24;
         complexScale = (ch3, scale) => {
           const n = getNebbiaStrokeMedians(ch3)?.length ?? 0;
-          return 1 + 0.25 * clamp18((n - 9) / 10) / Math.max(1, scale);
+          return 1 + 0.25 * clamp19((n - 9) / 10) / Math.max(1, scale);
         };
         measureBlock = (block, chars, dir) => {
           const items = [];
@@ -122736,7 +123649,7 @@ function __mpStylesBundle() {
             const RS2 = fast ? ROLE_SCALE_FAST : ROLE_SCALE;
             const busy = placed.filter((p) => p.linger > line2.t - 0.3).map((p) => ({
               box: p.box,
-              w: p.until <= line2.t - 0.3 ? LINGER_WEIGHT : line2.t <= p.fogAt ? 1 : 0.6 + 0.4 * clamp18((p.until - line2.t) / Math.max(1e-3, p.until - p.fogAt))
+              w: p.until <= line2.t - 0.3 ? LINGER_WEIGHT : line2.t <= p.fogAt ? 1 : 0.6 + 0.4 * clamp19((p.until - line2.t) / Math.max(1e-3, p.until - p.fogAt))
             }));
             let best = line2.credits ? creditsCandidate({ blocks: makeBlocks(chars, words, words.map(() => "support"), ROLE_SCALE, 9), h: 0, chars }, line2.credits) : null;
             if (!best) for (const maxBlocks of [5, 7]) {
@@ -122753,7 +123666,7 @@ function __mpStylesBundle() {
                 for (const S4 of [Sfit, Sfit * 0.8, Sfit * 0.64, Sfit * 0.5].filter((v4, i) => i === 0 || v4 >= Smin * 0.75)) {
                   const bw2 = bb3.w * S4, bh3 = bb3.h * S4;
                   for (const fx3 of [0.5, 0.3, 0.7]) for (const fy3 of [0.25, 0.42, 0.58, 0.75]) {
-                    const cx4 = clamp18(fx3 * W4, mx3 + bw2 / 2, W4 - mx3 - bw2 / 2), cy4 = clamp18(fy3 * H4, my3 + bh3 / 2, H4 - my3 - bh3 / 2);
+                    const cx4 = clamp19(fx3 * W4, mx3 + bw2 / 2, W4 - mx3 - bw2 / 2), cy4 = clamp19(fy3 * H4, my3 + bh3 / 2, H4 - my3 - bh3 / 2);
                     const box = { x0: cx4 - bw2 / 2, x1: cx4 + bw2 / 2, y0: cy4 - bh3 / 2, y1: cy4 + bh3 / 2 };
                     const pad = S4 * 0.3, padBox = { x0: box.x0 - pad, x1: box.x1 + pad, y0: box.y0 - pad, y1: box.y1 + pad };
                     let score = 0;
@@ -122838,7 +123751,7 @@ function __mpStylesBundle() {
           c.drips = g.strokes.map(() => rnd() < NEBBIA_FIXED.drip * 0.22 ? { delay: 0.3 + rnd() * 1.6, len: 30 + rnd() * 130, dur: 2 + rnd() * 3.5, r: 3.2 + rnd() * 2.6, seed: rnd() * 100 } : null);
           c.ends = g.strokes.map(() => ({ h: rnd(), j: rnd() }));
         };
-        naturalWriteTime = (g, speed) => (g.total * 0.28 + (g.strokes.length - 1) * 0.06) / speed;
+        naturalWriteTime = (g, speed2) => (g.total * 0.28 + (g.strokes.length - 1) * 0.06) / speed2;
         scheduleWrite = (cs2, nat, k) => {
           let end = -Infinity;
           const starts = cs2.map((c, i) => {
@@ -122848,7 +123761,7 @@ function __mpStylesBundle() {
           });
           return { starts, end };
         };
-        applyAppear = (line2, tuning, idx, seed) => {
+        applyAppear = (line2, tuning, idx, seed, writeEnd = line2.end) => {
           const kinds = tuning.appear.filter((a) => a !== "fade");
           const canFade = tuning.appear.includes("fade");
           const kind = kinds.length ? kinds[Math.floor(createVisualizerRng(seed + idx * 613 + 11 >>> 0)() * kinds.length)] : null;
@@ -122856,6 +123769,16 @@ function __mpStylesBundle() {
           line2.appearBreathUntil = Infinity;
           const cs2 = line2.chars.filter((c) => c.glyph);
           const nat = cs2.map((c) => naturalWriteTime(c.glyph, tuning.writeSpeed));
+          if (tuning.directWrite) {
+            const finish = writeEnd - Math.min(0.06, Math.max(0, writeEnd - line2.t) * 0.1);
+            const latest = finish - Math.min(0.12, Math.max(0, finish - line2.t) * 0.4);
+            cs2.forEach((c, i) => {
+              c.appearDur = 0;
+              c.wt = Math.min(c.t, latest);
+              c.wd = Math.max(1e-3, Math.min(nat[i], Math.max(0.25, c.d), finish - c.wt));
+            });
+            return;
+          }
           const until = Math.max(line2.next, line2.end);
           let k = 1;
           if (scheduleWrite(cs2, nat, 1).end > until) {
@@ -122877,7 +123800,7 @@ function __mpStylesBundle() {
             line2.appearBreathAt = cs2[0].wt - NEBBIA_FIXED.breathSpread - 0.3;
             line2.appearBreathUntil = line2.end + NEBBIA_FIXED.breathHold;
           }
-          for (const c of line2.chars) c.appearDur = fade ? clamp18(c.d * 3, 0.35, 1.2) : 0;
+          for (const c of line2.chars) c.appearDur = fade ? clamp19(c.d * 3, 0.35, 1.2) : 0;
         };
         alignCredits = (laid, source2, frozen = () => false) => {
           const ti3 = source2.findIndex((l) => l.credits === "title"), ai3 = source2.findIndex((l) => l.credits === "artist");
@@ -122918,7 +123841,7 @@ function __mpStylesBundle() {
           c.base = base;
           if (base) decorate(c, base, createVisualizerRng(li3 * 131 + i * 17 + 5 >>> 0), warp);
         };
-        buildNebbiaScene = (source2, glyphs, tuning, size, seed) => {
+        buildNebbiaScene = (source2, glyphs2, tuning, size, seed) => {
           const seedHash = hashVisualizerSeed(String(seed));
           const { modes, fadeOf, fogAt, lingerAt, goneAt } = timingOf(source2, tuning, seedHash);
           const pos = layoutNebbiaSong(source2, {
@@ -122946,7 +123869,7 @@ function __mpStylesBundle() {
             chars: line2.chars.map((c, i) => {
               const p = pos[li3][i], wide2 = isWideChar(c.ch) || isIconChar(c.ch);
               const out = { ...c, x: p.x, y: p.y, s: p.s * (wide2 ? 1 : 1.15), rot: p.rot, glyph: null, base: null, beads: [], drips: [], ends: [], appearDur: 0, wt: c.t, wd: 0 };
-              dressChar(out, glyphs.get(c.ch), li3, i, tuning.warp);
+              dressChar(out, glyphs2.get(c.ch), li3, i, tuning.warp);
               return out;
             })
           }));
@@ -122963,7 +123886,7 @@ function __mpStylesBundle() {
             line2.breathAt = Infinity;
             line2.breathUntil = Infinity;
             line2.breathDur = NEBBIA_FIXED.breathSpread;
-            applyAppear(line2, tuning, li3, seedHash);
+            applyAppear(line2, tuning, li3, seedHash, source2[li3].writeEnd);
           });
           alignCredits(laid, source2, frozen);
           const rects = laid.map(lineRect);
@@ -123002,7 +123925,7 @@ function __mpStylesBundle() {
           for (const c of line2.chars) if (c.glyph) done = Math.max(done, c.wd > 0 ? c.wt + c.wd : c.t + Math.min(c.appearDur, 0.5));
           return done;
         };
-        yieldFactor = (line2, T4) => line2.breathAt < Infinity ? 1 - smooth12(clamp18(((T4 - line2.breathAt) / line2.breathDur - 0.15) / 0.7)) : 1 - smooth12(clamp18((T4 - line2.yieldAt + YIELD_LEAD) / 1));
+        yieldFactor = (line2, T4) => line2.breathAt < Infinity ? 1 - smooth13(clamp19(((T4 - line2.breathAt) / line2.breathDur - 0.15) / 0.7)) : 1 - smooth13(clamp19((T4 - line2.yieldAt + YIELD_LEAD) / 1));
         BREATH_GHOST = 0.08;
         yieldMask = (line2, T4) => {
           const yf3 = yieldFactor(line2, T4);
@@ -123029,7 +123952,7 @@ function __mpStylesBundle() {
         init_visualizerSeedHash();
         init_vocalEnvelope();
         BUCKET = 1 / VOCAL_FPS;
-        songLoudness = (top) => clamp18(2 ** ((top + 17.4) / 8), 0.5, 3);
+        songLoudness = (top) => clamp19(2 ** ((top + 17.4) / 8), 0.5, 3);
         activeLine = (laid, t) => laid.find((line2) => t >= line2.t - 0.3 && t <= line2.end + 1) ?? null;
         VocalEnergy = class {
           floor = 0;
@@ -123039,7 +123962,7 @@ function __mpStylesBundle() {
             const k = 1 - Math.exp(-dt2 / 3);
             this.peak = Math.max(raw, this.peak + (raw - this.peak) * k * 0.5);
             this.floor = Math.min(raw, this.floor + (raw - this.floor) * k * 0.3);
-            this.value = clamp18((raw - this.floor) / Math.max(this.peak - this.floor, 8)) ** 1.2;
+            this.value = clamp19((raw - this.floor) / Math.max(this.peak - this.floor, 8)) ** 1.2;
             return this.value;
           }
         };
@@ -123134,8 +124057,8 @@ function __mpStylesBundle() {
             const one = (h, s40) => {
               const R4 = h.R * s40;
               const age = T4 - h.t;
-              const v4 = 1 - smooth12(clamp18((age - 0.4) / fogT));
-              const bv3 = 1 - smooth12(clamp18((age - 0.4 - beadHold * 0.5) / refog));
+              const v4 = 1 - smooth13(clamp19((age - 0.4) / fogT));
+              const bv3 = 1 - smooth13(clamp19((age - 0.4 - beadHold * 0.5) / refog));
               if (h.big && v4 > 2e-3) {
                 for (let j = 0; j < 7; j += 1) {
                   const a = h.seed + j * 0.9, d = R4 * 0.3;
@@ -123149,7 +124072,7 @@ function __mpStylesBundle() {
                 const sq = Math.exp(-age / 0.05);
                 motion2.put(h.x, h.y + R4 * 0.1, R4 * 0.9 * (0.6 + 0.4 * bv3), bv3, 1 + 0.5 * sq, 1 - 0.35 * sq);
                 if (h.sat) for (const [dx0, dy0, r] of h.sat) {
-                  const out = clamp18(age / 0.08), dx3 = dx0 * s40, dy3 = dy0 * s40;
+                  const out = clamp19(age / 0.08), dx3 = dx0 * s40, dy3 = dy0 * s40;
                   motion2.put(h.x + dx3 * out, h.y + dy3 * out, r * (0.55 + 0.45 * bv3), bv3 * out);
                 }
               }
@@ -123226,14 +124149,14 @@ function __mpStylesBundle() {
           drawLine(line2, idx, T4, t03, until, spread, melt) {
             const { breathFade } = NEBBIA_FIXED;
             if (T4 < t03) return;
-            const s40 = 1 - smooth12(clamp18((T4 - Math.max(until, t03 + spread)) / breathFade));
+            const s40 = 1 - smooth13(clamp19((T4 - Math.max(until, t03 + spread)) / breathFade));
             if (s40 <= 2e-3) return;
             if (line2.breath === void 0) line2.breath = buildBreath(line2, idx);
             const b = line2.breath;
             if (!b) return;
-            const u = clamp18((T4 - t03) / spread);
-            const g03 = Math.round(255 * smooth12(clamp18(u * 1.4)));
-            const b03 = melt ? Math.round(255 * smooth12(clamp18(u * 2.5)) * (1 - smooth12(clamp18((u - 0.8) / 0.2)))) : 0;
+            const u = clamp19((T4 - t03) / spread);
+            const g03 = Math.round(255 * smooth13(clamp19(u * 1.4)));
+            const b03 = melt ? Math.round(255 * smooth13(clamp19(u * 2.5)) * (1 - smooth13(clamp19((u - 0.8) / 0.2)))) : 0;
             this.puffs.push({ b, c0: Math.round(255 * s40), g0: g03, b0: b03, u });
           }
           /** 每帧结尾：和上一帧画的一样就不动画布，不一样才清掉重画。 */
@@ -123368,7 +124291,7 @@ function __mpStylesBundle() {
             ctx3.setTransform(MASK_SCALE, 0, 0, MASK_SCALE, 0, 0);
             for (let i = this.list.length - 1; i >= 0; i -= 1) {
               const wp3 = this.list[i];
-              const v4 = wp3.end === null ? 1 : 1 - smooth12(clamp18((time - wp3.end - hold * 0.5) / (refog * 0.6)));
+              const v4 = wp3.end === null ? 1 : 1 - smooth13(clamp19((time - wp3.end - hold * 0.5) / (refog * 0.6)));
               if (v4 <= 2e-3) {
                 this.list.splice(i, 1);
                 continue;
@@ -123386,7 +124309,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/nebbia/nebbiaSnowWater.ts
-    var iceParams, SLIDE_AT, iceSizeScale, SPECKS_PER_ICE, rand3, FIELD_EVERY, NebbiaSnowWater;
+    var iceParams, SLIDE_AT, iceSizeScale, SPECKS_PER_ICE, rand4, FIELD_EVERY, NebbiaSnowWater;
     var init_nebbiaSnowWater = __esm({
       "folia/src/components/visualizer/nebbia/nebbiaSnowWater.ts"() {
         init_nebbiaSnowGrid();
@@ -123395,7 +124318,7 @@ function __mpStylesBundle() {
         SLIDE_AT = 0.3;
         iceSizeScale = (r, k) => 1 + Math.log(Math.max(1, r / (Math.max(0.5, iceParams.minR) * k)));
         SPECKS_PER_ICE = 1.5;
-        rand3 = (a, b) => a + Math.random() * (b - a);
+        rand4 = (a, b) => a + Math.random() * (b - a);
         FIELD_EVERY = 0.05;
         NebbiaSnowWater = class {
           drops = [];
@@ -123460,7 +124383,7 @@ function __mpStylesBundle() {
               nextMotion: 0,
               lastTx: x,
               lastTy: y,
-              nextTrail: rand3(20, 30) * this.k,
+              nextTrail: rand4(20, 30) * this.k,
               parent: null,
               dead: false,
               pin: null,
@@ -123560,10 +124483,10 @@ function __mpStylesBundle() {
               return;
             }
             if (this.time >= d.nextMotion) {
-              d.nextMotion = this.time + rand3(0.1, 0.4);
+              d.nextMotion = this.time + rand4(0.1, 0.4);
               const maxResist = (30 + 40 * (1 - this.slip)) ** 2 * k * k * 4;
               d.resist = Math.random() * 2400 * k * maxResist;
-              d.shift = Math.random() * rand3(0, 0.1);
+              d.shift = Math.random() * rand4(0, 0.1);
               if (d.mass < this.stick * k * k) d.resist = Math.max(d.resist, 2 * 2400 * k * d.mass);
             }
             const acc = (2400 * k * d.mass - d.resist) / d.mass;
@@ -123601,7 +124524,7 @@ function __mpStylesBundle() {
               if (d.still < p.freezeAfter * scale || this.frozen >= p.maxIce) return false;
               this.frozen += 1;
               d.ice = 1e-3;
-              d.iceV = rand3(0.65, 1.35);
+              d.iceV = rand4(0.65, 1.35);
               d.iceDur = Math.max(1, p.freezeDur * scale);
             }
             if (d.ice < 1) d.mass = Math.min(this.massCap(d), d.mass * Math.max(0.25, p.grow) ** (2 * dt2 / d.iceDur));
@@ -123628,14 +124551,14 @@ function __mpStylesBundle() {
             else this.grew(d);
             if (d.vy * FIELD_EVERY > 0.25 * k) this.urgent = true;
             if (Math.hypot(d.x - d.lastTx, d.y - d.lastTy) > d.nextTrail && d.mass > 300 * k * k && this.specks < p.maxIce * SPECKS_PER_ICE) {
-              const t = this.spawn(d.x + rand3(-1.5, 1.5) * k, d.y - this.sizeX(d) / 4, this.sizeX(d) * rand3(0.18, 0.3), 1, 0);
+              const t = this.spawn(d.x + rand4(-1.5, 1.5) * k, d.y - this.sizeX(d) / 4, this.sizeX(d) * rand4(0.18, 0.3), 1, 0);
               t.speck = true;
               t.ice = 1;
               t.parent = d;
               d.mass -= t.mass;
               d.lastTx = d.x;
               d.lastTy = d.y;
-              d.nextTrail = rand3(10, 18) * k;
+              d.nextTrail = rand4(10, 18) * k;
               this.specks += 1;
             }
             return true;
@@ -123644,14 +124567,14 @@ function __mpStylesBundle() {
           split(d) {
             if (d.mass < 1e3 * this.k * this.k) return;
             const [w, h] = this.size(d);
-            const t = this.spawn(d.x + rand3(-5, 5) * this.k, d.y - h / 4, w * rand3(0.3, 0.5), 0.2, 0);
+            const t = this.spawn(d.x + rand4(-5, 5) * this.k, d.y - h / 4, w * rand4(0.3, 0.5), 0.2, 0);
             t.sx = 0.1;
             t.sy = d.vy * 0.01 * 0.6;
             t.parent = d;
             d.mass -= t.mass;
             d.lastTx = d.x;
             d.lastTy = d.y;
-            d.nextTrail = rand3(20, 30) * this.k;
+            d.nextTrail = rand4(20, 30) * this.k;
           }
           // 停下来了：它擦的那一道记下停的时刻，开始回雾
           endWipe(d) {
@@ -123830,18 +124753,18 @@ function __mpStylesBundle() {
             }
           }
           by3 += width * c.s * 0.35;
-          const u = clamp18(age / d.dur), f = u - Math.sin(u * 6 * Math.PI) / (6 * Math.PI);
+          const u = clamp19(age / d.dur), f = u - Math.sin(u * 6 * Math.PI) / (6 * Math.PI);
           const dist = d.len * f, r = d.r * scale * (1 - 0.35 * u);
           const wob = (y) => Math.sin(y * 0.07 + d.seed) * 1.6 + Math.sin(y * 0.023 + d.seed * 2) * 2.5 + windDrift(y, ink2.busSpeed);
           if (dist > 1 && clarity > 2e-3) strokeTrail(ink2.ctx, bx3, by3, by3 + dist, r * 1.5, clarity * 0.95, d.seed, (y) => wob(y - by3));
           if (beadV <= 2e-3) return;
-          const speed = 1 - Math.cos(u * 6 * Math.PI);
+          const speed2 = 1 - Math.cos(u * 6 * Math.PI);
           for (let y = 14 + d.seed % 7 * 2; y < dist - r * 2; y += 18 + (y * 7 + d.seed * 13) % 11) {
             const x = bx3 + wob(y), v4 = alive ? beadV * alive(x, by3 + y) : beadV;
             if (v4 > 2e-3) ink2.motion.put(x, by3 + y, r * (0.3 + 0.2 * ((y + d.seed) * 0.37 % 1)), v4);
           }
           const ex3 = bx3 + wob(dist), ey3 = by3 + dist + r * 0.3, ev3 = alive ? beadV * alive(ex3, ey3) : beadV;
-          if (ev3 > 2e-3) putInkBead(ink2, ex3, ey3, r, ev3, u < 1 ? -1 : age - d.dur, d.seed + 0.5, 1, 1 + 0.35 * speed * (u < 1 ? 1 : 0));
+          if (ev3 > 2e-3) putInkBead(ink2, ex3, ey3, r, ev3, u < 1 ? -1 : age - d.dur, d.seed + 0.5, 1, 1 + 0.35 * speed2 * (u < 1 ? 1 : 0));
           if (ink2.sweeps && u < 1 && dist > 1 && beadV > 0.3) {
             const ya3 = Math.max(0, dist - r * 3);
             ink2.sweeps.push(bx3 + wob(ya3), by3 + ya3, bx3 + wob(dist), by3 + dist + r * 0.3, r * 2.4);
@@ -123854,27 +124777,27 @@ function __mpStylesBundle() {
           const { ctx: ctx3, motion: motion2 } = ink2;
           let clarity = clarityIn, beadV = beadIn;
           if (fadeIn) {
-            const a = smooth12(clamp18((T4 - c.t) / c.appearDur));
+            const a = smooth13(clamp19((T4 - c.t) / c.appearDur));
             clarity *= a;
             beadV *= a;
           }
           const wd3 = c.wd;
-          const gap = Math.min(0.06 / ink2.writeSpeed, wd3 * 0.08);
+          const gap = Math.min(0.06 / ink2.writeSpeed, wd3 * 0.08, ink2.directWrite ? wd3 * 0.3 / g.strokes.length : Infinity);
           const inkTime = wd3 - gap * (g.strokes.length - 1);
           let local = T4 - (fadeIn ? c.t : c.wt);
           const k = MASK_SCALE, cs2 = Math.cos(c.rot), sn3 = Math.sin(c.rot);
           ctx3.setTransform(cs2 * c.s * k, sn3 * c.s * k, -sn3 * c.s * k, cs2 * c.s * k, (c.x - c.s / 2 * (cs2 - sn3)) * k, (c.y - c.s / 2 * (sn3 + cs2)) * k);
-          const thin3 = clamp18(Math.sqrt(9 / g.strokes.length), 0.55, 1);
+          const thin3 = clamp19(Math.sqrt(9 / g.strokes.length), 0.55, 1);
           const minWidth = 0.6 / (MASK_SCALE * c.s);
           const base = ink2.strokeWidth * thin3, pen = g.penRel !== void 0 ? g.penRel : null;
           const width = Math.max(pen !== null ? base * pen : base, minWidth);
-          const beadScale = pen !== null ? clamp18(Math.sqrt(pen), 0.6, 1) : 1;
+          const beadScale = pen !== null ? clamp19(Math.sqrt(pen), 0.6, 1) : 1;
           const drips = [];
           g.strokes.forEach((st2, si2) => {
             const dur = fadeIn ? 0 : inkTime * st2.len / g.total;
             if (local <= 0) return;
-            const p = dur > 0 ? clamp18(local / dur) : 1;
-            const drawn = (p * 0.4 + smooth12(p) * 0.6) * st2.len;
+            const p = dur > 0 ? clamp19(local / dur) : 1;
+            const drawn = (p * 0.4 + smooth13(p) * 0.6) * st2.len;
             if (clarity > 2e-3) {
               partialPath(ctx3, st2, drawn);
               if (st2.pw) ctx3.strokeProfile(st2.pw, base, minWidth, clarity);
@@ -123882,7 +124805,7 @@ function __mpStylesBundle() {
             }
             if (ink2.sweeps && !fadeIn && p > 0 && p < 1) pushPen(ink2.sweeps, c, st2, drawn, width);
             if (ink2.wet && !fadeIn && drawn > 0 && beadV > 0.3) pushWet(ink2.wet, c, st2, drawn, width);
-            if (!fadeIn) {
+            if (!fadeIn && !ink2.directWrite) {
               for (const b of c.beads[si2]) {
                 if (b.s > drawn) break;
                 const br3 = b.r * beadScale;
@@ -123900,7 +124823,7 @@ function __mpStylesBundle() {
                 const dl3 = Math.hypot(dx3, dy3) || 1;
                 dx3 /= dl3;
                 dy3 /= dl3;
-                const r = c.s * (0.031 + 0.018 * e.h) * NEBBIA_FIXED.endBead * beadScale * (0.5 + 0.5 * smooth12(p));
+                const r = c.s * (0.031 + 0.018 * e.h) * NEBBIA_FIXED.endBead * beadScale * (0.5 + 0.5 * smooth13(p));
                 const [x, y] = toScreen(c, ux3 + dx3 * r * 0.35 / c.s, uy3 + (dy3 * r * 0.35 + r * 0.15) / c.s);
                 const ev3 = alive && beadV > 2e-3 ? beadV * alive(x, y) : beadV;
                 if (ev3 > 2e-3) putInkBead(ink2, x, y, r * (0.6 + 0.4 * ev3), ev3, p >= 1 ? local - dur : -1, c.x * 3.1 + c.y * 5.7 + si2 * 11, 1, 1.12 + e.j * 0.12);
@@ -123959,7 +124882,7 @@ function __mpStylesBundle() {
           }
           return { streaks, beads, dur: Math.min(0.08 * rubs, 1.6) };
         };
-        streakProgress = (st2, ue2) => clamp18((ue2 - st2.a) / (st2.b - st2.a));
+        streakProgress = (st2, ue2) => clamp19((ue2 - st2.a) / (st2.b - st2.a));
         isSwept = (wipe, ue2, x, y) => wipe.streaks.some((st2) => {
           const lp4 = streakProgress(st2, ue2);
           if (lp4 <= 0) return false;
@@ -123969,7 +124892,7 @@ function __mpStylesBundle() {
           for (let i = 0; i < last; i += 1) {
             const [ax3, ay3] = pts[i], b = pts[i + 1], f = Math.min(1, last - i);
             const dx3 = (b[0] - ax3) * f, dy3 = (b[1] - ay3) * f;
-            const t = clamp18(((x - ax3) * dx3 + (y - ay3) * dy3) / (dx3 * dx3 + dy3 * dy3 || 1));
+            const t = clamp19(((x - ax3) * dx3 + (y - ay3) * dy3) / (dx3 * dx3 + dy3 * dy3 || 1));
             const ex3 = x - ax3 - dx3 * t, ey3 = y - ay3 - dy3 * t;
             if (ex3 * ex3 + ey3 * ey3 < r22) return true;
           }
@@ -124022,6 +124945,7 @@ function __mpStylesBundle() {
               this.wetAt = now;
             }
             const ink2 = {
+              directWrite: tuning.directWrite,
               ctx: ctx3,
               motion: motion2,
               strokeWidth: tuning.strokeWidth,
@@ -124032,11 +124956,18 @@ function __mpStylesBundle() {
               ice: this.ice ? { out: this.ice, k: this.H / 1e3, H: this.H } : null
             };
             laid.forEach((line2, i) => {
+              if (tuning.directWrite) {
+                if (T4 < line2.t - 0.5) return;
+                const opacity = (1 - smooth13(clamp19((T4 - line2.fogAt) / tuning.refog))) * yieldFactor(line2, T4);
+                if (opacity > 2e-3) for (const c of line2.chars) drawChar2(ink2, c, T4, opacity, 0);
+                return;
+              }
               if (line2.breathAt < Infinity) this.breath.drawLine(line2, i, T4, line2.breathAt, line2.breathUntil, line2.breathDur, true);
               if (line2.appearBreathAt < Infinity) this.breath.drawLine(line2, i, T4, line2.appearBreathAt, line2.appearBreathUntil, NEBBIA_FIXED.breathSpread, false);
               if (T4 >= line2.t - 0.5) this.drawLine(ink2, line2, i, T4, tuning);
             });
             this.breath.end();
+            if (tuning.directWrite) return;
             hits.draw(ctx3, motion2, T4, tuning.refog, NEBBIA_FIXED.beadHold, rainSize);
             this.drawTrails(motion2, now, tuning);
           }
@@ -124046,8 +124977,8 @@ function __mpStylesBundle() {
             const { fogAt } = line2;
             const yf3 = yieldFactor(line2, T4), ym3 = yieldMask(line2, T4);
             if (line2.mode === "fog" || line2.breathAt < Infinity) {
-              const v4 = (1 - smooth12(clamp18((T4 - fogAt) / refog))) * ym3;
-              const vb3 = (1 - smooth12(clamp18((T4 - fogAt - beadHold) / (refog * 3)))) * yf3;
+              const v4 = (1 - smooth13(clamp19((T4 - fogAt) / refog))) * ym3;
+              const vb3 = (1 - smooth13(clamp19((T4 - fogAt - beadHold) / (refog * 3)))) * yf3;
               if (vb3 > 2e-3 || v4 > 2e-3) for (const c of line2.chars) drawChar2(ink2, c, T4, v4, vb3);
               return;
             }
@@ -124056,10 +124987,10 @@ function __mpStylesBundle() {
             if (!w) return;
             const early = line2.yieldAt - w.dur - 0.9;
             const t03 = fogAt > early && early >= line2.end ? early : fogAt;
-            const ue2 = clamp18((T4 - t03) / w.dur);
-            const back = 1 - smooth12(clamp18((T4 - t03 - w.dur - 0.5) / refog)), vw2 = back * ym3;
+            const ue2 = clamp19((T4 - t03) / w.dur);
+            const back = 1 - smooth13(clamp19((T4 - t03 - w.dur - 0.5) / refog)), vw2 = back * ym3;
             const vs3 = back * yf3;
-            const vbw = (1 - smooth12(clamp18((T4 - t03 - w.dur - 0.5 - beadHold) / (refog * 3)))) * yf3;
+            const vbw = (1 - smooth13(clamp19((T4 - t03 - w.dur - 0.5 - beadHold) / (refog * 3)))) * yf3;
             if (vbw <= 2e-3 && vw2 <= 2e-3) return;
             const alive = ue2 <= 0 ? null : (x, y) => isSwept(w, ue2, x, y) ? 0 : 1;
             for (const c of line2.chars) drawChar2(ink2, c, T4, ue2 <= 0 ? ym3 : vw2, ue2 <= 0 ? yf3 : vbw, alive);
@@ -124092,7 +125023,7 @@ function __mpStylesBundle() {
             ctx3.setTransform(MASK_SCALE, 0, 0, MASK_SCALE, 0, 0);
             for (let i = smears.length - 1; i >= 0; i -= 1) {
               const m = smears[i];
-              const v4 = m.end === null ? 1 : 1 - smooth12(clamp18((now - m.end - SMEAR_HOLD) / (tuning.refog * SMEAR_REFOG)));
+              const v4 = m.end === null ? 1 : 1 - smooth13(clamp19((now - m.end - SMEAR_HOLD) / (tuning.refog * SMEAR_REFOG)));
               if (v4 <= 2e-3) {
                 m.gone = true;
                 smears.splice(i, 1);
@@ -124105,7 +125036,7 @@ function __mpStylesBundle() {
             const trails = motion2.trails;
             for (let i = trails.length - 1; i >= 0; i -= 1) {
               const tr3 = trails[i];
-              const v4 = tr3.end === null ? 1 : 1 - smooth12(clamp18((now - tr3.end - tuning.hold) / tuning.refog));
+              const v4 = tr3.end === null ? 1 : 1 - smooth13(clamp19((now - tr3.end - tuning.hold) / tuning.refog));
               if (v4 <= 2e-3) {
                 trails.splice(i, 1);
                 continue;
@@ -124120,55 +125051,6 @@ function __mpStylesBundle() {
             }
             ctx3.setTransform(1, 0, 0, 1, 0, 0);
           }
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaPalette.ts
-    var rgbOf2, toHsl3, fromHsl2, asLight, asSky, nebbiaDayMode, RAIN_DAY_SKY, resolveNebbiaPalette;
-    var init_nebbiaPalette = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaPalette.ts"() {
-        init_colorMix();
-        rgbOf2 = (color, fallback) => {
-          const c = color ? parseColorChannels(color) : null;
-          return c ? [c.r / 255, c.g / 255, c.b / 255] : fallback;
-        };
-        toHsl3 = ([r, g, b]) => {
-          const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
-          if (d === 0) return [0, 0, l];
-          const s40 = d / (1 - Math.abs(2 * l - 1));
-          const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-          return [h / 6, s40, l];
-        };
-        fromHsl2 = ([h, s40, l]) => {
-          const k = (n) => (n + h * 12) % 12, a = s40 * Math.min(l, 1 - l);
-          const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
-          return [f(0), f(8), f(4)];
-        };
-        asLight = (rgb) => {
-          const [h, s40, l] = toHsl3(rgb);
-          return fromHsl2([h, Math.max(0.55, s40), Math.min(0.78, Math.max(0.6, l))]);
-        };
-        asSky = (rgb, lightness) => {
-          const [h, s40] = toHsl3(rgb);
-          return fromHsl2([h, Math.min(0.55, s40), lightness]);
-        };
-        nebbiaDayMode = (behind, daylight) => !daylight ? "none" : behind === "snowNight" ? "snow" : behind === "night" ? "rain" : "none";
-        RAIN_DAY_SKY = [[0.3, 0.33, 0.37], [0.54, 0.56, 0.59]];
-        resolveNebbiaPalette = (theme, day = "none") => {
-          const accent = rgbOf2(theme.accentColor, [1, 0.81, 0.54]);
-          const bg4 = rgbOf2(theme.backgroundColor, [0.04, 0.06, 0.09]);
-          const vivid3 = [theme.secondaryColor, theme.primaryColor, ...(theme.wordColors ?? []).map((w) => w.color)].map((c) => rgbOf2(c, [0, 0, 0])).filter((c) => toHsl3(c)[1] > 0.3 && toHsl3(c)[2] > 0.25 && toHsl3(c)[2] < 0.9);
-          const [ah3, as3, al3] = toHsl3(accent);
-          const lb3 = vivid3[0] ?? fromHsl2([(ah3 + 0.55) % 1, as3, al3]);
-          const lc3 = vivid3[1] ?? fromHsl2([(ah3 + 0.9) % 1, as3, al3]);
-          return {
-            sky0: day === "rain" ? RAIN_DAY_SKY[0] : asSky(bg4, day === "snow" ? 0.62 : 0.05),
-            sky1: day === "rain" ? RAIN_DAY_SKY[1] : asSky(bg4.map((v4, i) => v4 * 0.7 + accent[i] * 0.3), day === "snow" ? 0.8 : 0.14),
-            la: asLight(accent),
-            lb: asLight(lb3),
-            lc: asLight(lc3)
-          };
         };
       }
     });
@@ -124223,7 +125105,7 @@ function __mpStylesBundle() {
             const cur = currentWritingChar(laid, this.t);
             if (cur) {
               const { c, next } = cur;
-              const u = next ? smooth12(clamp18((this.t - startOf(c)) / Math.max(0.05, startOf(next) - startOf(c)))) : 0;
+              const u = next ? smooth13(clamp19((this.t - startOf(c)) / Math.max(0.05, startOf(next) - startOf(c)))) : 0;
               const gx3 = next ? c.x + (next.x - c.x) * u : c.x, gy3 = next ? c.y + (next.y - c.y) * u : c.y, gr3 = next ? c.s + (next.s - c.s) * u : c.s;
               if (!this.init || dt2 === 0) {
                 this.x = gx3;
@@ -124259,12 +125141,12 @@ function __mpStylesBundle() {
     var init_nebbiaSceneUpdate = __esm({
       "folia/src/components/visualizer/nebbia/nebbiaSceneUpdate.ts"() {
         init_nebbiaScene();
-        swapLineGlyphs = (laid, source2, glyphs, tuning, seed, lines, frozen) => {
+        swapLineGlyphs = (laid, source2, glyphs2, tuning, seed, lines, frozen) => {
           for (const li3 of lines) {
             const line2 = laid[li3];
             line2.chars = line2.chars.map((c, i) => {
               const out = { ...c, glyph: null, base: null, beads: [], drips: [], ends: [], appearDur: 0, wt: c.t, wd: 0 };
-              dressChar(out, glyphs.get(c.ch), li3, i, tuning.warp);
+              dressChar(out, glyphs2.get(c.ch), li3, i, tuning.warp);
               return out;
             });
             line2.wipe = void 0;
@@ -124320,11 +125202,11 @@ function __mpStylesBundle() {
               this.chars = chars;
             }
             if (!key) return;
-            const { glyphs } = this.host;
+            const { glyphs: glyphs2 } = this.host;
             const T4 = this.host.time();
             for (const line2 of source2) {
               if (T4 < line2.t - FONT_LOCK_AHEAD || T4 >= line2.next) continue;
-              for (const c of line2.chars) glyphs.buildModel(c.ch);
+              for (const c of line2.chars) glyphs2.buildModel(c.ch);
             }
           }
           /** 整首排好以后：剩下的句子分批做。 */
@@ -124361,8 +125243,8 @@ function __mpStylesBundle() {
            */
           pump = () => {
             this.timer = null;
-            const { glyphs } = this.host;
-            if (this.disposed || !this.key || glyphs.fontStrokesKey !== this.key) return;
+            const { glyphs: glyphs2 } = this.host;
+            if (this.disposed || !this.key || glyphs2.fontStrokesKey !== this.key) return;
             const laid = this.host.laid(), source2 = this.host.source();
             const T4 = this.host.time();
             const start = performance.now();
@@ -124372,17 +125254,17 @@ function __mpStylesBundle() {
               const line2 = laid[li3];
               if (!swappable(line2, T4) || line2.chars.length !== source2[li3]?.chars.length) continue;
               for (const c of line2.chars) {
-                if (!glyphs.modelPending(c.ch)) continue;
+                if (!glyphs2.modelPending(c.ch)) continue;
                 if (performance.now() - start > BUILD_SLICE_MS) {
                   more = true;
                   break;
                 }
-                glyphs.buildModel(c.ch);
+                glyphs2.buildModel(c.ch);
               }
-              if (!more && line2.chars.some((c) => isModelChar(c.ch) && glyphs.get(c.ch) !== c.base)) lines.push(li3);
+              if (!more && line2.chars.some((c) => isModelChar(c.ch) && glyphs2.get(c.ch) !== c.base)) lines.push(li3);
             }
             if (lines.length) {
-              swapLineGlyphs(laid, source2, glyphs, this.host.tuning(), this.host.seed(), lines, (li3) => !swappable(laid[li3], T4));
+              swapLineGlyphs(laid, source2, glyphs2, this.host.tuning(), this.host.seed(), lines, (li3) => !swappable(laid[li3], T4));
               this.host.changed();
             }
             if (more) this.schedule(BUILD_GAP_MS);
@@ -124556,6 +125438,7 @@ function __mpStylesBundle() {
           const asp = W4 / H4;
           const srcY = aqua ? -0.04 : 0.595;
           return {
+            directWrite: t.directWrite,
             time,
             mist: t.mist,
             edge: NEBBIA_FIXED.edge,
@@ -124595,7 +125478,7 @@ function __mpStylesBundle() {
           last = 0;
           /** 走一帧，返回这一帧的 dt（暂停时 0，最多 0.1 秒）。`now` 是秒。 */
           tick(now, paused) {
-            const dt2 = paused ? 0 : clamp18(now - this.last, 0, 0.1);
+            const dt2 = paused ? 0 : clamp19(now - this.last, 0, 0.1);
             this.time = (this.time + dt2) % SCENE_WRAP;
             this.last = now;
             return dt2;
@@ -124853,98 +125736,6 @@ function __mpStylesBundle() {
             buf[o + 9] = 1;
           }
           return [buf, n];
-        };
-      }
-    });
-  
-    // folia/src/components/visualizer/nebbia/nebbiaSnowFall.ts
-    var LAYERS, rand4, gustOf, slantOf, NebbiaSnowFall;
-    var init_nebbiaSnowFall = __esm({
-      "folia/src/components/visualizer/nebbia/nebbiaSnowFall.ts"() {
-        init_nebbiaSnowGl();
-        LAYERS = [
-          { n: 240, r: [0.9, 1.7], vy: [45, 75], alpha: 0.3, p: 0.2, sway: [1, 3] },
-          { n: 70, r: [2, 3.2], vy: [95, 140], alpha: 0.5, p: 0.55, sway: [2, 5] }
-        ];
-        rand4 = (a, b) => a + Math.random() * (b - a);
-        gustOf = (wind) => wind * (1 + 0.5 * (wind - 1));
-        slantOf = (wind) => -0.45 * Math.max(0, gustOf(wind));
-        NebbiaSnowFall = class {
-          constructor(rows) {
-            this.rows = rows;
-          }
-          rows;
-          layers = LAYERS.map(() => []);
-          W = 0;
-          H = 0;
-          k = 1;
-          resize(W4, H4) {
-            this.W = W4;
-            this.H = H4;
-            this.k = H4 / 1e3;
-            for (const l of this.layers) l.length = 0;
-          }
-          get count() {
-            return this.layers[0].length + this.layers[1].length;
-          }
-          /**
-           * 走 dt 秒：amount 是雪量（tuning.snow，0 = 不下），wind 是车速；片数按画面大小和雪量补足、多了从末尾去掉。
-           * onBottom(x, r) 在这一片落出画面下沿时叫一声（雪夜街道拿来在窗底积雪晶），从顶上再来。
-           */
-          step(dt2, amount, wind, onBottom) {
-            const { W: W4, H: H4, k } = this, slant = slantOf(wind), area = W4 * H4 / (1280 * 720);
-            LAYERS.forEach((spec, li3) => {
-              const list = this.layers[li3], want = Math.round(spec.n * amount * area);
-              while (list.length < want) list.push(this.make(li3, Math.random() * H4));
-              if (list.length > want) list.length = want;
-              const m = 20 * k;
-              for (const f of list) {
-                f.y += f.vy * dt2;
-                f.x += f.vy * slant * dt2;
-                f.rot += f.spin * dt2;
-                if (f.y > H4 + m) {
-                  onBottom?.(f.x, f.r);
-                  Object.assign(f, this.make(li3, -m));
-                }
-                if (f.x < -m) f.x += W4 + 2 * m;
-                else if (f.x > W4 + m) f.x -= W4 + 2 * m;
-              }
-            });
-          }
-          make(li3, y) {
-            const spec = LAYERS[li3], k = this.k;
-            return {
-              x: Math.random() * this.W,
-              y,
-              r: rand4(spec.r[0], spec.r[1]) * k,
-              rot: Math.random() * Math.PI * 2,
-              spin: rand4(-0.6, 0.6),
-              row: Math.floor(Math.random() * this.rows),
-              vy: rand4(spec.vy[0], spec.vy[1]) * k,
-              sa: rand4(spec.sway[0], spec.sway[1]) * k,
-              sf: rand4(0.8, 1.6),
-              sp: Math.random() * Math.PI * 2
-            };
-          }
-          /** 排进 out（从第 0 片起）：远层在前（先画、在底下）。 */
-          pack(out, t) {
-            let o = 0;
-            LAYERS.forEach((spec, li3) => {
-              for (const f of this.layers[li3]) {
-                out[o] = f.x + Math.sin(t * f.sf + f.sp) * f.sa;
-                out[o + 1] = f.y;
-                out[o + 2] = f.r;
-                out[o + 3] = f.rot;
-                out[o + 4] = 0;
-                out[o + 5] = f.row;
-                out[o + 6] = spec.alpha;
-                out[o + 7] = spec.p;
-                out[o + 8] = 1;
-                out[o + 9] = 1;
-                o += FLAKE_FLOATS;
-              }
-            });
-          }
         };
       }
     });
@@ -125538,7 +126329,7 @@ function __mpStylesBundle() {
         AQUA_SPOT = beatEffectPartId(AQUA_BEAT, "spot");
         NEBBIA_FONT_WEIGHT = 600;
         fontStrokesKeyFor = (theme) => theme.fontFamily?.trim() ? fontStrokesKeyOf(theme, resolveThemeFontWeight(theme, NEBBIA_FONT_WEIGHT)) : null;
-        LAYOUT_KEYS = ["appear", "fade", "layouts", "credits", "jitter", "warp", "hold", "refog", "writeSpeed", "doodle"];
+        LAYOUT_KEYS = ["directWrite", "appear", "fade", "layouts", "credits", "jitter", "warp", "hold", "refog", "writeSpeed", "doodle"];
         sameValue = (a, b) => Array.isArray(a) && Array.isArray(b) ? a.join() === b.join() : a === b;
         NebbiaRuntime = class {
           constructor(input, theme, tuning, renderScale = 1) {
@@ -125848,7 +126639,7 @@ function __mpStylesBundle() {
               snowStrength = this.snowRide.strengthAt(T4);
             } else {
               const ride = this.drizzleRide;
-              const rainGlass = this.input.glass === "rain";
+              const rainGlass = !t.directWrite && this.input.glass === "rain";
               if (rainGlass || !this.aquarium) ride.step(this.motion, now, T4, frozen, t.bump, !this.aquarium);
               else this.motion.beginFrame(now, frozen, false);
               vocalStrength = rainGlass ? ride.rain : 0;
@@ -125858,7 +126649,7 @@ function __mpStylesBundle() {
               }
             }
             const e = this.energy.update(this.input.vocal.get(), Math.max(dt2, 1 / 60));
-            this.hits.advance(T4, e, this.still ? 0 : t.rainHit * vocalStrength, NebbiaHits.lifeOf(t.refog, NEBBIA_FIXED.beadHold), this.W, this.H);
+            if (!t.directWrite) this.hits.advance(T4, e, this.still ? 0 : t.rainHit * vocalStrength, NebbiaHits.lifeOf(t.refog, NEBBIA_FIXED.beadHold), this.W, this.H);
             this.mask.draw(this.laid, T4, now, t, this.motion, this.hits, t.rainBig * vocalStrength);
             this.spot.update(this.laid, T4, dt2);
             const aqua = this.aquarium?.step(dt2, this.clock.time, this.W / this.H, t, this.aquaBeats()) ?? null;
@@ -125873,7 +126664,7 @@ function __mpStylesBundle() {
               if (this.glassSnow) this.snow.drawFog(this.mask.ctx, t);
             }
             if (this.condensation) this.condensation.touchInk(this.mask.sweeps ?? [], this.mask.wet ?? [], t.dewSize);
-            const field = this.condensation ? this.condensation.instances(frozen ? 0 : dt2, t.dew, t.dewSize) : this.glassSnow && this.snow ? this.snow.instances(this.fieldInst) : this.motion.fieldInstances(this.fieldInst, t.busSpeed);
+            const field = t.directWrite ? this.fieldInst : this.condensation ? this.condensation.instances(frozen ? 0 : dt2, t.dew, t.dewSize) : this.glassSnow && this.snow ? this.snow.instances(this.fieldInst) : this.motion.fieldInstances(this.fieldInst, t.busSpeed);
             const u = nebbiaFrameUniforms(t, this.motion.shake(), this.spot, this.W, this.H, this.clock.time, aqua, this.daylight);
             this.gl.render(this.mask.ctx, this.mask.breath.active ? this.mask.breath : null, this.motion.drops, field, u, this.condensation?.changed ?? (this.glassSnow ? this.snow?.changed : void 0) ?? true);
             if (this.snow) this.gl.drawFlakes(...this.snow.flakeInstances(this.mask.ice ?? []), u.glassShift);
@@ -125908,6 +126699,7 @@ function __mpStylesBundle() {
         init_VisualizerShell();
         init_VisualizerSubtitleOverlay();
         init_useLyricRenderQuality();
+        init_tuning2();
         init_createNebbiaRuntime();
         init_nebbiaBehind();
         init_types7();
@@ -125938,8 +126730,9 @@ function __mpStylesBundle() {
             subtitleOverlayBackground,
             subtitleUpcomingLyricsBlur,
             isDaylight = false,
-            nebbiaTuning = DEFAULT_NEBBIA_TUNING
+            nebbiaTuning: saved = DEFAULT_NEBBIA_TUNING
           } = props;
+          const nebbiaTuning = useMemo(() => nebbiaRenderTuning(saved), [saved]);
           const { t } = useTranslation();
           const hostRef = useRef(null);
           const runtimeRef = useRef(null);
@@ -125952,6 +126745,7 @@ function __mpStylesBundle() {
           const seeThrough = nebbiaSeesThrough(nebbiaTuning, props.background, props.isPreviewMode);
           const scene = nebbiaWindowScene(nebbiaTuning.behind);
           const glass = nebbiaTuning.glass;
+          const backdropFilter = nebbiaTuning.directWrite && seeThrough && nebbiaTuning.behind === "backdrop" && !props.background?.transparent ? `blur(${nebbiaTuning.mist * 2.4}vmin)` : void 0;
           const committed = useVisualizerSongCommit({ seed, lines, currentTime: currentTime2, readyGraceMs: 3e3 });
           const committedLines = committed.isInstrumental ? EMPTY_LINES2 : committed.lines;
           const song = useMemo(
@@ -126038,7 +126832,7 @@ function __mpStylesBundle() {
           });
           const subtitleFontSizes = resolveSubtitleFontSizes(lyricsFontScale);
           return /* @__PURE__ */ jsxs(VisualizerShell_default, { theme, audioPower: audioPower2, audioBands, sharedProps: props, renderBackground: seeThrough, children: [
-            /* @__PURE__ */ jsxs("div", { className: "pointer-events-none absolute inset-0 z-10 overflow-hidden", style: { background: seeThrough ? void 0 : "#05070a" }, children: [
+            /* @__PURE__ */ jsxs("div", { className: "pointer-events-none absolute inset-0 z-10 overflow-hidden", style: { backdropFilter, background: seeThrough ? void 0 : "#05070a" }, children: [
               /* @__PURE__ */ jsx("div", { ref: hostRef, className: "absolute inset-0", "aria-hidden": "true", ...drawn ? {} : { [ARRIVING_MARK]: "" } }),
               failed && /* @__PURE__ */ jsx(
                 "div",
@@ -126087,12 +126881,12 @@ function __mpStylesBundle() {
     var readPreference, readStoredTuning;
     var init_visualizerSettingsPersistence = __esm({
       "src/folia-adapters/stores/visualizerSettingsPersistence.ts"() {
-        readStoredTuning = ({ defaults: defaults2, storage }) => {
+        readStoredTuning = ({ defaults: defaults3, storage }) => {
           try {
             const saved = readPreference?.(storage.key);
-            return saved == null ? defaults2 : storage.read(saved);
+            return saved == null ? defaults3 : storage.read(saved);
           } catch {
-            return defaults2;
+            return defaults3;
           }
         };
       }
@@ -126129,10 +126923,10 @@ function __mpStylesBundle() {
             return;
           }
           const startedAt = performance.now();
-          const { defaults: defaults2, storage } = tuning_default4;
-          const saved = storage ? readStoredTuning({ defaults: defaults2, storage }) : defaults2;
+          const { defaults: defaults3, storage } = tuning_default5;
+          const saved = storage ? readStoredTuning({ defaults: defaults3, storage }) : defaults3;
           const scene = nebbiaWindowScene(saved.behind);
-          const build2 = new NebbiaProgramBuild(gl3, canRenderFogToFloat(gl3), scene, saved.glass);
+          const build2 = new NebbiaProgramBuild(gl3, canRenderFogToFloat(gl3), scene, nebbiaRenderTuning(saved).glass);
           const finish = (outcome, error) => {
             gl3.getExtension("WEBGL_lose_context")?.loseContext();
             const ms3 = Math.round(performance.now() - startedAt);
@@ -132701,7 +133495,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/diorama/cameraPath.ts
-    var DIORAMA_STEP_DISTANCE, DIORAMA_MAX_YAW, DIORAMA_MAX_PITCH, DIORAMA_HERO_DISTANCE, DIORAMA_CAMERA_LIFT, DIORAMA_SAFE_FRAME_FRACTION, DIORAMA_SWAY_AMP, DIORAMA_LIFT_AMP, DIORAMA_DIST_AMP, DIORAMA_SNAP_DISTANCE, DIORAMA_TEXT_OFFSET_R, DIORAMA_TEXT_OFFSET_U, DIORAMA_TEXT_ROLL, DIORAMA_TEXT_YAW, DIORAMA_TEXT_LOOK, DIORAMA_SHAPE_FADE_IN_START, DIORAMA_SHAPE_FADE_IN_END, DIORAMA_SHAPE_DISSOLVE_START, DIORAMA_SHAPE_DISSOLVE_END, DEG_TO_RAD, clamp0116, clamp19, vsub, vcross, vnorm, vadd, seededUnit2, hashSeed, smoothDamp, frameHalfWidth, DIORAMA_SUB_MODE_PRESETS, resolveDioramaMotionParams, WORLD_UP, DEFAULT_FRAME, buildDioramaPath, getFrame, translateFrames, composeLocal, resolveReadHeadTruck, getDioramaTextPlacement, SHOT_KINDS, easeInOut2, CHORUS_PART, getShotDir, getLineNoteProfile, computeShotWeights, weightedPickShot, basePickShot, getDioramaShot, resolveShotOffset, HOLD_SETTLE_DELAY, HOLD_SETTLE_EASE, resolveHoldSettle, resolveCameraDrift, DIORAMA_PARTICLE_AUDIO_SCALE_MAX, getSpecClearanceRadius, separateSpecs, TEXT_CLEAR_LATERAL, TEXT_CLEAR_VERTICAL, enforceTextClearance, enforceRailClearance, buildFormation;
+    var DIORAMA_STEP_DISTANCE, DIORAMA_MAX_YAW, DIORAMA_MAX_PITCH, DIORAMA_HERO_DISTANCE, DIORAMA_CAMERA_LIFT, DIORAMA_SAFE_FRAME_FRACTION, DIORAMA_SWAY_AMP, DIORAMA_LIFT_AMP, DIORAMA_DIST_AMP, DIORAMA_SNAP_DISTANCE, DIORAMA_TEXT_OFFSET_R, DIORAMA_TEXT_OFFSET_U, DIORAMA_TEXT_ROLL, DIORAMA_TEXT_YAW, DIORAMA_TEXT_LOOK, DIORAMA_SHAPE_FADE_IN_START, DIORAMA_SHAPE_FADE_IN_END, DIORAMA_SHAPE_DISSOLVE_START, DIORAMA_SHAPE_DISSOLVE_END, DEG_TO_RAD, clamp0116, clamp20, vsub, vcross, vnorm, vadd, seededUnit2, hashSeed, smoothDamp, frameHalfWidth, DIORAMA_SUB_MODE_PRESETS, resolveDioramaMotionParams, WORLD_UP, DEFAULT_FRAME, buildDioramaPath, getFrame, translateFrames, composeLocal, resolveReadHeadTruck, getDioramaTextPlacement, SHOT_KINDS, easeInOut2, CHORUS_PART, getShotDir, getLineNoteProfile, computeShotWeights, weightedPickShot, basePickShot, getDioramaShot, resolveShotOffset, HOLD_SETTLE_DELAY, HOLD_SETTLE_EASE, resolveHoldSettle, resolveCameraDrift, DIORAMA_PARTICLE_AUDIO_SCALE_MAX, getSpecClearanceRadius, separateSpecs, TEXT_CLEAR_LATERAL, TEXT_CLEAR_VERTICAL, enforceTextClearance, enforceRailClearance, buildFormation;
     var init_cameraPath = __esm({
       "folia/src/components/visualizer/diorama/cameraPath.ts"() {
         init_types();
@@ -132726,7 +133520,7 @@ function __mpStylesBundle() {
         DIORAMA_SHAPE_DISSOLVE_END = 1.2;
         DEG_TO_RAD = Math.PI / 180;
         clamp0116 = (value) => Math.min(1, Math.max(0, value));
-        clamp19 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp20 = (value, min, max) => Math.min(max, Math.max(min, value));
         vsub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
         vcross = (a, b) => ({
           x: a.y * b.z - a.z * b.y,
@@ -132772,13 +133566,13 @@ function __mpStylesBundle() {
           const t = tuning ?? DEFAULT_DIORAMA_TUNING;
           const mode = themeIntensity === "calm" ? "calm" : themeIntensity === "chaotic" ? "chaotic" : "normal";
           const preset = DIORAMA_SUB_MODE_PRESETS[mode];
-          const motion2 = clamp19(t.motionAmount, 0.4, 1.6);
-          const speed = clamp19(t.cameraSpeed, 0.55, 1.85);
-          const audio = clamp19(t.audioReactivity, 0, 1.5);
+          const motion2 = clamp20(t.motionAmount, 0.4, 1.6);
+          const speed2 = clamp20(t.cameraSpeed, 0.55, 1.85);
+          const audio = clamp20(t.audioReactivity, 0, 1.5);
           return {
             moveScale: preset.move * motion2,
             driftScale: preset.drift * motion2,
-            smoothTime: preset.smooth / speed,
+            smoothTime: preset.smooth / speed2,
             audioLevel: preset.audio * audio,
             weaveScale: preset.weave * motion2,
             subMode: mode
@@ -136793,9 +137587,9 @@ function __mpStylesBundle() {
           return count;
         };
         PAIR_LIFE = 3.6;
-        writeMetaphorPairs = (glyphs, time, out, offset) => {
+        writeMetaphorPairs = (glyphs2, time, out, offset) => {
           let count = offset;
-          for (const glyph of glyphs) {
+          for (const glyph of glyphs2) {
             const age = time - glyph.t0;
             if (age < 0 || age >= PAIR_LIFE) continue;
             const life = age / PAIR_LIFE;
@@ -137538,7 +138332,7 @@ function __mpStylesBundle() {
             this.shapes.push(staticMetaphorShape(METAPHOR_SHAPE_BLOB, { x: cx3, y: cy3, sx: size, sy: size, born: this.born(), ...this.mix }));
           }
           /** 绕着一个点匀速转的点（行星）。 */
-          orbiter(x, y, orbit, radius, speed, phase) {
+          orbiter(x, y, orbit, radius, speed2, phase) {
             const [cx3, cy3] = this.at(x, y);
             const size = radius * this.scale / BLOB_CORE;
             this.shapes.push(staticMetaphorShape(METAPHOR_SHAPE_BLOB, {
@@ -137547,7 +138341,7 @@ function __mpStylesBundle() {
               sx: size,
               sy: size,
               orbit: orbit * this.scale,
-              orbitSpeed: speed,
+              orbitSpeed: speed2,
               p1: phase,
               steady: true,
               born: this.born(),
@@ -138240,7 +139034,7 @@ function __mpStylesBundle() {
           return { shapes: [...shapes, ...pen.shapes], notes: pen.notes };
         };
         layoutMetaphorNotes = (notes, measure) => {
-          const glyphs = [];
+          const glyphs2 = [];
           for (const note2 of notes) {
             const chars = Array.from(note2.text);
             const advances = chars.map((char) => measure(char) * note2.size);
@@ -138252,10 +139046,10 @@ function __mpStylesBundle() {
               const along = pen + advances[index] / 2;
               pen += advances[index];
               if (char.trim() === "") return;
-              glyphs.push({ char, x: note2.x + along * cos, y: note2.y + along * sin, size: note2.size, rot: note2.rot, born: note2.born });
+              glyphs2.push({ char, x: note2.x + along * cos, y: note2.y + along * sin, size: note2.size, rot: note2.rot, born: note2.born });
             });
           }
-          return glyphs;
+          return glyphs2;
         };
       }
     });
@@ -138417,7 +139211,7 @@ function __mpStylesBundle() {
     });
   
     // folia/src/components/visualizer/metaphor/metaphorLayout.ts
-    var SPACE_ONLY, LINE_HEIGHT, buildMetaphorTokens, buildMetaphorTextTokens, clamp20, tokenAdvance, wrapRows, rowWidth2, placeRows2, FLAT, placeBlock, placeStair, placeHero, placeScatter, JUSTIFY_MAX, placeJustify, COLUMN_MAX, COLUMN_PITCH2, COLUMN_GAP, buildMetaphorLayout;
+    var SPACE_ONLY, LINE_HEIGHT, buildMetaphorTokens, buildMetaphorTextTokens, clamp21, tokenAdvance, wrapRows, rowWidth2, placeRows2, FLAT, placeBlock, placeStair, placeHero, placeScatter, JUSTIFY_MAX, placeJustify, COLUMN_MAX, COLUMN_PITCH2, COLUMN_GAP, buildMetaphorLayout;
     var init_metaphorLayout = __esm({
       "folia/src/components/visualizer/metaphor/metaphorLayout.ts"() {
         init_graphemeTiming();
@@ -138449,7 +139243,7 @@ function __mpStylesBundle() {
           wordLike: part.isWordLike,
           space: SPACE_ONLY.test(part.segment)
         })).filter((token) => token.chars.length > 0);
-        clamp20 = (value, min, max) => Math.min(max, Math.max(min, value));
+        clamp21 = (value, min, max) => Math.min(max, Math.max(min, value));
         tokenAdvance = (token, measure) => token.chars.reduce((sum, item) => sum + measure(item.char), 0);
         wrapRows = (tokens, widths, maxWidth) => {
           const rows = [];
@@ -138491,12 +139285,12 @@ function __mpStylesBundle() {
         FLAT = () => 0;
         placeBlock = (input, widths, total) => {
           const sizes = widths.map(() => 1);
-          const rows = wrapRows(input.tokens, widths, clamp20(Math.sqrt(total * 2.2), 3.5, 11));
+          const rows = wrapRows(input.tokens, widths, clamp21(Math.sqrt(total * 2.2), 3.5, 11));
           return placeRows2(rows, input, widths, sizes, (width) => -width / 2, FLAT);
         };
         placeStair = (input, widths, total) => {
           const sizes = widths.map(() => 1);
-          const rows = wrapRows(input.tokens, widths, clamp20(Math.sqrt(total * 1.4), 3, 8));
+          const rows = wrapRows(input.tokens, widths, clamp21(Math.sqrt(total * 1.4), 3, 8));
           const step = 0.7 + input.rng() * 0.6;
           return placeRows2(rows, input, widths, sizes, (_width, rowIndex) => rowIndex * step, FLAT);
         };
@@ -138507,7 +139301,7 @@ function __mpStylesBundle() {
             if (token.wordLike && (hero < 0 || widths[index] >= widths[hero])) hero = index;
           });
           if (hero < 0) return placeBlock(input, widths, total);
-          const heroSize = clamp20(7 / Math.max(widths[hero], 0.5), 1.6, 3);
+          const heroSize = clamp21(7 / Math.max(widths[hero], 0.5), 1.6, 3);
           const heroWidth = widths[hero] * heroSize;
           const sizes = widths.map((_, index) => index === hero ? heroSize : 1);
           const sideWidth = Math.max(heroWidth, 4.5);
@@ -138519,20 +139313,20 @@ function __mpStylesBundle() {
         placeScatter = (input, widths, total) => {
           const sizes = input.tokens.map((token) => token.wordLike ? 0.8 + input.rng() * 0.8 : 1);
           const scaled2 = widths.map((width, index) => width * sizes[index]);
-          const rows = wrapRows(input.tokens, scaled2, clamp20(Math.sqrt(total * 2), 3.5, 9));
+          const rows = wrapRows(input.tokens, scaled2, clamp21(Math.sqrt(total * 2), 3.5, 9));
           const rots = input.tokens.map((token) => token.space ? 0 : (input.rng() - 0.5) * 0.18);
           const shifts = rows.map(() => (input.rng() - 0.5) * 2.2);
           return placeRows2(rows, input, widths, sizes, (width, rowIndex) => -width / 2 + shifts[rowIndex], (index) => rots[index]);
         };
         JUSTIFY_MAX = 2.6;
         placeJustify = (input, widths, total) => {
-          const rows = wrapRows(input.tokens, widths, clamp20(Math.sqrt(total * 1.5), 3, 8));
+          const rows = wrapRows(input.tokens, widths, clamp21(Math.sqrt(total * 1.5), 3, 8));
           const unit2 = widths.map(() => 1);
           const rowWidths = rows.map((row) => rowWidth2(row, widths, unit2));
           const target = Math.max(...rowWidths);
           const sizes = [...unit2];
           rows.forEach((row, rowIndex) => {
-            const size = clamp20(target / Math.max(0.5, rowWidths[rowIndex]), 1, JUSTIFY_MAX);
+            const size = clamp21(target / Math.max(0.5, rowWidths[rowIndex]), 1, JUSTIFY_MAX);
             for (const index of row) sizes[index] = size;
           });
           return placeRows2(rows, input, widths, sizes, (width, rowIndex) => rowIndex % 2 === 0 ? -target / 2 : target / 2 - width, FLAT);
@@ -138544,7 +139338,7 @@ function __mpStylesBundle() {
           const { tokens, measure, rng } = input;
           const widths = tokens.map((token) => tokenAdvance(token, measure));
           const total = widths.reduce((sum, width) => sum + width, 0);
-          const glyphs = [];
+          const glyphs2 = [];
           const words = [];
           const tints = tokens.map((token, index) => token.space ? null : input.tints?.[index] ?? null);
           const accents2 = tokens.map((token, index) => !token.space && (tints[index] !== null || Boolean(input.isAccent?.(token.text.trim()))));
@@ -138559,7 +139353,7 @@ function __mpStylesBundle() {
               rect.y1 = Math.max(rect.y1, slot.y + slot.size * 0.55);
               rect.t0 = Math.min(rect.t0, slot.t0);
               rect.t1 = Math.max(rect.t1, slot.t1);
-              glyphs.push({ char: slot.char, x: slot.x, y: slot.y, size: slot.size, rot: slot.rot, t0: slot.t0, t1: slot.t1, word, accent, tint, seed: rng() });
+              glyphs2.push({ char: slot.char, x: slot.x, y: slot.y, size: slot.size, rot: slot.rot, t0: slot.t0, t1: slot.t1, word, accent, tint, seed: rng() });
             }
             words.push(rect);
           };
@@ -138594,7 +139388,7 @@ function __mpStylesBundle() {
             }
           }
           if (words.length === 0) {
-            return { composition: input.composition, glyphs, words, bounds: { x0: -1, y0: -0.5, x1: 1, y1: 0.5 } };
+            return { composition: input.composition, glyphs: glyphs2, words, bounds: { x0: -1, y0: -0.5, x1: 1, y1: 0.5 } };
           }
           const bounds = words.reduce((box, word) => ({
             x0: Math.min(box.x0, word.x0),
@@ -138604,7 +139398,7 @@ function __mpStylesBundle() {
           }), { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
           const cx3 = (bounds.x0 + bounds.x1) / 2;
           const cy3 = (bounds.y0 + bounds.y1) / 2;
-          for (const glyph of glyphs) {
+          for (const glyph of glyphs2) {
             glyph.x -= cx3;
             glyph.y -= cy3;
           }
@@ -138614,7 +139408,7 @@ function __mpStylesBundle() {
             word.y0 -= cy3;
             word.y1 -= cy3;
           }
-          return { composition: input.composition, glyphs, words, bounds: { x0: bounds.x0 - cx3, y0: bounds.y0 - cy3, x1: bounds.x1 - cx3, y1: bounds.y1 - cy3 } };
+          return { composition: input.composition, glyphs: glyphs2, words, bounds: { x0: bounds.x0 - cx3, y0: bounds.y0 - cy3, x1: bounds.x1 - cx3, y1: bounds.y1 - cy3 } };
         };
       }
     });
@@ -139838,40 +140632,40 @@ function __mpStylesBundle() {
   
     // folia/src/components/visualizer/tune/tuning.ts
     function normalizeCharacter(value) {
-      return characters.find((id4) => id4 === value) ?? defaults.character;
+      return characters.find((id4) => id4 === value) ?? defaults2.character;
     }
     function normalizeScene(value) {
-      return sceneChoices.find((id4) => id4 === value) ?? defaults.scene;
+      return sceneChoices.find((id4) => id4 === value) ?? defaults2.scene;
     }
     function nextScene(current, shown3) {
       if (current === "auto") return scenes[((shown3 ?? -1) + 1) % scenes.length];
       const at3 = scenes.indexOf(current);
       return at3 === scenes.length - 1 ? "auto" : scenes[at3 + 1];
     }
-    var characters, scenes, sceneChoices, defaults, normalize, tuning_default6;
+    var characters, scenes, sceneChoices, defaults2, normalize2, tuning_default7;
     var init_tuning3 = __esm({
       "folia/src/components/visualizer/tune/tuning.ts"() {
         init_tuningDefinition();
         characters = ["original", "chatgpt", "claude", "deepseek", "gemini", "folia", "kimi", "glm"];
         scenes = ["flight", "hills", "room", "snow"];
         sceneChoices = ["auto", ...scenes];
-        defaults = { character: "original", scene: "auto", keywordColors: true };
-        normalize = (value) => ({
+        defaults2 = { character: "original", scene: "auto", keywordColors: true };
+        normalize2 = (value) => ({
           character: normalizeCharacter(value?.character),
           scene: normalizeScene(value?.scene),
-          keywordColors: typeof value?.keywordColors === "boolean" ? value.keywordColors : defaults.keywordColors
+          keywordColors: typeof value?.keywordColors === "boolean" ? value.keywordColors : defaults2.keywordColors
         });
-        tuning_default6 = defineVisualizerTuning({
+        tuning_default7 = defineVisualizerTuning({
           mode: "tune",
-          defaults,
+          defaults: defaults2,
           modKeys: { character: modChoice(characters), scene: modChoice(sceneChoices), keywordColors: MOD_SWITCH },
           settingsKey: "tuneTuning",
           settingsSetterKey: "handleSetTuneTuning",
           settingsResetterKey: "handleResetTuneTuning",
           storage: {
             key: "tune_tuning",
-            read: (value) => normalize(value),
-            merge: (held2, patch) => normalize({ ...held2, ...patch }),
+            read: (value) => normalize2(value),
+            merge: (held2, patch) => normalize2({ ...held2, ...patch }),
             resetNotice: "notifications.tuneReset"
           }
         });
@@ -141081,10 +141875,10 @@ function __mpStylesBundle() {
         lastNow = h.now;
         const power = h.signal ? h.power : 0;
         const bass2 = h.signal ? h.bass : 0;
-        fast = ease2(fast, power, dt2, 0.3);
+        fast = ease3(fast, power, dt2, 0.3);
         if (h.signal) heardFor += dt2;
-        mean = h.signal ? ease2(mean, power, dt2, Math.min(20, Math.max(0.5, heardFor))) : mean;
-        bassSlow = ease2(bassSlow, bass2, dt2, 0.45);
+        mean = h.signal ? ease3(mean, power, dt2, Math.min(20, Math.max(0.5, heardFor))) : mean;
+        bassSlow = ease3(bassSlow, bass2, dt2, 0.45);
         bassRise = dt2 > 0 ? bass2 - bassLast : 0;
         bassLast = bass2;
         quietFor = h.signal && fast < Math.max(6, mean * 0.3) ? quietFor + dt2 : 0;
@@ -141158,7 +141952,7 @@ function __mpStylesBundle() {
       }
       return { step, reset };
     }
-    var REST, FREE, MIN_HOLD, CROUCH, LOOK_UP, POINT, BREAK, MAX_HOLD, ease2;
+    var REST, FREE, MIN_HOLD, CROUCH, LOOK_UP, POINT, BREAK, MAX_HOLD, ease3;
     var init_mood = __esm({
       "folia/src/components/visualizer/tune/mood.ts"() {
         REST = { air: 0, dip: 0, low: 0, step: 0, arms: "down", side: 0, up: false, halt: false, eyes: "auto", gaze: null, mouth: false, kick: 0, flip: false };
@@ -141169,7 +141963,7 @@ function __mpStylesBundle() {
         POINT = 1.6;
         BREAK = 4.5;
         MAX_HOLD = 12;
-        ease2 = (value, target, dt2, tau) => value + (target - value) * (1 - Math.exp(-dt2 / tau));
+        ease3 = (value, target, dt2, tau) => value + (target - value) * (1 - Math.exp(-dt2 / tau));
       }
     });
   
@@ -141444,7 +142238,7 @@ function __mpStylesBundle() {
       atlas.textBaseline = "middle";
       atlas.textAlign = "center";
       for (let c = 33; c < 127; c++) atlas.fillText(String.fromCharCode(c), c * 12 + 6, 12, 12);
-      const glyphs = new pixi.CanvasSource({ resource: atlas.canvas });
+      const glyphs2 = new pixi.CanvasSource({ resource: atlas.canvas });
       const cells2 = new pixi.BufferImageSource({
         resource: grid.data,
         width: grid.cols,
@@ -141470,7 +142264,7 @@ function __mpStylesBundle() {
       });
       const shader = new pixi.Shader({
         glProgram: pixi.GlProgram.from({ vertex: vertex3, fragment: fragment5, name: "tune" }),
-        resources: { uCells: cells2, uAtlas: glyphs, uniforms }
+        resources: { uCells: cells2, uAtlas: glyphs2, uniforms }
       });
       const mesh2 = new pixi.Mesh({ geometry, shader });
       const ctx3 = sheet(48, 48, true);
@@ -141508,7 +142302,7 @@ function __mpStylesBundle() {
           geometry.destroy(true);
           shader.destroy();
           cells2.destroy();
-          glyphs.destroy();
+          glyphs2.destroy();
         }
       };
     }
@@ -141873,39 +142667,39 @@ function __mpStylesBundle() {
       const banners = song.flatMap((line2) => wrapLine(line2, cols - 2 * margin));
       const total = banners.reduce((sum, line2) => sum + line2.width + 8, 0);
       const span3 = banners.length ? banners[banners.length - 1].start - banners[0].start + 8 : 8;
-      const speed = Math.min(cols * 3 / 13, Math.max(cols / 13, total * 1.15 / span3 / lanes));
+      const speed2 = Math.min(cols * 3 / 13, Math.max(cols / 13, total * 1.15 / span3 / lanes));
       const items = banners.map((line2) => {
         const lead = Math.max(0.3 * cols, Math.min(line2.width + margin, cols));
-        const desired = line2.start - lead / speed;
+        const desired = line2.start - lead / speed2;
         const lane = available.indexOf(Math.min(...available));
         const spawn2 = Math.max(desired, available[lane]);
         const y = first + lane * pitch + Math.max(0, Math.floor((pitch - height) / 2));
         const item = { ...line2, spawn: spawn2, y, lane, exit: 0 };
-        const after = spawn2 + (line2.width + 8) / speed;
-        available[lane] = Math.min(after, Math.max(after - lateOf(item, cols, speed) / speed, item.start));
-        item.exit = sungLeft(item, item.end, cols, speed);
+        const after = spawn2 + (line2.width + 8) / speed2;
+        available[lane] = Math.min(after, Math.max(after - lateOf(item, cols, speed2) / speed2, item.start));
+        item.exit = sungLeft(item, item.end, cols, speed2);
         return item;
       });
       const byIndex = /* @__PURE__ */ new Map();
       for (const item of items) byIndex.set(item.index, [...byIndex.get(item.index) ?? [], item]);
-      return { items, byIndex, speed, height, lanes };
+      return { items, byIndex, speed: speed2, height, lanes };
     }
-    function lateOf(item, cols, speed) {
+    function lateOf(item, cols, speed2) {
       const margin = marginOf(cols);
-      return Math.max(0, cols - (item.start - item.spawn) * speed - Math.max(margin, cols - item.width - margin));
+      return Math.max(0, cols - (item.start - item.spawn) * speed2 - Math.max(margin, cols - item.width - margin));
     }
-    function caughtUp(item, now, cols, speed) {
-      const late = lateOf(item, cols, speed);
+    function caughtUp(item, now, cols, speed2) {
+      const late = lateOf(item, cols, speed2);
       const glide = Math.max(CATCH_UP, late / cols * GLIDE);
       return late * smooth15(Math.min(1, Math.max(0, (now - item.start + glide) / glide)));
     }
-    function leftOf(item, now, cols, speed) {
-      if (now < item.start) return cols - (now - item.spawn) * speed - caughtUp(item, now, cols, speed);
-      if (now < item.end) return sungLeft(item, now, cols, speed);
-      return item.exit - (now - item.end) * speed;
+    function leftOf(item, now, cols, speed2) {
+      if (now < item.start) return cols - (now - item.spawn) * speed2 - caughtUp(item, now, cols, speed2);
+      if (now < item.end) return sungLeft(item, now, cols, speed2);
+      return item.exit - (now - item.end) * speed2;
     }
-    function sungLeft(item, now, cols, speed) {
-      const drift = cols - (now - item.spawn) * speed - caughtUp(item, now, cols, speed);
+    function sungLeft(item, now, cols, speed2) {
+      const drift = cols - (now - item.spawn) * speed2 - caughtUp(item, now, cols, speed2);
       const duration = Math.max(1e-3, item.end - item.start);
       const progress = Math.min(1, Math.max(0, (now - item.start) / (duration * 0.9)));
       const target = item.width > cols * 0.3 ? cols * 0.7 - (item.width - cols * 0.3) * progress : Infinity;
@@ -142682,6 +143476,7 @@ function __mpStylesBundle() {
       DEFAULT_LUMIERE_TUNING: () => DEFAULT_LUMIERE_TUNING,
       DEFAULT_MACHI_TUNING: () => DEFAULT_MACHI_TUNING,
       DEFAULT_METAPHOR_TUNING: () => DEFAULT_METAPHOR_TUNING,
+      DEFAULT_MIRO_TUNING: () => defaults,
       DEFAULT_MONET_TUNING: () => DEFAULT_MONET_TUNING,
       DEFAULT_NEBBIA_TUNING: () => DEFAULT_NEBBIA_TUNING,
       DEFAULT_PARTITA_TUNING: () => DEFAULT_PARTITA_TUNING,
@@ -142689,7 +143484,7 @@ function __mpStylesBundle() {
       DEFAULT_TEMPERA_TUNING: () => DEFAULT_TEMPERA_TUNING,
       DEFAULT_THEME: () => DEFAULT_THEME,
       DEFAULT_TILT_TUNING: () => DEFAULT_TILT_TUNING,
-      DEFAULT_TUNE_TUNING: () => defaults,
+      DEFAULT_TUNE_TUNING: () => defaults2,
       FOLIA_STYLE_ENTRIES: () => FOLIA_STYLE_ENTRIES,
       FOLIA_TUNING_DEFAULTS: () => FOLIA_TUNING_DEFAULTS,
       FirstFrameContext: () => FirstFrameContext,
@@ -142698,6 +143493,7 @@ function __mpStylesBundle() {
       applyLyricStaffPolicy: () => applyLyricStaffPolicy,
       beatFx: () => beatFxLive_exports,
       buildTimedWords: () => buildTimedWords,
+      clearFontStrokes: () => clearFontStrokes,
       closeMachiCameraBar: () => closeMachiCameraBar,
       connectCameraControls: () => connectCameraControls,
       connectTuningReader: () => connectTuningReader,
@@ -143727,8 +144523,148 @@ function __mpStylesBundle() {
       usesWordSegmentation: true
     });
   
+    // folia/src/components/visualizer/miro/entry.tsx
+    init_react_shim();
+    init_lucide_react();
+    init_settings_card();
+    init_settings_panel_stub();
+  
+    // folia/src/components/visualizer/miro/tuning.ts
+    init_tuningDefinition();
+    var defaults = { snowNight: false, swapTranslation: false, transparent: false, keywordColors: true, themeColorMix: 1 };
+    var normalize = (stored) => {
+      const value = stored && typeof stored === "object" ? stored : {};
+      return {
+        snowNight: value.snowNight === true && value.transparent !== true,
+        swapTranslation: value.swapTranslation === true,
+        transparent: typeof value.transparent === "boolean" ? value.transparent : defaults.transparent,
+        keywordColors: typeof value.keywordColors === "boolean" ? value.keywordColors : defaults.keywordColors,
+        themeColorMix: numberWithin(value.themeColorMix, defaults.themeColorMix, 0, 1)
+      };
+    };
+    var tuning_default4 = defineVisualizerTuning({
+      mode: "miro",
+      defaults,
+      modKeys: { snowNight: MOD_SWITCH, swapTranslation: MOD_SWITCH, transparent: MOD_SWITCH, keywordColors: MOD_SWITCH, themeColorMix: modNumber(0, 1, 0.01) },
+      settingsKey: "miroTuning",
+      settingsSetterKey: "handleSetMiroTuning",
+      settingsResetterKey: "handleResetMiroTuning",
+      storage: {
+        key: "miro_tuning",
+        read: normalize,
+        merge: (held2, patch) => normalize({ ...held2, ...patch.snowNight ? { transparent: false } : {}, ...patch })
+      }
+    });
+  
+    // folia/src/components/visualizer/miro/entry.tsx
+    init_jsx_runtime_shim();
+    var VisualizerMiro2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerMiro(), VisualizerMiro_exports)));
+    var entry_default16 = defineVisualizer({
+      mode: "miro",
+      order: 29.25,
+      labelKey: "ui.visualizerMiro",
+      labelFallback: "Miro",
+      previewSeed: "miro",
+      previewStartOffset: 0,
+      glyph: /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsx("path", { d: "M3 15Q8 11 12 14T21 10M3 18Q8 14 12 17T21 13" }),
+        /* @__PURE__ */ jsx("path", { d: "M6 10l1-3 5-5 2 2-5 5z" })
+      ] }),
+      command: {
+        title: "Visualizer: Miro",
+        description: "Handwritten lyrics over flowing lines",
+        keywords: ["paper", "handwriting", "\u7C73\u504C", "\u624B\u5199", "\u7EB8\u5F20"]
+      },
+      background: (props) => tuning_default4.read(props.visualizerTunings).transparent ? props.background : { ...props.background, transparent: true },
+      showsBackground: (tunings) => tuning_default4.read(tunings).transparent,
+      render: (props) => /* @__PURE__ */ jsx(VisualizerMiro2, { ...props, tuning: tuning_default4.read(props.visualizerTunings) }),
+      renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
+        /* @__PURE__ */ jsx(
+          QuickControlToggle,
+          {
+            active: tuning.snowNight,
+            label: t("options.miroSnowNight"),
+            onToggle: () => onTuningChange({ snowNight: !tuning.snowNight }),
+            children: /* @__PURE__ */ jsx(Snowflake, { size: 14 })
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          QuickControlToggle,
+          {
+            active: tuning.swapTranslation,
+            label: t("options.miroSwapTranslation"),
+            onToggle: () => onTuningChange({ swapTranslation: !tuning.swapTranslation }),
+            children: /* @__PURE__ */ jsx(ArrowUpDown, { size: 14 })
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          QuickControlToggle,
+          {
+            active: tuning.transparent,
+            label: t("options.miroTransparent"),
+            onToggle: () => onTuningChange({ transparent: !tuning.transparent }),
+            children: /* @__PURE__ */ jsx(Blend, { size: 14 })
+          }
+        )
+      ] }),
+      renderSettingsPanel: ({ tuning, onTuningChange, t, onSliderPointerDown, onSliderCommit }) => /* @__PURE__ */ jsxs(Group, { def: { id: "vis-miro-paper", titleKey: "ui.visualizerMiro" }, children: [
+        /* @__PURE__ */ jsx(
+          ToggleRow,
+          {
+            label: t("options.miroSnowNight"),
+            note: t("options.miroSnowNightHint"),
+            checked: tuning.snowNight,
+            onChange: (snowNight) => onTuningChange({ snowNight })
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          ToggleRow,
+          {
+            label: t("options.miroSwapTranslation"),
+            note: t("options.miroSwapTranslationHint"),
+            checked: tuning.swapTranslation,
+            onChange: (swapTranslation) => onTuningChange({ swapTranslation })
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          ToggleRow,
+          {
+            label: t("options.miroTransparent"),
+            note: t("options.miroTransparentHint"),
+            checked: tuning.transparent,
+            onChange: (transparent) => onTuningChange({ transparent })
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          ToggleRow,
+          {
+            label: t("options.miroKeywordColors"),
+            checked: tuning.keywordColors,
+            onChange: (keywordColors) => onTuningChange({ keywordColors })
+          }
+        ),
+        /* @__PURE__ */ jsx(
+          SliderRow,
+          {
+            disabled: tuning.snowNight,
+            label: t("options.miroThemeColorMix"),
+            note: t("options.miroThemeColorMixHint"),
+            value: tuning.themeColorMix,
+            min: 0,
+            max: 1,
+            step: 0.01,
+            format: percent,
+            onChange: (themeColorMix) => onTuningChange({ themeColorMix }),
+            onDragStart: onSliderPointerDown,
+            onDragEnd: onSliderCommit
+          }
+        )
+      ] })
+    });
+  
     // folia/src/components/visualizer/nebbia/entry.tsx
     init_react_shim();
+    init_lucide_react();
     init_nebbiaBehind();
     init_settings_panel_stub();
     init_tuning2();
@@ -143747,7 +144683,7 @@ function __mpStylesBundle() {
       { fade: ["fog", "fingers"], labelKey: "options.nebbiaFadeMix" }
     ];
     var presetIndex = (presets, pick3, on3) => presets.findIndex((_, i) => pick3(i).join() === on3.join());
-    var entry_default16 = defineVisualizer({
+    var entry_default17 = defineVisualizer({
       mode: "nebbia",
       order: 29,
       labelKey: "ui.visualizerNebbia",
@@ -143825,17 +144761,27 @@ function __mpStylesBundle() {
         void Promise.resolve().then(() => (init_nebbiaShaderWarmup(), nebbiaShaderWarmup_exports)).then((module) => module.warmNebbiaShaders()).catch((error) => console.warn("[Nebbia] shader warm-up did not load", error));
       },
       // Deliberately unkeyed on the seed: the runtime takes a track change in place (createNebbiaRuntime.ts).
-      render: (props) => /* @__PURE__ */ jsx(VisualizerNebbia2, { ...props, nebbiaTuning: tuning_default4.read(props.visualizerTunings) }),
+      render: (props) => /* @__PURE__ */ jsx(VisualizerNebbia2, { ...props, nebbiaTuning: tuning_default5.read(props.visualizerTunings) }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(settings_panel_stub_default, { ...props }),
       renderQuickControls: ({ tuning, onTuningChange, t }) => {
         const ai3 = presetIndex(APPEAR_PRESETS, (i) => APPEAR_PRESETS[i].appear, tuning.appear);
         const fi3 = presetIndex(FADE_PRESETS, (i) => FADE_PRESETS[i].fade, tuning.fade);
-        const appear = t(ai3 >= 0 ? APPEAR_PRESETS[ai3].labelKey : "options.nebbiaCustom");
-        const fade = t(fi3 >= 0 ? FADE_PRESETS[fi3].labelKey : "options.nebbiaCustom");
+        const appear = tuning.directWrite ? t(NEBBIA_APPEAR_LABEL_KEYS.write) : t(ai3 >= 0 ? APPEAR_PRESETS[ai3].labelKey : "options.nebbiaCustom");
+        const fade = tuning.directWrite ? t("options.nebbiaDirectFade") : t(fi3 >= 0 ? FADE_PRESETS[fi3].labelKey : "options.nebbiaCustom");
         return /* @__PURE__ */ jsxs(Fragment2, { children: [
+          /* @__PURE__ */ jsx(
+            QuickControlToggle,
+            {
+              active: tuning.directWrite,
+              label: t("options.nebbiaDirectWrite"),
+              onToggle: () => onTuningChange({ directWrite: !tuning.directWrite }),
+              children: /* @__PURE__ */ jsx(PenLine, { size: 14 })
+            }
+          ),
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
+              disabled: tuning.directWrite,
               label: appear,
               title: `${t("options.nebbiaAppear")}: ${appear}`,
               onClick: () => onTuningChange({ appear: APPEAR_PRESETS[(ai3 + 1) % APPEAR_PRESETS.length].appear })
@@ -143844,6 +144790,7 @@ function __mpStylesBundle() {
           /* @__PURE__ */ jsx(
             QuickControlChip,
             {
+              disabled: tuning.directWrite,
               label: fade,
               title: `${t("options.nebbiaFade")}: ${fade}`,
               onClick: () => onTuningChange({ fade: FADE_PRESETS[(fi3 + 1) % FADE_PRESETS.length].fade })
@@ -143860,7 +144807,7 @@ function __mpStylesBundle() {
     init_settings_panel_stub();
     init_jsx_runtime_shim();
     var VisualizerDiorama2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerDiorama(), VisualizerDiorama_exports)));
-    var entry_default17 = defineVisualizer({
+    var entry_default18 = defineVisualizer({
       mode: "diorama",
       order: 120,
       labelKey: "ui.visualizerDiorama",
@@ -143957,7 +144904,7 @@ function __mpStylesBundle() {
       ]));
       return { render: normalizeLyricRenderOverride(values.render), ...numbers, ...switches };
     };
-    var tuning_default5 = defineVisualizerTuning({
+    var tuning_default6 = defineVisualizerTuning({
       mode: "metaphor",
       defaults: DEFAULT_METAPHOR_TUNING,
       // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -143984,7 +144931,7 @@ function __mpStylesBundle() {
     init_jsx_runtime_shim();
     var VisualizerMetaphor2 = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerMetaphor(), VisualizerMetaphor_exports)));
     var MetaphorSettingsPanel = react_shim_default.lazy(() => Promise.resolve().then(() => (init_settings_panel_stub(), settings_panel_stub_exports)));
-    var entry_default18 = defineVisualizer({
+    var entry_default19 = defineVisualizer({
       mode: "metaphor",
       order: 29.5,
       labelKey: "ui.visualizerMetaphor",
@@ -144014,7 +144961,7 @@ function __mpStylesBundle() {
         }
       ],
       // Deliberately unkeyed on the seed: the runtime takes a track change in place (pixiRuntimeHost.ts).
-      render: (props) => /* @__PURE__ */ jsx(VisualizerMetaphor2, { ...props, metaphorTuning: tuning_default5.read(props.visualizerTunings) }),
+      render: (props) => /* @__PURE__ */ jsx(VisualizerMetaphor2, { ...props, metaphorTuning: tuning_default6.read(props.visualizerTunings) }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(MetaphorSettingsPanel, { ...props }) }),
       renderQuickControls: ({ tuning, onTuningChange, t }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
@@ -144047,7 +144994,7 @@ function __mpStylesBundle() {
     init_jsx_runtime_shim();
     var Tune = react_shim_default.lazy(() => Promise.resolve().then(() => (init_VisualizerTune(), VisualizerTune_exports)));
     var SettingsPanel = react_shim_default.lazy(() => Promise.resolve().then(() => (init_settings_panel_stub(), settings_panel_stub_exports)));
-    var entry_default19 = defineVisualizer({
+    var entry_default20 = defineVisualizer({
       mode: "tune",
       // 排在所有样式最前面（商籁是 10）；只是展示顺序，默认样式仍是 DEFAULT_VISUALIZER_MODE（classic）
       order: 5,
@@ -144078,7 +145025,7 @@ function __mpStylesBundle() {
           source: "beats"
         }
       ],
-      render: (props) => /* @__PURE__ */ jsx(Tune, { ...props, ...tuning_default6.read(props.visualizerTunings) }),
+      render: (props) => /* @__PURE__ */ jsx(Tune, { ...props, ...tuning_default7.read(props.visualizerTunings) }),
       renderSettingsPanel: (props) => /* @__PURE__ */ jsx(react_shim_default.Suspense, { fallback: null, children: /* @__PURE__ */ jsx(SettingsPanel, { ...props }) }),
       renderQuickControls: ({ tuning: current, t, onTuningChange }) => /* @__PURE__ */ jsxs(Fragment2, { children: [
         /* @__PURE__ */ jsx(
@@ -144951,7 +145898,7 @@ function __mpStylesBundle() {
       return { ...base, verdict: "hide", windowSeconds };
     };
   
-    // folia/src/utils/lyrics/staffCreditsRewrite.ts
+    // folia/src/utils/lyrics/retimeLine.ts
     var retimeSyllables = (syllables, shift) => syllables?.map((syllable) => ({
       ...syllable,
       startTime: shift(syllable.startTime),
@@ -144979,10 +145926,7 @@ function __mpStylesBundle() {
       words: retimeWords(vocal2.words, shift),
       alternateTexts: retimeAlternateTexts(vocal2.alternateTexts, shift)
     });
-    var retimeLine = (line2, startTime, endTime) => {
-      const originalSpan = Math.max(line2.endTime - line2.startTime, 1e-3);
-      const scale = (endTime - startTime) / originalSpan;
-      const shift = (time) => startTime + (time - line2.startTime) * scale;
+    var retimeLine = (line2, startTime, endTime, shift) => {
       return {
         ...line2,
         startTime,
@@ -144994,6 +145938,8 @@ function __mpStylesBundle() {
         renderHints: void 0
       };
     };
+  
+    // folia/src/utils/lyrics/staffCreditsRewrite.ts
     var rebuildStaffLines = (lines, block, decision, minDwell) => {
       const memberIndexes = new Set(block.memberIndexes);
       const spreadIndexes = [...block.staffIndexes, ...block.absorbedIndexes].sort((a, b) => a - b);
@@ -145003,7 +145949,10 @@ function __mpStylesBundle() {
       const windowEnd = firstLyric ? firstLyric.startTime - TAIL_MARGIN_SECONDS : spreadLines[spreadLines.length - 1].endTime;
       const replacement = decision.verdict === "retime" ? spreadLines.map((line2, index) => {
         const slot = Math.max((windowEnd - windowStart) / spreadLines.length, minDwell);
-        return retimeLine(line2, windowStart + index * slot, windowStart + (index + 1) * slot);
+        const start = windowStart + index * slot;
+        const end = windowStart + (index + 1) * slot;
+        const scale = (end - start) / Math.max(line2.endTime - line2.startTime, 1e-3);
+        return retimeLine(line2, start, end, (time) => start + (time - line2.startTime) * scale);
       }) : [];
       const next = [];
       lines.forEach((line2, index) => {
@@ -145095,6 +146044,7 @@ function __mpStylesBundle() {
     init_types2();
     init_types();
     init_types7();
+    init_fontStrokes();
     var FOLIA_STYLE_ENTRIES = {
       classic: entry_default,
       cappella: entry_default2,
@@ -145111,10 +146061,11 @@ function __mpStylesBundle() {
       sonnet: entry_default13,
       tempera: entry_default14,
       hanabi: entry_default15,
-      nebbia: entry_default16,
-      diorama: entry_default17,
-      metaphor: entry_default18,
-      tune: entry_default19
+      nebbia: entry_default17,
+      miro: entry_default16,
+      diorama: entry_default18,
+      metaphor: entry_default19,
+      tune: entry_default20
     };
     var FOLIA_TUNING_DEFAULTS = {
       classic: DEFAULT_CLASSIC_TUNING,
@@ -145131,8 +146082,9 @@ function __mpStylesBundle() {
       diorama: DEFAULT_DIORAMA_TUNING,
       tempera: DEFAULT_TEMPERA_TUNING,
       metaphor: DEFAULT_METAPHOR_TUNING,
-      tune: defaults,
+      tune: defaults2,
       nebbia: DEFAULT_NEBBIA_TUNING,
+      miro: defaults,
       pendolo: DEFAULT_PENDOLO_TUNING,
       cappella: DEFAULT_CAPPELLA_TUNING
     };

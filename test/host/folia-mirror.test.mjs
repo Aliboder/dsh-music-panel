@@ -11,6 +11,9 @@ import { checkFoliaMirror, readManifest } from '../../scripts/check-folia-mirror
 
 const result = checkFoliaMirror()
 const { supplement } = readManifest()
+assert.equal(supplement.revision, '770fe5c925249bd1ae43b91cf067cfd819c777ed')
+for (const path of ['src/components/visualizer/miro/entry.tsx', 'src/components/visualizer/monet/monetPortraitLoader.ts',
+  'src/components/fiaEditor/timing.ts', 'sources/qq/core/qqDescription.ts']) assert.match(supplement.files[path], /^[a-f0-9]{64}$/)
 assert.match(supplement.files['src/components/visualizer/tune/entry.tsx'], /^[a-f0-9]{64}$/)
 assert.match(supplement.files['src/components/visualizer/tune/fonts/fusion-pixel-10px.fpx'], /^[a-f0-9]{64}$/)
 assert.ok(result.checked >= Object.keys(supplement.files).length, '补充镜像在无上游检出的环境中也应校验')

@@ -5,6 +5,19 @@
  */
 
 var MP_I18N_ZH_SETTINGS_GENERAL = {
+    'settings.handwriting': "手写笔画",
+    'settings.handwritingHint': "按当前字体的轮廓逐笔显示汉字和假名，笔顺为估算值。",
+    'sheet.foliaStyleMiro': "米偌",
+    'settings.miroTuning': "米偌参数",
+    'settings.miroSnowNight': "雾笺 · 雪夜街道",
+    'settings.miroTransparent': "背景透明",
+    'settings.miroSwap': "主歌词与译文互换",
+    'settings.miroSwapHint': "缺少译文的行保留原文。",
+    'settings.miroThemeMix': "主题色占比",
+    'sheet.lyricWordColors': "关键词着色",
+    'sheet.lyricIcons': "歌词图标",
+    'settings.nebbiaDirectWrite': "直接手写",
+    'settings.nebbiaDirectWriteHint': "保留玻璃柔焦，隐藏水滴和擦痕。",
     'settings.folderReadFailed': "无法读取文件夹",
     'settings.folderStart': "浏览文件夹或输入路径，添加后会自动扫描。",
     'settings.drives': "可用位置",

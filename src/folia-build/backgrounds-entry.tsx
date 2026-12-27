@@ -43,3 +43,5 @@ export {
     DEFAULT_NOMAND_BACKGROUND_TUNING,
     DEFAULT_SORA_BACKGROUND_TUNING,
 };
+
+export { applyAiThemeDecorationPreference } from '../../folia/src/utils/aiThemeDecorations';

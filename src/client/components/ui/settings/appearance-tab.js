@@ -39,6 +39,11 @@ function createAppearanceTab(deps) {
         }),
       ),
     ]
+    function decorationRow(key, label) {
+      return h(SetRow, { key: key, label: label }, h(Switch, {
+        label: label, value: prefs[key] !== false, onChange: function (value) { patchPrefs({ [key]: value }) },
+      }))
+    }
     var lookRows = [
       settingsDisclosure('lyric-style', t('sheet.lyricStyle'), styleLabel,
         h(LookChoiceGrid, {
@@ -47,6 +52,8 @@ function createAppearanceTab(deps) {
           onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
         }),
       ),
+      decorationRow('lyricWordColors', t('sheet.lyricWordColors')),
+      decorationRow('lyricIcons', t('sheet.lyricIcons')),
       settingsDisclosure('bg-mode', t('sheet.background'), bgLabel,
         h(LookChoiceGrid, {
           kind: 'bgMode',

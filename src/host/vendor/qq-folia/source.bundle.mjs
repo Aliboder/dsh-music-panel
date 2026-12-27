@@ -1659,6 +1659,33 @@ var qqCovers = {
   }
 };
 
+// folia/sources/qq/core/qqDescription.ts
+var NAMED_ENTITIES = {
+  nbsp: " ",
+  quot: '"',
+  apos: "'",
+  lt: "<",
+  gt: ">",
+  amp: "&"
+};
+var normalizeQqDescription = (description) => {
+  if (typeof description !== "string") return "";
+  const lines = description.replace(/<br\s*\/?>|\r\n/gi, "\n");
+  const decoded = lines.replace(/&(#[0-9]+|#[xX][0-9a-fA-F]+|nbsp|quot|apos|lt|gt|amp);/g, (entity, key) => {
+    if (!key.startsWith("#")) return NAMED_ENTITIES[key] ?? entity;
+    const hex = key[1] === "x" || key[1] === "X";
+    const codePoint = Number.parseInt(key.slice(hex ? 2 : 1), hex ? 16 : 10);
+    if (codePoint === 0 || codePoint > 1114111 || codePoint >= 55296 && codePoint <= 57343) return entity;
+    return String.fromCodePoint(codePoint);
+  });
+  return decoded.replace(/\u00a0/g, " ").replace(/\r\n/g, "\n").replace(/\n(?:[^\S\n]*\n)+/g, "\n\n").trim();
+};
+var withNormalizedQqDescription = (collection) => {
+  if (collection.description === void 0) return collection;
+  const description = normalizeQqDescription(collection.description);
+  return description === collection.description ? collection : { ...collection, description };
+};
+
 // folia/sources/qq/core/qqNormalize.ts
 var ALBUM_COVER_BASE = "https://y.gtimg.cn/music/photo_new/T002R300x300M000";
 var SINGER_AVATAR_BASE = "https://y.gtimg.cn/music/photo_new/T001R300x300M000";
@@ -1704,9 +1731,6 @@ var normalizeQqSong = (raw) => {
   const item = record(raw);
   const made = isMadeSong(item);
   const data = made ? record(item.data) : {};
-  const pay = record(item.pay);
-  const payplay = Number(pick(pay, "pay_play", "payplay") ?? pick(item, "payplay"));
-  const vip = made ? data.vip === true : payplay === 1;
   const album = record(item.album);
   const file = record(item.file);
   const songMid = made ? text(pick(data, "songMid") ?? pick(record(item.lyricIds), "qq") ?? pick(item, "id")) : text(pick(item, "mid", "songmid", "qqMid"));
@@ -1750,8 +1774,7 @@ var normalizeQqSong = (raw) => {
       ["albumMid", albumMid],
       ["mediaMid", mediaMid],
       ["originalName", originalName && originalName !== name ? originalName : void 0],
-      ["takenDown", takenDown ? true : void 0],
-      ["vip", vip ? true : void 0]
+      ["takenDown", takenDown ? true : void 0]
     ])
   };
 };
@@ -1827,7 +1850,7 @@ var normalizeQqAlbum = (item, existing) => {
   const albumMid = text(pick(item, "albumMID", "albummid", "albumMid", "mid") ?? pick(existing, "albumMid"));
   const name = text(pick(item, "albumName", "albumname", "name", "title"));
   const coverUrl = normalizeQqCoverUrl(pick(item, "coverUrl", "picUrl", "albumPic", "pic")) || getQqAlbumCoverUrl(albumMid);
-  const description = text(pick(item, "desc", "description"));
+  const description = normalizeQqDescription(text(pick(item, "desc", "description")));
   const publisher = text(pick(item, "company", "publisher"));
   const publishedAt = timestamp(pick(item, "publishDate", "publictime", "publish_time", "aDate", "publishedAt")) ?? epochSeconds(pick(item, "pubtime"));
   const trackCount = Number(pick(item, "total_song_num", "totalSongNum", "song_num", "songNum", "songnum", "cur_song_num", "total", "trackCount"));
@@ -1849,7 +1872,7 @@ var normalizeQqArtist = (item, existing) => {
   const singerMid = text(pick(item, "singerMID", "singermid", "singerMid", "mid") ?? pick(existing, "singerMid"));
   const name = text(pick(item, "singerName", "singername", "singer_name", "name", "title"));
   const coverUrl = normalizeQqCoverUrl(pick(item, "coverUrl", "singerPic", "singerpic", "picUrl")) || getQqSingerAvatarUrl(singerMid);
-  const description = text(pick(item, "singer_brief", "singerBrief", "desc", "description"));
+  const description = normalizeQqDescription(text(pick(item, "singer_brief", "singerBrief", "desc", "description")));
   const trackCount = Number(pick(item, "total_song", "totalSong", "song_num", "songNum", "trackCount"));
   const albumCount = Number(pick(item, "total_album", "totalAlbum", "album_num", "albumNum", "albumCount"));
   return {
@@ -1883,7 +1906,7 @@ var normalizeQqCollection = (raw, type = "playlist") => {
   const name = text(pick(item, "dirName", "dirname", "dissname", "title", "name"));
   const coverUrl = normalizeQqCoverUrl(pick(item, "bigpicUrl", "picUrl", "picurl", "coverUrl"));
   const trackCount = Number(pick(item, "songNum", "songnum", "trackCount"));
-  const description = text(pick(item, "desc", "description"));
+  const description = normalizeQqDescription(text(pick(item, "desc", "description")));
   const playCount = Number(pick(item, "play_cnt", "listennum", "playCount"));
   const creator = record(item.creator);
   const creatorName = text(pick(creator, "nick", "nickname", "name"));
@@ -1919,6 +1942,15 @@ var normalizeQqCollection = (raw, type = "playlist") => {
     ...updatedAt !== void 0 ? { updatedAt } : {},
     ...isLiked ? { isLiked: true } : {}
   };
+};
+
+// src/folia-adapters/sources/qq/core/qqNormalize.ts
+var normalizeQqSong2 = (raw) => {
+  const song = normalizeQqSong(raw);
+  const item = raw;
+  const cached = typeof item?.title === "string" && Array.isArray(item.artists) && typeof item.id === "string" && item.data !== null && typeof item.data === "object";
+  const vip = cached ? item.data?.vip === true : Number(item?.pay?.pay_play ?? item?.pay?.payplay ?? item?.payplay) === 1;
+  return vip ? { ...song, data: { ...song.data, vip: true } } : song;
 };
 
 // folia/sources/qq/core/qqTransport.ts
@@ -2280,6 +2312,7 @@ var requestQq = async (operation, params = {}, payload) => {
 var QQ_MUSICU_URL2 = "https://u.y.qq.com/cgi-bin/musicu.fcg";
 var QQ_MUSICU_COMM = { ct: 24, cv: 0 };
 var QQ_MUSICU_REQUEST_LIMIT_MS = 2e4;
+var RELAY_OUTCOME_HEADER = "X-Folia-Relay";
 var isLyricProxyOwnFailureStatus = (status) => status === 500 || status === 502;
 var readMusicuCode = (value) => {
   if (typeof value !== "number" && typeof value !== "string") return void 0;
@@ -2293,7 +2326,8 @@ var readRetryAfterHeader = (raw) => {
   const seconds = Number(value);
   return Number.isSafeInteger(seconds * 1e3) ? seconds * 1e3 : void 0;
 };
-var sendQqMusicuPayload = async (payload, limitMs) => {
+var sendQqMusicuPayload = async (comm, requests, limitMs) => {
+  const payload = { comm, ...requests };
   const env = qqEnv();
   if (!env.web) {
     let reply;
@@ -2316,11 +2350,13 @@ var sendQqMusicuPayload = async (payload, limitMs) => {
   try {
     return await withOnlineRequestLimit(async (signal) => {
       const response = await fetch(url, { ...init, signal });
+      const relay = response.headers.get(RELAY_OUTCOME_HEADER);
       return {
         status: response.status,
-        text: response.ok ? await response.text() : "",
+        text: response.ok || relay ? await response.text() : "",
         retryAfter: response.headers?.get?.("Retry-After") ?? null,
-        direct: false
+        direct: false,
+        relay
       };
     }, limitMs);
   } catch (error) {
@@ -2329,12 +2365,13 @@ var sendQqMusicuPayload = async (payload, limitMs) => {
   }
 };
 var requestQqMusicu = async (requests) => {
-  const payload = { comm: QQ_MUSICU_COMM, ...requests };
-  const answer = await sendQqMusicuPayload(payload, QQ_MUSICU_REQUEST_LIMIT_MS);
-  const { status, text: text3, direct } = answer;
-  if (status < 200 || status > 299) {
-    const httpStatus = direct || !isLyricProxyOwnFailureStatus(status) ? status : void 0;
-    throw qqError("network", `QQ musicu request failed: ${status}`, void 0, httpStatus, readRetryAfterHeader(answer.retryAfter));
+  const answer = await sendQqMusicuPayload(QQ_MUSICU_COMM, requests, QQ_MUSICU_REQUEST_LIMIT_MS);
+  const { status, text: text3, direct, relay } = answer;
+  if (relay || status < 200 || status > 299) {
+    const ownAnswer = !direct && (Boolean(relay) || isLyricProxyOwnFailureStatus(status));
+    const httpStatus = ownAnswer ? void 0 : status;
+    const said = relay ? ` (relay ${relay}: ${text3.slice(0, 200)})` : "";
+    throw qqError("network", `QQ musicu request failed: ${status}${said}`, void 0, httpStatus, readRetryAfterHeader(answer.retryAfter));
   }
   let body;
   try {
@@ -2428,7 +2465,7 @@ async function searchQQSongs(keyword, page = 1, pageSize = 20) {
   const data = await requestQQ("DoSearchForQQMusicLite", "music.search.SearchCgiService", param);
   const body = fieldsOf(data?.body);
   const songs = Array.isArray(body?.item_song) ? body.item_song : [];
-  return songs.map(normalizeQqSong);
+  return songs.map(normalizeQqSong2);
 }
 async function fetchQQLyrics(song) {
   const songId = qqSongIdNumberOf(song);
@@ -2669,12 +2706,26 @@ var runQqSelfCheck = async () => {
   return result && { ...result, keepsSignInEncrypted: true };
 };
 
+// folia/sources/qq/core/qqMusicuCalls.ts
+var QQ_MUSICU_CALLS = {
+  /** 精简版客户端的匿名搜歌（qqLyricProvider.ts）。 */
+  liteSearch: { module: "music.search.SearchCgiService", method: "DoSearchForQQMusicLite" },
+  /** 歌词（qqLyricProvider.ts）。 */
+  lyrics: { module: "music.musichallSong.PlayLyricInfo", method: "GetPlayLyricInfo" },
+  /** 按 id 查歌（qqSongDetail.ts）。 */
+  songDetail: { module: "music.pf_song_detail_svr", method: "get_song_detail_yqq" },
+  /** 歌单详情的回退（qqMusicuPlaylist.ts）。 */
+  playlist: { module: "music.srfDissInfo.aiDissInfo", method: "uniform_get_Dissinfo" },
+  /** 歌手资料里的别名（qqArtistAliases.ts）。 */
+  singerDetail: { module: "music.musichallSinger.SingerInfoInter", method: "GetSingerDetail" }
+};
+
 // folia/sources/qq/core/qqSongDetail.ts
 var getQqSongDetail = async (id) => {
   const response = await requestQq("song_info", { songmid: String(id) });
   const track = response?.response?.songinfo?.data?.track_info;
   if (!track || typeof track !== "object") return null;
-  const song = normalizeQqSong(track);
+  const song = normalizeQqSong2(track);
   return song.lyricIds?.qq ? song : null;
 };
 var QQ_SONG_ID_MAX = 2147483647;
@@ -2685,11 +2736,12 @@ var qqSongIdOf = (id) => {
   return songId <= QQ_SONG_ID_MAX ? songId : null;
 };
 var QQ_SONG_DETAILS_PER_REQUEST = 25;
+var QQ_SONG_MID = /^[0-9A-Za-z]{1,64}$/;
+var isAskableId = (id) => qqSongIdOf(id) !== null || QQ_SONG_MID.test(String(id).trim());
 var detailRequest = (id) => {
   const songId = qqSongIdOf(id);
   return {
-    module: "music.pf_song_detail_svr",
-    method: "get_song_detail_yqq",
+    ...QQ_MUSICU_CALLS.songDetail,
     param: songId !== null ? { song_type: 0, song_id: songId } : { song_type: 0, song_mid: String(id).trim() }
   };
 };
@@ -2704,15 +2756,16 @@ var songOfAnswer = (id, answer) => {
   }
   const track = answer?.data?.track_info;
   if (!track || typeof track !== "object") return null;
-  const song = normalizeQqSong(track);
+  const song = normalizeQqSong2(track);
   return song.lyricIds?.qq ? song : null;
 };
 var getQqSongDetails = async (ids) => {
   const songs = [];
   for (let start = 0; start < ids.length; start += QQ_SONG_DETAILS_PER_REQUEST) {
     const group = ids.slice(start, start + QQ_SONG_DETAILS_PER_REQUEST);
-    const answers = await requestQqMusicu(Object.fromEntries(group.map((id, index) => [`q${index}`, detailRequest(id)])));
-    group.forEach((id, index) => songs.push(songOfAnswer(id, answers[`q${index}`])));
+    const asked = group.map((id, index) => ({ id, key: `q${index}` })).filter(({ id }) => isAskableId(id));
+    const answers = asked.length > 0 ? await requestQqMusicu(Object.fromEntries(asked.map(({ id, key }) => [key, detailRequest(id)]))) : {};
+    group.forEach((id, index) => songs.push(isAskableId(id) ? songOfAnswer(id, answers[`q${index}`]) : null));
   }
   return songs;
 };
@@ -2729,6 +2782,55 @@ var requestQqSongDetail = (songmid) => {
   });
   qqSongDetailRequests.set(songmid, request);
   return request;
+};
+
+// folia/sources/qq/core/qqArtistAliases.ts
+var QQ_SINGER_MIDS_PER_REQUEST = 40;
+var QQ_SINGER_MID = /^[0-9A-Za-z]{1,32}$/;
+var FOREIGN_NAME_SEPARATOR = /[、；;]/u;
+var DESCRIBING_WORDS = /歌手|乐队|樂隊|乐团|樂團|组合|組合|男|女|艺人|藝人|演员|演員|主唱|成员|成員|原唱|翻唱|配音|声优|聲優|作曲|作词|作詞|制作|製作|音乐人|音樂人|歌姬|偶像|团体|團體/u;
+var BRACKET_NAME_MAX_LENGTH = 40;
+var looksLikeName = (text3) => text3.length <= BRACKET_NAME_MAX_LENGTH && !DESCRIBING_WORDS.test(text3);
+var TRAILING_BRACKET = /^(.*?)\s*[（(]([^（()）]+)[)）]\s*$/u;
+var singerRequest = (mids) => ({
+  ...QQ_MUSICU_CALLS.singerDetail,
+  param: { singer_mids: mids, ex_singer: 1, wiki_singer: 0, group_singer: 0, pic: 0, photos: 0 }
+});
+var sameName = (a, b) => a.normalize("NFKC").toLowerCase() === b.normalize("NFKC").toLowerCase();
+var readQqSingerAliases = (singer) => {
+  const basic = singer?.basic_info;
+  const mid = typeof basic?.singer_mid === "string" ? basic.singer_mid : "";
+  if (!mid) return null;
+  const written = typeof basic?.name === "string" ? basic.name.trim() : "";
+  const bracket = written.match(TRAILING_BRACKET);
+  const name = bracket ? bracket[1].trim() : written;
+  const foreign = singer.ex_info?.foreign_name;
+  const listed = [
+    ...typeof foreign === "string" ? foreign.split(FOREIGN_NAME_SEPARATOR) : [],
+    ...bracket && looksLikeName(bracket[2].trim()) ? [bracket[2]] : []
+  ].map((alias) => alias.trim()).filter((alias) => alias && !sameName(alias, name));
+  const aliases = [];
+  for (const alias of listed) if (!aliases.some((kept) => sameName(kept, alias))) aliases.push(alias);
+  return { mid, aliases };
+};
+var getQqArtistAliases = async (songs) => {
+  const mids = [...new Set(songs.flatMap((song) => Array.isArray(song.artists) ? song.artists : []).map((artist) => artist.id).filter((id) => typeof id === "string" && QQ_SINGER_MID.test(id)))];
+  if (mids.length === 0) return {};
+  const groups = [];
+  for (let start = 0; start < mids.length; start += QQ_SINGER_MIDS_PER_REQUEST) groups.push(mids.slice(start, start + QQ_SINGER_MIDS_PER_REQUEST));
+  const answers = await requestQqMusicu(Object.fromEntries(groups.map((group, index) => [index === 0 ? "singers" : `singers${index}`, singerRequest(group)])));
+  const asked = new Set(mids);
+  const aliases = {};
+  for (const answer of Object.values(answers)) {
+    if (answer.code !== 0) continue;
+    const singers = answer.data?.singer_list;
+    if (!Array.isArray(singers)) continue;
+    for (const singer of singers) {
+      const read = readQqSingerAliases(singer);
+      if (read && asked.has(read.mid) && read.aliases.length > 0) aliases[read.mid] = read.aliases;
+    }
+  }
+  return aliases;
 };
 
 // folia/sources/qq/core/qqPreferences.ts
@@ -2970,7 +3072,7 @@ var poolOfSelection = async (selected) => {
   const { pools } = await stationCatalog();
   return (selected.mode === "FAMILIAR" ? pools.familiar : pools.explore) ?? null;
 };
-var songsOf = (response) => (Array.isArray(response?.songs) ? response.songs : []).map(normalizeQqSong).filter((song) => Boolean(song.lyricIds?.qq));
+var songsOf = (response) => (Array.isArray(response?.songs) ? response.songs : []).map(normalizeQqSong2).filter((song) => Boolean(song.lyricIds?.qq));
 var getQqGuessYouLikeBatch = async (selected) => {
   if (!hasUsableQqSession()) return [];
   const pool = await poolOfSelection(selected);
@@ -3013,7 +3115,7 @@ var getQqGuessYouLikeCard = async () => {
 
 // folia/sources/qq/core/qqRecommendations.ts
 var isEmptyAnswer = (error) => isQqError(error) && (error.code === "unsupported" || error.code === "network" && error.httpStatus === 422);
-var songsOf2 = (response) => (Array.isArray(response?.songs) ? response.songs : []).map(normalizeQqSong).filter((song) => Boolean(song.lyricIds?.qq));
+var songsOf2 = (response) => (Array.isArray(response?.songs) ? response.songs : []).map(normalizeQqSong2).filter((song) => Boolean(song.lyricIds?.qq));
 var loadRecommendedSongs = async (operation) => {
   if (!hasUsableQqSession()) return [];
   try {
@@ -3078,7 +3180,7 @@ var getHistorySongs = async (entry) => {
 };
 var writeAccepted = (body) => body?.writeAttempted === true && body?.accepted === true;
 var dislikeSong = async (id) => {
-  const songId = String(id ?? "").trim();
+  const songId = id.trim();
   if (!/^[1-9]\d*$/.test(songId)) {
     throw qqError("invalid-response", "QQ song has no numeric song id for a dislike");
   }
@@ -3175,7 +3277,7 @@ var searchWithSession = async (keyword, page, pageSize) => {
   if (!Array.isArray(body?.items)) {
     throw qqError("invalid-response", "QQMusicApi search returned no items", body);
   }
-  const items = body.items.map(normalizeQqSong);
+  const items = body.items.map(normalizeQqSong2);
   const total = Number(body.total);
   return {
     items,
@@ -3208,26 +3310,23 @@ var searchQqSongs = async (query, limit, offset) => {
     if (offset > 0 && anonymousSearchFallbackKeywords.has(keyword)) {
       return searchAnonymously(keyword, page, pageSize);
     }
+    let sessionPage;
     try {
-      const sessionPage = await searchWithSession(keyword, page, pageSize);
-      if (sessionPage.items.length > 0 || sessionPage.hasMore) {
-        if (offset === 0) forgetAnonymousSearchFallback(keyword);
-        return sessionPage;
-      }
-      if (offset > 0) return sessionPage;
-      console.warn("[QQProvider] session search returned no items, retrying anonymously");
-      rememberAnonymousSearchFallback(keyword);
-      try {
-        return await searchAnonymously(keyword, page, pageSize);
-      } catch (fallbackError) {
-        console.warn("[QQProvider] anonymous search fallback failed, keeping the empty session page", fallbackError);
-        return sessionPage;
-      }
+      sessionPage = await searchWithSession(keyword, page, pageSize);
     } catch (error) {
       if (isSearchRejected(error)) throw error;
       console.warn("[QQProvider] session search unavailable, falling back to anonymous search", error);
       rememberAnonymousSearchFallback(keyword);
+      return searchAnonymously(keyword, page, pageSize);
     }
+    if (sessionPage.items.length > 0 || sessionPage.hasMore) {
+      if (offset === 0) forgetAnonymousSearchFallback(keyword);
+      return sessionPage;
+    }
+    if (offset > 0) return sessionPage;
+    console.warn("[QQProvider] session search returned no items, retrying anonymously");
+    rememberAnonymousSearchFallback(keyword);
+    return searchAnonymously(keyword, page, pageSize);
   }
   return searchAnonymously(keyword, page, pageSize);
 };
@@ -3306,7 +3405,7 @@ var qqRadioCollection = (raw) => {
     data: { list: "radio", listId: id }
   });
 };
-var songsOf3 = (response) => (Array.isArray(response?.songs) ? response.songs : []).map(normalizeQqSong).filter((song) => Boolean(song.lyricIds?.qq));
+var songsOf3 = (response) => (Array.isArray(response?.songs) ? response.songs : []).map(normalizeQqSong2).filter((song) => Boolean(song.lyricIds?.qq));
 var getToplistTracks = async (collection, limit, offset) => {
   const period = collection.data?.period;
   try {
@@ -3341,7 +3440,7 @@ var getRadioTracks = async (collection, offset) => {
   }
 };
 var getQqListTracks = (collection, limit, offset) => qqListKindOf(collection) === "radio" ? getRadioTracks(collection, Math.max(0, offset)) : getToplistTracks(collection, limit, Math.max(0, offset));
-var playableCloudSongs = (data) => (Array.isArray(data) ? data : []).filter((entry) => entry?.playable === true && entry.song && typeof entry.song === "object").map((entry) => normalizeQqSong(entry.song)).filter((song) => Boolean(song.lyricIds?.qq));
+var playableCloudSongs = (data) => (Array.isArray(data) ? data : []).filter((entry) => entry?.playable === true && entry.song && typeof entry.song === "object").map((entry) => normalizeQqSong2(entry.song)).filter((song) => Boolean(song.lyricIds?.qq));
 var CLOUD_COLLECTION_ID = "cloud";
 var getQqCloudCollection = async (user) => {
   const response = await requestQq("user_cloud", { offset: 0, limit: 1 });
@@ -3449,7 +3548,7 @@ var likeSong = async (song, liked) => {
   }
 };
 var subscribeAlbum = async (id, subscribed) => {
-  const albumMid = String(id ?? "").trim();
+  const albumMid = id.trim();
   if (!albumMid) throw qqError("invalid-response", "QQ album has no mid for a subscription write");
   const response = await requestQq("user_album_subscribe", {}, { id: albumMid, subscribed });
   if (response?.subscribed !== subscribed) {
@@ -3458,7 +3557,7 @@ var subscribeAlbum = async (id, subscribed) => {
 };
 var getQqSubscriptionStatus = async (type, id) => {
   if (!hasUsableQqSession()) return false;
-  const key = type === "playlist" ? positiveInteger(id) : String(id ?? "").trim();
+  const key = type === "playlist" ? positiveInteger(id) : id.trim();
   if (key === null || key === "") return false;
   const response = await requestQq("user_subscription_status", { type, ids: String(key) });
   const items = Array.isArray(response?.items) ? response.items : [];
@@ -3594,8 +3693,7 @@ var qqHintFailure = (response, channel) => {
 var readQqMusicuPlaylistPage = async (id, limit, offset) => {
   const { playlist } = await requestQqMusicu({
     playlist: {
-      module: "music.srfDissInfo.aiDissInfo",
-      method: "uniform_get_Dissinfo",
+      ...QQ_MUSICU_CALLS.playlist,
       param: {
         disstid: id,
         song_begin: offset,
@@ -3616,7 +3714,7 @@ var readQqMusicuPlaylistPage = async (id, limit, offset) => {
       subcode: data?.subcode
     });
   }
-  const items = data.songlist.map(normalizeQqSong);
+  const items = data.songlist.map(normalizeQqSong2);
   const nextOffset = offset + items.length;
   const count = data.total_song_num;
   const total = typeof count === "number" && Number.isSafeInteger(count) && count >= 0 ? count : void 0;
@@ -3694,7 +3792,7 @@ var present = (value) => value != null;
 var keyOf = (item) => item.kind === "collection" ? `${item.collection.type}:${item.collection.id}` : `song:${item.song.id}`;
 var countOf = (sections) => sections.reduce((count, section2) => count + section2.items.length, 0);
 var songItem = (song) => ({ kind: "song", song });
-var songsIn = (answer) => (Array.isArray(answer?.songs) ? answer.songs : []).map(normalizeQqSong).filter((song) => Boolean(song.lyricIds?.qq));
+var songsIn = (answer) => (Array.isArray(answer?.songs) ? answer.songs : []).map(normalizeQqSong2).filter((song) => Boolean(song.lyricIds?.qq));
 var listOf3 = (value) => Array.isArray(value) ? value : [];
 var isEmptyAnswer3 = (error) => isQqError(error, "network") && error.httpStatus === 422;
 var orEmpty = async (asked, empty) => {
@@ -3900,7 +3998,7 @@ var createQqExplore = () => {
     return listOf3(answer?.shelves).map((shelf, index) => {
       const items = listOf3(shelf?.items).map((item) => {
         if (item?.type === "song") {
-          const song = normalizeQqSong(item.song);
+          const song = normalizeQqSong2(item.song);
           return song.lyricIds?.qq ? songItem(song) : null;
         }
         if (item?.type !== "playlist") return null;
@@ -4004,7 +4102,7 @@ var readQqListeningRank = async (range) => {
   if (!Array.isArray(answer?.items)) {
     throw qqError("invalid-response", "QQMusicApi user_listening_rank answered without items");
   }
-  return answer.items.flatMap((item) => item && typeof item === "object" && item.track ? [withListenCount(normalizeQqSong(item.track), item.listenCount)] : []);
+  return answer.items.flatMap((item) => item && typeof item === "object" && item.track ? [withListenCount(normalizeQqSong2(item.track), item.listenCount)] : []);
 };
 var listeningRankCollection = (user, range, songs) => {
   const coverUrl = songs.find((song) => song.album?.coverUrl)?.album?.coverUrl || user.avatarUrl;
@@ -4067,7 +4165,7 @@ var readVipType = (account) => {
   return read;
 };
 var withQqVipType = async (user) => {
-  const account = String(user.id ?? "");
+  const account = user.id;
   if (!vipKnown.has(account)) {
     let timer2;
     const slow = new Promise((resolve) => {
@@ -4081,7 +4179,7 @@ var withQqVipType = async (user) => {
   return vipType === void 0 ? user : { ...user, vipType };
 };
 var areQqSongsLiked = async (ids) => {
-  const mids = [...new Set(ids.map((id) => String(id).trim()).filter((id) => id && !/^\d+$/.test(id)))];
+  const mids = [...new Set(ids.map((id) => id.trim()).filter((id) => id && !/^\d+$/.test(id)))];
   if (mids.length === 0) return {};
   const response = await requestQq("user_subscription_status", { type: "song", ids: mids.join(",") });
   const answer = {};
@@ -4140,7 +4238,7 @@ var getQqSongReplacement = async (song) => {
     console.info("[QQProvider] replacement:none", { reason: typeof reason === "string" ? reason : void 0 });
     return null;
   }
-  const found = normalizeQqSong(replacement);
+  const found = normalizeQqSong2(replacement);
   if (!qqSongMidOf(found) || qqSongMidOf(found) === mid) return null;
   const rawLabel = fieldOf2(response, "label");
   const label = typeof rawLabel === "string" && rawLabel.trim() ? rawLabel.trim() : void 0;
@@ -4278,7 +4376,7 @@ var getPublicPlaylistTracks = async (id, limit, offset, collection) => {
   }
   const tracks = Array.isArray(detail.songlist) ? detail.songlist : [];
   const total = Number(detail.total_song_num ?? detail.songnum);
-  const items = tracks.slice(offset, offset + Math.max(0, limit)).map(normalizeQqSong);
+  const items = tracks.slice(offset, offset + Math.max(0, limit)).map(normalizeQqSong2);
   const nextOffset = offset + items.length;
   return {
     items,
@@ -4293,7 +4391,7 @@ var loadRawOwnedPlaylistTracks = async (tid, dirId, limit, offset) => {
   if (ownedPlaylistRouteMissing) return null;
   try {
     const response = await requestQq("user_playlist_detail", {
-      tid: String(tid),
+      tid,
       dirid: dirId,
       offset,
       limit
@@ -4334,7 +4432,7 @@ var getPlaylistTracks = async (id, limit, offset, collection) => {
   const owned = collection?.data?.owned === true;
   if (dirId === QQ_LIKED_DIR_ID2) {
     const { tracks, total, more } = await loadRawLikedTracks(safeLimit, safeOffset);
-    const items = tracks.map(normalizeQqSong);
+    const items = tracks.map(normalizeQqSong2);
     const nextOffset = offset + items.length;
     return {
       items,
@@ -4346,7 +4444,7 @@ var getPlaylistTracks = async (id, limit, offset, collection) => {
   if (owned && Number.isFinite(dirId) && dirId > 0) {
     const page = await loadRawOwnedPlaylistTracks(id, dirId, safeLimit, safeOffset);
     if (page) {
-      const items = page.tracks.map(normalizeQqSong);
+      const items = page.tracks.map(normalizeQqSong2);
       const nextOffset = safeOffset + items.length;
       return {
         items,
@@ -4364,8 +4462,9 @@ var playCountOf = (value) => {
   const count = Number(value);
   return Number.isSafeInteger(count) && count >= 0 ? count : void 0;
 };
-var getPlaylistDetail = async (id, collection) => {
-  if (!collection) return null;
+var getPlaylistDetail = async (id, cachedCollection) => {
+  if (!cachedCollection) return null;
+  const collection = withNormalizedQqDescription(cachedCollection);
   const dirId = Number(collection.data?.dirId);
   const owned = collection.data?.owned === true;
   if (qqListKindOf(collection) || collection.isLiked || owned && dirId === QQ_LIKED_DIR_ID2) return collection;
@@ -4383,11 +4482,11 @@ var getPlaylistDetail = async (id, collection) => {
       const playCount2 = playCountOf(response2?.play_cnt);
       return playCount2 === void 0 ? collection : { ...collection, playCount: playCount2 };
     }
-    if (collection.playCount !== void 0) return collection;
-    const response = await requestQq("song_list_detail", { disstid: String(id) });
+    if (collection.playCount !== void 0 && collection.description) return collection;
+    const response = await requestQq("song_list_detail", { disstid: id });
     const detail = Array.isArray(response?.response?.cdlist) ? response.response.cdlist[0] : void 0;
     const playCount = playCountOf(detail?.visitnum);
-    const description = typeof detail?.desc === "string" ? detail.desc.trim() : "";
+    const description = normalizeQqDescription(detail?.desc);
     return {
       ...collection,
       ...playCount === void 0 ? {} : { playCount },
@@ -4723,7 +4822,7 @@ var getLikedSongIds = async () => {
     offset = nextOffset;
   }
   return {
-    ids: tracks.map(normalizeQqSong).map((song) => song.id).filter((id) => id !== ""),
+    ids: tracks.map(normalizeQqSong2).map((song) => song.id).filter((id) => id !== ""),
     whole
   };
 };
@@ -4745,17 +4844,18 @@ var getUserAlbums = async (_userId, limit, offset) => {
   };
 };
 var loadRawAlbum = async (id) => {
-  const response = await requestQq("album_info", { albummid: String(id ?? "").trim() });
+  const response = await requestQq("album_info", { albummid: id.trim() });
   const data = response?.response?.data;
   const album = data && typeof data === "object" && !Array.isArray(data) ? data : void 0;
   return { album, tracks: Array.isArray(album?.list) ? album.list : [] };
 };
-var getAlbumDetail = async (id, existingCollection) => {
+var getAlbumDetail = async (id, cachedCollection) => {
+  const existingCollection = cachedCollection && withNormalizedQqDescription(cachedCollection);
   const { album } = await loadRawAlbum(id);
   if (!album) return existingCollection || null;
   const normalized = normalizeQqCollection({ ...album, albummid: album.mid ?? id }, "album");
   const coverUrl = normalized.coverUrl || existingCollection?.coverUrl;
-  const description = normalized.description || existingCollection?.description;
+  const description = normalized.description ?? existingCollection?.description;
   const trackCount = normalized.trackCount !== void 0 && normalized.trackCount > 0 ? normalized.trackCount : existingCollection?.trackCount;
   const artists = normalized.artists?.length ? normalized.artists : existingCollection?.artists;
   const publishedAt = normalized.publishedAt ?? existingCollection?.publishedAt;
@@ -4764,7 +4864,7 @@ var getAlbumDetail = async (id, existingCollection) => {
     ...normalized,
     name: normalized.name || existingCollection?.name || "",
     ...coverUrl ? { coverUrl } : {},
-    ...description ? { description } : {},
+    ...description !== void 0 ? { description } : {},
     ...trackCount !== void 0 ? { trackCount } : {},
     ...artists ? { artists } : {},
     ...publishedAt !== void 0 ? { publishedAt } : {},
@@ -4775,7 +4875,7 @@ var getAlbumTracks = async (id, limit = 50, offset = 0, collection) => {
   const { album, tracks } = await loadRawAlbum(id);
   const albumName = String(collection?.name || album?.name || "");
   const items = tracks.slice(offset, offset + Math.max(0, limit)).map((raw) => {
-    const song = normalizeQqSong(raw);
+    const song = normalizeQqSong2(raw);
     if (song.album?.name || !albumName) return song;
     return { ...song, album: { ...song.album ?? { id: "", ref: false }, name: albumName } };
   });
@@ -4789,7 +4889,7 @@ var getAlbumTracks = async (id, limit = 50, offset = 0, collection) => {
   };
 };
 var getArtistDetail = async (id) => {
-  const singermid = String(id ?? "").trim();
+  const singermid = id.trim();
   if (!singermid) return null;
   const response = await requestQq("artist_songs", { singermid, limit: 1, page: 1 });
   const data = response?.response?.singer?.data;
@@ -4804,13 +4904,13 @@ var getArtistDetail = async (id) => {
 var getArtistSongs = async (id, limit, offset) => {
   const pageSize = Math.max(1, limit);
   const response = await requestQq("artist_songs", {
-    singermid: String(id ?? "").trim(),
+    singermid: id.trim(),
     limit: pageSize,
     page: Math.floor(Math.max(0, offset) / pageSize) + 1
   });
   const data = response?.response?.singer?.data;
   const songs = Array.isArray(data?.songlist) ? data.songlist : [];
-  const items = songs.map(normalizeQqSong);
+  const items = songs.map(normalizeQqSong2);
   const total = Number(data?.total_song);
   const nextOffset = offset + items.length;
   const hasTotal = Number.isFinite(total) && total >= 0;
@@ -4824,7 +4924,7 @@ var getArtistSongs = async (id, limit, offset) => {
 var getArtistAlbums = async (id, limit, offset) => {
   const pageSize = Math.max(1, limit);
   const response = await requestQq("artist_albums", {
-    singermid: String(id ?? "").trim(),
+    singermid: id.trim(),
     limit: pageSize,
     page: Math.max(0, offset)
   });
@@ -4948,7 +5048,8 @@ var createQqSource = () => ({
       // A lyric source of other songs too (the match windows, the automatic pick), under its full name.
       crossSource: { name: qqTextKey("name.lyrics") },
       getLyrics,
-      getSearchAlias: (song) => getQqLyricSearchAlias(song)
+      getSearchAlias: (song) => getQqLyricSearchAlias(song),
+      getArtistAliases: (songs) => getQqArtistAliases(songs)
     },
     "auth@1": {
       getLoginTexts: () => ({

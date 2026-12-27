@@ -22,6 +22,16 @@ function normalizeTuningPrefs(merged) {
     delete merged[key].render
   })
   merged.lyricStyleQuality = overrides
+  var miro = merged.miroTuning || {}
+  merged.miroTuning = {
+    snowNight: miro.snowNight === true && miro.transparent !== true,
+    swapTranslation: miro.swapTranslation === true,
+    transparent: miro.transparent === true,
+    keywordColors: miro.keywordColors !== false,
+    themeColorMix: Number.isFinite(miro.themeColorMix) ? Math.max(0, Math.min(1, miro.themeColorMix)) : 1,
+  }
+  merged.lyricWordColors = merged.lyricWordColors !== false
+  merged.lyricIcons = merged.lyricIcons !== false
   var tune = merged.tuneTuning || {}
   var tuneDefaults = PREF_DEFAULTS.tuneTuning
   merged.tuneTuning = {
@@ -101,6 +111,7 @@ function normalizeTuningPrefs(merged) {
   var nebbiaLayouts = nebbiaList('layouts', ['ribbon', 'lines2', 'lines3', 'cross', 'pillar', 'header', 'badge', 'columns', 'orbit'], ['ribbon'], true)
   var nebbiaScenery = nebbiaList('scenery', ['spot', 'buildings', 'lights', 'cars', 'road'], ['spot', 'buildings', 'lights', 'cars', 'road'], false)
   merged.nebbiaTuning = {
+    directWrite: storedNebbia.directWrite === true,
     appear: nebbiaAppear,
     fade: nebbiaFade,
     layouts: nebbiaLayouts,
@@ -307,6 +318,7 @@ function normalizeTuningPrefs(merged) {
     return isFinite(value) ? Math.min(max, Math.max(min, value)) : cadenzaDefaults[key]
   }
   merged.cadenzaTuning = {
+    handwriting: storedCadenza.handwriting === true,
     fontScale: cadenzaNumber('fontScale', 0.7, 1.5),
     widthRatio: cadenzaNumber('widthRatio', 0.3, 1),
     motionAmount: cadenzaNumber('motionAmount', 0, 2),
@@ -366,6 +378,7 @@ function normalizeTuningPrefs(merged) {
     return isFinite(value) ? Math.min(max, Math.max(min, value)) : fumeDefaults[key]
   }
   merged.fumeTuning = {
+    handwriting: storedFume.handwriting === true,
     hidePrintSymbols: storedFume.hidePrintSymbols === true,
     disableGeometricBackground: storedFume.disableGeometricBackground !== false,
     backgroundObjectOpacity: fumeNumber('backgroundObjectOpacity', 0, 1),
@@ -383,6 +396,7 @@ function normalizeTuningPrefs(merged) {
   if (!isFinite(staggerA)) staggerA = partitaDefaults.staggerMin
   if (!isFinite(staggerB)) staggerB = partitaDefaults.staggerMax
   merged.partitaTuning = {
+    handwriting: storedPartita.handwriting === true,
     showGuideLines: storedPartita.showGuideLines !== false,
     useSemanticLayout: storedPartita.useSemanticLayout !== false,
     staggerMin: Math.min(180, Math.max(0, Math.min(staggerA, staggerB))),
@@ -404,6 +418,7 @@ function normalizeTuningPrefs(merged) {
   var classicTuningDefaults = PREF_DEFAULTS.classicTuning
   var storedClassicTuning = merged.classicTuning
   merged.classicTuning = Object.assign({}, classicTuningDefaults, storedClassicTuning && typeof storedClassicTuning === 'object' ? storedClassicTuning : {})
+  merged.classicTuning.handwriting = merged.classicTuning.handwriting === true
   var classicFloat = Number(merged.classicTuning.breathingFloatMultiplier)
   var classicSpacing = Number(merged.classicTuning.wordSpacing)
   merged.classicTuning.enableWordRotation = merged.classicTuning.enableWordRotation !== false

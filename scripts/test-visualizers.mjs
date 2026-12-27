@@ -2,7 +2,7 @@
 // 运行 npm run test:visualizers；可用 DSH_CHROME_PATH 指定 Chromium 或用参数筛选样式。
 import { checkSheetStress, checkPanelControls, checkStageImages, checkColdStarts, checkSwitches } from './visualizer-checks.mjs'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { buildSync } from 'esbuild'
 import { chromium } from 'playwright-core'
@@ -148,7 +148,7 @@ try {
     }, { cold, controls: sheetStress || process.argv.includes('--controls') || process.argv.includes('--pages'), images: !cold && process.argv.includes('--images') })
   }
   const modes = await setup(cold ? 'classic' : null)
-  assert.equal(modes.length, 19)
+  assert.equal(modes.length, 20)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
   if (process.argv.includes('--pages')) {
     const { checkPages } = await import('./browse-checks.mjs')
@@ -180,7 +180,7 @@ try {
       }))
       console.log(mode, JSON.stringify(result))
       assert.ok(result.width > 0 && (result.canvases || result.text || await layer.locator('img,svg').count()), mode + ' 空舞台')
-      assert.equal(result.background.length, ['tune', 'metaphor', 'machi', 'still', 'nebbia'].includes(mode) ? 0 : 1, mode + ' 背景数量')
+      assert.equal(result.background.length, ['tune', 'metaphor', 'machi', 'still', 'nebbia', 'miro'].includes(mode) ? 0 : 1, mode + ' 背景数量')
       if (mode === 'pendolo') {
         await page.evaluate(() => {
           window.faceDrawn = false
@@ -218,8 +218,29 @@ try {
         }
         console.log('浮名公共背景几何图形开关通过')
       }
+      if (mode === 'miro') {
+        if (process.argv.includes('--miro-thumb')) {
+          await page.evaluate(() => {
+            const lines = Array.from({ length: 16 }, (_, i) => ({
+              text: '雪落无声', translation: 'Silent snow', time: i * 3, end: i * 3 + 2.9,
+            }))
+            show('miro', {}, { lines, title: '米偌', artist: 'Miro' })
+          })
+        }
+        await page.waitForTimeout(850)
+        const paper = layer.locator('canvas').last()
+        assert.ok(await paper.evaluate(canvas => canvas.getContext('2d').getImageData(0, 0, 1, 1).data[3] > 0), '米偌纸面没有画出')
+        if (process.argv.includes('--miro-thumb')) {
+          const url = await paper.evaluate(canvas => canvas.toDataURL('image/webp', 0.89))
+          writeFileSync('src/host/assets/lyric-style-thumbs/miro.webp', Buffer.from(url.split(',')[1], 'base64'))
+        }
+        await page.evaluate(() => show('miro', { miroTuning: { ...panel.prefsStore.get().miroTuning, snowNight: true, swapTranslation: true } }))
+        await layer.locator('canvas').nth(1).waitFor({ state: 'visible', timeout: 12000 })
+        await page.evaluate(() => show('miro', { miroTuning: { ...panel.prefsStore.get().miroTuning, transparent: true } }))
+        await page.locator('[data-visualizer-background="common"]').waitFor({ state: 'attached', timeout: 12000 })
+      }
       if (mode === 'nebbia') {
-        await page.evaluate(() => show('nebbia', { nebbiaTuning: { ...panel.prefsStore.get().nebbiaTuning, behind: 'snowNight', glass: 'snow' } }))
+        await page.evaluate(() => show('nebbia', { nebbiaTuning: { ...panel.prefsStore.get().nebbiaTuning, behind: 'snowNight', glass: 'snow', directWrite: true } }))
         await page.waitForTimeout(1100)
         assert.ok(await layer.locator('canvas').count())
         assert.equal(await page.locator('[data-visualizer-background]:not([inert])').count(), 0)

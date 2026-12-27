@@ -57,6 +57,7 @@ function writeLyricSegmentationMap(map) {
  * running session, not only after a reload.
  */
 function clearLyricClientCaches() {
+  if (typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES && FOLIA_STYLES.clearFontStrokes) FOLIA_STYLES.clearFontStrokes()
   try {
     if (typeof MPFoliaLyrics !== 'undefined' && MPFoliaLyrics !== null && typeof MPFoliaLyrics.clearLyricOffsets === 'function') {
       MPFoliaLyrics.clearLyricOffsets()

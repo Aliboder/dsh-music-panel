@@ -309,6 +309,9 @@ function FoliaStyleStage(props) {
     lyricsIcons: ['Music', 'Heart', 'Sparkles', 'Star'].includes(prefs.lyricThemeIcon)
       ? [prefs.lyricThemeIcon] : theme.lyricsIcons && theme.lyricsIcons.length ? theme.lyricsIcons : ['Music'],
   })
+  if (FOLIA_BG && FOLIA_BG.applyAiThemeDecorationPreference) {
+    styledTheme = FOLIA_BG.applyAiThemeDecorationPreference(styledTheme, prefs.lyricWordColors !== false, prefs.lyricIcons !== false)
+  }
   // Folia 的 subtitleFontScale：译文字号倍率（0.85–1.4）。主歌词倍率独立传给各样式。
   var subtitleFontScale = Number(prefs.subtitleFontScale)
   if (!isFinite(subtitleFontScale)) subtitleFontScale = 1
@@ -342,6 +345,7 @@ function FoliaStyleStage(props) {
   // falls back to its defaults.
   var tunings = {
     pendolo: foliaTuning(FOLIA_PENDOLO && FOLIA_PENDOLO.DEFAULT_PENDOLO_TUNING, prefs.pendoloTuning),
+    miro: foliaTuning(styles.DEFAULT_MIRO_TUNING, prefs.miroTuning),
     tune: foliaTuning(styles.DEFAULT_TUNE_TUNING, prefs.tuneTuning),
     classic: foliaTuning(styles.DEFAULT_CLASSIC_TUNING, prefs.classicTuning),
     tilt: foliaTuning(styles.DEFAULT_TILT_TUNING, prefs.tiltTuning),

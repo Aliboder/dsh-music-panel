@@ -13,6 +13,7 @@ var MP_LOOK_SAMPLE = '夜に駆ける'
 // /music/assets/lyric-style-thumbs/<id>.webp. The random pseudo-style has none.
 var MP_LYRIC_STYLE_THUMBS = {
   tune: 'tune',
+  miro: 'miro',
   still: 'still',
   partita: 'partita',
   fume: 'fume',

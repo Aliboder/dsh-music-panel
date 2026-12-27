@@ -35,7 +35,8 @@ function __mpBackgroundsBundle() {
           breathingFloatMultiplier: 1,
           useLegacyLayout: false,
           wordSpacing: 0.7,
-          avoidOverlap: false
+          avoidOverlap: false,
+          handwriting: false
         };
         DEFAULT_CADENZA_TUNING = {
           render: { scale: "global", antialias: "global" },
@@ -43,14 +44,16 @@ function __mpBackgroundsBundle() {
           widthRatio: 0.72,
           motionAmount: 1,
           glowIntensity: 1,
-          beamIntensity: 0
+          beamIntensity: 0,
+          handwriting: false
         };
         DEFAULT_PARTITA_TUNING = {
           showGuideLines: true,
           useSemanticLayout: true,
           staggerMin: 20,
           staggerMax: 100,
-          avoidOverlap: false
+          avoidOverlap: false,
+          handwriting: false
         };
         DEFAULT_FUME_TUNING = {
           render: { scale: "global", antialias: "global" },
@@ -61,7 +64,8 @@ function __mpBackgroundsBundle() {
           cameraTrackingMode: "smooth",
           cameraSpeed: 1,
           glowIntensity: 1,
-          heroScale: 1
+          heroScale: 1,
+          handwriting: false
         };
         DEFAULT_CLADDAGH_TUNING = {
           focusScaleRatio: 0.65,
@@ -272,6 +276,10 @@ function __mpBackgroundsBundle() {
           lensDistortionSpread: 0.45,
           lensDistortionBulge: 0.3,
           lensDistortionDispersion: 0.65,
+          asciiScale: 2.5,
+          asciiMotion: 0.1,
+          asciiOriginalColors: true,
+          asciiInverted: false,
           overlayEnabled: true,
           overlayOpacity: 0.35
         };
@@ -432,7 +440,7 @@ function __mpBackgroundsBundle() {
             resetNotice: "notifications.cadenzaReset",
             // 面板上只有「渲染」一组：「默认」只把它还原，fontScale 这些面板上没有的（只能靠导入得到）留着。
             // 面板上后来多了手写笔画开关，「默认」也把它还原。
-            reset: (held2, defaults3) => ({ ...held2, render: defaults3.render, handwriting: defaults3.handwriting })
+            reset: (held2, defaults4) => ({ ...held2, render: defaults4.render, handwriting: defaults4.handwriting })
           },
           apply: (props, tuning) => ({ ...props, cadenzaTuning: tuning })
         });
@@ -1363,6 +1371,43 @@ function __mpBackgroundsBundle() {
       }
     });
   
+    // folia/src/components/visualizer/miro/tuning.ts
+    var tuning_exports11 = {};
+    __export(tuning_exports11, {
+      default: () => tuning_default14,
+      defaults: () => defaults
+    });
+    var defaults, normalize, tuning_default14;
+    var init_tuning11 = __esm({
+      "folia/src/components/visualizer/miro/tuning.ts"() {
+        init_tuningDefinition();
+        defaults = { snowNight: false, swapTranslation: false, transparent: false, keywordColors: true, themeColorMix: 1 };
+        normalize = (stored) => {
+          const value = stored && typeof stored === "object" ? stored : {};
+          return {
+            snowNight: value.snowNight === true && value.transparent !== true,
+            swapTranslation: value.swapTranslation === true,
+            transparent: typeof value.transparent === "boolean" ? value.transparent : defaults.transparent,
+            keywordColors: typeof value.keywordColors === "boolean" ? value.keywordColors : defaults.keywordColors,
+            themeColorMix: numberWithin(value.themeColorMix, defaults.themeColorMix, 0, 1)
+          };
+        };
+        tuning_default14 = defineVisualizerTuning({
+          mode: "miro",
+          defaults,
+          modKeys: { snowNight: MOD_SWITCH, swapTranslation: MOD_SWITCH, transparent: MOD_SWITCH, keywordColors: MOD_SWITCH, themeColorMix: modNumber(0, 1, 0.01) },
+          settingsKey: "miroTuning",
+          settingsSetterKey: "handleSetMiroTuning",
+          settingsResetterKey: "handleResetMiroTuning",
+          storage: {
+            key: "miro_tuning",
+            read: normalize,
+            merge: (held2, patch) => normalize({ ...held2, ...patch.snowNight ? { transparent: false } : {}, ...patch })
+          }
+        });
+      }
+    });
+  
     // folia/src/services/monetPortraitImage.ts
     var isSupportedMonetPortraitFile, buildStoredMonetPortraitImage, saveMonetPortraitImage, clearMonetPortraitImage;
     var init_monetPortraitImage = __esm({
@@ -1414,15 +1459,15 @@ function __mpBackgroundsBundle() {
     });
   
     // folia/src/components/visualizer/monet/tuning.ts
-    var tuning_exports11 = {};
-    __export(tuning_exports11, {
+    var tuning_exports12 = {};
+    __export(tuning_exports12, {
       MONET_CUSTOM_DESCRIPTION_MAX_LENGTH: () => MONET_CUSTOM_DESCRIPTION_MAX_LENGTH,
-      default: () => tuning_default14,
+      default: () => tuning_default15,
       resolveMonetChromeVisibility: () => resolveMonetChromeVisibility,
       resolveStoredMonetTuning: () => resolveStoredMonetTuning
     });
-    var fontScale, portraitSource, isChromeVisibility, resolveMonetChromeVisibility, MONET_CUSTOM_DESCRIPTION_MAX_LENGTH, customDescription, resolveStoredMonetTuning, tuning_default14;
-    var init_tuning11 = __esm({
+    var fontScale, portraitSource, isChromeVisibility, resolveMonetChromeVisibility, MONET_CUSTOM_DESCRIPTION_MAX_LENGTH, customDescription, resolveStoredMonetTuning, tuning_default15;
+    var init_tuning12 = __esm({
       "folia/src/components/visualizer/monet/tuning.ts"() {
         init_types();
         init_lyricRenderQuality();
@@ -1469,7 +1514,7 @@ function __mpBackgroundsBundle() {
             render: normalizeLyricRenderOverride(parsed.render)
           };
         };
-        tuning_default14 = defineVisualizerTuning({
+        tuning_default15 = defineVisualizerTuning({
           mode: "monet",
           defaults: DEFAULT_MONET_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1563,6 +1608,7 @@ function __mpBackgroundsBundle() {
           glass: "rain",
           scenery: [...NEBBIA_SCENERY],
           rain: "slant",
+          directWrite: false,
           credits: true,
           jitter: 0.6,
           warp: 0.6,
@@ -1595,13 +1641,14 @@ function __mpBackgroundsBundle() {
     });
   
     // folia/src/components/visualizer/nebbia/tuning.ts
-    var tuning_exports12 = {};
-    __export(tuning_exports12, {
-      default: () => tuning_default15,
+    var tuning_exports13 = {};
+    __export(tuning_exports13, {
+      default: () => tuning_default16,
+      nebbiaRenderTuning: () => nebbiaRenderTuning,
       normalizeNebbiaTuning: () => normalizeNebbiaTuning
     });
-    var subsetOf, LEGACY_APPEAR, LEGACY_FADE, readRender, normalizeNebbiaTuning, tuning_default15;
-    var init_tuning12 = __esm({
+    var subsetOf, LEGACY_APPEAR, LEGACY_FADE, readRender, normalizeNebbiaTuning, nebbiaRenderTuning, tuning_default16;
+    var init_tuning13 = __esm({
       "folia/src/components/visualizer/nebbia/tuning.ts"() {
         init_lyricRenderQuality();
         init_tuningDefinition();
@@ -1645,11 +1692,13 @@ function __mpBackgroundsBundle() {
             // 窗外可以全关：只有没存过（旧的 tuning）才用默认
             scenery: Array.isArray(values.scenery) ? NEBBIA_SCENERY.filter((c) => values.scenery.includes(c)) : [...base.scenery],
             rain: NEBBIA_RAIN.find((r) => r === values.rain) ?? base.rain,
+            directWrite: values.directWrite === true,
             credits: typeof values.credits === "boolean" ? values.credits : base.credits,
             ...numbers
           };
         };
-        tuning_default15 = defineVisualizerTuning({
+        nebbiaRenderTuning = (tuning) => tuning.directWrite ? { ...tuning, appear: ["write"], fade: ["fog"], glass: "rain" } : tuning;
+        tuning_default16 = defineVisualizerTuning({
           mode: "nebbia",
           defaults: DEFAULT_NEBBIA_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1657,6 +1706,7 @@ function __mpBackgroundsBundle() {
             behind: modChoice(NEBBIA_BEHIND),
             glass: modChoice(NEBBIA_GLASS),
             rain: modChoice(NEBBIA_RAIN),
+            directWrite: MOD_SWITCH,
             credits: MOD_SWITCH,
             ...Object.fromEntries(Object.entries(NEBBIA_LIMITS).map(([key, { min, max }]) => [key, modNumber(min, max)])),
             // A count of jellyfish: whole ones, as the panel's slider steps.
@@ -1682,12 +1732,12 @@ function __mpBackgroundsBundle() {
     });
   
     // folia/src/components/visualizer/partita/tuning.ts
-    var tuning_exports13 = {};
-    __export(tuning_exports13, {
-      default: () => tuning_default16
+    var tuning_exports14 = {};
+    __export(tuning_exports14, {
+      default: () => tuning_default17
     });
-    var stagger, resolve2, tuning_default16;
-    var init_tuning13 = __esm({
+    var stagger, resolve2, tuning_default17;
+    var init_tuning14 = __esm({
       "folia/src/components/visualizer/partita/tuning.ts"() {
         init_types();
         init_tuningDefinition();
@@ -1705,7 +1755,7 @@ function __mpBackgroundsBundle() {
             handwriting: typeof values.handwriting === "boolean" ? values.handwriting : base.handwriting === true
           };
         };
-        tuning_default16 = defineVisualizerTuning({
+        tuning_default17 = defineVisualizerTuning({
           mode: "partita",
           defaults: DEFAULT_PARTITA_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1754,12 +1804,12 @@ function __mpBackgroundsBundle() {
     });
   
     // folia/src/components/visualizer/pendolo/tuning.ts
-    var tuning_exports14 = {};
-    __export(tuning_exports14, {
-      default: () => tuning_default17
+    var tuning_exports15 = {};
+    __export(tuning_exports15, {
+      default: () => tuning_default18
     });
-    var resolve3, tuning_default17;
-    var init_tuning14 = __esm({
+    var resolve3, tuning_default18;
+    var init_tuning15 = __esm({
       "folia/src/components/visualizer/pendolo/tuning.ts"() {
         init_types();
         init_lyricRenderQuality();
@@ -1796,7 +1846,7 @@ function __mpBackgroundsBundle() {
             PENDOLO_HUB_VIEW_BACK_MAX
           )
         });
-        tuning_default17 = defineVisualizerTuning({
+        tuning_default18 = defineVisualizerTuning({
           mode: "pendolo",
           defaults: DEFAULT_PENDOLO_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1833,12 +1883,12 @@ function __mpBackgroundsBundle() {
     });
   
     // folia/src/components/visualizer/sonnet/tuning.ts
-    var tuning_exports15 = {};
-    __export(tuning_exports15, {
-      default: () => tuning_default18
+    var tuning_exports16 = {};
+    __export(tuning_exports16, {
+      default: () => tuning_default19
     });
-    var switchOr, resolve4, tuning_default18;
-    var init_tuning15 = __esm({
+    var switchOr, resolve4, tuning_default19;
+    var init_tuning16 = __esm({
       "folia/src/components/visualizer/sonnet/tuning.ts"() {
         init_types();
         init_lyricRenderQuality();
@@ -1868,7 +1918,7 @@ function __mpBackgroundsBundle() {
           postProcessLensDistortion: numberWithin(values.postProcessLensDistortion, base.postProcessLensDistortion, 0, 2),
           postProcessLensDispersion: numberWithin(values.postProcessLensDispersion, base.postProcessLensDispersion, 0, 1)
         });
-        tuning_default18 = defineVisualizerTuning({
+        tuning_default19 = defineVisualizerTuning({
           mode: "sonnet",
           defaults: DEFAULT_SONNET_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -1908,13 +1958,13 @@ function __mpBackgroundsBundle() {
     });
   
     // folia/src/components/visualizer/tempera/tuning.ts
-    var tuning_exports16 = {};
-    __export(tuning_exports16, {
-      default: () => tuning_default19,
+    var tuning_exports17 = {};
+    __export(tuning_exports17, {
+      default: () => tuning_default20,
       resolveStoredTemperaTuning: () => resolveStoredTemperaTuning
     });
-    var switchOr2, sanitizeLayerImages, resolve5, resolveStoredTemperaTuning, tuning_default19;
-    var init_tuning16 = __esm({
+    var switchOr2, sanitizeLayerImages, resolve5, resolveStoredTemperaTuning, tuning_default20;
+    var init_tuning17 = __esm({
       "folia/src/components/visualizer/tempera/tuning.ts"() {
         init_types();
         init_lyricRenderQuality();
@@ -1967,7 +2017,7 @@ function __mpBackgroundsBundle() {
           postProcessLensDistortion: numberWithin(values.postProcessLensDistortion, base.postProcessLensDistortion, 0, 2)
         });
         resolveStoredTemperaTuning = (stored) => resolve5(stored, DEFAULT_TEMPERA_TUNING);
-        tuning_default19 = defineVisualizerTuning({
+        tuning_default20 = defineVisualizerTuning({
           mode: "tempera",
           defaults: DEFAULT_TEMPERA_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -2014,12 +2064,12 @@ function __mpBackgroundsBundle() {
     });
   
     // folia/src/components/visualizer/tilt/tuning.ts
-    var tuning_exports17 = {};
-    __export(tuning_exports17, {
-      default: () => tuning_default20
+    var tuning_exports18 = {};
+    __export(tuning_exports18, {
+      default: () => tuning_default21
     });
-    var resolve6, tuning_default20;
-    var init_tuning17 = __esm({
+    var resolve6, tuning_default21;
+    var init_tuning18 = __esm({
       "folia/src/components/visualizer/tilt/tuning.ts"() {
         init_types();
         init_tuningDefinition();
@@ -2028,7 +2078,7 @@ function __mpBackgroundsBundle() {
           tiltStyleProbability: Math.min(1, Math.max(0, values.tiltStyleProbability ?? base.tiltStyleProbability)),
           colorScheme: values.colorScheme ?? base.colorScheme
         });
-        tuning_default20 = defineVisualizerTuning({
+        tuning_default21 = defineVisualizerTuning({
           mode: "tilt",
           defaults: DEFAULT_TILT_TUNING,
           // What mods may read and write (folium.visualizer.setTuning): the panel's own controls, without what the picture costs.
@@ -2052,11 +2102,11 @@ function __mpBackgroundsBundle() {
     });
   
     // folia/src/components/visualizer/tune/tuning.ts
-    var tuning_exports18 = {};
-    __export(tuning_exports18, {
+    var tuning_exports19 = {};
+    __export(tuning_exports19, {
       characters: () => characters,
-      default: () => tuning_default21,
-      defaults: () => defaults,
+      default: () => tuning_default22,
+      defaults: () => defaults2,
       nextScene: () => nextScene,
       normalizeCharacter: () => normalizeCharacter,
       normalizeScene: () => normalizeScene,
@@ -2064,40 +2114,40 @@ function __mpBackgroundsBundle() {
       scenes: () => scenes
     });
     function normalizeCharacter(value) {
-      return characters.find((id) => id === value) ?? defaults.character;
+      return characters.find((id) => id === value) ?? defaults2.character;
     }
     function normalizeScene(value) {
-      return sceneChoices.find((id) => id === value) ?? defaults.scene;
+      return sceneChoices.find((id) => id === value) ?? defaults2.scene;
     }
     function nextScene(current, shown) {
       if (current === "auto") return scenes[((shown ?? -1) + 1) % scenes.length];
       const at = scenes.indexOf(current);
       return at === scenes.length - 1 ? "auto" : scenes[at + 1];
     }
-    var characters, scenes, sceneChoices, defaults, normalize, tuning_default21;
-    var init_tuning18 = __esm({
+    var characters, scenes, sceneChoices, defaults2, normalize2, tuning_default22;
+    var init_tuning19 = __esm({
       "folia/src/components/visualizer/tune/tuning.ts"() {
         init_tuningDefinition();
         characters = ["original", "chatgpt", "claude", "deepseek", "gemini", "folia", "kimi", "glm"];
         scenes = ["flight", "hills", "room", "snow"];
         sceneChoices = ["auto", ...scenes];
-        defaults = { character: "original", scene: "auto", keywordColors: true };
-        normalize = (value) => ({
+        defaults2 = { character: "original", scene: "auto", keywordColors: true };
+        normalize2 = (value) => ({
           character: normalizeCharacter(value?.character),
           scene: normalizeScene(value?.scene),
-          keywordColors: typeof value?.keywordColors === "boolean" ? value.keywordColors : defaults.keywordColors
+          keywordColors: typeof value?.keywordColors === "boolean" ? value.keywordColors : defaults2.keywordColors
         });
-        tuning_default21 = defineVisualizerTuning({
+        tuning_default22 = defineVisualizerTuning({
           mode: "tune",
-          defaults,
+          defaults: defaults2,
           modKeys: { character: modChoice(characters), scene: modChoice(sceneChoices), keywordColors: MOD_SWITCH },
           settingsKey: "tuneTuning",
           settingsSetterKey: "handleSetTuneTuning",
           settingsResetterKey: "handleResetTuneTuning",
           storage: {
             key: "tune_tuning",
-            read: (value) => normalize(value),
-            merge: (held2, patch) => normalize({ ...held2, ...patch }),
+            read: (value) => normalize2(value),
+            merge: (held2, patch) => normalize2({ ...held2, ...patch }),
             resetNotice: "notifications.tuneReset"
           }
         });
@@ -2712,6 +2762,7 @@ function __mpBackgroundsBundle() {
       VISUALIZER_BACKGROUND_REGISTRY: () => VISUALIZER_BACKGROUND_REGISTRY,
       VisualizerBackgroundRenderer: () => VisualizerBackgroundRenderer_default,
       VisualizerRenderer: () => VisualizerRenderer_default,
+      applyAiThemeDecorationPreference: () => applyAiThemeDecorationPreference,
       extractColors: () => extractColors,
       generateBuiltinDualTheme: () => generateBuiltinDualTheme,
       getVisualizerBackgroundRegistryEntry: () => getVisualizerBackgroundRegistryEntry,
@@ -3883,7 +3934,7 @@ function __mpBackgroundsBundle() {
     }
   
     // folia/src/components/visualizer/tuningRegistry.ts
-    var tuningModules = { cadenza: (init_tuning(), __toCommonJS(tuning_exports)), cappella: (init_tuning2(), __toCommonJS(tuning_exports2)), claddagh: (init_tuning3(), __toCommonJS(tuning_exports3)), classic: (init_tuning4(), __toCommonJS(tuning_exports4)), diorama: (init_tuning5(), __toCommonJS(tuning_exports5)), fume: (init_tuning6(), __toCommonJS(tuning_exports6)), hanabi: (init_tuning7(), __toCommonJS(tuning_exports7)), lumiere: (init_tuning8(), __toCommonJS(tuning_exports8)), machi: (init_tuning9(), __toCommonJS(tuning_exports9)), metaphor: (init_tuning10(), __toCommonJS(tuning_exports10)), monet: (init_tuning11(), __toCommonJS(tuning_exports11)), nebbia: (init_tuning12(), __toCommonJS(tuning_exports12)), partita: (init_tuning13(), __toCommonJS(tuning_exports13)), pendolo: (init_tuning14(), __toCommonJS(tuning_exports14)), sonnet: (init_tuning15(), __toCommonJS(tuning_exports15)), tempera: (init_tuning16(), __toCommonJS(tuning_exports16)), tilt: (init_tuning17(), __toCommonJS(tuning_exports17)), tune: (init_tuning18(), __toCommonJS(tuning_exports18)) };
+    var tuningModules = { cadenza: (init_tuning(), __toCommonJS(tuning_exports)), cappella: (init_tuning2(), __toCommonJS(tuning_exports2)), claddagh: (init_tuning3(), __toCommonJS(tuning_exports3)), classic: (init_tuning4(), __toCommonJS(tuning_exports4)), diorama: (init_tuning5(), __toCommonJS(tuning_exports5)), fume: (init_tuning6(), __toCommonJS(tuning_exports6)), hanabi: (init_tuning7(), __toCommonJS(tuning_exports7)), lumiere: (init_tuning8(), __toCommonJS(tuning_exports8)), machi: (init_tuning9(), __toCommonJS(tuning_exports9)), metaphor: (init_tuning10(), __toCommonJS(tuning_exports10)), miro: (init_tuning11(), __toCommonJS(tuning_exports11)), monet: (init_tuning12(), __toCommonJS(tuning_exports12)), nebbia: (init_tuning13(), __toCommonJS(tuning_exports13)), partita: (init_tuning14(), __toCommonJS(tuning_exports14)), pendolo: (init_tuning15(), __toCommonJS(tuning_exports15)), sonnet: (init_tuning16(), __toCommonJS(tuning_exports16)), tempera: (init_tuning17(), __toCommonJS(tuning_exports17)), tilt: (init_tuning18(), __toCommonJS(tuning_exports18)), tune: (init_tuning19(), __toCommonJS(tuning_exports19)) };
     var adapters = Object.values(tuningModules).map((module) => module.default);
     var adaptersByMode = /* @__PURE__ */ new Map();
     adapters.forEach((adapter) => {
@@ -3914,21 +3965,25 @@ function __mpBackgroundsBundle() {
     // folia/src/types/visualizerModes.ts
     var BUILTIN_VISUALIZER_MODES = [
       "cadenza",
+      "cappella",
       "claddagh",
       "classic",
       "diorama",
+      "miro",
       "nebbia",
       "fume",
       "hanabi",
       "lumiere",
       "machi",
+      "metaphor",
       "monet",
       "partita",
       "pendolo",
       "sonnet",
       "still",
       "tempera",
-      "tilt"
+      "tilt",
+      "tune"
     ];
     var BUILTIN_VISUALIZER_BACKGROUND_MODES = [
       "common",
@@ -3976,6 +4031,10 @@ function __mpBackgroundsBundle() {
     var Square = makeIcon("M4 4h16v16H4z");
     var ImagePlus = makeIcon(starPath);
     var Trash2 = makeIcon(starPath);
+    var PenLine = makeIcon("M4 16L16 4l4 4L8 20H4zM13 20h8");
+    var ArrowUpDown = makeIcon("M3 7l4-4 4 4M7 3v17M13 17l4 4 4-4M17 21V4");
+    var Snowflake = makeIcon("M12 2v20M3 7l18 10M3 17L21 7M9 4l3 3 3-3M9 20l3-3 3 3");
+    var Blend = makeIcon("M2 9a7 7 0 1 0 14 0 7 7 0 1 0-14 0M8 15a7 7 0 1 0 14 0 7 7 0 1 0-14 0");
     var Pencil = makeIcon(starPath);
     var Plus = makeIcon("M12 5v14M5 12h14");
     var Upload = makeIcon(starPath);
@@ -9891,7 +9950,7 @@ function __mpBackgroundsBundle() {
       const detail = periodicNoise(t * 2, DRIFT_LATTICE_POINTS * 2, seed + 17.31);
       return (base * 0.68 + detail * 0.32) * 2 - 1;
     };
-    var normalize2 = (samples) => {
+    var normalize3 = (samples) => {
       const peak = samples.reduce((acc, value) => Math.max(acc, Math.abs(value)), 0);
       return peak > 0 ? samples.map((value) => value / peak) : samples;
     };
@@ -9909,9 +9968,9 @@ function __mpBackgroundsBundle() {
         rawY.push(periodicFbm(t, DRIFT_SEED_Y));
         rawScale.push(periodicFbm(t, DRIFT_SEED_SCALE));
       }
-      const x = normalize2(rawX);
-      const y = normalize2(rawY);
-      const scale = normalize2(rawScale);
+      const x = normalize3(rawX);
+      const y = normalize3(rawY);
+      const scale = normalize3(rawScale);
       const keyframes = x.map((offsetX2, index) => ({
         transform: `translate3d(${(offsetX2 * travelPercent).toFixed(4)}%, ${(y[index] * travelPercent).toFixed(4)}%, 0) scale(${(minScale + breath * ((scale[index] + 1) / 2)).toFixed(5)})`
       }));
@@ -12967,7 +13026,7 @@ function __mpBackgroundsBundle() {
         const type = b.type || FLOAT;
         const typeInfo2 = typeMap[type];
         const stride = typeInfo2.size * numComponents;
-        const normalize3 = b.normalize || false;
+        const normalize4 = b.normalize || false;
         const offset = b.offset || 0;
         const rowOffset = stride / count;
         for (let i = 0; i < count; ++i) {
@@ -12976,7 +13035,7 @@ function __mpBackgroundsBundle() {
             index + i,
             size,
             type,
-            normalize3,
+            normalize4,
             stride,
             offset + rowOffset * i
           );
@@ -13599,7 +13658,7 @@ function __mpBackgroundsBundle() {
     renderbufferFormats[DEPTH_COMPONENT16] = true;
     renderbufferFormats[STENCIL_INDEX] = true;
     renderbufferFormats[STENCIL_INDEX8] = true;
-    var defaults2 = {
+    var defaults3 = {
       addExtensionsToContext: true
     };
     var prefixRE = /^(.*?)_/;
@@ -13683,7 +13742,7 @@ function __mpBackgroundsBundle() {
       for (let ii = 0; ii < names.length; ++ii) {
         context = canvas.getContext(names[ii], opt_attribs);
         if (context) {
-          if (defaults2.addExtensionsToContext) {
+          if (defaults3.addExtensionsToContext) {
             addExtensionsToContext(context);
           }
           break;
@@ -18524,6 +18583,18 @@ function __mpBackgroundsBundle() {
       return behind.length ? [...own, ...behind] : own;
     };
     var liveBeatEffects = (settings) => effectsOnScreen(settings).filter((effect) => isBeatEffectLive(settings.smartBeat, effect));
+  
+    // folia/src/utils/aiThemeDecorations.ts
+    var applyAiThemeDecorationPreference = (theme, wordColors, lyricsIcons) => {
+      const keepWordColors = wordColors || !theme.wordColors?.length;
+      const keepLyricsIcons = lyricsIcons || !theme.lyricsIcons?.length;
+      if (keepWordColors && keepLyricsIcons) return theme;
+      return {
+        ...theme,
+        ...keepWordColors ? {} : { wordColors: [] },
+        ...keepLyricsIcons ? {} : { lyricsIcons: [] }
+      };
+    };
     return __toCommonJS(backgrounds_entry_exports);
   })();
   /* @license twgl.js 7.0.0 Copyright (c) 2015, Gregg Tavares All Rights Reserved.

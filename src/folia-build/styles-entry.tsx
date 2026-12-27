@@ -19,6 +19,9 @@ import lumiere from '../../folia/src/components/visualizer/lumiere/entry';
 import sonnet from '../../folia/src/components/visualizer/sonnet/entry';
 import tempera from '../../folia/src/components/visualizer/tempera/entry';
 import hanabi from '../../folia/src/components/visualizer/hanabi/entry';
+import miro from '../../folia/src/components/visualizer/miro/entry';
+import { defaults as DEFAULT_MIRO_TUNING } from '../../folia/src/components/visualizer/miro/tuning';
+export { DEFAULT_MIRO_TUNING };
 import nebbia from '../../folia/src/components/visualizer/nebbia/entry';
 import diorama from '../../folia/src/components/visualizer/diorama/entry';
 import metaphor from '../../folia/src/components/visualizer/metaphor/entry';
@@ -48,6 +51,7 @@ export const FOLIA_STYLE_ENTRIES = {
     tempera,
     hanabi,
     nebbia,
+    miro,
     diorama,
     metaphor,
     tune,
@@ -94,6 +98,7 @@ export const FOLIA_TUNING_DEFAULTS: Record<string, unknown> = {
   metaphor: DEFAULT_METAPHOR_TUNING,
   tune: DEFAULT_TUNE_TUNING,
   nebbia: DEFAULT_NEBBIA_TUNING,
+  miro: DEFAULT_MIRO_TUNING,
   pendolo: DEFAULT_PENDOLO_TUNING,
   cappella: DEFAULT_CAPPELLA_TUNING,
 }
@@ -103,3 +108,5 @@ export function renderStyleSettingsPanel(mode: string, props: Record<string, unk
   if (!entry || typeof entry.renderSettingsPanel !== 'function') return null
   return entry.renderSettingsPanel(props)
 }
+
+export { clearFontStrokes } from '../folia-adapters/services/fontStrokes';

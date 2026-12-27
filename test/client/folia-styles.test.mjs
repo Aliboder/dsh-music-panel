@@ -116,7 +116,7 @@ assert.equal(loaded.children[0].props.mode, 'monet')
 assert.ok(pendolo.type(pendolo.props))
 const styles = internals.FOLIA_STYLES
 
-test('19 个样式的上游参数、偏好归一化、舞台入口与独立画质不能失配', () => {
+test('20 个样式的上游参数、偏好归一化、舞台入口与独立画质不能失配', () => {
   const prefs=structuredClone(internals.prefsStore.get())
   const read = file => readFileSync(join(ROOT, 'src/client', file), 'utf8')
   const normalize = new Function('PREF_DEFAULTS', read('stores/prefs/tuning-normalize.js') +
@@ -146,9 +146,21 @@ test('19 个样式的上游参数、偏好归一化、舞台入口与独立画�
     }
     if (!stage.includes('prefs.' + id + 'Tuning')) missing.push('stage ' + id)
   }
-  assert.equal(modes.length, 19)
-  assert.equal(Object.keys(all).length, 18)
+  assert.equal(modes.length, 20)
+  assert.equal(Object.keys(all).length, 19)
   assert.deepEqual(missing, [])
+  prefs.miroTuning = { transparent: true, snowNight: true, themeColorMix: 2, swapTranslation: true }
+  prefs.nebbiaTuning.directWrite = true
+  for (const id of ['classic', 'partita', 'cadenza', 'fume']) prefs[id + 'Tuning'].handwriting = true
+  normalize(prefs)
+  assert.deepEqual(prefs.miroTuning, { transparent: true, snowNight: false, themeColorMix: 1, swapTranslation: true, keywordColors: true })
+  assert.equal(prefs.nebbiaTuning.directWrite, true)
+  for (const id of ['classic', 'partita', 'cadenza', 'fume']) assert.equal(prefs[id + 'Tuning'].handwriting, true)
+  const decorate = internals.FOLIA_BG.applyAiThemeDecorationPreference
+  const original = { wordColors: ['a'], lyricsIcons: ['Moon'] }
+  assert.deepEqual(decorate(original, false, true), { wordColors: [], lyricsIcons: ['Moon'] })
+  assert.deepEqual(decorate(original, true, false), { wordColors: ['a'], lyricsIcons: [] })
+  assert.equal(decorate(original, true, true), original)
   for (const id of quality) {
     const value = { scale: 0.75, antialias: 'off' }
     prefs[id + 'Tuning'].render = value
@@ -286,6 +298,7 @@ const expected = [
   'tempera',
   'hanabi',
   'nebbia',
+  'miro',
   'diorama',
   'metaphor',
   'tune',
@@ -326,7 +339,7 @@ for (const mode of expected) {
 assert.ok(Array.isArray(internals.FOLIA_STYLE_META))
 assert.deepEqual(
   internals.FOLIA_STYLE_META.map((item) => item.id),
-  ['tune', 'sonnet', 'tempera', 'lumiere', 'hanabi', 'machi', 'nebbia', 'metaphor', 'classic', 'cadenza', 'partita', 'fume', 'tilt', 'claddagh', 'monet', 'cappella', 'diorama', 'still'],
+  ['tune', 'sonnet', 'tempera', 'lumiere', 'hanabi', 'machi', 'nebbia', 'miro', 'metaphor', 'classic', 'cadenza', 'partita', 'fume', 'tilt', 'claddagh', 'monet', 'cappella', 'diorama', 'still'],
   'style order follows the upstream entry order values',
 )
 assert.deepEqual(

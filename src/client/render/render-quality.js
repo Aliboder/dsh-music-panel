@@ -33,7 +33,7 @@ function mpLibraryTools() {
   return mpLibraryFunctions
 }
 
-var MP_QUALITY_STYLES = ['tune', 'cadenza', 'hanabi', 'fume', 'lumiere', 'nebbia', 'metaphor', 'diorama', 'monet', 'pendolo', 'tempera', 'sonnet']
+var MP_QUALITY_STYLES = ['tune', 'miro', 'cadenza', 'hanabi', 'fume', 'lumiere', 'nebbia', 'metaphor', 'diorama', 'monet', 'pendolo', 'tempera', 'sonnet']
 function mpStyleOverride(prefs, id) {
   var overrides = prefs.lyricStyleQuality || {}
   var previous = prefs[id + 'Tuning']
