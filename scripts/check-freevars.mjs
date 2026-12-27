@@ -49,11 +49,17 @@ const stripStrings = (text) => text
   .replace(/"(?:\\.|[^"\\\n])*"/g, ' " " ')
   .replace(/`(?:\\.|[^`\\])*`/g, ' ` ` ')
 
+// 只在表达式起点跳过正则字面量，避免把路由里的 playlist-(add|create|remove)
+// 当成变量引用。保留前面的运算符，不吞掉 total / count / scale 里的除数。
+const stripRegExp = (text) => text.replace(
+  /(^|[=(:,!&|?]|\breturn)[ \t]*\/(?:\\.|[^/\\[\r\n]|\[(?:\\.|[^\]\\\r\n])*\])+\/[dgimsuvy]*/gm, '$1 ',
+)
+
 const texts = new Map()
 const tops = new Set()
 for (const file of FRAGMENTS) {
   const raw = readFileSync(join(ROOT, file), 'utf8')
-  texts.set(file, stripStrings(stripComments(raw)))
+  texts.set(file, stripRegExp(stripStrings(stripComments(raw))))
   TOP.lastIndex = 0
   let match
   while ((match = TOP.exec(raw)) !== null) tops.add(match[1] || match[2] || match[3] || match[4] || match[5])
