@@ -2198,10 +2198,14 @@ void main() {
 }
 .mp-folia-studio .mp-studio-view > .fixed > .backdrop-blur-xl {
   background: var(--dsw-alias-bg-mask-1);
-  backdrop-filter: blur(4px);
+  /* 预览逐帧变化时，整窗毛玻璃会让宿主重复合成遮罩背后的所有内容。 */
+  backdrop-filter: none;
 }
 .mp-folia-studio.is-player .mp-studio-view > .fixed > .backdrop-blur-xl {
   background: linear-gradient(var(--dsw-alias-bg-mask-1) calc(100% - 88px),transparent);
+}
+/* 只有悬停或键盘聚焦的热区标签需要背景模糊。 */
+.mp-folia-studio section button > .backdrop-blur-md.opacity-0 {
   backdrop-filter: none;
 }
 .mp-folia-studio .mp-studio-view .st-window[data-ponder="vis-playground"] {

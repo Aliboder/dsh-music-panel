@@ -2196,10 +2196,14 @@ window.__ModuleLoader__.load({id:"dsh-music-panel",chunk:"client.studio.js",deps
     }
     .mp-folia-studio .mp-studio-view > .fixed > .backdrop-blur-xl {
       background: var(--dsw-alias-bg-mask-1);
-      backdrop-filter: blur(4px);
+      /* \u9884\u89C8\u9010\u5E27\u53D8\u5316\u65F6\uFF0C\u6574\u7A97\u6BDB\u73BB\u7483\u4F1A\u8BA9\u5BBF\u4E3B\u91CD\u590D\u5408\u6210\u906E\u7F69\u80CC\u540E\u7684\u6240\u6709\u5185\u5BB9\u3002 */
+      backdrop-filter: none;
     }
     .mp-folia-studio.is-player .mp-studio-view > .fixed > .backdrop-blur-xl {
       background: linear-gradient(var(--dsw-alias-bg-mask-1) calc(100% - 88px),transparent);
+    }
+    /* \u53EA\u6709\u60AC\u505C\u6216\u952E\u76D8\u805A\u7126\u7684\u70ED\u533A\u6807\u7B7E\u9700\u8981\u80CC\u666F\u6A21\u7CCA\u3002 */
+    .mp-folia-studio section button > .backdrop-blur-md.opacity-0 {
       backdrop-filter: none;
     }
     .mp-folia-studio .mp-studio-view .st-window[data-ponder="vis-playground"] {

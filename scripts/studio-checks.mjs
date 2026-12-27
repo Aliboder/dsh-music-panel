@@ -57,6 +57,8 @@ export async function checkStudio(page) {
     await select('歌词动画')
   } finally { release() }
   assert.equal(await tabs.getByRole('tab').count(), 5)
+  assert.equal(await studio.locator('.mp-studio-view > .fixed > .backdrop-blur-xl').evaluate(node =>
+    getComputedStyle(node).backdropFilter), 'none', '预览时不对整个工作区做实时模糊')
   if (process.env.DSH_STUDIO_UI_ROOT) {
     const rail = tabs.locator('div').first()
     assert.ok(await rail.evaluate(node => node.scrollWidth <= node.clientWidth + 1))
