@@ -112,7 +112,7 @@ test('clear-all data flow covers the panel-v3 navigation key', () => {
 
 test('settings page reflects current features and no dead preferences', () => {
   assert.match(source, /onlineQuality/, 'online quality is configurable')
-  assert.match(source, /LookChoiceGrid/, 'Folia lyric style and background pickers are in settings')
+  assert.match(source, /LookChoiceGrid/, 'background choices are in settings')
   assert.match(source, /settings.crossfadeSeconds/, 'crossfade duration is configurable')
   assert.match(source, /about.diagnostics/, 'Host diagnosis lives under About')
   // Folia's 歌词来源 page restored this switch: a platform's own word timing is kept
@@ -183,7 +183,8 @@ test('settings pages share page heads, grouped cards and disclosures', () => {
   for (const { label: key } of tabs) {
     assert.match(source, new RegExp("settingsPageHead\\(\\s*'" + key.replace(/\./g, '\\.') + "'"), 'page head: ' + key)
   }
-  assert.ok(source.includes("settingsDisclosure('lyric-style',"), 'the lyric style grid is folded')
+  assert.doesNotMatch(source, /settingsDisclosure\('lyric-style'|kind: 'lyricStyle'/)
+  assert.equal(source.match(/lyricStudioSettingsRow\(prefs\),/g)?.length, 2, 'both settings tabs show the studio entry')
   assert.ok(source.includes("settingsDisclosure('bg-mode',"), 'the background grid is folded')
   const composer = source.indexOf("settingsGroup('composer'")
   const performance = source.indexOf("settingsGroup('performance'")

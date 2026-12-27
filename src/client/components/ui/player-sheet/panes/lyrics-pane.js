@@ -42,8 +42,6 @@ function createLyricsPane(deps) {
   var track = deps.track
   var prefs = deps.prefs
   var online = deps.online
-  var lookPicker = deps.lookPicker
-  var setLookPicker = deps.setLookPicker
   var isOnlineTrack = deps.isOnlineTrack
   var isNavidromeTrack = deps.isNavidromeTrack
   var cover = deps.cover
@@ -188,7 +186,7 @@ function createLyricsPane(deps) {
           gap: '4px',
           padding: '4px',
           borderRadius: 'var(--dsw-radius-md,12px)',
-          background: 'var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.06))',
+          background: 'var(--dsw-alias-interactive-bg-hover)',
         },
       },
       h(Button, { variant: 'ghost', size: 'sm', title: '-', onClick: function () { step(-250) } }, '-'),
@@ -288,36 +286,10 @@ function createLyricsPane(deps) {
     )
   }
 
-  /** A labelled ±% stepper for the lyric display rows (no glyph-only buttons). */
-
-  /** 歌词样式 — the current style row and its picker. */
   function lyricStyleBlock() {
-    return h(
-      'div',
-      { key: 'lyric-style' },
-      mpNavRow(t('studio.open'), '', 'note', function () { pushLayer('lyricStudio', { player: true }) }),
-      mpNavRow(
-        t('sheet.currentStyle'),
-        mpStyleLabelOf(prefs.lyricStyle),
-        'note',
-        function () {
-          setLookPicker(lookPicker === 'lyricStyle' ? '' : 'lyricStyle')
-        },
-      ),
-      lookPicker === 'lyricStyle'
-        ? h(
-            'div',
-            { style: { padding: '2px 4px 10px 44px' } },
-            h(LookChoiceGrid, {
-              kind: 'lyricStyle',
-              value: mpStyleIdOf(prefs.lyricStyle),
-              onPick: function (next) {
-                setPrefs({ lyricStyle: next, lyricStyleChosen: true })
-              },
-            }),
-          )
-        : null,
-    )
+    return mpNavRow(t('studio.open'), mpStyleLabelOf(prefs.lyricStyle), 'note', function () {
+      pushLayer('lyricStudio', { player: true, section: 'visualizer' })
+    })
   }
 
   /** 歌词显示 — motion, translation and its size; its own card, not a subsection. */

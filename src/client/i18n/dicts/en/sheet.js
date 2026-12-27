@@ -230,7 +230,6 @@ var MP_I18N_EN_SHEET = {
     'sheet.lyricSourceSection': 'Lyric source',
     'sheet.lyricSyncSection': 'Sync & tools',
     'sheet.lyricLookSection': 'Style & display',
-    'sheet.currentStyle': 'Current style',
     'sheet.audioQualitySection': 'Quality',
     'sheet.audioPlaybackSection': 'Volume & transition',
     'sheet.audioUiSection': 'Playback controls',

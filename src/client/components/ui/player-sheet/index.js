@@ -117,10 +117,6 @@ function PlayerSheetInner(props) {
   var indexPair = useState(0)
   var index = indexPair[0]
   var setIndex = indexPair[1]
-  // Which appearance picker is open under its row (Folia opens one at a time).
-  var lookPickerPair = useState('')
-  var lookPicker = lookPickerPair[0]
-  var setLookPicker = lookPickerPair[1]
   var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
   var rootRef = useRef(null)
   var surfaceRef = useRef(null)
@@ -502,9 +498,8 @@ function PlayerSheetInner(props) {
       track: track, snap: snap, ui: ui, online: online, localThemeState: localThemeState,
       isOnlineTrack: isOnlineTrack, isNavidromeTrack: isNavidromeTrack,
       title: title, cover: cover, album: album, queueListRef: queueListRef,
-      lookPicker: lookPicker, setLookPicker: setLookPicker,
     })
-  }, [index, showPage, props, prefs, snap, ui, online, localThemeState, lookPicker])
+  }, [index, showPage, props, prefs, snap, ui, online, localThemeState])
 
   var [leaving, setLeaving] = useState(null)
   function selectTab(next) {

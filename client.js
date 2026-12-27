@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "fc545eac2004"
+    var CLIENT_BUILD = "0334e9b5d5fc"
 
     // ── src/client/app/runtime.js
     /**
@@ -3920,7 +3920,6 @@ window.__ModuleLoader__.load({
         'sheet.lyricSourceSection': '歌词来源',
         'sheet.lyricSyncSection': '同步与工具',
         'sheet.lyricLookSection': '样式与显示',
-        'sheet.currentStyle': '当前样式',
         'sheet.audioQualitySection': '音质',
         'sheet.audioPlaybackSection': '音量与过渡',
         'sheet.audioUiSection': '播放控制显示',
@@ -6683,7 +6682,6 @@ window.__ModuleLoader__.load({
         'sheet.lyricSourceSection': 'Lyric source',
         'sheet.lyricSyncSection': 'Sync & tools',
         'sheet.lyricLookSection': 'Style & display',
-        'sheet.currentStyle': 'Current style',
         'sheet.audioQualitySection': 'Quality',
         'sheet.audioPlaybackSection': 'Volume & transition',
         'sheet.audioUiSection': 'Playback controls',
@@ -54802,7 +54800,6 @@ window.__ModuleLoader__.load({
       function appearanceTab() {
         var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
         var bgId = typeof mpLookId === 'function' ? mpLookId(MP_BG_MODES, prefs.bgMode) : prefs.bgMode
-        var styleLabel = typeof mpStyleLabelOf === 'function' ? mpStyleLabelOf(prefs.lyricStyle) : ''
         var bgLabel = typeof mpLookLabel === 'function' ? mpLookLabel(MP_BG_MODES, prefs.bgMode) : ''
         var composerRows = [
           h(
@@ -54827,15 +54824,7 @@ window.__ModuleLoader__.load({
           }))
         }
         var lookRows = [
-          h(SetRow, { key: 'studio', label: t('studio.title'), desc: t('studio.hint') },
-            h(Button, { variant: 'ghost', onClick: function () { pushLayer('lyricStudio') } }, t('studio.open'))),
-          settingsDisclosure('lyric-style', t('sheet.lyricStyle'), styleLabel,
-            h(LookChoiceGrid, {
-              kind: 'lyricStyle',
-              value: styleId,
-              onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
-            }),
-          ),
+          lyricStudioSettingsRow(prefs),
           decorationRow('lyricWordColors', t('sheet.lyricWordColors')),
           decorationRow('lyricIcons', t('sheet.lyricIcons')),
           settingsDisclosure('bg-mode', t('sheet.background'), bgLabel,
@@ -54960,6 +54949,14 @@ window.__ModuleLoader__.load({
       }
 
       return appearanceTab
+    }
+
+    // Both settings tabs open the same picker and reflect the saved choice, including random mode.
+    function lyricStudioSettingsRow(prefs) {
+      return h(SetRow, { key: 'studio', label: t('studio.title'), desc: t('studio.hint') },
+        h('span', { className: 'mp-set-val' }, mpStyleLabelOf(prefs.lyricStyle)),
+        h(Button, { variant: 'ghost', onClick: function () { pushLayer('lyricStudio') } }, t('studio.open')),
+      )
     }
 
     function StyleQualityRows(props) {
@@ -57453,8 +57450,7 @@ window.__ModuleLoader__.load({
         ]
 
         var formatRows = [
-          h(SetRow, { key: 'studio', label: t('studio.title'), desc: t('studio.hint') },
-            h(Button, { variant: 'ghost', onClick: function () { pushLayer('lyricStudio') } }, t('studio.open'))),
+          lyricStudioSettingsRow(prefs),
           h(SetRow, { key: 'fia', label: t('fia.external'), desc: t('fia.externalHint') },
             h(Button, { className: 'mp-open-fia-file', variant: 'ghost', onClick: function () { pushLayer('fiaFile') } }, t('fia.open'))),
           h(
@@ -68266,8 +68262,6 @@ window.__ModuleLoader__.load({
       var track = deps.track
       var prefs = deps.prefs
       var online = deps.online
-      var lookPicker = deps.lookPicker
-      var setLookPicker = deps.setLookPicker
       var isOnlineTrack = deps.isOnlineTrack
       var isNavidromeTrack = deps.isNavidromeTrack
       var cover = deps.cover
@@ -68412,7 +68406,7 @@ window.__ModuleLoader__.load({
               gap: '4px',
               padding: '4px',
               borderRadius: 'var(--dsw-radius-md,12px)',
-              background: 'var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.06))',
+              background: 'var(--dsw-alias-interactive-bg-hover)',
             },
           },
           h(Button, { variant: 'ghost', size: 'sm', title: '-', onClick: function () { step(-250) } }, '-'),
@@ -68512,36 +68506,10 @@ window.__ModuleLoader__.load({
         )
       }
 
-      /** A labelled ±% stepper for the lyric display rows (no glyph-only buttons). */
-
-      /** 歌词样式 — the current style row and its picker. */
       function lyricStyleBlock() {
-        return h(
-          'div',
-          { key: 'lyric-style' },
-          mpNavRow(t('studio.open'), '', 'note', function () { pushLayer('lyricStudio', { player: true }) }),
-          mpNavRow(
-            t('sheet.currentStyle'),
-            mpStyleLabelOf(prefs.lyricStyle),
-            'note',
-            function () {
-              setLookPicker(lookPicker === 'lyricStyle' ? '' : 'lyricStyle')
-            },
-          ),
-          lookPicker === 'lyricStyle'
-            ? h(
-                'div',
-                { style: { padding: '2px 4px 10px 44px' } },
-                h(LookChoiceGrid, {
-                  kind: 'lyricStyle',
-                  value: mpStyleIdOf(prefs.lyricStyle),
-                  onPick: function (next) {
-                    setPrefs({ lyricStyle: next, lyricStyleChosen: true })
-                  },
-                }),
-              )
-            : null,
-        )
+        return mpNavRow(t('studio.open'), mpStyleLabelOf(prefs.lyricStyle), 'note', function () {
+          pushLayer('lyricStudio', { player: true, section: 'visualizer' })
+        })
       }
 
       /** 歌词显示 — motion, translation and its size; its own card, not a subsection. */
@@ -69056,10 +69024,6 @@ window.__ModuleLoader__.load({
       var indexPair = useState(0)
       var index = indexPair[0]
       var setIndex = indexPair[1]
-      // Which appearance picker is open under its row (Folia opens one at a time).
-      var lookPickerPair = useState('')
-      var lookPicker = lookPickerPair[0]
-      var setLookPicker = lookPickerPair[1]
       var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
       var rootRef = useRef(null)
       var surfaceRef = useRef(null)
@@ -69441,9 +69405,8 @@ window.__ModuleLoader__.load({
           track: track, snap: snap, ui: ui, online: online, localThemeState: localThemeState,
           isOnlineTrack: isOnlineTrack, isNavidromeTrack: isNavidromeTrack,
           title: title, cover: cover, album: album, queueListRef: queueListRef,
-          lookPicker: lookPicker, setLookPicker: setLookPicker,
         })
-      }, [index, showPage, props, prefs, snap, ui, online, localThemeState, lookPicker])
+      }, [index, showPage, props, prefs, snap, ui, online, localThemeState])
 
       var [leaving, setLeaving] = useState(null)
       function selectTab(next) {
@@ -71172,17 +71135,7 @@ window.__ModuleLoader__.load({
     }
 
     // ── src/client/components/ui/look-picker.js
-    /**
-     * 外观选择器 — Folia draws its pickers as a grid of small pictures that use the
-     * current theme, not as a line of labels. This is the same idea with what the panel
-     * has: each cell renders the real style on a sample line, the real backdrop on a
-     * swatch, and the real scene overlay on a tile.
-     *
-     * `kind` decides what a cell draws; picking one calls `onPick(id)`.
-     */
-
-    var MP_LOOK_SAMPLE = '夜に駆ける'
-
+    // The studio owns the lyric picker. Settings still offer quick background choices.
     // Settings screenshots for every real lyric style, shipped with the plugin at
     // /music/assets/lyric-style-thumbs/<id>.webp. The random pseudo-style has none.
     var MP_LYRIC_STYLE_THUMBS = {
@@ -71239,63 +71192,6 @@ window.__ModuleLoader__.load({
       var kind = props.kind
       var value = props.value
       var cover = typeof props.cover === 'string' ? props.cover : ''
-
-      if (kind === 'lyricStyle') {
-        return h(
-          'div',
-          { style: mpGridStyle(3) },
-          mpStylePickerCatalog().map(function (entry) {
-            var selected = entry.id === value
-            return h(
-              'button',
-              {
-                key: entry.id,
-                type: 'button',
-                onClick: function () {
-                  if (typeof props.onPick === 'function') props.onPick(entry.id)
-                },
-                style: mpLookCellStyle(selected),
-              },
-              (function () {
-                var thumb = mpLyricStyleThumb(entry.id)
-                if (thumb !== '') {
-                  return h('img', {
-                    src: thumb,
-                    alt: '',
-                    loading: 'lazy',
-                    decoding: 'async',
-                    style: {
-                      width: '100%',
-                      aspectRatio: '3 / 2',
-                      objectFit: 'cover',
-                      borderRadius: 'var(--dsw-radius-sm, 8px)',
-                      display: 'block',
-                      opacity: selected ? '1' : '.78',
-                    },
-                  })
-                }
-                return h(
-                  'div',
-                  {
-                    className: 'mp-look-preview',
-                    style: {
-                      height: '44px',
-                      display: 'grid',
-                      placeItems: 'center',
-                      borderRadius: '6px',
-                      background: 'rgba(0,0,0,.35)',
-                      color: selected ? 'var(--mp-look-accent,#4f8cff)' : 'inherit',
-                      opacity: selected ? '1' : '.75',
-                    },
-                  },
-                  icon(entry.glyph || 'note', 20),
-                )
-              })(),
-              h('span', { style: { fontSize: '11px', opacity: '.7' } }, t(entry.labelKey)),
-            )
-          }),
-        )
-      }
 
       if (kind === 'bgMode') {
         return h(

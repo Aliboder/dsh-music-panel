@@ -230,7 +230,6 @@ var MP_I18N_ZH_SHEET = {
     'sheet.lyricSourceSection': '歌词来源',
     'sheet.lyricSyncSection': '同步与工具',
     'sheet.lyricLookSection': '样式与显示',
-    'sheet.currentStyle': '当前样式',
     'sheet.audioQualitySection': '音质',
     'sheet.audioPlaybackSection': '音量与过渡',
     'sheet.audioUiSection': '播放控制显示',

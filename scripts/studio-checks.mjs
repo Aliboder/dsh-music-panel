@@ -30,6 +30,9 @@ export async function checkStudio(page) {
     await tabs.getByRole('tab', { name, selected: true }).waitFor()
   }
   await open.waitFor()
+  const settingsChoice = page.locator('.mp-set-row').filter({ has: open }).locator('.mp-set-val')
+  await settingsChoice.waitFor()
+  assert.ok((await settingsChoice.innerText()).trim())
   assert.ok(!(await page.evaluate(() => chunks.includes('client.studio.js'))))
   await open.click()
   await side.waitFor()
@@ -139,6 +142,7 @@ export async function checkStudio(page) {
   assert.ok(await studio.evaluate(node => node.scrollWidth <= node.clientWidth + 1))
   await studio.locator('header button').first().click()
   await studio.waitFor({ state: 'detached' })
+  await settingsChoice.getByText('随机', { exact: true }).waitFor()
   await page.evaluate(() => settingsTab(null))
   await page.setViewportSize({ width: 1690, height: 1000 })
   await page.evaluate(() => {
@@ -152,7 +156,10 @@ export async function checkStudio(page) {
   await page.locator('.mp-cap-actions button:last-of-type').click()
   const player = page.locator('.mp-console')
   await player.locator('.mp-card-tabs').getByText('歌词', { exact: true }).click()
-  await player.getByText('打开歌词样式面板', { exact: true }).click()
+  const lyricEntry = player.locator('.mp-set-row').filter({ has: page.getByText('打开歌词样式面板', { exact: true }) })
+  await lyricEntry.getByText('流光', { exact: true }).waitFor()
+  assert.equal(await player.getByText('当前样式', { exact: true }).count(), 0)
+  await lyricEntry.click()
   await studio.locator('.st-window').waitFor()
   await page.waitForFunction(() => {
     const rect = q => document.querySelector(q).getBoundingClientRect()
@@ -174,9 +181,10 @@ export async function checkStudio(page) {
     return frame.scrollWidth <= frame.clientWidth + 1 &&
       frame.querySelector('aside').getBoundingClientRect().top >= frame.querySelector('section').getBoundingClientRect().bottom - 1
   }))
+  await click(studio.locator('section'), '绘光')
   await page.keyboard.press('Escape')
   await studio.waitFor({ state: 'detached' })
-  await player.getByText('打开歌词样式面板', { exact: true }).waitFor()
+  await lyricEntry.getByText('绘光', { exact: true }).waitFor()
   await page.evaluate(() => { document.getElementById('stage').style.left = '320px' })
   await player.locator('.mp-card-tabs').getByText('外观', { exact: true }).click()
   await player.getByText('背景类型', { exact: true }).waitFor()

@@ -1,14 +1,4 @@
-/**
- * 外观选择器 — Folia draws its pickers as a grid of small pictures that use the
- * current theme, not as a line of labels. This is the same idea with what the panel
- * has: each cell renders the real style on a sample line, the real backdrop on a
- * swatch, and the real scene overlay on a tile.
- *
- * `kind` decides what a cell draws; picking one calls `onPick(id)`.
- */
-
-var MP_LOOK_SAMPLE = '夜に駆ける'
-
+// The studio owns the lyric picker. Settings still offer quick background choices.
 // Settings screenshots for every real lyric style, shipped with the plugin at
 // /music/assets/lyric-style-thumbs/<id>.webp. The random pseudo-style has none.
 var MP_LYRIC_STYLE_THUMBS = {
@@ -65,63 +55,6 @@ function LookChoiceGrid(props) {
   var kind = props.kind
   var value = props.value
   var cover = typeof props.cover === 'string' ? props.cover : ''
-
-  if (kind === 'lyricStyle') {
-    return h(
-      'div',
-      { style: mpGridStyle(3) },
-      mpStylePickerCatalog().map(function (entry) {
-        var selected = entry.id === value
-        return h(
-          'button',
-          {
-            key: entry.id,
-            type: 'button',
-            onClick: function () {
-              if (typeof props.onPick === 'function') props.onPick(entry.id)
-            },
-            style: mpLookCellStyle(selected),
-          },
-          (function () {
-            var thumb = mpLyricStyleThumb(entry.id)
-            if (thumb !== '') {
-              return h('img', {
-                src: thumb,
-                alt: '',
-                loading: 'lazy',
-                decoding: 'async',
-                style: {
-                  width: '100%',
-                  aspectRatio: '3 / 2',
-                  objectFit: 'cover',
-                  borderRadius: 'var(--dsw-radius-sm, 8px)',
-                  display: 'block',
-                  opacity: selected ? '1' : '.78',
-                },
-              })
-            }
-            return h(
-              'div',
-              {
-                className: 'mp-look-preview',
-                style: {
-                  height: '44px',
-                  display: 'grid',
-                  placeItems: 'center',
-                  borderRadius: '6px',
-                  background: 'rgba(0,0,0,.35)',
-                  color: selected ? 'var(--mp-look-accent,#4f8cff)' : 'inherit',
-                  opacity: selected ? '1' : '.75',
-                },
-              },
-              icon(entry.glyph || 'note', 20),
-            )
-          })(),
-          h('span', { style: { fontSize: '11px', opacity: '.7' } }, t(entry.labelKey)),
-        )
-      }),
-    )
-  }
 
   if (kind === 'bgMode') {
     return h(

@@ -76,6 +76,8 @@ test('歌词 page: source, timeline, match/file, word split and style', () => {
   }
   assert.match(lyrics, /lyricSegRow\(\)/, 'the word split is on the lyrics page')
   assert.match(lyrics, /lyricStyleBlock\(\)/, 'the lyric style is on the lyrics page')
+  assert.match(paneSource('lyricStyleBlock'), /mpNavRow\(t\('studio.open'\), mpStyleLabelOf\(prefs.lyricStyle\)/)
+  assert.doesNotMatch(sheet, /sheet\.currentStyle|LookChoiceGrid|setLookPicker/)
   assert.doesNotMatch(lyrics, /sheet\.audioGain/, 'the gain control left the lyrics page')
 })
 

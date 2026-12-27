@@ -20,7 +20,6 @@ function createAppearanceTab(deps) {
   function appearanceTab() {
     var styleId = typeof mpStyleIdOf === 'function' ? mpStyleIdOf(prefs.lyricStyle) : prefs.lyricStyle
     var bgId = typeof mpLookId === 'function' ? mpLookId(MP_BG_MODES, prefs.bgMode) : prefs.bgMode
-    var styleLabel = typeof mpStyleLabelOf === 'function' ? mpStyleLabelOf(prefs.lyricStyle) : ''
     var bgLabel = typeof mpLookLabel === 'function' ? mpLookLabel(MP_BG_MODES, prefs.bgMode) : ''
     var composerRows = [
       h(
@@ -45,15 +44,7 @@ function createAppearanceTab(deps) {
       }))
     }
     var lookRows = [
-      h(SetRow, { key: 'studio', label: t('studio.title'), desc: t('studio.hint') },
-        h(Button, { variant: 'ghost', onClick: function () { pushLayer('lyricStudio') } }, t('studio.open'))),
-      settingsDisclosure('lyric-style', t('sheet.lyricStyle'), styleLabel,
-        h(LookChoiceGrid, {
-          kind: 'lyricStyle',
-          value: styleId,
-          onPick: function (next) { patchPrefs({ lyricStyle: next, lyricStyleChosen: true }) },
-        }),
-      ),
+      lyricStudioSettingsRow(prefs),
       decorationRow('lyricWordColors', t('sheet.lyricWordColors')),
       decorationRow('lyricIcons', t('sheet.lyricIcons')),
       settingsDisclosure('bg-mode', t('sheet.background'), bgLabel,
@@ -178,6 +169,14 @@ function createAppearanceTab(deps) {
   }
 
   return appearanceTab
+}
+
+// Both settings tabs open the same picker and reflect the saved choice, including random mode.
+function lyricStudioSettingsRow(prefs) {
+  return h(SetRow, { key: 'studio', label: t('studio.title'), desc: t('studio.hint') },
+    h('span', { className: 'mp-set-val' }, mpStyleLabelOf(prefs.lyricStyle)),
+    h(Button, { variant: 'ghost', onClick: function () { pushLayer('lyricStudio') } }, t('studio.open')),
+  )
 }
 
 function StyleQualityRows(props) {
