@@ -7170,6 +7170,7 @@ var MPFoliaLyrics = (() => {
     buildSegmentationBoundaries: () => buildSegmentationBoundaries,
     buildSegmentationExportText: () => buildSegmentationExportText,
     buildTimedWords: () => buildTimedWords,
+    clampMatchProgress: () => clampProgress,
     clearLyricOffsets: () => clearLyricOffsets,
     compileLyricLineRules: () => compileLyricLineRules,
     countAppliedSegmentationLines: () => countAppliedSegmentationLines,
@@ -7188,6 +7189,8 @@ var MPFoliaLyrics = (() => {
     isPureMusicLyricText: () => isPureMusicLyricText,
     loadIcuFoliaFromData: () => loadIcuFoliaFromData,
     looksLikeFoliaLyricDocument: () => looksLikeFoliaLyricDocument,
+    matchGradient: () => buildGradient,
+    matchLineKey: () => getLineKey,
     ms: () => ms,
     parse: () => parse,
     parseFoliaLyricDocument: () => parseFoliaLyricDocument,
@@ -7196,6 +7199,7 @@ var MPFoliaLyrics = (() => {
     readLyricOffset: () => readLyricOffset,
     resolveLyricAlternateText: () => resolveLyricAlternateText,
     resolveLyricProcessingOptions: () => resolveLyricProcessingOptions,
+    resolveMatchDisplay: () => resolveDisplay,
     serializeEnhancedLrc: () => serializeEnhancedLrc,
     serializeFoliaLyricDocument: () => serializeFoliaLyricDocument,
     stamp: () => stamp,
@@ -10355,6 +10359,47 @@ var MPFoliaLyrics = (() => {
       return ensureLyricDataRenderHints(parsed);
     }
   };
+
+  // folia/src/utils/appPlaybackHelpers.ts
+  var findLatestActiveLineIndex = (lines, time) => {
+    for (let index = lines.length - 1; index >= 0; index -= 1) {
+      const line = lines[index];
+      if (!line || time < line.startTime) {
+        continue;
+      }
+      if (time <= (line.renderHints?.renderEndTime ?? line.endTime)) {
+        return index;
+      }
+    }
+    return -1;
+  };
+
+  // folia/src/components/modal/lyric-match/LyricPreviewPanel.tsx
+  var EMPTY_DISPLAY = {
+    currentLine: null,
+    nextLine: null
+  };
+  var clampProgress = (value) => Math.max(0, Math.min(100, value));
+  var buildGradient = (activeColor, baseColor, progress) => `linear-gradient(to right, ${activeColor} ${progress}%, ${baseColor} ${progress}%)`;
+  var resolveDisplay = (lyrics, time) => {
+    if (!lyrics?.lines.length) {
+      return EMPTY_DISPLAY;
+    }
+    const index = findLatestActiveLineIndex(lyrics.lines, time);
+    if (index !== -1) {
+      return {
+        currentLine: lyrics.lines[index] ?? null,
+        nextLine: lyrics.lines[index + 1] ?? null
+      };
+    }
+    const upcomingIndex = lyrics.lines.findIndex((line) => line.startTime > time);
+    const previousIndex = upcomingIndex === -1 ? lyrics.lines.length - 1 : upcomingIndex - 1;
+    return {
+      currentLine: previousIndex >= 0 ? lyrics.lines[previousIndex] ?? null : null,
+      nextLine: upcomingIndex === -1 ? null : lyrics.lines[upcomingIndex] ?? null
+    };
+  };
+  var getLineKey = (line) => line ? `${line.startTime}-${line.endTime}-${line.fullText}` : "empty";
 
   // folia/src/components/remote/remoteLyricText.ts
   var ROMANIZATION_HEIGHT = 1 + 15;

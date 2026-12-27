@@ -186,13 +186,16 @@ function KitSelect(props) {
         setOpen(false)
       }
       function onKey(event) {
-        if (event.key === 'Escape') setOpen(false)
+        if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
+        // 无宿主菜单时也先收起下拉层，避免同一次 Esc 继续关闭父弹窗。
+        event.preventDefault()
+        setOpen(false)
       }
       document.addEventListener('pointerdown', onDown, true)
-      window.addEventListener('keydown', onKey)
+      window.addEventListener('keydown', onKey, true)
       return function () {
         document.removeEventListener('pointerdown', onDown, true)
-        window.removeEventListener('keydown', onKey)
+        window.removeEventListener('keydown', onKey, true)
       }
     },
     [open],

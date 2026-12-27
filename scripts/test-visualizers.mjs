@@ -45,6 +45,7 @@ try {
   const cold = process.argv.includes('--cold')
   const stress = process.argv.includes('--stress')
   const sheetStress = process.argv.includes('--sheet-stress')
+  const lyricMatch = process.argv.includes('--lyric-match')
   const page = await browser.newPage({ viewport: cold ? { width: 720, height: 480 } : { width: 1000, height: 650 }, deviceScaleFactor: stress ? 1.5 : 1, locale: 'zh-CN' })
   const errors = []
   page.on('pageerror', error => errors.push(String(error.stack).slice(0, 430)))
@@ -173,12 +174,16 @@ try {
         now: api.player.getPlaybackTime().currentTime, duration: 48, chromeVisible: true, ...extra,
       }))
       return api.FOLIA_STYLE_META.map(item => item.id).concat('pendolo')
-    }, { cold: cold || process.argv.includes('--studio'), controls: process.argv.includes('--studio') || sheetStress || process.argv.includes('--controls') || process.argv.includes('--pages'), images: !cold && process.argv.includes('--images') })
+    }, { cold: cold || lyricMatch || process.argv.includes('--studio'), controls: lyricMatch || process.argv.includes('--studio') || sheetStress || process.argv.includes('--controls') || process.argv.includes('--pages'), images: !cold && process.argv.includes('--images') })
   }
-  const modes = await setup(cold || process.argv.includes('--studio') ? 'classic' : null)
+  const modes = await setup(cold || lyricMatch || process.argv.includes('--studio') ? 'classic' : null)
   assert.equal(modes.length, 20)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
-  if (process.argv.includes('--studio')) {
+  if (lyricMatch) {
+    const { checkLyricMatch } = await import('./lyric-match-checks.mjs')
+    await checkLyricMatch(page)
+    assert.deepEqual(errors, [])
+  } else if (process.argv.includes('--studio')) {
     const { checkStudio } = await import('./studio-checks.mjs')
     await checkStudio(page)
     assert.deepEqual(errors, [])

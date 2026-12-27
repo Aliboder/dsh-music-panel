@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "d3a2fec590bc"
+    var CLIENT_BUILD = "683f6196e976"
 
     // ── src/client/app/runtime.js
     /**
@@ -3946,9 +3946,9 @@ window.__ModuleLoader__.load({
         'sheet.lyricUpgraded': '已换用 {source} 的逐字歌词',
         'sheet.lyricSwitched': '已换用 {source} 的歌词',
         'sheet.srcImported': '导入',
-        'sheet.matchApplyLyrics': '使用这条歌词',
-        'sheet.matchApplyMetadata': '使用这条的歌曲信息',
-        'sheet.matchApplyCover': '使用这条的封面',
+        'sheet.matchApplyLyrics': '歌词',
+        'sheet.matchApplyMetadata': '歌曲信息',
+        'sheet.matchApplyCover': '封面',
         'sheet.matchEmbedTags': '写入文件标签',
         'sheet.matchEmbedTagsUnsupported': '仅支持 MP3 / FLAC',
         'sheet.durationMatched': '时长匹配',
@@ -4012,7 +4012,9 @@ window.__ModuleLoader__.load({
         'sheet.badgeWord': '逐字',
         'sheet.badgeTranslation': '含翻译',
         'sheet.badgeRomaji': '含罗马音',
-        'sheet.previewEmpty': '选择左侧结果预览歌词',
+        'sheet.previewEmpty': '选择匹配结果预览歌词',
+        'sheet.previewLoading': '正在加载歌词…',
+        'sheet.previewFailed': '歌词加载失败',
         'sheet.noProvider': '当前曲目没有在线平台',
         'sheet.loadingPlaylists': '正在读取歌单…',
         'sheet.noPlaylists': '没有可用的歌单',
@@ -6713,9 +6715,9 @@ window.__ModuleLoader__.load({
         'sheet.lyricUpgraded': 'Using {source} word-by-word lyrics',
         'sheet.lyricSwitched': 'Using {source} lyrics',
         'sheet.srcImported': 'Imported',
-        'sheet.matchApplyLyrics': 'Use this lyric',
-        'sheet.matchApplyMetadata': 'Use this song info',
-        'sheet.matchApplyCover': 'Use this cover',
+        'sheet.matchApplyLyrics': 'Lyrics',
+        'sheet.matchApplyMetadata': 'Song info',
+        'sheet.matchApplyCover': 'Cover',
         'sheet.matchEmbedTags': 'Write to file tags',
         'sheet.matchEmbedTagsUnsupported': 'MP3 / FLAC only',
         'sheet.durationMatched': 'Duration match',
@@ -6780,6 +6782,8 @@ window.__ModuleLoader__.load({
         'sheet.badgeTranslation': 'Translation',
         'sheet.badgeRomaji': 'Romaji',
         'sheet.previewEmpty': 'Pick a result to preview its lyrics',
+        'sheet.previewLoading': 'Loading lyrics…',
+        'sheet.previewFailed': 'Could not load lyrics',
         'sheet.noProvider': 'This track has no online provider',
         'sheet.loadingPlaylists': 'Loading playlists…',
         'sheet.noPlaylists': 'No playlists available',
@@ -16474,6 +16478,7 @@ window.__ModuleLoader__.load({
         buildSegmentationBoundaries: () => buildSegmentationBoundaries,
         buildSegmentationExportText: () => buildSegmentationExportText,
         buildTimedWords: () => buildTimedWords,
+        clampMatchProgress: () => clampProgress,
         clearLyricOffsets: () => clearLyricOffsets,
         compileLyricLineRules: () => compileLyricLineRules,
         countAppliedSegmentationLines: () => countAppliedSegmentationLines,
@@ -16492,6 +16497,8 @@ window.__ModuleLoader__.load({
         isPureMusicLyricText: () => isPureMusicLyricText,
         loadIcuFoliaFromData: () => loadIcuFoliaFromData,
         looksLikeFoliaLyricDocument: () => looksLikeFoliaLyricDocument,
+        matchGradient: () => buildGradient,
+        matchLineKey: () => getLineKey,
         ms: () => ms,
         parse: () => parse,
         parseFoliaLyricDocument: () => parseFoliaLyricDocument,
@@ -16500,6 +16507,7 @@ window.__ModuleLoader__.load({
         readLyricOffset: () => readLyricOffset,
         resolveLyricAlternateText: () => resolveLyricAlternateText,
         resolveLyricProcessingOptions: () => resolveLyricProcessingOptions,
+        resolveMatchDisplay: () => resolveDisplay,
         serializeEnhancedLrc: () => serializeEnhancedLrc,
         serializeFoliaLyricDocument: () => serializeFoliaLyricDocument,
         stamp: () => stamp,
@@ -19659,6 +19667,47 @@ window.__ModuleLoader__.load({
           return ensureLyricDataRenderHints(parsed);
         }
       };
+
+      // folia/src/utils/appPlaybackHelpers.ts
+      var findLatestActiveLineIndex = (lines, time) => {
+        for (let index = lines.length - 1; index >= 0; index -= 1) {
+          const line = lines[index];
+          if (!line || time < line.startTime) {
+            continue;
+          }
+          if (time <= (line.renderHints?.renderEndTime ?? line.endTime)) {
+            return index;
+          }
+        }
+        return -1;
+      };
+
+      // folia/src/components/modal/lyric-match/LyricPreviewPanel.tsx
+      var EMPTY_DISPLAY = {
+        currentLine: null,
+        nextLine: null
+      };
+      var clampProgress = (value) => Math.max(0, Math.min(100, value));
+      var buildGradient = (activeColor, baseColor, progress) => `linear-gradient(to right, ${activeColor} ${progress}%, ${baseColor} ${progress}%)`;
+      var resolveDisplay = (lyrics, time) => {
+        if (!lyrics?.lines.length) {
+          return EMPTY_DISPLAY;
+        }
+        const index = findLatestActiveLineIndex(lyrics.lines, time);
+        if (index !== -1) {
+          return {
+            currentLine: lyrics.lines[index] ?? null,
+            nextLine: lyrics.lines[index + 1] ?? null
+          };
+        }
+        const upcomingIndex = lyrics.lines.findIndex((line) => line.startTime > time);
+        const previousIndex = upcomingIndex === -1 ? lyrics.lines.length - 1 : upcomingIndex - 1;
+        return {
+          currentLine: previousIndex >= 0 ? lyrics.lines[previousIndex] ?? null : null,
+          nextLine: upcomingIndex === -1 ? null : lyrics.lines[upcomingIndex] ?? null
+        };
+      };
+      var getLineKey = (line) => line ? `${line.startTime}-${line.endTime}-${line.fullText}` : "empty";
 
       // folia/src/components/remote/remoteLyricText.ts
       var ROMANIZATION_HEIGHT = 1 + 15;
@@ -45644,53 +45693,67 @@ window.__ModuleLoader__.load({
       '.mp-kit-modal.mp-kit-modal-headless.mp-lym-modal .mp-kit-content{max-height:100%;height:100%;padding:0;overflow:visible}',
       '.mp-lym-layer{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:24px;box-sizing:border-box}',
       '.mp-lym-layer.is-embedded{padding:0}',
-      '.mp-lym-window{position:relative;display:flex;flex-direction:column;width:min(1024px,calc(100vw - 48px));height:min(720px,80vh);max-height:calc(100vh - 48px);min-height:320px;border-radius:var(--dsw-radius-panel,28px);background:var(--dsw-alias-bg-layer-1,#1a1a1e);box-shadow:var(--dsw-elevation-prominent,0 24px 64px rgba(0,0,0,.45));color:var(--dsw-alias-label-primary,#f4f4f5);font-size:13px;line-height:20px;overflow:hidden}',
-      '.mp-lym-head{display:flex;align-items:flex-start;gap:12px;padding:16px 24px;border-bottom:.5px solid var(--dsw-alias-border-l2,#ffffff1a);flex:0 0 auto}',
-      '.mp-lym-head-main{min-width:0;flex:1 1 auto}',
-      '.mp-lym-title{margin:0;font-size:16px;line-height:20px;font-weight:650;color:var(--dsw-alias-label-primary,#f4f4f5)}',
-      '.mp-lym-song{margin:4px 0 0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-lym-file{display:flex;align-items:center;gap:6px;min-width:0;margin-top:4px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
+      '.mp-lym-window{position:relative;display:flex;flex-direction:column;width:min(1024px,100%);max-height:min(80dvh,100%);border-radius:var(--dsw-radius-panel);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:var(--dsw-elevation-prominent);font-size:13px;line-height:20px;overflow:hidden}',
+      '.mp-lym-head{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:.5px solid var(--dsw-alias-border-l2);flex:none}',
+      '.mp-lym-head-main{min-width:0;flex:1}',
+      '.mp-lym-title{margin:0;font-size:18px;line-height:26px;font-weight:600}',
+      '.mp-lym-song{margin:4px 0 0;font-size:12px;line-height:16px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-lym-file{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary)}',
       '.mp-lym-file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-lym-body{display:flex;flex:1 1 auto;min-height:0;overflow:hidden}',
-      '.mp-lym-left{display:flex;flex-direction:column;width:62%;flex:0 1 62%;min-width:0;border-right:.5px solid var(--dsw-alias-border-l2,#ffffff1a)}',
-      '.mp-lym-tools{padding:16px 16px 12px;flex:0 0 auto}',
-      '.mp-lym-tabs{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none}',
-      '.mp-lym-tabs::-webkit-scrollbar{display:none}',
-      '.mp-lym-search{display:flex;align-items:center;gap:8px;margin-top:12px}',
-      '.mp-lym-search-input{flex:1 1 auto;min-width:0}',
-      '.mp-lym-search .mp-kit-input-wrap{flex:1 1 auto;min-width:0}',
-      '.mp-lym-error{margin-top:8px;font-size:12px;line-height:18px;color:var(--dsw-alias-state-error-primary,#f25a5a)}',
-      '.mp-lym-results{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:6px}',
-      '.mp-lym-state{display:flex;align-items:center;justify-content:center;gap:8px;min-height:160px;font-size:13px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-lym-result{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:.5px solid var(--dsw-alias-border-l1,#ffffff0f);border-radius:var(--dsw-radius-md,12px);background:var(--dsw-alias-bg-layer-2,#1e1e22);color:inherit;font:inherit;text-align:left;cursor:pointer}',
-      '@media (hover: hover){.mp-lym-result:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.07))}}',
-      '.mp-lym-result.is-selected{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 46%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 10%,transparent)}',
-      '.mp-lym-result:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4176E6));outline-offset:2px}',
-      '.mp-lym-result-cover{width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:var(--dsw-radius-sm,8px);overflow:hidden;background:var(--dsw-alias-bg-layer-3,#232324);color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-lym-result-cover img{width:100%;height:100%;object-fit:cover;display:block}',
-      '.mp-lym-result-main{min-width:0;flex:1 1 auto}',
-      '.mp-lym-result-title-row{display:flex;align-items:center;gap:6px;min-width:0}',
-      '.mp-lym-result-title{min-width:0;flex:1 1 auto;font-size:13px;line-height:20px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-lym-result-meta{margin-top:1px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-lym-result-check{flex:0 0 auto;display:inline-flex;color:var(--dsw-alias-state-business-primary,#4176E6)}',
-      '.mp-lym-right{display:flex;flex-direction:column;width:38%;flex:0 0 38%;min-width:0;padding:16px;box-sizing:border-box;overflow:hidden}',
-      '.mp-lym-right-scroll{display:flex;flex-direction:column;align-items:center;min-height:0;overflow-y:auto;flex:1 1 auto}',
-      '.mp-lym-cover{width:128px;height:128px;min-height:64px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:var(--dsw-radius-lg,16px);overflow:hidden;background:var(--dsw-alias-bg-layer-3,#232324);color:var(--dsw-alias-label-tertiary,#8a8a93);box-shadow:var(--dsw-elevation-soft,0 6px 18px rgba(0,0,0,.25))}',
-      '.mp-lym-cover img{width:100%;height:100%;object-fit:cover;display:block}',
-      '.mp-lym-info{width:100%;margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}',
-      '.mp-lym-info-title{margin:0;max-width:100%;padding:0 4px;font-size:16px;line-height:22px;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
-      '.mp-lym-info-artist{max-width:100%;font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary,#b4b4bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-lym-info-album{max-width:100%;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-lym-switches{width:100%;margin-top:16px;display:flex;flex-direction:column;gap:6px}',
-      '.mp-lym-switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bd)}',
-      '.mp-lym-switch-note{margin-left:6px;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-lym-preview{width:100%;flex:0 0 auto;margin-top:16px;display:flex;flex-direction:column}',
-      '.mp-lym-badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-bottom:6px;min-height:20px}',
-      '.mp-lym-foot{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:.5px solid var(--dsw-alias-border-l2,#ffffff1a);flex:0 0 auto;flex-wrap:wrap}',
-      '.mp-lym-foot-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
-      '.mp-lym-foot-right{display:flex;align-items:center;gap:8px;margin-left:auto}',
-      '.mp-lym-danger{color:var(--dsw-alias-state-error-primary,#f25a5a)!important}',
-      '@media (max-width:860px){.mp-lym-layer{padding:12px}.mp-lym-window{width:calc(100vw - 24px);height:calc(100dvh - 24px);max-height:none;border-radius:var(--dsw-radius-xl,20px)}.mp-lym-body{flex-direction:column;overflow-y:auto}.mp-lym-left,.mp-lym-right{width:100%;flex:0 0 auto;border-right:0}.mp-lym-left{min-height:260px}.mp-lym-right{border-top:.5px solid var(--dsw-alias-border-l2,#ffffff1a);overflow:visible}.mp-lym-right-scroll{overflow:visible}.mp-lym-tools{padding:12px 12px 8px}.mp-lym-results{max-height:320px}.mp-lym-foot{padding:10px 12px}.mp-lym-foot-left{width:100%}.mp-lym-foot-right{width:100%;margin-left:0;justify-content:flex-end}}',
+      '.mp-lym-body{display:flex;min-height:0;overflow:hidden}',
+      '.mp-lym-left{display:flex;flex-direction:column;flex:0 0 62%;min-width:0;box-sizing:border-box;border-right:.5px solid var(--dsw-alias-border-l2)}',
+      '.mp-lym-tools{padding:16px;flex:none}',
+      '.mp-lym-tabs{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none;padding-bottom:10px;border-bottom:.5px solid var(--dsw-alias-border-l1)}',
+      '.mp-lym-tabs>*{flex:none}',
+      '.mp-lym-tabs[aria-hidden=true]{height:0;visibility:hidden;overflow:hidden;padding:0;border:0}',
+      '.mp-lym-source{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--dsw-alias-label-secondary)}',
+      '.mp-lym-search{display:flex;align-items:center;gap:12px;margin-top:14px}',
+      '.mp-lym-search-input,.mp-lym-search .mp-kit-input-wrap{flex:1;min-width:0}',
+      '.mp-lym-error{margin-top:8px;font-size:12px;line-height:18px;overflow-wrap:anywhere;max-height:54px;overflow:auto;color:var(--dsw-alias-state-error-primary)}',
+      '.mp-lym-results{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;display:flex;flex-direction:column;gap:6px}',
+      '.mp-lym-state{display:flex;align-items:center;justify-content:center;gap:8px;min-height:160px;color:var(--dsw-alias-label-tertiary)}',
+      '.mp-lym-result{position:relative;display:flex;align-items:center;gap:12px;flex:none;min-width:0;padding:12px;border:.5px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);transition:background-color .15s,border-color .15s}',
+      '.mp-lym-result.is-selected{border-color:color-mix(in srgb,var(--dsw-alias-state-business-primary) 50%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 14%,transparent)}',
+      '.mp-lym-result .mp-lym-pick{position:absolute;inset:0;width:100%;height:100%}',
+      '.mp-lym-result-cover,.mp-lym-cover{display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-bg-layer-3)}',
+      '.mp-lym-result-cover{width:40px;height:40px;border-radius:var(--dsw-radius-sm)}',
+      '.mp-lym-result-cover img,.mp-lym-cover img{width:100%;height:100%;object-fit:cover;display:block}',
+      '.mp-lym-result-main{min-width:0;flex:1}',
+      '.mp-lym-result-title-row{display:flex;align-items:center;gap:8px;min-width:0}',
+      '.mp-lym-result-title{min-width:0;font-size:14px;line-height:20px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-lym-result-title-row>:not(:first-child),.mp-lym-badges>*{flex:none}',
+      '.mp-lym-result-meta{margin-top:2px;font-size:12px;line-height:16px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-lym-result-check{flex:none;display:inline-flex;color:var(--dsw-alias-state-business-primary)}',
+      '.mp-lym-right{display:flex;flex-direction:column;justify-content:space-between;flex:0 0 38%;min-width:0;padding:24px;box-sizing:border-box;overflow:hidden}',
+      '.mp-lym-right-scroll{display:flex;flex-direction:column;align-items:center;min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1 1 auto}',
+      '.mp-lym-cover{width:128px;aspect-ratio:1;border-radius:var(--dsw-radius-lg);box-shadow:var(--dsw-elevation-soft)}',
+      '.mp-lym-info{width:100%;margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;flex:none}',
+      '.mp-lym-info-title{margin:0;max-width:100%;padding:0 8px;font-size:16px;line-height:22px;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}',
+      '.mp-lym-info-artist,.mp-lym-info-album{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary);font-size:14px}',
+      '.mp-lym-info-album{font-size:12px;line-height:16px;color:var(--dsw-alias-label-tertiary)}',
+      '.mp-lym-switches{display:flex;align-items:center;justify-content:center;gap:8px 16px;flex-wrap:wrap;margin-top:12px}',
+      '.mp-lym-switch-row,.mp-lym-status{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
+      '.mp-lym-preview{box-sizing:border-box;position:relative;flex:none;margin-top:16px;height:112px;min-width:0;border:.5px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-2);overflow:hidden}',
+      '.mp-lym-preview.is-empty{background:transparent;border-style:dashed;border-color:var(--dsw-alias-border-l3)}',
+      '.mp-lym-lines,.mp-lym-message{display:flex;height:100%;box-sizing:border-box;flex-direction:column;justify-content:center;gap:6px;padding:12px 18px;text-align:center}',
+      '.mp-lym-message{align-items:center;font-size:12px;color:var(--dsw-alias-label-secondary)}',
+      '.mp-lym-lines.has-badges{padding-top:30px}',
+      '.mp-lym-badges{position:absolute;top:9px;right:10px;display:flex;gap:6px}',
+      '.mp-lym-line,.mp-lym-sub{position:relative;white-space:pre;overflow:hidden;line-height:28px;font-size:14px;font-weight:500}',
+      '.mp-lym-line span{display:inline-block;background-clip:text;-webkit-background-clip:text;color:transparent}',
+      '.mp-lym-sub{font-size:12px;line-height:20px;min-height:20px;text-overflow:ellipsis;color:var(--dsw-alias-label-tertiary)}',
+      '.mp-lym-sub.is-translation{color:var(--dsw-alias-state-success-primary)}',
+      '@keyframes mp-lym-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}',
+      '@media (prefers-reduced-motion:no-preference){.mp-lym-line,.mp-lym-sub{animation:mp-lym-appear .15s ease-out both}.mp-lym-sub{animation-delay:.04s}}',
+      '.mp-lym-foot{display:flex;align-items:center;gap:12px;padding:16px 24px;border-top:.5px solid var(--dsw-alias-border-l2);flex:none;flex-wrap:wrap}',
+      '.mp-lym-foot-left,.mp-lym-foot-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+      '.mp-lym-foot-right{margin-left:auto}',
+      '.mp-lym-danger{color:var(--dsw-alias-state-error-primary)}',
+      '@media (max-height:730px){.mp-lym-window{max-height:100%}.mp-lym-head,.mp-lym-foot{padding:10px 16px}.mp-lym-right{padding:16px}.mp-lym-cover{width:clamp(64px,16vh,112px)}.mp-lym-info{gap:3px;margin-top:10px}.mp-lym-preview{margin-top:10px}}',
+      '@media (max-width:860px){.mp-lym-layer{padding:12px}.mp-lym-window{max-height:100%}.mp-lym-body{flex-direction:column;overflow-y:auto}.mp-lym-left{width:100%;flex:auto;min-height:184px;border-right:0}.mp-lym-right{width:100%;flex:none;border-top:.5px solid var(--dsw-alias-border-l2);overflow:visible;padding:12px}.mp-lym-tools{padding:12px}.mp-lym-results{max-height:290px;padding:0 12px 12px}.mp-lym-head,.mp-lym-foot{padding:10px 16px}.mp-lym-foot{gap:8px}.mp-lym-result{gap:8px;padding:10px}}',
+      '@media (max-width:860px){.mp-lym-right-scroll{display:grid;overflow:visible;grid-template-columns:64px minmax(0,1fr);column-gap:12px}.mp-lym-cover{width:64px}.mp-lym-info{grid-area:1/2;align-items:flex-start;text-align:left;margin:0;gap:2px}.mp-lym-info-title{padding:0;font-size:14px;line-height:20px;-webkit-line-clamp:1}.mp-lym-info-artist,.mp-lym-info-album{font-size:12px;line-height:16px}.mp-lym-switches{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:6px}.mp-lym-preview{margin-top:10px;height:104px}.mp-lym-search{margin-top:8px}.mp-lym-window{width:100%}}',
+      '@media (max-width:510px){.mp-lym-result-title-row{flex-wrap:wrap;gap:4px 6px}.mp-lym-result-title{flex-basis:100%}.mp-lym-search{gap:8px}.mp-lym-foot-left{gap:4px}.mp-lym-embed{margin-right:auto}.mp-lym-badges{gap:3px}.mp-lym-lines{padding-inline:10px}}',
+      '@media (max-height:480px){.mp-lym-window{overflow:auto}.mp-lym-body{overflow:visible;flex:none}.mp-lym-results{max-height:240px}}',
       '.mp-fia-timeline > div > button{width:100%;min-width:0;overflow:hidden;cursor:ew-resize}',
       '.mp-fia-editor .mp-select-wrap,.mp-fia-editor .mp-select{min-width:0;width:100%}',
       '.mp-fia-editor .mp-select-pop{max-height:min(32vh,280px);width:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}',
@@ -46888,13 +46951,16 @@ window.__ModuleLoader__.load({
             setOpen(false)
           }
           function onKey(event) {
-            if (event.key === 'Escape') setOpen(false)
+            if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
+            // 无宿主菜单时也先收起下拉层，避免同一次 Esc 继续关闭父弹窗。
+            event.preventDefault()
+            setOpen(false)
           }
           document.addEventListener('pointerdown', onDown, true)
-          window.addEventListener('keydown', onKey)
+          window.addEventListener('keydown', onKey, true)
           return function () {
             document.removeEventListener('pointerdown', onDown, true)
-            window.removeEventListener('keydown', onKey)
+            window.removeEventListener('keydown', onKey, true)
           }
         },
         [open],
@@ -51514,6 +51580,8 @@ window.__ModuleLoader__.load({
           track: {
             path: trackPath,
             title: trackTitleOf(track),
+            offsetMs: offsetMs,
+            sourceInfo: sourceInfo,
             artist: trackArtistOf(track),
             album: track.album || '',
             durationSec: Number(track.durationSec) || 0,
@@ -52905,6 +52973,8 @@ window.__ModuleLoader__.load({
                   track: {
                     path: trackPath,
                     title: trackTitleOf(track),
+                    offsetMs: offsetMs,
+                    sourceInfo: sourceInfo,
                     artist: trackArtistOf(track),
                     album: track.album || '',
                     durationSec: Number(track.durationSec) || 0,
@@ -69706,13 +69776,12 @@ window.__ModuleLoader__.load({
      *
      *   host modal  KitModal(headless) — focus, Escape and stacking
      *   window      .mp-lym-window, 62% search/results | 38% preview
-     *   header      title, song line, file (or "streaming track, no local file")
+     *   header      title, song line, file name for local songs only
      *   footer      no-match / instrumental actions, cancel / save
      *
      * The window opens on the song title and searches immediately.
      * An online song picks the first result (Folia's pickOnlineResult); a local song
-     * waits for a click. The right panel shows the song itself until a result is
-     * picked, then the picked result's cover, names and lyric.
+     * waits for a click. The local cover and metadata follow their respective switches.
      */
 
     function lyricMatchTitle(target) {
@@ -69740,6 +69809,11 @@ window.__ModuleLoader__.load({
       var translated = t(key)
       if (translated !== key) return translated
       return entry && entry.label ? String(entry.label) : id
+    }
+
+    // Folia LyricMatchWindow.resultKeyOf。AMLL 库的不同平台可以出现相同的数字 ID。
+    function lyricMatchResultKey(result) {
+      return result.source + '-' + (result.platform || 'base') + '-' + result.id
     }
 
     function lyricMatchPickResult(results, track, onlineTrack) {
@@ -69812,20 +69886,20 @@ window.__ModuleLoader__.load({
       var metadataPair = useState(false)
       var useMetadata = metadataPair[0]
       var setUseMetadata = metadataPair[1]
-      var lyricsPair = useState(true)
+      var lyricsPair = useState(onlineTrack || !applyToRecord || !track.sourceInfo ||
+        (track.sourceInfo.source !== 'local' && track.sourceInfo.source !== 'embedded'))
       var useLyrics = lyricsPair[0]
       var setUseLyrics = lyricsPair[1]
 
+      var fileName = onlineTrack ? '' : track.path ? String(track.path).split(/[\\/]/).pop() : ''
       var target = {
-        title: String(track.title || '').trim(),
+        title: String(track.title || '').trim() || fileName.replace(/\.[^.]+$/, ''),
         artist: String(track.artist || '').trim(),
         album: String(track.album || '').trim(),
         durationMs: (Number(track.durationSec) || 0) * 1000,
       }
       var songQuery = lyricMatchSongQuery(target)
       var initialQueryRef = useRef(songQuery)
-      var searchSeq = useRef(0)
-      var previewSeq = useRef(0)
 
       var FALLBACK_SOURCES = [
         { id: 'netease', label: 'NetEase Cloud Music' },
@@ -69835,61 +69909,97 @@ window.__ModuleLoader__.load({
         { id: 'qishui', label: 'Qishui Music' },
       ]
 
-      // Opens on the same text it shows (the song title) and searches without waiting for a
-      // click. Source availability comes from the Host.
-      useEffect(function () {
-        setQuery(initialQueryRef.current)
-        runSearch(initialQueryRef.current, 'netease')
-        getJson(API + 'lyric-match/sources')
-          .then(function (body) {
-            var list = Array.isArray(body.sources) ? body.sources : []
-            setSources(list.length > 0 ? list : FALLBACK_SOURCES)
-          })
-          .catch(function () {
-            setSources(FALLBACK_SOURCES)
-          })
-      }, [])
+      var searchRequest = useRef(null)
+      var previewRequest = useRef(null)
+      var resultsRef = useRef(null)
+      var tabsRef = useRef(null)
+      var compactPair = useState(false)
+      var compact = compactPair[0]
+      useLayoutEffect(function () {
+        var tabs = tabsRef.current
+        if (!tabs || typeof ResizeObserver !== 'function') return
+        function measure() { compactPair[1](tabs.scrollWidth > tabs.clientWidth + 1) }
+        var observer = new ResizeObserver(measure)
+        observer.observe(tabs)
+        if (tabs.firstElementChild) observer.observe(tabs.firstElementChild)
+        measure()
+        return function () { observer.disconnect() }
+      }, [sources])
+      var backdrop = useRef(false)
+      var sourceId = useRef(null)
+      if (sourceId.current === null) sourceId.current = 'mp-lym-' + (++MP_SEGMENT_SEQ)
+      var navidrome = track.onlineProvider === 'navidrome'
+      var busy = saving || pureSaving
+      var localOptions = applyToRecord && !onlineTrack
+      var selectedHasMetadata = !!selected && selected.source !== 'amll'
+      var selectedHasCover = !!selected && !!selected.coverUrl
 
-      function clearSelection() {
-        setResults([])
-        setSelected(null)
-        setPreview(null)
+      function cancelRequest(ref) {
+        if (ref.current) ref.current.abort()
+        ref.current = null
       }
 
-      function loadPreview(candidate) {
-        var seq = ++previewSeq.current
-        setPreview(null)
-        getJson(
-          API +
-            'lyric-match/preview?source=' +
-            encodeURIComponent(candidate.source) +
-            '&id=' +
-            encodeURIComponent(candidate.id) +
-            (candidate.platform ? '&platform=' + encodeURIComponent(candidate.platform) : ''),
-        )
+      // 以 Host 实际提供的来源为准，列表不可用时才用内置项。
+      useEffect(function () {
+        var available = new AbortController()
+        setQuery(initialQueryRef.current)
+        getJson(API + 'lyric-match/sources', available)
+          .catch(function () { return {} })
           .then(function (body) {
-            if (seq === previewSeq.current) setPreview(body)
+            if (available.signal.aborted) return
+            var list = Array.isArray(body.sources) && body.sources.length ? body.sources : FALLBACK_SOURCES
+            var first = String(list[0].id)
+            setSources(list)
+            setSource(first)
+            runSearch(initialQueryRef.current, first)
+          })
+        return function () {
+          available.abort()
+          cancelRequest(searchRequest)
+          cancelRequest(previewRequest)
+        }
+      }, [])
+
+      function loadPreview(candidate) {
+        cancelRequest(previewRequest)
+        var request = previewRequest.current = new AbortController()
+        setPreview(null)
+        getJson(API + 'lyric-match/preview?source=' + encodeURIComponent(candidate.source)
+          + '&id=' + encodeURIComponent(candidate.id)
+          + (candidate.platform ? '&platform=' + encodeURIComponent(candidate.platform) : ''), request)
+          .then(function (body) {
+            if (!request.signal.aborted) return mpMatchPreviewData(body, candidate)
+          })
+          .then(function (data) {
+            if (!request.signal.aborted) setPreview(data)
           })
           .catch(function (previewError) {
-            if (seq === previewSeq.current) setPreview({ lrc: '', error: errorText(previewError) })
+            if (!request.signal.aborted) setPreview({ error: errorText(previewError), lrc: '', lines: [] })
           })
       }
 
       function choose(candidate) {
+        setUseLyrics(true)
         setSelected(candidate)
         loadPreview(candidate)
       }
 
       function runSearch(nextQuery, nextSource) {
         var text = String(nextQuery === undefined ? query : nextQuery).trim()
-        if (text === '') return
         var activeSource = nextSource || source
-        var seq = ++searchSeq.current
-        setPhase('loading')
+        cancelRequest(searchRequest)
+        cancelRequest(previewRequest)
         setError('')
         setSelected(null)
         setPreview(null)
         setResults([])
+        if (resultsRef.current) resultsRef.current.scrollTop = 0
+        if (!text) {
+          setPhase('idle')
+          return
+        }
+        var request = searchRequest.current = new AbortController()
+        setPhase('loading')
         getJson(
           API +
             'lyric-match/search?source=' +
@@ -69904,88 +70014,42 @@ window.__ModuleLoader__.load({
             encodeURIComponent(target.album) +
             '&duration=' +
             encodeURIComponent(String(Math.round(target.durationMs / 1000))),
+          request,
         )
           .then(function (body) {
-            if (seq !== searchSeq.current) return
+            if (request.signal.aborted) return
             var list = Array.isArray(body.candidates) ? body.candidates : []
             setResults(list)
             if (body.error) setError(String(body.error))
             var picked = lyricMatchPickResult(list, track, onlineTrack)
             if (picked) choose(picked)
-            setPhase('ready')
+            setPhase(body.error && !list.length ? 'error' : 'ready')
           })
           .catch(function (searchError) {
-            if (seq !== searchSeq.current) return
+            if (request.signal.aborted) return
             setError(errorText(searchError))
             setPhase('error')
           })
       }
 
       function chooseSource(nextSource) {
-        if (nextSource === source) return
+        if (busy || !sources.length || nextSource === source) return
         setSource(nextSource)
-        clearSelection()
-        setError('')
-        // Folia's online/Navidrome variants reset the box to the song's own query on
-        // a source change; a local file keeps what the listener typed.
         var text = onlineTrack ? initialQueryRef.current : query
-        if (onlineTrack) setQuery(initialQueryRef.current)
+        if (onlineTrack) setQuery(text)
         runSearch(text, nextSource)
       }
 
-      function linesOf(body) {
-        if (body === null) return []
-        if (Array.isArray(body.lines) && body.lines.length > 0) {
-          return body.lines.map(function (line) {
-            return { text: String(line.text || ''), translation: '' }
-          })
-        }
-        return parseLrcText(body.lrc || '')
-      }
-
-      /**
-       * The text written into a file tag. A word-timed source becomes enhanced LRC
-       * (`[line]<word>text...`), the only word timeline our local parser can read back
-       * from USLT / FLAC LYRICS. Line-level sources stay plain LRC.
-       */
-      function embeddableLyricsText(body) {
-        if (body === null || typeof body !== 'object') return ''
-        var lrc = typeof body.lrc === 'string' ? body.lrc : ''
-        if (body.wordLevel !== true) {
-          var plain = linesOf(body)
-          if (body.translation) mergeLyricTranslation(plain, body.translation)
-          return body.translation ? buildTranslatedLrc(plain, lrc) : lrc
-        }
-        if (typeof MPFoliaLyrics === 'undefined' || MPFoliaLyrics === null
-          || typeof MPFoliaLyrics.serializeEnhancedLrc !== 'function'
-          || typeof legacyLinesToFolia !== 'function') return lrc
-        try {
-          var lines = Array.isArray(body.lines) && body.lines.length > 0
-            ? body.lines.map(function (line) {
-                var copy = Object.assign({}, line)
-                if (!isFinite(Number(copy.time)) && isFinite(Number(copy.t))) copy.time = Number(copy.t)
-                return copy
-              })
-            : parseLrcText(lrc)
-          if (body.translation) mergeLyricTranslation(lines, body.translation)
-          var document = { lines: legacyLinesToFolia(lines), isWordByWord: true }
-          var text = MPFoliaLyrics.serializeEnhancedLrc(document, {
-            includeTranslation: true,
-            includeRomanization: true,
-            wordTiming: 'word',
-          })
-          return typeof text === 'string' && text.trim() !== '' ? text : lrc
-        } catch (error) {
-          return lrc
-        }
+      function dismiss() {
+        if (!busy) closeSheet()
       }
 
       function canSave() {
-        if (saving) return false
+        if (busy) return false
         if (selected === null) return false
-        if (onlineTrack) return preview !== null && String(preview.lrc || '').trim() !== ''
-        if (useLyrics && (preview === null || String(preview.lrc || '').trim() === '')) return false
-        return useLyrics || (useMetadata && selectedHasMetadata) || (useCover && selectedHasCover)
+        if (useLyrics && preview && preview.pureMusic && onlineTrack && applyToRecord) return true
+        if (useLyrics) return !!preview && !!preview.lrc.trim() && !!preview.lines.length
+        return localOptions && ((useMetadata && selectedHasMetadata) || (useCover && selectedHasCover))
       }
 
       function finishSaved(answer, message) {
@@ -70002,7 +70066,7 @@ window.__ModuleLoader__.load({
         if (!canSave()) return
         setSaving(true)
         setError('')
-        var lyricText = embeddableLyricsText(preview)
+        var lyricText = preview ? preview.lrc : ''
         if (applyToRecord) {
           postJson(API + 'lyrics/match-apply', {
             path: track.path,
@@ -70016,6 +70080,7 @@ window.__ModuleLoader__.load({
             embeddedLrc: lyricText,
             embedTags: useLyrics === true && embedTags === true && embeddable === true,
             wordLevel: preview ? preview.wordLevel === true : false,
+            pureMusic: onlineTrack && preview && preview.pureMusic === true,
             score: selected ? Number(selected.score) || 0 : 0,
             applyLyrics: useLyrics === true,
             applyMetadata: useMetadata === true && selectedHasMetadata,
@@ -70057,14 +70122,14 @@ window.__ModuleLoader__.load({
       }
 
       function saveNoMatch() {
-        if (saving || onlineTrack) return
+        if (busy || (onlineTrack && !navidrome)) return
         setSaving(true)
         setError('')
         postJson(API + 'lyrics/match-apply', {
           path: track.path,
           noAutoMatch: true,
           applyLyrics: false,
-          online: false,
+          online: onlineTrack,
         })
           .then(function (answer) { finishSaved(answer, t('sheet.matchNoMatchSaved')) })
           .catch(function (saveError) {
@@ -70094,58 +70159,38 @@ window.__ModuleLoader__.load({
           })
       }
 
-      var fileName = onlineTrack ? '' : track.path ? String(track.path).split(/[\\/]/).pop() : ''
-      var songLine = [target.title, target.artist, target.album].filter(Boolean).join(' · ')
-      var previewLines = mpPreviewLines(preview)
-      var rightCover = selected && String(selected.coverUrl || '') !== '' ? String(selected.coverUrl) : String(track.coverUrl || '')
-      var rightTitle = selected ? String(selected.title || '') : target.title
-      var rightArtists = selected ? (Array.isArray(selected.artists) ? selected.artists.join(' / ') : '') : target.artist
-      var rightAlbum = selected ? String(selected.album || '') : target.album
-      // Folia's AMLL DB entries are lyric-library aliases, not a song's real metadata
-      // or artwork; a result without a cover cannot supply one either.
-      var selectedHasMetadata = selected === null || selected.source !== 'amll'
-      var selectedHasCover = selected === null || String(selected.coverUrl || '') !== ''
+      var showMetadata = selected && (!localOptions || (useMetadata && selectedHasMetadata))
+      var showCover = selectedHasCover && (!localOptions || useCover)
+      var rightCover = showCover ? selected.coverUrl : (localOptions || navidrome || !selected ? track.coverUrl : '')
+      var rightTitle = showMetadata ? String(selected.title || '') : target.title
+      var rightArtists = showMetadata ? (Array.isArray(selected.artists) ? selected.artists.join(' / ') : '') : target.artist
+      var rightAlbum = showMetadata ? String(selected.album || '') : target.album
+      var activeKey = selected && lyricMatchResultKey(selected)
 
-      var header = h(
-        'div',
-        { className: 'mp-lym-head' },
-        h(
-          'div',
-          { className: 'mp-lym-head-main' },
-          h(
-            'h2',
-            { className: 'mp-lym-title' },
-            t('sheet.matchLyricsTitle') + (track.onlineProvider === 'navidrome' ? ' (Navidrome)' : ''),
-          ),
-          songLine !== '' ? h('p', { className: 'mp-lym-song' }, songLine) : null,
-          fileName !== ''
-            ? h(
-                'div',
-                { className: 'mp-lym-file', title: fileName },
-                icon('note', 12),
-                h('span', null, t('sheet.file') + ':'),
-                h('span', { className: 'mp-lym-file-name' }, fileName),
-              )
-            : onlineTrack
-              ? h('div', { className: 'mp-lym-file' }, icon('note', 12), h('span', null, t('sheet.noLocalFile')))
-              : null,
+      var header = h('div', { className: 'mp-lym-head' },
+        h('div', { className: 'mp-lym-head-main' },
+          h('h2', { className: 'mp-lym-title', id: sourceId.current + '-title' },
+            t('sheet.matchLyricsTitle') + (navidrome ? ' (Navidrome)' : '')),
+          !navidrome && target.title ? h('p', { className: 'mp-lym-song', title: target.title }, target.title) : null,
+          fileName ? h('div', { className: 'mp-lym-file', title: fileName },
+            icon('note', 12), h('span', null, t('sheet.file')), h('span', { className: 'mp-lym-file-name' }, fileName)) : null,
         ),
-        h(IconButton, { icon: 'x', title: t('page.close'), onClick: closeSheet }),
+        h(IconButton, { icon: 'x', title: t('page.close'), tooltip: false, disabled: busy, onClick: dismiss }),
       )
 
       var footer = h(
         'div',
         { className: 'mp-lym-foot' },
-        applyToRecord && onlineTrack !== true
+        applyToRecord && (localOptions || navidrome)
           ? h(
               'div',
               { className: 'mp-lym-foot-left' },
               h(
                 Button,
-                { variant: 'ghost', icon: 'x', className: 'mp-lym-danger', disabled: saving, onClick: saveNoMatch },
+                { variant: 'ghost', icon: 'x', className: 'mp-lym-danger', disabled: busy, onClick: saveNoMatch },
                 t('sheet.matchNoMatch'),
               ),
-              h(
+              localOptions ? h(
                 Button,
                 {
                   variant: 'ghost',
@@ -70154,11 +70199,14 @@ window.__ModuleLoader__.load({
                   onClick: togglePureMusic,
                 },
                 t(markedPureMusic ? 'sheet.matchUnmarkPureMusic' : 'sheet.matchPureMusic'),
-              ),
+              ) : null,
             )
           : null,
+        localOptions ? h('div', { className: 'mp-lym-embed', title: !embeddable ? t('sheet.matchEmbedTagsUnsupported') : undefined },
+          option('sheet.matchEmbedTags', embedTags && embeddable && useLyrics,
+            !embeddable || !useLyrics || !preview || !preview.lrc.trim(), setEmbedTags)) : null,
         h('div', { className: 'mp-lym-foot-right' },
-          h(Button, { variant: 'ghost', disabled: saving, onClick: closeSheet }, t('page.cancel')),
+          h(Button, { variant: 'ghost', disabled: busy, onClick: dismiss }, t('page.cancel')),
           h(
             Button,
             { variant: 'primary', disabled: !canSave(), onClick: save },
@@ -70168,397 +70216,294 @@ window.__ModuleLoader__.load({
       )
 
       var sourceItems = (sources.length > 0 ? sources : FALLBACK_SOURCES).map(function (entry) {
-        return { value: String(entry.id), label: lyricMatchSourceLabel(entry) }
+        return { value: String(entry.id), label: lyricMatchSourceLabel(entry),
+          id: sourceId.current + '-' + entry.id, panelId: sourceId.current + '-results' }
       })
-
-      var leftPanel = h(
-        'div',
-        { className: 'mp-lym-left' },
-        h(
-          'div',
-          { className: 'mp-lym-tools' },
-          h('div', { className: 'mp-lym-tabs' }, h(KitSegmentedTabs, {
-            items: sourceItems,
-            value: source,
-            size: 'sm',
-            label: t('sheet.matchLyricsTitle'),
-            onChange: chooseSource,
-          })),
-          h(
-            'div',
-            { className: 'mp-lym-search' },
-            h(KitInput, {
-              value: query,
-              className: 'mp-lym-search-input',
-              icon: 'search',
-              placeholder: t('sheet.searchForSong'),
-              label: t('sheet.searchForSong'),
-              onChange: function (next) { setQuery(next) },
-              onKeyDown: function (event) {
-                if (event.key === 'Enter') runSearch()
-              },
-            }),
-            h(
-              Button,
-              { variant: 'outline', icon: 'search', disabled: phase === 'loading', onClick: function () { runSearch() } },
-              phase === 'loading' ? t('sheet.searching') : t('sheet.search'),
+      var canSearch = !busy && !!sources.length && !!query.trim() && phase !== 'loading'
+      function renderCandidate(candidate) {
+        var key = lyricMatchResultKey(candidate)
+        var isSelected = activeKey === key
+        var artists = Array.isArray(candidate.artists) ? candidate.artists.join(' / ') : ''
+        var meta = [artists, candidate.album].filter(Boolean).join(' · ')
+        var score = String(candidate.score || 0) + '%'
+        var durationMatched = !onlineTrack && candidate.durationMatched === true
+        return h('div', { key: key, className: cx('mp-lym-result', isSelected && 'is-selected') },
+          h(Cover, { className: 'mp-lym-result-cover', src: candidate.coverUrl || '', icon: 'note', iconSize: 16 }),
+          h('div', { className: 'mp-lym-result-main' },
+            h('div', { className: 'mp-lym-result-title-row' },
+              h('span', { className: 'mp-lym-result-title' }, candidate.title),
+              h(KitTag, { tone: 'info' }, score),
+              durationMatched ? h(KitTag, { tone: 'success' }, t('sheet.durationMatched')) : null,
             ),
+            h('div', { className: 'mp-lym-result-meta' }, meta),
           ),
-          error !== '' ? h('div', { className: 'mp-lym-error' }, error) : null,
-        ),
-        h(
-          'div',
-          { className: 'mp-lym-results' },
-          phase === 'loading'
-            ? h('div', { className: 'mp-lym-state' }, h(Spinner, null), h('span', null, t('sheet.searching')))
-            : results.length === 0
-              ? h(Empty, { icon: 'note', title: t('sheet.noResults') })
-              : results.map(function (candidate) {
-                  var isSelected = selected !== null && selected.id === candidate.id && selected.source === candidate.source
-                  return h(
-                    'button',
-                    {
-                      key: candidate.source + ':' + candidate.id,
-                      type: 'button',
-                      className: cx('mp-lym-result', isSelected && 'is-selected'),
-                      onClick: function () { choose(candidate) },
-                    },
-                    h(Cover, {
-                      className: 'mp-lym-result-cover',
-                      src: candidate.coverUrl || '',
-                      icon: 'note',
-                      iconSize: 16,
-                    }),
-                    h(
-                      'div',
-                      { className: 'mp-lym-result-main' },
-                      h(
-                        'div',
-                        { className: 'mp-lym-result-title-row' },
-                        h('span', { className: 'mp-lym-result-title' }, String(candidate.title || '')),
-                        h(KitTag, { tone: 'info' }, String(candidate.score || 0) + '%'),
-                        candidate.durationMatched === true
-                          ? h(KitTag, { tone: 'success' }, t('sheet.durationMatched'))
-                          : null,
-                      ),
-                      h(
-                        'div',
-                        { className: 'mp-lym-result-meta' },
-                        [Array.isArray(candidate.artists) ? candidate.artists.join(' / ') : '', candidate.album]
-                          .filter(Boolean)
-                          .join(' · '),
-                      ),
-                    ),
-                    isSelected ? h('span', { className: 'mp-lym-result-check' }, icon('check', 16)) : null,
-                  )
-                }),
-        ),
-      )
-
-      var rightPanel = h(
-        'div',
-        { className: 'mp-lym-right' },
-        h(
-          'div',
-          { className: 'mp-lym-right-scroll' },
-          h(Cover, { className: 'mp-lym-cover', src: rightCover, icon: 'note', iconSize: 28 }),
-          h(
-            'div',
-            { className: 'mp-lym-info' },
-            h('h3', { className: 'mp-lym-info-title' }, rightTitle),
-            rightArtists !== '' ? h('div', { className: 'mp-lym-info-artist' }, rightArtists) : null,
-            rightAlbum !== '' ? h('div', { className: 'mp-lym-info-album' }, rightAlbum) : null,
-          ),
-          applyToRecord && onlineTrack !== true
-            ? h(
-                'div',
-                { className: 'mp-lym-switches' },
-                h(
-                  'div',
-                  { className: 'mp-lym-switch-row' },
-                  h('span', null, t('sheet.matchApplyLyrics')),
-                  h(Switch, { value: useLyrics, label: t('sheet.matchApplyLyrics'), onChange: setUseLyrics }),
-                ),
-                h(
-                  'div',
-                  { className: 'mp-lym-switch-row' },
-                  h('span', null, t('sheet.matchApplyMetadata')),
-                  h(Switch, {
-                    value: useMetadata && selectedHasMetadata,
-                    label: t('sheet.matchApplyMetadata'),
-                    disabled: !selectedHasMetadata,
-                    onChange: setUseMetadata,
-                  }),
-                ),
-                h(
-                  'div',
-                  { className: 'mp-lym-switch-row' },
-                  h('span', null, t('sheet.matchApplyCover')),
-                  h(Switch, {
-                    value: useCover && selectedHasCover,
-                    label: t('sheet.matchApplyCover'),
-                    disabled: !selectedHasCover,
-                    onChange: setUseCover,
-                  }),
-                ),
-                h(
-                  'div',
-                  { className: 'mp-lym-switch-row' },
-                  h(
-                    'span',
-                    null,
-                    t('sheet.matchEmbedTags'),
-                    embeddable !== true
-                      ? h('span', { className: 'mp-lym-switch-note' }, t('sheet.matchEmbedTagsUnsupported'))
-                      : null,
-                  ),
-                  h(Switch, {
-                    value: embedTags === true && embeddable,
-                    label: t('sheet.matchEmbedTags'),
-                    disabled: !embeddable || useLyrics !== true || preview === null || String(preview.lrc || '').trim() === '',
-                    onChange: setEmbedTags,
-                  }),
-                ),
-              )
-            : null,
-        ),
-        h(
-          'div',
-          { className: 'mp-lym-preview' },
-          h(
-            'div',
-            { className: 'mp-lym-badges' },
-            preview && preview.wordLevel ? h(KitTag, { tone: 'info' }, t('sheet.badgeWord')) : null,
-            preview && preview.translation ? h(KitTag, { tone: 'success' }, t('sheet.badgeTranslation')) : null,
-            preview && preview.romaji ? h(KitTag, { tone: 'accent' }, t('sheet.badgeRomaji')) : null,
-          ),
-          h(LyricMatchPreview, {
-            lines: previewLines,
-            height: 92,
-            activeColor: 'var(--dsw-alias-state-business-primary, #4176E6)',
-            mutedColor: 'var(--dsw-alias-label-tertiary, #8a8a93)',
-            emptyLabel: selected ? t('sheet.previewEmpty') : '',
+          isSelected ? h('span', { className: 'mp-lym-result-check' }, icon('check', 16)) : null,
+          h(Button, {
+            variant: 'ghost', className: 'mp-lym-pick', disabled: busy, 'aria-pressed': isSelected,
+            'aria-label': [candidate.title, meta, score, durationMatched && t('sheet.durationMatched')].filter(Boolean).join(' · '),
+            title: [candidate.title, meta].filter(Boolean).join(' · '),
+            onClick: function () { if (!isSelected) choose(candidate) },
           }),
-        ),
-      )
-
-      var windowEl = h(
-        'div',
-        { className: 'mp-lym-window' },
-        header,
-        h('div', { className: 'mp-lym-body' }, leftPanel, rightPanel),
-        footer,
-      )
-
-      if (props.embedded === true) {
-        return h('div', { className: 'mp-lym-layer is-embedded' }, windowEl)
+        )
       }
 
-      return h(
-        KitModal,
-        { headless: true, onClose: closeSheet, className: 'mp-lym-modal' },
-        h('div', { className: 'mp-lym-layer' }, windowEl),
+      var leftPanel = h('div', { className: 'mp-lym-left' },
+        h('div', { className: 'mp-lym-tools' },
+          h('div', { className: 'mp-lym-tabs', ref: tabsRef, 'aria-hidden': compact }, h(KitSegmentedTabs, {
+            items: sourceItems, value: source, size: 'sm', label: t('sheet.lyricSourceSection'), onChange: chooseSource,
+          })),
+          compact ? h('div', { className: 'mp-lym-source' },
+            h('span', null, t('sheet.lyricSourceSection')),
+            h(KitSelect, { value: source, options: sourceItems, label: t('sheet.lyricSourceSection'),
+              onChange: chooseSource, disabled: busy || !sources.length })) : null,
+          h('div', { className: 'mp-lym-search' },
+            h(KitInput, {
+              value: query, className: 'mp-lym-search-input', icon: 'search', disabled: busy,
+              inputProps: { autoFocus: true },
+              placeholder: t('sheet.searchForSong'), label: t('sheet.searchForSong'),
+              onChange: function (next) { setQuery(next) },
+              onKeyDown: function (event) {
+                if (event.key !== 'Enter' || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+                event.preventDefault()
+                if (canSearch) runSearch()
+              },
+            }),
+            h(Button, { variant: 'outline', size: 'md', disabled: !canSearch, onClick: function () { runSearch() } },
+              t('sheet.search')),
+          ),
+          error ? h('div', { className: 'mp-lym-error', role: 'alert' }, error) : null,
+        ),
+        h('div', { className: 'mp-lym-results', ref: resultsRef, id: sourceId.current + '-results',
+          role: compact ? 'group' : 'tabpanel', 'aria-labelledby': compact ? undefined : sourceId.current + '-' + source,
+          'aria-label': compact ? lyricMatchSourceLabel({ id: source }) : undefined },
+          !sources.length || phase === 'loading'
+            ? h('div', { className: 'mp-lym-state', role: 'status' }, h(Spinner, null), t('sheet.searching'))
+            : phase === 'error'
+              ? h('div', { className: 'mp-lym-state' }, h(Button, { disabled: !canSearch, onClick: function () { runSearch() } }, t('page.retry')))
+              : results.length ? results.map(renderCandidate)
+                : h(Empty, { icon: 'note', title: phase === 'idle' ? t('sheet.searchForSong') : t('sheet.noResults') }),
+        ),
       )
+
+      function option(key, value, disabled, change) {
+        return h('div', { className: 'mp-lym-switch-row' }, h('span', null, t(key)),
+          h(Switch, { label: t(key), value: value, disabled: disabled || busy, onChange: change }))
+      }
+
+      function previewContent() {
+        if (!selected) return h('div', { className: 'mp-lym-message' }, icon('note', 20), t('sheet.previewEmpty'))
+        if (!preview) return h('div', { className: 'mp-lym-message', role: 'status' }, h(Spinner, null), t('sheet.previewLoading'))
+        if (preview.pureMusic) return h('div', { className: 'mp-lym-message' }, icon('note', 20), t('sheet.srcPureMusic'))
+        if (!preview.lines.length) return h('div', { className: 'mp-lym-message', role: 'status' },
+          h('span', { title: preview.error || '' }, preview.error ? t('sheet.previewFailed') : t('page.noLyrics')),
+          h(Button, { variant: 'outline', disabled: busy, onClick: function () { loadPreview(selected) } }, t('page.retry')))
+        return h(LyricMatchPreview, { key: activeKey, path: track.path, offsetMs: track.offsetMs || 0, data: preview })
+      }
+
+      var sourceInfo = track.sourceInfo || {}
+      var sourceLabel = useLyrics ? lyricMatchSourceLabel({ id: source }) : markedPureMusic ? t('sheet.srcPureMusic')
+        : sourceInfo.local ? t('sheet.srcLocal') : sourceInfo.embedded ? t('sheet.srcEmbedded') : t('sheet.srcNone')
+
+      var rightPanel = h('div', { className: 'mp-lym-right' },
+        h('div', { className: 'mp-lym-right-scroll', key: activeKey || 'track' },
+          h(Cover, { className: 'mp-lym-cover', src: rightCover || '', icon: 'note', iconSize: 28 }),
+          localOptions ? h('div', { className: 'mp-lym-switches' },
+            option('sheet.matchApplyCover', useCover && selectedHasCover, !selectedHasCover, setUseCover),
+            option('sheet.matchApplyMetadata', useMetadata && selectedHasMetadata, !selectedHasMetadata, setUseMetadata),
+            option('sheet.matchApplyLyrics', useLyrics, false, setUseLyrics),
+          ) : null,
+          h('div', { className: 'mp-lym-info' },
+            h('h3', { className: 'mp-lym-info-title', title: rightTitle }, rightTitle),
+            rightArtists ? h('div', { className: 'mp-lym-info-artist', title: rightArtists }, rightArtists) : null,
+            rightAlbum ? h('div', { className: 'mp-lym-info-album', title: rightAlbum }, rightAlbum) : null,
+            localOptions ? h('div', { className: 'mp-lym-status' }, t('sheet.lyricSourceSection'),
+              h(KitTag, { tone: useLyrics ? 'info' : 'outline' }, sourceLabel)) : null,
+            navidrome && selected ? h('div', { className: 'mp-lym-status' },
+              t('sheet.lyricSourceSection'), h(KitTag, { tone: 'info' }, lyricMatchSourceLabel({ id: source }))) : null,
+          ),
+        ),
+        h('div', { className: cx('mp-lym-preview', !selected && 'is-empty') }, previewContent()),
+      )
+
+      var windowEl = h('div', { className: 'mp-lym-window', 'aria-labelledby': sourceId.current + '-title' },
+        header, h('div', { className: 'mp-lym-body' }, leftPanel, rightPanel), footer)
+
+      if (props.embedded === true) return h('div', { className: 'mp-lym-layer is-embedded' }, windowEl)
+      return h(KitModal, { headless: true, onClose: dismiss, className: 'mp-lym-modal' },
+        h('div', {
+          className: 'mp-lym-layer',
+          onMouseDown: function (event) { backdrop.current = event.target === event.currentTarget },
+          onClick: function (event) {
+            if (onlineTrack && !navidrome && backdrop.current && event.target === event.currentTarget) dismiss()
+            backdrop.current = false
+          },
+        }, windowEl))
     }
 
     // ── src/client/components/ui/lyric-preview.js
     /**
-     * Lyric preview of the match window — a port of Folia's `LyricPreviewPanel`.
-     *
-     * The behaviour is the same: the selected lyric is played back on a small demo
-     * clock, the current line is drawn large with a word-by-word gradient (one word
-     * at a time, like a karaoke read head), the next line sits under it in a muted
-     * colour, and the line scrolls horizontally so the word being sung stays centred.
-     *
-     * The network half is not ported: this plugin already has the selected lyric in
-     * the window (`lines` with word timing, or plain LRC), so the panel renders what
-     * it is given.
+     * 匹配窗只解析一次候选。优先让 Folia 读取原始逐字、翻译和音译，
+     * 旧版 Host 的 t/time 结构统一转成秒，预览与写入共用同一份时间轴。
      */
-
-    var MP_PREVIEW_LOOP_MS = 120
-
-    function mpPreviewGradient(activeColor, baseColor, progress) {
-      return 'linear-gradient(to right, ' + activeColor + ' ' + String(progress) + '%, ' + baseColor + ' ' + String(progress) + '%)'
-    }
-
-    function mpClampProgress(value) {
-      return Math.max(0, Math.min(100, value))
-    }
-
-    /** Normalise whatever the preview API returned into timed lines. */
-    function mpPreviewLines(preview) {
-      if (preview === null || preview === undefined) return []
-      if (Array.isArray(preview.lines) && preview.lines.length > 0) {
-        return preview.lines.map(function (line) {
-          return {
-            start: Number(line.t) || 0,
-            end: Number(line.end) || Number(line.t) || 0,
-            text: String(line.text || ''),
-            words: Array.isArray(line.words)
-              ? line.words.map(function (word) {
-                  return {
-                    start: Number(word.t) || 0,
-                    end: Number(word.end) || Number(word.t) || 0,
-                    text: String(word.text || ''),
-                  }
-                })
-              : [],
-          }
+    async function mpMatchPreviewData(body, candidate) {
+      var doc = null
+      if (body.raw && typeof body.raw.type === 'string') {
+        try {
+          doc = await MPFoliaLyrics.parse(body.raw, { songId: Number(candidate.id) || 0 })
+        } catch (error) {
+          // 仍可使用 Host 已解析的时间轴或 LRC。
+        }
+      }
+      var lrc = String(body.lrc || '')
+      if (!doc || !Array.isArray(doc.lines) || !doc.lines.length) {
+        var rows = (Array.isArray(body.lines) ? body.lines : []).filter(Boolean).map(function (line) {
+          return Object.assign({}, line, { time: Number(line.time != null ? line.time : line.t) })
+        }).filter(function (row) { return isFinite(row.time) })
+        if (!rows.length) rows = parseLrcText(lrc)
+        var lines = legacyLinesToFolia(rows)
+        lines.forEach(function (line, index) {
+          var row = rows[index]
+          if (!row.words || !row.words.length) line.words = []
+          line.romanization = row.romanization || row.romaji || ''
+        })
+        doc = { lines: lines, isWordByWord: body.wordLevel === true }
+      }
+      var lyrics = doc.lines.filter(function (line) { return line.fullText && line.fullText.trim() !== '' })
+      function merge(text, field) {
+        if (!text || !lyrics.length || lyrics.some(function (line) { return line[field] })) return
+        var plain = lyrics.map(function (line) { return { time: line.startTime, text: line.fullText } })
+        mergeLyricTranslation(plain, text)
+        plain.forEach(function (item, index) {
+          if (item.translation) lyrics[index] = Object.assign({}, lyrics[index], { [field]: item.translation })
         })
       }
-      var parsed = parseLrcText(preview.lrc || '')
-      return parsed.map(function (line, index) {
-        var next = parsed[index + 1]
-        return {
-          start: line.time,
-          end: next ? next.time : line.time + 4,
-          text: line.text,
-          words: [],
+      merge(body.translation, 'translation')
+      merge(body.romaji, 'romanization')
+      var wordLevel = doc.isWordByWord === true || body.wordLevel === true
+      var translation = lyrics.some(function (line) { return !!line.translation })
+      var romaji = lyrics.some(function (line) { return !!line.romanization })
+      if (lyrics.length && (wordLevel || translation || romaji || !lrc.trim() || candidate.source === 'amll')) {
+        lrc = MPFoliaLyrics.serializeEnhancedLrc({ lines: lyrics, isWordByWord: wordLevel }, {
+          includeTranslation: true, includeRomanization: true, wordTiming: wordLevel ? 'word' : 'line',
+        }) || lrc
+      }
+      return {
+        lrc: lrc, lines: lyrics, wordLevel: wordLevel, translation: translation, romaji: romaji,
+        pureMusic: body.pureMusic === true || MPFoliaLyrics.isPureMusicLyricText(lrc),
+      }
+    }
+
+    // Folia 的全局时间在 DSH 由正在发声的 deck 提供。编辑其他曲目时停在首句。
+    function mpMatchClock(path, offsetMs, listener) {
+      var current = false
+      var playing = false
+      var frame = null
+      var previous = null
+      function tick() {
+        frame = null
+        if (document.hidden) return
+        var time = current ? composerPlaybackSeconds(false, offsetMs, prefsStore.get().lyricGlobalOffsetMs) : 0
+        if (time !== previous) {
+          previous = time
+          listener(time)
         }
-      })
+        if (playing) frame = mpRequestVisualFrame(tick)
+      }
+      function refresh() {
+        if (frame !== null) mpCancelVisualFrame(frame)
+        var snap = player.getSnapshot()
+        current = !!path && MPLyricLoader.keyOf(snap.queue[snap.index]) === path
+        playing = current && snap.playing
+        tick()
+      }
+      var off = player.subscribe(refresh)
+      var offTime = player.subscribeTime(function () { if (!playing && current) tick() })
+      document.addEventListener('visibilitychange', refresh)
+      refresh()
+      return function () {
+        off()
+        offTime()
+        document.removeEventListener('visibilitychange', refresh)
+        if (frame !== null) mpCancelVisualFrame(frame)
+      }
+    }
+
+    // 每次换行或尺寸变化时才测量。逐帧只更新正在变化的字和横向滚动位置。
+    function mpPaintMatchLine(container, line, time, measure) {
+      if (!container || !line) return
+      var metrics = container.mpMatchMetrics
+      if (!measure && metrics && metrics.line !== line) return
+      if (!metrics || measure) {
+        container.style.textAlign = 'left'
+        var width = container.clientWidth
+        var max = Math.max(0, container.scrollWidth - width)
+        var centers = Array.from(container.children, function (node) {
+          return node.offsetLeft + node.offsetWidth / 2
+        })
+        if (!max) container.style.textAlign = 'center'
+        metrics = container.mpMatchMetrics = { line: line, max: max, width: width, centers: centers }
+      }
+      var words = line.words && line.words.length ? line.words : null
+      var scroll = 0
+      for (var i = 0; i < container.children.length; i++) {
+        var node = container.children[i]
+        var word = words ? words[i] : line
+        var duration = word.endTime - word.startTime
+        var progress = duration > 0 ? MPFoliaLyrics.clampMatchProgress((time - word.startTime) * 100 / duration)
+          : time >= word.startTime ? 100 : 0
+        if (node.mpMatchProgress !== progress) {
+          node.mpMatchProgress = progress
+          node.style.backgroundImage = MPFoliaLyrics.matchGradient('var(--dsw-alias-state-business-primary)', 'var(--dsw-alias-label-tertiary)', progress)
+        }
+        if (time >= word.startTime) scroll = words ? metrics.centers[i] - metrics.width / 2 : progress * metrics.max / 100
+      }
+      if (metrics.max) container.scrollLeft = Math.min(metrics.max, Math.max(0, scroll))
     }
 
     function LyricMatchPreview(props) {
-      var lines = props.lines || []
-      var height = props.height || 112
-
-      var clockPair = useState(0)
-      var now = clockPair[0]
-      var setNow = clockPair[1]
-      var scrollerRef = useRef(null)
-      var wordRefs = useRef([])
-
-      // The demo clock: it walks the lyric and loops, so the panel always shows the
-      // read head moving instead of a static first line.
-      useEffect(
-        function () {
-          if (lines.length === 0) return undefined
-          var startedAt = Date.now()
-          var total = Math.max(4, Number(lines[lines.length - 1].end) - Number(lines[0].start) || 12)
-          var timer = setInterval(function () {
-            var elapsed = ((Date.now() - startedAt) / 1000) % total
-            setNow(Number(lines[0].start) + elapsed)
-          }, MP_PREVIEW_LOOP_MS)
-          return function () {
-            clearInterval(timer)
+      var data = props.data
+      var scroller = useRef(null)
+      var latest = useRef(0)
+      var displayPair = useState(function () { return MPFoliaLyrics.resolveMatchDisplay(data, 0) })
+      var display = displayPair[0]
+      var visible = useRef(display)
+      var line = display.currentLine || data.lines[0]
+      var next = display.currentLine ? display.nextLine : data.lines[1]
+      var subtitle = line.translation || (next && next.fullText) || ''
+      useLayoutEffect(function () {
+        return mpMatchClock(props.path, props.offsetMs, function (time) {
+          latest.current = time
+          var shown = MPFoliaLyrics.resolveMatchDisplay(data, time)
+          if (shown.currentLine !== visible.current.currentLine || shown.nextLine !== visible.current.nextLine) {
+            visible.current = shown
+            displayPair[1](shown)
+          } else {
+            mpPaintMatchLine(scroller.current, shown.currentLine || data.lines[0], time)
           }
-        },
-        [lines.length === 0 ? 0 : lines[0].start, lines.length === 0 ? 0 : lines[lines.length - 1].end],
-      )
-
-      if (lines.length === 0) {
-        return h(
-          'div',
-          {
-            style: {
-              height: String(height) + 'px',
-              display: 'grid',
-              placeItems: 'center',
-              fontSize: '12px',
-              opacity: '.45',
-            },
-          },
-          props.emptyLabel || '',
-        )
-      }
-
-      // Current line: the last one that started; next line is the one after it.
-      var activeIndex = -1
-      for (var index = 0; index < lines.length; index += 1) {
-        if (lines[index].start <= now) activeIndex = index
-        else break
-      }
-      var current = activeIndex >= 0 ? lines[activeIndex] : lines[0]
-      var next = lines[Math.min(lines.length - 1, Math.max(0, activeIndex + 1))]
-
-      function wordProgress(word, line) {
-        if (now <= word.start) return 0
-        if (word.end > word.start) return mpClampProgress(((now - word.start) / (word.end - word.start)) * 100)
-        return now >= word.start ? 100 : 0
-      }
-
-      function lineProgress(line) {
-        if (line.end > line.start) return mpClampProgress(((now - line.start) / (line.end - line.start)) * 100)
-        return now >= line.start ? 100 : 0
-      }
-
-      return h(
-        'div',
-        { style: { height: String(height) + 'px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: '6px', overflow: 'hidden' } },
-        // The sung line, word by word.
-        h(
-          'div',
-          {
-            ref: scrollerRef,
-            style: {
-              position: 'relative',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              fontSize: '20px',
-              fontWeight: '600',
-              lineHeight: '30px',
-              textAlign: 'center',
-            },
-          },
-          current.words && current.words.length > 0
-            ? current.words.map(function (word, wordIndex) {
-                return h(
-                  'span',
-                  {
-                    key: 'w' + String(wordIndex),
-                    ref: function (node) {
-                      wordRefs.current[wordIndex] = node
-                    },
-                    style: {
-                      display: 'inline-block',
-                      backgroundImage: mpPreviewGradient(
-                        props.activeColor || '#60a5fa',
-                        props.mutedColor || 'rgba(255,255,255,.3)',
-                        wordProgress(word, current),
-                      ),
-                      WebkitBackgroundClip: 'text',
-                      backgroundClip: 'text',
-                      color: 'transparent',
-                      transition: 'background-image 120ms linear',
-                    },
-                  },
-                  word.text,
-                )
-              })
-            : h(
-                'span',
-                {
-                  style: {
-                    backgroundImage: mpPreviewGradient(
-                      props.activeColor || '#60a5fa',
-                      props.mutedColor || 'rgba(255,255,255,.3)',
-                      lineProgress(current),
-                    ),
-                    WebkitBackgroundClip: 'text',
-                    backgroundClip: 'text',
-                    color: 'transparent',
-                    transition: 'background-image 120ms linear',
-                  },
-                },
-                current.text,
-              ),
+        })
+      }, [props.path, props.offsetMs, data])
+      useLayoutEffect(function () {
+        var el = scroller.current
+        function measure() { mpPaintMatchLine(el, line, latest.current, true) }
+        measure()
+        if (typeof ResizeObserver !== 'function') return
+        var observer = new ResizeObserver(measure)
+        observer.observe(el)
+        return function () { observer.disconnect() }
+      }, [line])
+      var key = MPFoliaLyrics.matchLineKey(line)
+      return h('div', { className: cx('mp-lym-lines', (data.wordLevel || data.translation || data.romaji) && 'has-badges') },
+        h('div', { className: 'mp-lym-badges' },
+          data.wordLevel ? h(KitTag, { tone: 'info' }, t('sheet.badgeWord')) : null,
+          data.translation ? h(KitTag, { tone: 'success' }, t('sheet.badgeTranslation')) : null,
+          data.romaji ? h(KitTag, { tone: 'accent' }, t('sheet.badgeRomaji')) : null,
         ),
-        // The line after it, muted.
-        h(
-          'div',
-          {
-            style: {
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              textAlign: 'center',
-              fontSize: '13px',
-              lineHeight: '20px',
-              opacity: '.4',
-            },
-          },
-          next && next !== current ? next.text : '',
+        h('div', { key: key, ref: scroller, className: 'mp-lym-line', title: line.fullText },
+          line.words && line.words.length
+            ? line.words.map(function (word, index) { return h('span', { key: index }, word.text) })
+            : h('span', null, line.fullText),
         ),
+        h('div', { key: 'sub-' + key, className: cx('mp-lym-sub', line.translation && 'is-translation'), title: subtitle }, subtitle),
       )
     }
 

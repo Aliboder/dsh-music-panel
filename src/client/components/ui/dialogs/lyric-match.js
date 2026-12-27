@@ -56,20 +56,20 @@ function LyricMatchDialog(props) {
   var metadataPair = useState(false)
   var useMetadata = metadataPair[0]
   var setUseMetadata = metadataPair[1]
-  var lyricsPair = useState(true)
+  var lyricsPair = useState(onlineTrack || !applyToRecord || !track.sourceInfo ||
+    (track.sourceInfo.source !== 'local' && track.sourceInfo.source !== 'embedded'))
   var useLyrics = lyricsPair[0]
   var setUseLyrics = lyricsPair[1]
 
+  var fileName = onlineTrack ? '' : track.path ? String(track.path).split(/[\\/]/).pop() : ''
   var target = {
-    title: String(track.title || '').trim(),
+    title: String(track.title || '').trim() || fileName.replace(/\.[^.]+$/, ''),
     artist: String(track.artist || '').trim(),
     album: String(track.album || '').trim(),
     durationMs: (Number(track.durationSec) || 0) * 1000,
   }
   var songQuery = lyricMatchSongQuery(target)
   var initialQueryRef = useRef(songQuery)
-  var searchSeq = useRef(0)
-  var previewSeq = useRef(0)
 
   var FALLBACK_SOURCES = [
     { id: 'netease', label: 'NetEase Cloud Music' },
@@ -79,61 +79,97 @@ function LyricMatchDialog(props) {
     { id: 'qishui', label: 'Qishui Music' },
   ]
 
-  // Opens on the same text it shows (the song title) and searches without waiting for a
-  // click. Source availability comes from the Host.
-  useEffect(function () {
-    setQuery(initialQueryRef.current)
-    runSearch(initialQueryRef.current, 'netease')
-    getJson(API + 'lyric-match/sources')
-      .then(function (body) {
-        var list = Array.isArray(body.sources) ? body.sources : []
-        setSources(list.length > 0 ? list : FALLBACK_SOURCES)
-      })
-      .catch(function () {
-        setSources(FALLBACK_SOURCES)
-      })
-  }, [])
+  var searchRequest = useRef(null)
+  var previewRequest = useRef(null)
+  var resultsRef = useRef(null)
+  var tabsRef = useRef(null)
+  var compactPair = useState(false)
+  var compact = compactPair[0]
+  useLayoutEffect(function () {
+    var tabs = tabsRef.current
+    if (!tabs || typeof ResizeObserver !== 'function') return
+    function measure() { compactPair[1](tabs.scrollWidth > tabs.clientWidth + 1) }
+    var observer = new ResizeObserver(measure)
+    observer.observe(tabs)
+    if (tabs.firstElementChild) observer.observe(tabs.firstElementChild)
+    measure()
+    return function () { observer.disconnect() }
+  }, [sources])
+  var backdrop = useRef(false)
+  var sourceId = useRef(null)
+  if (sourceId.current === null) sourceId.current = 'mp-lym-' + (++MP_SEGMENT_SEQ)
+  var navidrome = track.onlineProvider === 'navidrome'
+  var busy = saving || pureSaving
+  var localOptions = applyToRecord && !onlineTrack
+  var selectedHasMetadata = !!selected && selected.source !== 'amll'
+  var selectedHasCover = !!selected && !!selected.coverUrl
 
-  function clearSelection() {
-    setResults([])
-    setSelected(null)
-    setPreview(null)
+  function cancelRequest(ref) {
+    if (ref.current) ref.current.abort()
+    ref.current = null
   }
 
-  function loadPreview(candidate) {
-    var seq = ++previewSeq.current
-    setPreview(null)
-    getJson(
-      API +
-        'lyric-match/preview?source=' +
-        encodeURIComponent(candidate.source) +
-        '&id=' +
-        encodeURIComponent(candidate.id) +
-        (candidate.platform ? '&platform=' + encodeURIComponent(candidate.platform) : ''),
-    )
+  // 以 Host 实际提供的来源为准，列表不可用时才用内置项。
+  useEffect(function () {
+    var available = new AbortController()
+    setQuery(initialQueryRef.current)
+    getJson(API + 'lyric-match/sources', available)
+      .catch(function () { return {} })
       .then(function (body) {
-        if (seq === previewSeq.current) setPreview(body)
+        if (available.signal.aborted) return
+        var list = Array.isArray(body.sources) && body.sources.length ? body.sources : FALLBACK_SOURCES
+        var first = String(list[0].id)
+        setSources(list)
+        setSource(first)
+        runSearch(initialQueryRef.current, first)
+      })
+    return function () {
+      available.abort()
+      cancelRequest(searchRequest)
+      cancelRequest(previewRequest)
+    }
+  }, [])
+
+  function loadPreview(candidate) {
+    cancelRequest(previewRequest)
+    var request = previewRequest.current = new AbortController()
+    setPreview(null)
+    getJson(API + 'lyric-match/preview?source=' + encodeURIComponent(candidate.source)
+      + '&id=' + encodeURIComponent(candidate.id)
+      + (candidate.platform ? '&platform=' + encodeURIComponent(candidate.platform) : ''), request)
+      .then(function (body) {
+        if (!request.signal.aborted) return mpMatchPreviewData(body, candidate)
+      })
+      .then(function (data) {
+        if (!request.signal.aborted) setPreview(data)
       })
       .catch(function (previewError) {
-        if (seq === previewSeq.current) setPreview({ lrc: '', error: errorText(previewError) })
+        if (!request.signal.aborted) setPreview({ error: errorText(previewError), lrc: '', lines: [] })
       })
   }
 
   function choose(candidate) {
+    setUseLyrics(true)
     setSelected(candidate)
     loadPreview(candidate)
   }
 
   function runSearch(nextQuery, nextSource) {
     var text = String(nextQuery === undefined ? query : nextQuery).trim()
-    if (text === '') return
     var activeSource = nextSource || source
-    var seq = ++searchSeq.current
-    setPhase('loading')
+    cancelRequest(searchRequest)
+    cancelRequest(previewRequest)
     setError('')
     setSelected(null)
     setPreview(null)
     setResults([])
+    if (resultsRef.current) resultsRef.current.scrollTop = 0
+    if (!text) {
+      setPhase('idle')
+      return
+    }
+    var request = searchRequest.current = new AbortController()
+    setPhase('loading')
     getJson(
       API +
         'lyric-match/search?source=' +
@@ -148,88 +184,42 @@ function LyricMatchDialog(props) {
         encodeURIComponent(target.album) +
         '&duration=' +
         encodeURIComponent(String(Math.round(target.durationMs / 1000))),
+      request,
     )
       .then(function (body) {
-        if (seq !== searchSeq.current) return
+        if (request.signal.aborted) return
         var list = Array.isArray(body.candidates) ? body.candidates : []
         setResults(list)
         if (body.error) setError(String(body.error))
         var picked = lyricMatchPickResult(list, track, onlineTrack)
         if (picked) choose(picked)
-        setPhase('ready')
+        setPhase(body.error && !list.length ? 'error' : 'ready')
       })
       .catch(function (searchError) {
-        if (seq !== searchSeq.current) return
+        if (request.signal.aborted) return
         setError(errorText(searchError))
         setPhase('error')
       })
   }
 
   function chooseSource(nextSource) {
-    if (nextSource === source) return
+    if (busy || !sources.length || nextSource === source) return
     setSource(nextSource)
-    clearSelection()
-    setError('')
-    // Folia's online/Navidrome variants reset the box to the song's own query on
-    // a source change; a local file keeps what the listener typed.
     var text = onlineTrack ? initialQueryRef.current : query
-    if (onlineTrack) setQuery(initialQueryRef.current)
+    if (onlineTrack) setQuery(text)
     runSearch(text, nextSource)
   }
 
-  function linesOf(body) {
-    if (body === null) return []
-    if (Array.isArray(body.lines) && body.lines.length > 0) {
-      return body.lines.map(function (line) {
-        return { text: String(line.text || ''), translation: '' }
-      })
-    }
-    return parseLrcText(body.lrc || '')
-  }
-
-  /**
-   * The text written into a file tag. A word-timed source becomes enhanced LRC
-   * (`[line]<word>text...`), the only word timeline our local parser can read back
-   * from USLT / FLAC LYRICS. Line-level sources stay plain LRC.
-   */
-  function embeddableLyricsText(body) {
-    if (body === null || typeof body !== 'object') return ''
-    var lrc = typeof body.lrc === 'string' ? body.lrc : ''
-    if (body.wordLevel !== true) {
-      var plain = linesOf(body)
-      if (body.translation) mergeLyricTranslation(plain, body.translation)
-      return body.translation ? buildTranslatedLrc(plain, lrc) : lrc
-    }
-    if (typeof MPFoliaLyrics === 'undefined' || MPFoliaLyrics === null
-      || typeof MPFoliaLyrics.serializeEnhancedLrc !== 'function'
-      || typeof legacyLinesToFolia !== 'function') return lrc
-    try {
-      var lines = Array.isArray(body.lines) && body.lines.length > 0
-        ? body.lines.map(function (line) {
-            var copy = Object.assign({}, line)
-            if (!isFinite(Number(copy.time)) && isFinite(Number(copy.t))) copy.time = Number(copy.t)
-            return copy
-          })
-        : parseLrcText(lrc)
-      if (body.translation) mergeLyricTranslation(lines, body.translation)
-      var document = { lines: legacyLinesToFolia(lines), isWordByWord: true }
-      var text = MPFoliaLyrics.serializeEnhancedLrc(document, {
-        includeTranslation: true,
-        includeRomanization: true,
-        wordTiming: 'word',
-      })
-      return typeof text === 'string' && text.trim() !== '' ? text : lrc
-    } catch (error) {
-      return lrc
-    }
+  function dismiss() {
+    if (!busy) closeSheet()
   }
 
   function canSave() {
-    if (saving) return false
+    if (busy) return false
     if (selected === null) return false
-    if (onlineTrack) return preview !== null && String(preview.lrc || '').trim() !== ''
-    if (useLyrics && (preview === null || String(preview.lrc || '').trim() === '')) return false
-    return useLyrics || (useMetadata && selectedHasMetadata) || (useCover && selectedHasCover)
+    if (useLyrics && preview && preview.pureMusic && onlineTrack && applyToRecord) return true
+    if (useLyrics) return !!preview && !!preview.lrc.trim() && !!preview.lines.length
+    return localOptions && ((useMetadata && selectedHasMetadata) || (useCover && selectedHasCover))
   }
 
   function finishSaved(answer, message) {
@@ -246,7 +236,7 @@ function LyricMatchDialog(props) {
     if (!canSave()) return
     setSaving(true)
     setError('')
-    var lyricText = embeddableLyricsText(preview)
+    var lyricText = preview ? preview.lrc : ''
     if (applyToRecord) {
       postJson(API + 'lyrics/match-apply', {
         path: track.path,
@@ -260,6 +250,7 @@ function LyricMatchDialog(props) {
         embeddedLrc: lyricText,
         embedTags: useLyrics === true && embedTags === true && embeddable === true,
         wordLevel: preview ? preview.wordLevel === true : false,
+        pureMusic: onlineTrack && preview && preview.pureMusic === true,
         score: selected ? Number(selected.score) || 0 : 0,
         applyLyrics: useLyrics === true,
         applyMetadata: useMetadata === true && selectedHasMetadata,
@@ -301,14 +292,14 @@ function LyricMatchDialog(props) {
   }
 
   function saveNoMatch() {
-    if (saving || onlineTrack) return
+    if (busy || (onlineTrack && !navidrome)) return
     setSaving(true)
     setError('')
     postJson(API + 'lyrics/match-apply', {
       path: track.path,
       noAutoMatch: true,
       applyLyrics: false,
-      online: false,
+      online: onlineTrack,
     })
       .then(function (answer) { finishSaved(answer, t('sheet.matchNoMatchSaved')) })
       .catch(function (saveError) {
@@ -338,58 +329,38 @@ function LyricMatchDialog(props) {
       })
   }
 
-  var fileName = onlineTrack ? '' : track.path ? String(track.path).split(/[\\/]/).pop() : ''
-  var songLine = [target.title, target.artist, target.album].filter(Boolean).join(' · ')
-  var previewLines = mpPreviewLines(preview)
-  var rightCover = selected && String(selected.coverUrl || '') !== '' ? String(selected.coverUrl) : String(track.coverUrl || '')
-  var rightTitle = selected ? String(selected.title || '') : target.title
-  var rightArtists = selected ? (Array.isArray(selected.artists) ? selected.artists.join(' / ') : '') : target.artist
-  var rightAlbum = selected ? String(selected.album || '') : target.album
-  // Folia's AMLL DB entries are lyric-library aliases, not a song's real metadata
-  // or artwork; a result without a cover cannot supply one either.
-  var selectedHasMetadata = selected === null || selected.source !== 'amll'
-  var selectedHasCover = selected === null || String(selected.coverUrl || '') !== ''
+  var showMetadata = selected && (!localOptions || (useMetadata && selectedHasMetadata))
+  var showCover = selectedHasCover && (!localOptions || useCover)
+  var rightCover = showCover ? selected.coverUrl : (localOptions || navidrome || !selected ? track.coverUrl : '')
+  var rightTitle = showMetadata ? String(selected.title || '') : target.title
+  var rightArtists = showMetadata ? (Array.isArray(selected.artists) ? selected.artists.join(' / ') : '') : target.artist
+  var rightAlbum = showMetadata ? String(selected.album || '') : target.album
+  var activeKey = selected && lyricMatchResultKey(selected)
 
-  var header = h(
-    'div',
-    { className: 'mp-lym-head' },
-    h(
-      'div',
-      { className: 'mp-lym-head-main' },
-      h(
-        'h2',
-        { className: 'mp-lym-title' },
-        t('sheet.matchLyricsTitle') + (track.onlineProvider === 'navidrome' ? ' (Navidrome)' : ''),
-      ),
-      songLine !== '' ? h('p', { className: 'mp-lym-song' }, songLine) : null,
-      fileName !== ''
-        ? h(
-            'div',
-            { className: 'mp-lym-file', title: fileName },
-            icon('note', 12),
-            h('span', null, t('sheet.file') + ':'),
-            h('span', { className: 'mp-lym-file-name' }, fileName),
-          )
-        : onlineTrack
-          ? h('div', { className: 'mp-lym-file' }, icon('note', 12), h('span', null, t('sheet.noLocalFile')))
-          : null,
+  var header = h('div', { className: 'mp-lym-head' },
+    h('div', { className: 'mp-lym-head-main' },
+      h('h2', { className: 'mp-lym-title', id: sourceId.current + '-title' },
+        t('sheet.matchLyricsTitle') + (navidrome ? ' (Navidrome)' : '')),
+      !navidrome && target.title ? h('p', { className: 'mp-lym-song', title: target.title }, target.title) : null,
+      fileName ? h('div', { className: 'mp-lym-file', title: fileName },
+        icon('note', 12), h('span', null, t('sheet.file')), h('span', { className: 'mp-lym-file-name' }, fileName)) : null,
     ),
-    h(IconButton, { icon: 'x', title: t('page.close'), onClick: closeSheet }),
+    h(IconButton, { icon: 'x', title: t('page.close'), tooltip: false, disabled: busy, onClick: dismiss }),
   )
 
   var footer = h(
     'div',
     { className: 'mp-lym-foot' },
-    applyToRecord && onlineTrack !== true
+    applyToRecord && (localOptions || navidrome)
       ? h(
           'div',
           { className: 'mp-lym-foot-left' },
           h(
             Button,
-            { variant: 'ghost', icon: 'x', className: 'mp-lym-danger', disabled: saving, onClick: saveNoMatch },
+            { variant: 'ghost', icon: 'x', className: 'mp-lym-danger', disabled: busy, onClick: saveNoMatch },
             t('sheet.matchNoMatch'),
           ),
-          h(
+          localOptions ? h(
             Button,
             {
               variant: 'ghost',
@@ -398,11 +369,14 @@ function LyricMatchDialog(props) {
               onClick: togglePureMusic,
             },
             t(markedPureMusic ? 'sheet.matchUnmarkPureMusic' : 'sheet.matchPureMusic'),
-          ),
+          ) : null,
         )
       : null,
+    localOptions ? h('div', { className: 'mp-lym-embed', title: !embeddable ? t('sheet.matchEmbedTagsUnsupported') : undefined },
+      option('sheet.matchEmbedTags', embedTags && embeddable && useLyrics,
+        !embeddable || !useLyrics || !preview || !preview.lrc.trim(), setEmbedTags)) : null,
     h('div', { className: 'mp-lym-foot-right' },
-      h(Button, { variant: 'ghost', disabled: saving, onClick: closeSheet }, t('page.cancel')),
+      h(Button, { variant: 'ghost', disabled: busy, onClick: dismiss }, t('page.cancel')),
       h(
         Button,
         { variant: 'primary', disabled: !canSave(), onClick: save },
@@ -412,195 +386,126 @@ function LyricMatchDialog(props) {
   )
 
   var sourceItems = (sources.length > 0 ? sources : FALLBACK_SOURCES).map(function (entry) {
-    return { value: String(entry.id), label: lyricMatchSourceLabel(entry) }
+    return { value: String(entry.id), label: lyricMatchSourceLabel(entry),
+      id: sourceId.current + '-' + entry.id, panelId: sourceId.current + '-results' }
   })
-
-  var leftPanel = h(
-    'div',
-    { className: 'mp-lym-left' },
-    h(
-      'div',
-      { className: 'mp-lym-tools' },
-      h('div', { className: 'mp-lym-tabs' }, h(KitSegmentedTabs, {
-        items: sourceItems,
-        value: source,
-        size: 'sm',
-        label: t('sheet.matchLyricsTitle'),
-        onChange: chooseSource,
-      })),
-      h(
-        'div',
-        { className: 'mp-lym-search' },
-        h(KitInput, {
-          value: query,
-          className: 'mp-lym-search-input',
-          icon: 'search',
-          placeholder: t('sheet.searchForSong'),
-          label: t('sheet.searchForSong'),
-          onChange: function (next) { setQuery(next) },
-          onKeyDown: function (event) {
-            if (event.key === 'Enter') runSearch()
-          },
-        }),
-        h(
-          Button,
-          { variant: 'outline', icon: 'search', disabled: phase === 'loading', onClick: function () { runSearch() } },
-          phase === 'loading' ? t('sheet.searching') : t('sheet.search'),
+  var canSearch = !busy && !!sources.length && !!query.trim() && phase !== 'loading'
+  function renderCandidate(candidate) {
+    var key = lyricMatchResultKey(candidate)
+    var isSelected = activeKey === key
+    var artists = Array.isArray(candidate.artists) ? candidate.artists.join(' / ') : ''
+    var meta = [artists, candidate.album].filter(Boolean).join(' · ')
+    var score = String(candidate.score || 0) + '%'
+    var durationMatched = !onlineTrack && candidate.durationMatched === true
+    return h('div', { key: key, className: cx('mp-lym-result', isSelected && 'is-selected') },
+      h(Cover, { className: 'mp-lym-result-cover', src: candidate.coverUrl || '', icon: 'note', iconSize: 16 }),
+      h('div', { className: 'mp-lym-result-main' },
+        h('div', { className: 'mp-lym-result-title-row' },
+          h('span', { className: 'mp-lym-result-title' }, candidate.title),
+          h(KitTag, { tone: 'info' }, score),
+          durationMatched ? h(KitTag, { tone: 'success' }, t('sheet.durationMatched')) : null,
         ),
+        h('div', { className: 'mp-lym-result-meta' }, meta),
       ),
-      error !== '' ? h('div', { className: 'mp-lym-error' }, error) : null,
-    ),
-    h(
-      'div',
-      { className: 'mp-lym-results' },
-      phase === 'loading'
-        ? h('div', { className: 'mp-lym-state' }, h(Spinner, null), h('span', null, t('sheet.searching')))
-        : results.length === 0
-          ? h(Empty, { icon: 'note', title: t('sheet.noResults') })
-          : results.map(function (candidate) {
-              var isSelected = selected !== null && selected.id === candidate.id && selected.source === candidate.source
-              return h(
-                'button',
-                {
-                  key: candidate.source + ':' + candidate.id,
-                  type: 'button',
-                  className: cx('mp-lym-result', isSelected && 'is-selected'),
-                  onClick: function () { choose(candidate) },
-                },
-                h(Cover, {
-                  className: 'mp-lym-result-cover',
-                  src: candidate.coverUrl || '',
-                  icon: 'note',
-                  iconSize: 16,
-                }),
-                h(
-                  'div',
-                  { className: 'mp-lym-result-main' },
-                  h(
-                    'div',
-                    { className: 'mp-lym-result-title-row' },
-                    h('span', { className: 'mp-lym-result-title' }, String(candidate.title || '')),
-                    h(KitTag, { tone: 'info' }, String(candidate.score || 0) + '%'),
-                    candidate.durationMatched === true
-                      ? h(KitTag, { tone: 'success' }, t('sheet.durationMatched'))
-                      : null,
-                  ),
-                  h(
-                    'div',
-                    { className: 'mp-lym-result-meta' },
-                    [Array.isArray(candidate.artists) ? candidate.artists.join(' / ') : '', candidate.album]
-                      .filter(Boolean)
-                      .join(' · '),
-                  ),
-                ),
-                isSelected ? h('span', { className: 'mp-lym-result-check' }, icon('check', 16)) : null,
-              )
-            }),
-    ),
-  )
-
-  var rightPanel = h(
-    'div',
-    { className: 'mp-lym-right' },
-    h(
-      'div',
-      { className: 'mp-lym-right-scroll' },
-      h(Cover, { className: 'mp-lym-cover', src: rightCover, icon: 'note', iconSize: 28 }),
-      h(
-        'div',
-        { className: 'mp-lym-info' },
-        h('h3', { className: 'mp-lym-info-title' }, rightTitle),
-        rightArtists !== '' ? h('div', { className: 'mp-lym-info-artist' }, rightArtists) : null,
-        rightAlbum !== '' ? h('div', { className: 'mp-lym-info-album' }, rightAlbum) : null,
-      ),
-      applyToRecord && onlineTrack !== true
-        ? h(
-            'div',
-            { className: 'mp-lym-switches' },
-            h(
-              'div',
-              { className: 'mp-lym-switch-row' },
-              h('span', null, t('sheet.matchApplyLyrics')),
-              h(Switch, { value: useLyrics, label: t('sheet.matchApplyLyrics'), onChange: setUseLyrics }),
-            ),
-            h(
-              'div',
-              { className: 'mp-lym-switch-row' },
-              h('span', null, t('sheet.matchApplyMetadata')),
-              h(Switch, {
-                value: useMetadata && selectedHasMetadata,
-                label: t('sheet.matchApplyMetadata'),
-                disabled: !selectedHasMetadata,
-                onChange: setUseMetadata,
-              }),
-            ),
-            h(
-              'div',
-              { className: 'mp-lym-switch-row' },
-              h('span', null, t('sheet.matchApplyCover')),
-              h(Switch, {
-                value: useCover && selectedHasCover,
-                label: t('sheet.matchApplyCover'),
-                disabled: !selectedHasCover,
-                onChange: setUseCover,
-              }),
-            ),
-            h(
-              'div',
-              { className: 'mp-lym-switch-row' },
-              h(
-                'span',
-                null,
-                t('sheet.matchEmbedTags'),
-                embeddable !== true
-                  ? h('span', { className: 'mp-lym-switch-note' }, t('sheet.matchEmbedTagsUnsupported'))
-                  : null,
-              ),
-              h(Switch, {
-                value: embedTags === true && embeddable,
-                label: t('sheet.matchEmbedTags'),
-                disabled: !embeddable || useLyrics !== true || preview === null || String(preview.lrc || '').trim() === '',
-                onChange: setEmbedTags,
-              }),
-            ),
-          )
-        : null,
-    ),
-    h(
-      'div',
-      { className: 'mp-lym-preview' },
-      h(
-        'div',
-        { className: 'mp-lym-badges' },
-        preview && preview.wordLevel ? h(KitTag, { tone: 'info' }, t('sheet.badgeWord')) : null,
-        preview && preview.translation ? h(KitTag, { tone: 'success' }, t('sheet.badgeTranslation')) : null,
-        preview && preview.romaji ? h(KitTag, { tone: 'accent' }, t('sheet.badgeRomaji')) : null,
-      ),
-      h(LyricMatchPreview, {
-        lines: previewLines,
-        height: 92,
-        activeColor: 'var(--dsw-alias-state-business-primary, #4176E6)',
-        mutedColor: 'var(--dsw-alias-label-tertiary, #8a8a93)',
-        emptyLabel: selected ? t('sheet.previewEmpty') : '',
+      isSelected ? h('span', { className: 'mp-lym-result-check' }, icon('check', 16)) : null,
+      h(Button, {
+        variant: 'ghost', className: 'mp-lym-pick', disabled: busy, 'aria-pressed': isSelected,
+        'aria-label': [candidate.title, meta, score, durationMatched && t('sheet.durationMatched')].filter(Boolean).join(' · '),
+        title: [candidate.title, meta].filter(Boolean).join(' · '),
+        onClick: function () { if (!isSelected) choose(candidate) },
       }),
-    ),
-  )
-
-  var windowEl = h(
-    'div',
-    { className: 'mp-lym-window' },
-    header,
-    h('div', { className: 'mp-lym-body' }, leftPanel, rightPanel),
-    footer,
-  )
-
-  if (props.embedded === true) {
-    return h('div', { className: 'mp-lym-layer is-embedded' }, windowEl)
+    )
   }
 
-  return h(
-    KitModal,
-    { headless: true, onClose: closeSheet, className: 'mp-lym-modal' },
-    h('div', { className: 'mp-lym-layer' }, windowEl),
+  var leftPanel = h('div', { className: 'mp-lym-left' },
+    h('div', { className: 'mp-lym-tools' },
+      h('div', { className: 'mp-lym-tabs', ref: tabsRef, 'aria-hidden': compact }, h(KitSegmentedTabs, {
+        items: sourceItems, value: source, size: 'sm', label: t('sheet.lyricSourceSection'), onChange: chooseSource,
+      })),
+      compact ? h('div', { className: 'mp-lym-source' },
+        h('span', null, t('sheet.lyricSourceSection')),
+        h(KitSelect, { value: source, options: sourceItems, label: t('sheet.lyricSourceSection'),
+          onChange: chooseSource, disabled: busy || !sources.length })) : null,
+      h('div', { className: 'mp-lym-search' },
+        h(KitInput, {
+          value: query, className: 'mp-lym-search-input', icon: 'search', disabled: busy,
+          inputProps: { autoFocus: true },
+          placeholder: t('sheet.searchForSong'), label: t('sheet.searchForSong'),
+          onChange: function (next) { setQuery(next) },
+          onKeyDown: function (event) {
+            if (event.key !== 'Enter' || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return
+            event.preventDefault()
+            if (canSearch) runSearch()
+          },
+        }),
+        h(Button, { variant: 'outline', size: 'md', disabled: !canSearch, onClick: function () { runSearch() } },
+          t('sheet.search')),
+      ),
+      error ? h('div', { className: 'mp-lym-error', role: 'alert' }, error) : null,
+    ),
+    h('div', { className: 'mp-lym-results', ref: resultsRef, id: sourceId.current + '-results',
+      role: compact ? 'group' : 'tabpanel', 'aria-labelledby': compact ? undefined : sourceId.current + '-' + source,
+      'aria-label': compact ? lyricMatchSourceLabel({ id: source }) : undefined },
+      !sources.length || phase === 'loading'
+        ? h('div', { className: 'mp-lym-state', role: 'status' }, h(Spinner, null), t('sheet.searching'))
+        : phase === 'error'
+          ? h('div', { className: 'mp-lym-state' }, h(Button, { disabled: !canSearch, onClick: function () { runSearch() } }, t('page.retry')))
+          : results.length ? results.map(renderCandidate)
+            : h(Empty, { icon: 'note', title: phase === 'idle' ? t('sheet.searchForSong') : t('sheet.noResults') }),
+    ),
   )
+
+  function option(key, value, disabled, change) {
+    return h('div', { className: 'mp-lym-switch-row' }, h('span', null, t(key)),
+      h(Switch, { label: t(key), value: value, disabled: disabled || busy, onChange: change }))
+  }
+
+  function previewContent() {
+    if (!selected) return h('div', { className: 'mp-lym-message' }, icon('note', 20), t('sheet.previewEmpty'))
+    if (!preview) return h('div', { className: 'mp-lym-message', role: 'status' }, h(Spinner, null), t('sheet.previewLoading'))
+    if (preview.pureMusic) return h('div', { className: 'mp-lym-message' }, icon('note', 20), t('sheet.srcPureMusic'))
+    if (!preview.lines.length) return h('div', { className: 'mp-lym-message', role: 'status' },
+      h('span', { title: preview.error || '' }, preview.error ? t('sheet.previewFailed') : t('page.noLyrics')),
+      h(Button, { variant: 'outline', disabled: busy, onClick: function () { loadPreview(selected) } }, t('page.retry')))
+    return h(LyricMatchPreview, { key: activeKey, path: track.path, offsetMs: track.offsetMs || 0, data: preview })
+  }
+
+  var sourceInfo = track.sourceInfo || {}
+  var sourceLabel = useLyrics ? lyricMatchSourceLabel({ id: source }) : markedPureMusic ? t('sheet.srcPureMusic')
+    : sourceInfo.local ? t('sheet.srcLocal') : sourceInfo.embedded ? t('sheet.srcEmbedded') : t('sheet.srcNone')
+
+  var rightPanel = h('div', { className: 'mp-lym-right' },
+    h('div', { className: 'mp-lym-right-scroll', key: activeKey || 'track' },
+      h(Cover, { className: 'mp-lym-cover', src: rightCover || '', icon: 'note', iconSize: 28 }),
+      localOptions ? h('div', { className: 'mp-lym-switches' },
+        option('sheet.matchApplyCover', useCover && selectedHasCover, !selectedHasCover, setUseCover),
+        option('sheet.matchApplyMetadata', useMetadata && selectedHasMetadata, !selectedHasMetadata, setUseMetadata),
+        option('sheet.matchApplyLyrics', useLyrics, false, setUseLyrics),
+      ) : null,
+      h('div', { className: 'mp-lym-info' },
+        h('h3', { className: 'mp-lym-info-title', title: rightTitle }, rightTitle),
+        rightArtists ? h('div', { className: 'mp-lym-info-artist', title: rightArtists }, rightArtists) : null,
+        rightAlbum ? h('div', { className: 'mp-lym-info-album', title: rightAlbum }, rightAlbum) : null,
+        localOptions ? h('div', { className: 'mp-lym-status' }, t('sheet.lyricSourceSection'),
+          h(KitTag, { tone: useLyrics ? 'info' : 'outline' }, sourceLabel)) : null,
+        navidrome && selected ? h('div', { className: 'mp-lym-status' },
+          t('sheet.lyricSourceSection'), h(KitTag, { tone: 'info' }, lyricMatchSourceLabel({ id: source }))) : null,
+      ),
+    ),
+    h('div', { className: cx('mp-lym-preview', !selected && 'is-empty') }, previewContent()),
+  )
+
+  var windowEl = h('div', { className: 'mp-lym-window', 'aria-labelledby': sourceId.current + '-title' },
+    header, h('div', { className: 'mp-lym-body' }, leftPanel, rightPanel), footer)
+
+  if (props.embedded === true) return h('div', { className: 'mp-lym-layer is-embedded' }, windowEl)
+  return h(KitModal, { headless: true, onClose: dismiss, className: 'mp-lym-modal' },
+    h('div', {
+      className: 'mp-lym-layer',
+      onMouseDown: function (event) { backdrop.current = event.target === event.currentTarget },
+      onClick: function (event) {
+        if (onlineTrack && !navidrome && backdrop.current && event.target === event.currentTarget) dismiss()
+        backdrop.current = false
+      },
+    }, windowEl))
 }

@@ -8,6 +8,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createRoutes } from '../../src/host/http/routes.js'
+import { resolveOnlineLyric } from '../../src/host/app/online-lyric-resolver.js'
 import { createLyricState, payloadNameFor } from '../../src/host/stores/lyric-state.js'
 import {
   EMPTY_LOCAL_LYRICS,
@@ -445,6 +446,44 @@ const onlineRecord = await matchStore.get('online:qishui:123')
 assert.equal(onlineRecord.matched.source, 'qq')
 assert.equal(onlineRecord.source, 'online')
 assert.equal((await matchStore.readPayload('online:qishui:123')).text, '[00:02.000]online match')
+
+// 手选预览和重新打开后的时间轴必须一致，不能把 <时间> 当成歌词显示。
+let repaired = 0
+const replayMatch = key => resolveOnlineLyric({
+  lyricRecords: matchStore, onlineLyricKey: () => key,
+  payloadHasWords: () => false,
+  fetchLyricSource: () => { repaired++; return null },
+  omni: { lyric: async () => ({ lrc: '[00:01.00]server' }) },
+}, { provider: key.split(':')[1], id: '123' })
+answer = await call('POST', '/music/lyrics/match-apply', {
+  path: 'online:qishui:123', provider: 'amll', id: 'm3', lrc: enhanced, wordLevel: true,
+})
+assert.equal(answer.body.lyricsApplied, true)
+const replayed = await replayMatch('online:qishui:123')
+assert.equal(replayed.raw.type, 'local')
+assert.equal(replayed.raw.lrcContent, enhanced)
+assert.equal(replayed.wordLevel, true)
+assert.equal(repaired, 0)
+answer = await call('POST', '/music/lyrics/match-apply', {
+  path: 'online:qishui:123', provider: 'qq', id: 'm4', lrc: '', pureMusic: true,
+})
+assert.equal(answer.body.lyricsApplied, true)
+assert.equal((await replayMatch('online:qishui:123')).pureMusic, true)
+
+// Navidrome 选择不匹配后只读服务器，新选一份歌词后恢复手选覆盖。
+let navKey
+const originalPatch = matchStore.patch
+matchStore.patch = async (key, patch) => { navKey = key; return originalPatch(key, patch) }
+const navPick = { path: 'online:navidrome:123', provider: 'qq', id: 'm5', lrc: '[00:01.00]pick' }
+assert.equal((await call('POST', '/music/lyrics/match-apply', navPick)).status, 200)
+matchStore.patch = originalPatch
+assert.match(navKey, /^online:navidrome:/)
+assert.match((await replayMatch(navKey)).lrc, /pick/)
+await call('POST', '/music/lyrics/match-apply', { path: navPick.path, noAutoMatch: true })
+assert.match((await replayMatch(navKey)).lrc, /server/)
+assert.equal((await replayMatch(navKey)).override, true)
+await call('POST', '/music/lyrics/match-apply', navPick)
+assert.match((await replayMatch(navKey)).lrc, /pick/)
 
 // A file outside the roots is never touched.
 answer = await call('GET', '/music/lyrics?path=' + encodeURIComponent(join(tmpdir(), 'outside.mp3')))

@@ -66,7 +66,7 @@ assert.equal(
   '晴天',
   'an artist-prefixed title is reduced to the song name',
 )
-assert.match(source, /runSearch\(initialQueryRef\.current, 'netease'\)/, 'the first source searches on open')
+assert.match(source, /runSearch\(initialQueryRef\.current, first\)/, 'the first available source searches on open')
 assert.match(source, /lyricMatchPickResult/, 'online results auto-pick the first candidate')
 assert.match(source, /KitSegmentedTabs/, 'source tabs use the host tab primitive')
 assert.match(source, /KitInput/, 'search uses the host input primitive')

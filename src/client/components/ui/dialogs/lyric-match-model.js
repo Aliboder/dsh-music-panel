@@ -7,13 +7,12 @@
  *
  *   host modal  KitModal(headless) — focus, Escape and stacking
  *   window      .mp-lym-window, 62% search/results | 38% preview
- *   header      title, song line, file (or "streaming track, no local file")
+ *   header      title, song line, file name for local songs only
  *   footer      no-match / instrumental actions, cancel / save
  *
  * The window opens on the song title and searches immediately.
  * An online song picks the first result (Folia's pickOnlineResult); a local song
- * waits for a click. The right panel shows the song itself until a result is
- * picked, then the picked result's cover, names and lyric.
+ * waits for a click. The local cover and metadata follow their respective switches.
  */
 
 function lyricMatchTitle(target) {
@@ -41,6 +40,11 @@ function lyricMatchSourceLabel(entry) {
   var translated = t(key)
   if (translated !== key) return translated
   return entry && entry.label ? String(entry.label) : id
+}
+
+// Folia LyricMatchWindow.resultKeyOf。AMLL 库的不同平台可以出现相同的数字 ID。
+function lyricMatchResultKey(result) {
+  return result.source + '-' + (result.platform || 'base') + '-' + result.id
 }
 
 function lyricMatchPickResult(results, track, onlineTrack) {

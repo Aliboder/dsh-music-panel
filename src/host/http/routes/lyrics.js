@@ -215,9 +215,19 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       let lyricsEmbedded = false
       let embedWarning = ''
       if (noAutoMatch) {
-        await lyricRecords.patch(recordKey, { noAutoMatch: true })
+        await lyricRecords.patch(recordKey, nasKey?.[1] === 'navidrome'
+          ? { noAutoMatch: true, source: 'online', pureMusic: false, markedPureMusic: false }
+          : { noAutoMatch: true })
+      } else if (onlineKey && applyLyrics && body?.pureMusic === true) {
+        await lyricRecords.patch(recordKey, {
+          source: 'online', pureMusic: true, markedPureMusic: false, noAutoMatch: false,
+          matched: { source: provider, id: songId, isPureMusic: true, at: Date.now() },
+        })
+        lyricsApplied = true
       } else if (applyLyrics && lrc.trim() !== '') {
-        await lyricRecords.writePayload(recordKey, { text: lrc, formatHint: '' })
+        await lyricRecords.writePayload(recordKey, {
+          text: lrc, formatHint: onlineKey ? 'lrc' : '', wordLevel: body?.wordLevel === true,
+        })
         await lyricRecords.patch(recordKey, {
           matched: {
             source: provider || 'local',

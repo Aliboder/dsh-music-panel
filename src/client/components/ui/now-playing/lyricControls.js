@@ -147,6 +147,8 @@ function createNowPlayingLyricControls(deps) {
       track: {
         path: trackPath,
         title: trackTitleOf(track),
+        offsetMs: offsetMs,
+        sourceInfo: sourceInfo,
         artist: trackArtistOf(track),
         album: track.album || '',
         durationSec: Number(track.durationSec) || 0,

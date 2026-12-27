@@ -34,7 +34,11 @@ export async function resolveOnlineLyric(deps, target) {
       return current?.updatedAt === record?.updatedAt && current?.source === record?.source &&
         !current?.markedPureMusic && !current?.noAutoMatch && (deps.active?.() ?? true)
     }
-    let payload = record === null ? null : await lyricRecords.readPayload(lyricKey)
+    // 对齐 saveNavidromeNoMatch。切回服务器时保留原始导入文件，但不再展示旧匹配。
+    const serverOnly = provider === 'navidrome' && record?.noAutoMatch && record.source !== 'imported'
+    let payload = record === null || serverOnly ? null : await lyricRecords.readPayload(lyricKey)
+    // 手选结果已序列化为增强 LRC，带逐字时间的正文无需再向来源请求一份。
+    const manualLrc = record?.matched && payload?.formatHint === 'lrc' && !payload.raw
     // A record written before the payload kept word timing can carry matched.wordLevel
     // but only line text. Re-read that same source once, the way Folia repairs an
     // override that has lost its word timeline, instead of degrading to estimated words.
@@ -42,6 +46,7 @@ export async function resolveOnlineLyric(deps, target) {
       && record.matched !== null
       && record.matched.wordLevel === true
       && payload !== null
+      && !(manualLrc && /<\d+:\d{2}\.\d+>/.test(payload.text))
       && !payloadHasWords(payload)
       && String(record.matched.id ?? '') !== '') {
       try {
@@ -103,6 +108,7 @@ export async function resolveOnlineLyric(deps, target) {
     }
     if (record !== null && record.matched !== null && payload !== null) {
       return lyricAnswer(record.matched.source, {
+        ...(manualLrc && !payload.raw ? { raw: { type: 'local', lrcContent: payload.text } } : {}),
         override: true,
         state: { source: 'online', matched: record.matched, pureMusic: record.pureMusic === true },
       })
@@ -141,5 +147,6 @@ export async function resolveOnlineLyric(deps, target) {
       wordLevel: lyric.wordLevel === true,
       raw: lyric.raw ?? null,
       source: provider,
+      ...(serverOnly ? { override: true } : {}),
     })
 }

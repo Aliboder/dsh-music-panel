@@ -7,5 +7,7 @@
 
 @source "../../folia/src";
 @source not "../../folia/src/i18n";
+/* Only the preview timing helpers are bundled. The match dialog uses DSH controls. */
+@source not "../../folia/src/components/modal/lyric-match/LyricPreviewPanel.tsx";
 @source "../folia-adapters";
 @source not "../folia-adapters/vendor";

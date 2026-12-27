@@ -11,6 +11,7 @@ import { LyricParserFactory } from '../../utils/lyrics/parse/LyricParserFactory'
 import type { RawLyricSource } from '../../utils/lyrics/types';
 
 export { LyricParserFactory } from '../../utils/lyrics/parse/LyricParserFactory';
+export { resolveDisplay as resolveMatchDisplay, buildGradient as matchGradient, clampProgress as clampMatchProgress, getLineKey as matchLineKey } from '../../../../folia/src/components/modal/lyric-match/LyricPreviewPanel';
 export { isInterludeLine } from '../../utils/lyrics/parse/parserCore';
 export { buildRemoteLyricSegments } from '../../../../folia/src/components/remote/remoteLyricText';
 export { detectNonTtmlTimedLyricFormat } from '../../utils/lyrics/parse/formatDetection';

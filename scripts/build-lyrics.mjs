@@ -13,7 +13,7 @@
  */
 
 import { build } from 'esbuild'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
 
@@ -48,6 +48,23 @@ const sharedPrompt = {
   },
 }
 
+// DSH 的窗口使用宿主控件和播放时钟。只导出 Folia 预览的纯函数，
+// 让 esbuild 摇掉桌面端 React 组件、网络请求和播放器服务。
+const matchPreview = {
+  name: 'folia-match-preview',
+  setup(builder) {
+    builder.onLoad({ filter: /LyricPreviewPanel\.tsx$/ }, ({ path }) => ({
+      contents: readFileSync(path, 'utf8') + '\nexport { resolveDisplay, buildGradient, clampProgress, getLineKey }',
+      loader: 'tsx',
+    }))
+    builder.onResolve({ filter: /.*/ }, ({ path, importer }) => {
+      if (!/(LyricPreviewPanel\.tsx|appPlaybackHelpers\.ts)$/.test(importer)) return
+      if (path.endsWith('/appPlaybackHelpers')) return
+      return { path, external: true, sideEffects: false }
+    })
+  },
+}
+
 const inlineWorker = {
   name: 'inline-lyric-worker',
   setup(pluginBuild) {
@@ -75,7 +92,7 @@ await build({
   target: ['chrome120'],
   legalComments: 'none',
   outfile: join(root, 'src', 'client', 'render', 'lyrics', 'lyrics.bundle.js'),
-  plugins: [sharedPrompt, inlineWorker, icuFoliaStubs, exportParsers],
+  plugins: [sharedPrompt, inlineWorker, icuFoliaStubs, exportParsers, matchPreview],
   logLevel: 'info',
 })
 

@@ -232,6 +232,7 @@ export function createLyricMatchService(deps) {
         romaji: String(lyric?.romaji ?? ''),
         lines: Array.isArray(lyric?.lines) ? lyric.lines : null,
         wordLevel: lyric?.wordLevel === true,
+        ...(lyric?.pureMusic === true ? { pureMusic: true } : {}),
         raw: lyric?.raw && typeof lyric.raw === 'object' ? lyric.raw : null,
       }
     },
