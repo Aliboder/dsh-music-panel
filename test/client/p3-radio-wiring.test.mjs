@@ -30,8 +30,12 @@ assert.match(core, /if \(state\.loop === 'none' && state\.index >= state\.queue\
 assert.match(core, /if \(next < 0\) \{\s*radioTryContinue\(\)/)
 assert.match(core, /onlineDecision\.action === 'skip' && radioTryContinue\(\)/)
 assert.match(core, /if \(radioSession !== null\) leaveRadio\('mode'\)/)
-assert.match(core, /clearQueue: function \(\) \{\s*\n\s*if \(radioSession !== null\) leaveRadio\('cleared'\)/)
-assert.match(core, /clear: function \(\) \{\s*\n\s*if \(radioSession !== null\) leaveRadio\('cleared'\)/)
+// 退出电台会还原播放模式并通知订阅者，先结算当前曲目。清空数据时直接丢弃待上报会话。
+const clearQueue = core.match(/clearQueue: function \(\) \{([\s\S]*?)\n    \},/)[1]
+const clearData = core.match(/clear: function \(\) \{([\s\S]*?)\n    \},/)[1]
+assert.match(clearQueue, /sessionApi\.reportProviderPlayback\(\)\s*sessionApi\.flushListening\(true\)\s*if \(radioSession !== null\) leaveRadio\('cleared'\)/)
+assert.match(clearData, /sessionApi\.resetSession\(null\)\s*if \(radioSession !== null\) leaveRadio\('cleared'\)/)
+assert.doesNotMatch(clearData, /reportProviderPlayback\(/)
 assert.match(core, /if \(!sameQueue\(list, state\.queue\)\) \{\s*api\.playList\(list, at\)/)
 assert.match(core, /cancelFailureSkip\(\)\s*\n\s*cancelRadioWait\(\)/)
 assert.match(core, /function radioTryContinue\(\)/)
