@@ -187,6 +187,17 @@ export async function checkStudio(page) {
   await page.waitForFunction(() => panel.prefsStore.get().themeSource === 'cover')
   await source.getByText('本地主题', { exact: true }).waitFor()
   assert.ok(await source.locator('.mp-select-label').evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+  // 左边仍有 320px 侧栏。分别经过原先 760px 媒体查询的两侧，验证工作区没有再扣一次侧栏。
+  for (const width of [375, 320, 1690 - 320]) {
+    await page.setViewportSize({ width: 320 + width, height: 1000 })
+    await page.waitForFunction(space => {
+      const card = document.querySelector('.mp-console')
+      return card?.clientWidth === Math.min(448, space - 32)
+        && card.querySelector('.mp-cap-seek .mp-seek')?.clientWidth >= 80
+        && Array.from(card.querySelectorAll('.mp-sheet-card, .mp-console-dock, .mp-cap-seek, .mp-select-label'))
+          .every(el => el.scrollWidth <= el.clientWidth + 1)
+    }, width)
+  }
   await source.click()
   await page.getByText('默认', { exact: true }).filter({ visible: true }).first().click()
   await page.waitForFunction(() => panel.prefsStore.get().themeSource === 'default')

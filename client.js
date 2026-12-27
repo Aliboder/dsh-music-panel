@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "2f44e0a26f23"
+    var CLIENT_BUILD = "fc545eac2004"
 
     // ── src/client/app/runtime.js
     /**
@@ -44361,7 +44361,7 @@ window.__ModuleLoader__.load({
       // .mp-np is the dark fullscreen stage and sets a fixed light text colour for its own
       // layers. The console is a host-theme surface inside it; reset the inherited colour
       // here so SegmentedTabs' currentColor (and its hover fills) follow the host theme.
-      '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent);isolation:isolate;overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
+      '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100% - 32px));container:mp-player-console / inline-size;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent);isolation:isolate;overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
       '.mp-np.is-chrome-hidden .mp-console{opacity:0;transform:translateY(10px);pointer-events:none}',
       '@property --mp-console-fold{syntax:"<number>";inherits:false;initial-value:0}',
       '.mp-console[data-revealing]{clip-path:inset(calc((100% - var(--mp-transport-height)) * var(--mp-console-fold)) 0 0 0 round var(--dsw-radius-xl,20px))}',
@@ -44399,8 +44399,6 @@ window.__ModuleLoader__.load({
       '.mp-card-page{transition:opacity var(--st-dur-move) var(--st-ease-out),transform var(--st-dur-move) var(--st-ease-out)}',
       '@starting-style{.mp-card-page{opacity:0;transform:translateY(6px)}}',
       '.mp-card-page.is-leaving{position:absolute;bottom:0;overflow:hidden;pointer-events:none;opacity:0;transform:translateY(-3px);transition-duration:var(--st-dur-fast);transition-timing-function:var(--st-ease-standard)}',
-      '@media (max-width:760px){.mp-console{width:min(448px,calc(100% - 220px))}}',
-      '@media (max-width:560px){.mp-console{width:min(448px,calc(100% - 32px))}}',
       '.mp-console-bar{position:relative;z-index:1;display:flex;flex:0 0 auto;flex-direction:column;width:100%;margin:0}',
       '.mp-console-bar-inner{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none}',
       '.mp-cap.is-embedded{position:static;left:auto;right:auto;bottom:auto;transform:none;width:calc(100% + 24px);margin:0 -12px -12px}',
@@ -44422,6 +44420,13 @@ window.__ModuleLoader__.load({
       '.mp-cap-actions{display:flex;align-items:center;gap:2px;flex:none}',
       '.mp-cap-actions .mp-iconbtn{width:32px;height:32px;color:var(--dsw-alias-label-secondary,#a1a1aa)}',
       '.mp-cap-actions .mp-iconbtn:hover{background:rgba(255,255,255,.1);color:#fff}',
+      // Use the actual console width even when the DSH sidebar occupies most of the window.
+      '@container mp-player-console (max-width:379px){',
+      '.mp-console-bar-inner{gap:8px;padding:8px}',
+      '.mp-cap-transport{gap:2px}.mp-cap-play{width:40px;height:40px}',
+      '.mp-cap-body{gap:2px}.mp-cap-seek{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}',
+      '.mp-cap-seek .mp-seek{grid-column:1/-1;grid-row:1;width:100%}',
+      '}',
       // The embedded console bar is a host-theme surface. The capsule's hover styling is
       // for the dark stage; on a light bar the hardcoded white background/text disappears.
       '.mp-console .mp-console-bar .mp-cap-actions .mp-iconbtn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}',
@@ -45025,6 +45030,9 @@ window.__ModuleLoader__.load({
       '.mp-sheet-card .mp-set-text{flex:1 1 0;min-width:0}',
       '.mp-sheet-card .mp-set-control{flex:0 0 auto;min-width:0;max-width:68%;flex-wrap:nowrap}',
       '.mp-sheet-card .mp-set-control > *{min-width:0}',
+      '.mp-theme-source{display:flex;align-items:center;gap:6px}',
+      '.mp-theme-source .mp-select{min-width:0;width:clamp(104px,36cqi,160px)}',
+      '.mp-sheet-card .mp-theme-name{width:auto;overflow-wrap:anywhere}',
       '.mp-sheet-card .mp-set-card-body > div > .mp-set-row:last-child{border-bottom:0}',
       '.mp-root-row.is-hidden .mp-root-path{color:var(--dsw-alias-label-tertiary,#8a8a93)}',
       '.mp-root-icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--dsw-alias-state-business-primary,#7AAAFF);background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.07))}',
@@ -68163,7 +68171,7 @@ window.__ModuleLoader__.load({
                 t('sheet.themeSource'),
                 h(
                   'div',
-                  { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+                  { className: 'mp-theme-source' },
                   h(KitSelect, {
                     label: t('sheet.themeSource'),
                     value: source,
@@ -68180,7 +68188,7 @@ window.__ModuleLoader__.load({
                 ),
               ),
               localName
-                ? mpPanelRow(t('sheet.themeName'), h('span', { className: 'mp-set-val', title: localName }, localName))
+                ? mpPanelRow(t('sheet.themeName'), h('span', { className: 'mp-set-val mp-theme-name', title: localName }, localName))
                 : null,
               // Local theme: cover palette + lyric mood, generated on this machine. No model,
               // no network; the button is a fresh variation, the page auto-fills on song change.
@@ -69238,7 +69246,9 @@ window.__ModuleLoader__.load({
       // otherwise a tall cover pushes the dock under the clipped edge on short windows.
       var viewportForLayout = viewport.height || (typeof window !== 'undefined' && window.innerHeight) || 800
       var viewportForWidth = viewport.width || (typeof window !== 'undefined' && window.innerWidth) || 1400
-      var panelWidthForLayout = barSize.width || Math.min(448, viewportForWidth - (viewportForWidth <= 560 ? 32 : viewportForWidth <= 760 ? 220 : 260))
+      // Like Folia PanelShell, leave one gutter on each side. The measured DSH music pane already excludes the sidebar.
+      var panelGutter = props.integrated || viewportForWidth <= 560 ? 32 : viewportForWidth <= 760 ? 220 : 260
+      var panelWidthForLayout = barSize.width || Math.min(448, viewportForWidth - panelGutter)
       var panelContentWidth = Math.max(220, panelWidthForLayout - MP_PADDING * 2)
       // The panel-wide type scale: every page uses the same width-derived multiplier, not
       // only the song header. Clamped so a narrow popover does not collapse the copy.

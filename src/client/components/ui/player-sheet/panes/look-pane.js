@@ -38,7 +38,7 @@ function createLookPane(deps) {
             t('sheet.themeSource'),
             h(
               'div',
-              { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+              { className: 'mp-theme-source' },
               h(KitSelect, {
                 label: t('sheet.themeSource'),
                 value: source,
@@ -55,7 +55,7 @@ function createLookPane(deps) {
             ),
           ),
           localName
-            ? mpPanelRow(t('sheet.themeName'), h('span', { className: 'mp-set-val', title: localName }, localName))
+            ? mpPanelRow(t('sheet.themeName'), h('span', { className: 'mp-set-val mp-theme-name', title: localName }, localName))
             : null,
           // Local theme: cover palette + lyric mood, generated on this machine. No model,
           // no network; the button is a fresh variation, the page auto-fills on song change.

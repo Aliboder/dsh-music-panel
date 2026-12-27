@@ -105,7 +105,7 @@ var MP_THEME_CSS_PLAYER = [
   // .mp-np is the dark fullscreen stage and sets a fixed light text colour for its own
   // layers. The console is a host-theme surface inside it; reset the inherited colour
   // here so SegmentedTabs' currentColor (and its hover fills) follow the host theme.
-  '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100vw - 260px));max-width:calc(100vw - 2rem);display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent);isolation:isolate;overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
+  '.mp-console{color:var(--dsw-alias-label-primary);position:absolute;left:0;right:0;margin-inline:auto;width:min(448px,calc(100% - 32px));container:mp-player-console / inline-size;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1);border:0;border-radius:var(--dsw-radius-xl,20px);box-shadow:var(--dsw-elevation-prominent);isolation:isolate;overflow:hidden;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,box-shadow .2s ease}',
   '.mp-np.is-chrome-hidden .mp-console{opacity:0;transform:translateY(10px);pointer-events:none}',
   '@property --mp-console-fold{syntax:"<number>";inherits:false;initial-value:0}',
   '.mp-console[data-revealing]{clip-path:inset(calc((100% - var(--mp-transport-height)) * var(--mp-console-fold)) 0 0 0 round var(--dsw-radius-xl,20px))}',
@@ -143,8 +143,6 @@ var MP_THEME_CSS_PLAYER = [
   '.mp-card-page{transition:opacity var(--st-dur-move) var(--st-ease-out),transform var(--st-dur-move) var(--st-ease-out)}',
   '@starting-style{.mp-card-page{opacity:0;transform:translateY(6px)}}',
   '.mp-card-page.is-leaving{position:absolute;bottom:0;overflow:hidden;pointer-events:none;opacity:0;transform:translateY(-3px);transition-duration:var(--st-dur-fast);transition-timing-function:var(--st-ease-standard)}',
-  '@media (max-width:760px){.mp-console{width:min(448px,calc(100% - 220px))}}',
-  '@media (max-width:560px){.mp-console{width:min(448px,calc(100% - 32px))}}',
   '.mp-console-bar{position:relative;z-index:1;display:flex;flex:0 0 auto;flex-direction:column;width:100%;margin:0}',
   '.mp-console-bar-inner{display:flex;align-items:center;gap:14px;padding:10px 12px;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:0 0 var(--dsw-radius-xl,20px) var(--dsw-radius-xl,20px);background:transparent;box-shadow:none}',
   '.mp-cap.is-embedded{position:static;left:auto;right:auto;bottom:auto;transform:none;width:calc(100% + 24px);margin:0 -12px -12px}',
@@ -166,6 +164,13 @@ var MP_THEME_CSS_PLAYER = [
   '.mp-cap-actions{display:flex;align-items:center;gap:2px;flex:none}',
   '.mp-cap-actions .mp-iconbtn{width:32px;height:32px;color:var(--dsw-alias-label-secondary,#a1a1aa)}',
   '.mp-cap-actions .mp-iconbtn:hover{background:rgba(255,255,255,.1);color:#fff}',
+  // Use the actual console width even when the DSH sidebar occupies most of the window.
+  '@container mp-player-console (max-width:379px){',
+  '.mp-console-bar-inner{gap:8px;padding:8px}',
+  '.mp-cap-transport{gap:2px}.mp-cap-play{width:40px;height:40px}',
+  '.mp-cap-body{gap:2px}.mp-cap-seek{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}',
+  '.mp-cap-seek .mp-seek{grid-column:1/-1;grid-row:1;width:100%}',
+  '}',
   // The embedded console bar is a host-theme surface. The capsule's hover styling is
   // for the dark stage; on a light bar the hardcoded white background/text disappears.
   '.mp-console .mp-console-bar .mp-cap-actions .mp-iconbtn:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}',

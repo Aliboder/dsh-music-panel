@@ -307,7 +307,9 @@ function PlayerSheetInner(props) {
   // otherwise a tall cover pushes the dock under the clipped edge on short windows.
   var viewportForLayout = viewport.height || (typeof window !== 'undefined' && window.innerHeight) || 800
   var viewportForWidth = viewport.width || (typeof window !== 'undefined' && window.innerWidth) || 1400
-  var panelWidthForLayout = barSize.width || Math.min(448, viewportForWidth - (viewportForWidth <= 560 ? 32 : viewportForWidth <= 760 ? 220 : 260))
+  // Like Folia PanelShell, leave one gutter on each side. The measured DSH music pane already excludes the sidebar.
+  var panelGutter = props.integrated || viewportForWidth <= 560 ? 32 : viewportForWidth <= 760 ? 220 : 260
+  var panelWidthForLayout = barSize.width || Math.min(448, viewportForWidth - panelGutter)
   var panelContentWidth = Math.max(220, panelWidthForLayout - MP_PADDING * 2)
   // The panel-wide type scale: every page uses the same width-derived multiplier, not
   // only the song header. Clamped so a narrow popover does not collapse the copy.
