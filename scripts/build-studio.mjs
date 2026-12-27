@@ -113,6 +113,14 @@ const result = await build({
         if (contents === source) throw Error('请复核凝彩图片滑杆')
         return { contents, loader: 'tsx' }
       })
+      // 大预览的原始坐标和鼠标换算仍由 Folia 管理，复用其 frameStage 结果，不再另测 DOM。
+      ctx.onLoad({ filter: /[\\/]VisPlaygroundSampleStage\.tsx$/ }, args => {
+        const source = read(args.path)
+        const contents = source.replace('{children}</MotionConfig>',
+          '<studioHost.PreviewScale.Provider value={scale}>{children}</studioHost.PreviewScale.Provider></MotionConfig>')
+        if (contents === source) throw Error('请复核 Folia 预览舞台的缩放因子')
+        return { contents, loader: 'tsx' }
+      })
       // 两处使用 window 读取布局的原版模块共享音乐工作区尺寸。
       ctx.onLoad({ filter: /[\\/](?:LyricPreviewContext\.tsx|useMediaQuery\.ts)$/ }, args => ({
         contents: 'const window = studioHost.viewport;\n' + read(args.path), loader: 'tsx',

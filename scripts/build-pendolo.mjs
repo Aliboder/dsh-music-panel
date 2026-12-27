@@ -8,6 +8,7 @@
  * stems, the settings store) are boundary shims so the renderer itself stays untouched.
  */
 import { build } from 'esbuild'
+import { adaptPreviewScale } from './folia-preview-scale.mjs'
 import { writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -48,6 +49,7 @@ try {
       {
         name: 'folia-aliases',
         setup(context) {
+          adaptPreviewScale(context)
           for (const [filter, target] of aliases) {
             context.onResolve({ filter }, () => ({ path: join(ROOT, target) }))
           }

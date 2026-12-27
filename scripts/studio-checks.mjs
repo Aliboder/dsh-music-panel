@@ -132,12 +132,20 @@ export async function checkStudio(page) {
   assert.equal(await side.getByRole('switch').first().getAttribute('aria-checked'), 'false')
   assert.equal(await page.evaluate(() => chunks.filter(item => item === 'client.studio.js').length), 1)
   const choices = ['调谐','商籁','凝彩','绘光','花火','町景','雾笺','米偌','隐喻','流光','心象','云阶','浮名','倾诉','回环','莫奈','时计','群唱','镜台','静止','随机']
+  const playerScale = await page.evaluate(() => panel.prefsStore.get().lyricRenderScale)
   for (const name of choices) {
     console.log('检查样式', name)
     await click(studio.locator('section'), name)
     await page.waitForTimeout(200)
     await checkSegments(name)
     if (name === '绘光') {
+      // 舞台保留播放页的布局坐标，绘制像素按预览尺寸缩减，不能影响播放页偏好。
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('.mp-folia-studio section [data-visualizer-style=lumiere] canvas')
+        const width = canvas?.getBoundingClientRect().width
+        return width > 100 && canvas.width >= width - 1 && canvas.width <= Math.ceil(canvas.clientWidth * 0.75) + 1
+      })
+      assert.equal(await page.evaluate(() => panel.prefsStore.get().lyricRenderScale), playerScale)
       const neighbours = side.getByRole('tablist', { name: '邻行' })
       const previous = neighbours.getByRole('tab', { name: '上一行 + 当前行', exact: true })
       const both = neighbours.getByRole('tab', { name: '上一行 + 当前行 + 下一行' })

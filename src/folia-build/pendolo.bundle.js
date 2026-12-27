@@ -8954,7 +8954,7 @@ function __mpPendoloBundle() {
         isPreviewMode = false
       } = props;
       const renderQuality = useLyricRenderQuality(pendoloTuning.render);
-      const clockworkRenderScale = isPreviewMode ? 1 : renderQuality.scale;
+      const clockworkRenderScale = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
       const clockworkAntialias = isPreviewMode ? true : resolveLyricAntialias(renderQuality.antialias, true);
       const [viewportSize, setViewportSize] = useState({
         width: typeof window !== "undefined" ? window.innerWidth : 1920,

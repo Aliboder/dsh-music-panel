@@ -4,6 +4,7 @@
  * Mirrors scripts/build-pendolo.mjs; settings/preview UI resolves to boundary stubs.
  */
 import { build } from 'esbuild'
+import { adaptPreviewScale } from './folia-preview-scale.mjs'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { dirname, join } from 'node:path'
@@ -92,6 +93,7 @@ try {
       {
         name: 'folia-aliases',
         setup(context) {
+          adaptPreviewScale(context)
           // 调谐自行创建与缩放 Pixi 画布。初始化与 resize 必须使用同一倍率。
           context.onLoad({ filter: /[\\/]tune[\\/]runtime\.ts$/ }, ({ path }) => {
             const source = readFileSync(path, 'utf8')

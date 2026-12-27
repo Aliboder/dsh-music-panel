@@ -17042,7 +17042,7 @@ function __mpStylesBundle() {
             isPreviewMode = false
           } = props;
           const renderQuality = useLyricRenderQuality(pendoloTuning.render);
-          const clockworkRenderScale = isPreviewMode ? 1 : renderQuality.scale;
+          const clockworkRenderScale = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
           const clockworkAntialias = isPreviewMode ? true : resolveLyricAntialias(renderQuality.antialias, true);
           const [viewportSize, setViewportSize] = useState({
             width: typeof window !== "undefined" ? window.innerWidth : 1920,
@@ -19664,10 +19664,10 @@ function __mpStylesBundle() {
           } = props;
           const { t } = useTranslation();
           const renderQuality = useLyricRenderQuality(cadenzaTuning.render);
-          const renderScaleRef = useRef(isPreviewMode ? 1 : renderQuality.scale);
+          const renderScaleRef = useRef(isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale);
           useEffect(() => {
-            renderScaleRef.current = isPreviewMode ? 1 : renderQuality.scale;
-          }, [isPreviewMode, renderQuality.scale]);
+            renderScaleRef.current = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
+          }, [isPreviewMode, props.previewRenderScale, renderQuality.scale]);
           const [viewport, setViewport] = useState({ width: 0, height: 0 });
           const containerRef = useRef(null);
           const lineLayerRef = useRef(null);
@@ -23310,7 +23310,7 @@ function __mpStylesBundle() {
             }
           }), [audioBands, audioPower2, currentTime2]);
           const renderQuality = useLyricRenderQuality(fumeTuning?.render);
-          useFumeCanvasStage(canvasRef, stageScene, stageDriver, paused, isPreviewMode ? 1 : renderQuality.scale);
+          useFumeCanvasStage(canvasRef, stageScene, stageDriver, paused, isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale);
           useEffect(() => {
             if (article) firstFrameDrawn();
           }, [article, firstFrameDrawn]);
@@ -59748,7 +59748,7 @@ function __mpStylesBundle() {
           const { t } = useTranslation();
           const tooltipTheme = useMemo(() => ({ isDaylight: props.isDaylight ?? false }), [props.isDaylight]);
           const renderQuality = useLyricRenderQuality(monetTuning.render);
-          const audioRenderScale = isPreviewMode ? 1 : renderQuality.scale;
+          const audioRenderScale = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
           const handoffProgress2 = songHandoff?.progress ?? null;
           const readCrossed = () => handoffProgress2 ? monetTextShowsIncoming(handoffProgress2.get()) : false;
           const [handoffCrossed, setHandoffCrossed] = useState(readCrossed);
@@ -91552,7 +91552,7 @@ function __mpStylesBundle() {
           const hostRef = useRef(null);
           const [runtimeFailed, setRuntimeFailed] = useState(false);
           const renderQuality = useLyricRenderQuality(lumiereTuning.render);
-          const renderScale = isPreviewMode ? 1 : renderQuality.scale;
+          const renderScale = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
           const antialias = isPreviewMode ? false : resolveLyricAntialias(renderQuality.antialias, false);
           const latestRef = useRef({ tuning: lumiereTuning, paused, showText, staticMode, audioPower: audioPower2, audioBands, renderScale });
           latestRef.current = { tuning: lumiereTuning, paused, showText, staticMode, audioPower: audioPower2, audioBands, renderScale };
@@ -99921,7 +99921,7 @@ function __mpStylesBundle() {
           const sonnetTuningRef = useRef(sonnetTuning);
           sonnetTuningRef.current = sonnetTuning;
           const renderQuality = useLyricRenderQuality(sonnetTuning.render);
-          const renderScale = isPreviewMode ? 1 : renderQuality.scale;
+          const renderScale = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
           const antialiasMode = isPreviewMode ? "auto" : renderQuality.antialias;
           const antialias = resolveLyricAntialias(antialiasMode, !sonnetTuning.postProcessEnabled);
           const renderScaleRef = useRef(renderScale);
@@ -107972,7 +107972,7 @@ function __mpStylesBundle() {
           const temperaTuningRef = useRef(temperaTuning);
           temperaTuningRef.current = temperaTuning;
           const renderQuality = useLyricRenderQuality(temperaTuning.render);
-          const renderScale = isPreviewMode ? 1 : renderQuality.scale;
+          const renderScale = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
           const antialias = resolveLyricAntialias(isPreviewMode ? "auto" : renderQuality.antialias, !temperaTuning.postProcessEnabled);
           const renderScaleRef = useRef(renderScale);
           renderScaleRef.current = renderScale;
@@ -118847,7 +118847,7 @@ function __mpStylesBundle() {
           const hostRef = useRef(null);
           const [runtimeFailed, setRuntimeFailed] = useState(false);
           const renderQuality = useLyricRenderQuality(hanabiTuning.render);
-          const renderScale = isPreviewMode ? 1 : renderQuality.scale;
+          const renderScale = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
           const antialias = isPreviewMode ? false : resolveLyricAntialias(renderQuality.antialias, false);
           const latestRef = useRef({ tuning: hanabiTuning, paused, showText, staticMode, renderScale });
           latestRef.current = { tuning: hanabiTuning, paused, showText, staticMode, renderScale };
@@ -120822,7 +120822,7 @@ function __mpStylesBundle() {
           const weight = resolveThemeFontWeight(paperTheme, 400);
           const source2 = useStrokeWriteSource(showText, paperTheme, weight, lines);
           const quality = useLyricRenderQuality();
-          const scale = isPreviewMode ? 1 : quality.scale;
+          const scale = isPreviewMode ? props.previewRenderScale ?? 1 : quality.scale;
           useEffect(() => {
             const canvas4 = ref.current;
             const ctx3 = canvas4?.getContext("2d");
@@ -137052,7 +137052,7 @@ function __mpStylesBundle() {
           } = props;
           const { t } = useTranslation();
           const renderQuality = useLyricRenderQuality(dioramaTuning?.render);
-          const renderScale = isPreviewMode ? 1 : renderQuality.scale;
+          const renderScale = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
           const canvasDpr = renderScale === 1 ? DIORAMA_DPR_RANGE : resolveLyricPixelRatio(Math.min(DIORAMA_DPR_RANGE[1], Math.max(DIORAMA_DPR_RANGE[0], window.devicePixelRatio || 1)), renderScale);
           const canvasAntialias = isPreviewMode ? true : resolveLyricAntialias(renderQuality.antialias, true);
           const firstFrameDrawn = useFirstFrameDrawn();
@@ -140483,7 +140483,7 @@ function __mpStylesBundle() {
           const [runtimeFailed, setRuntimeFailed] = useState(false);
           const [contextEpoch, setContextEpoch] = useState(0);
           const renderQuality = useLyricRenderQuality(metaphorTuning.render);
-          const renderScale = isPreviewMode ? 1 : renderQuality.scale;
+          const renderScale = isPreviewMode ? props.previewRenderScale ?? 1 : renderQuality.scale;
           const latestRef = useRef({ theme, paused, showText, staticMode, metaphorTuning, renderScale });
           latestRef.current = { theme, paused, showText, staticMode, metaphorTuning, renderScale };
           const committedSong = useVisualizerSongCommit({ seed, lines, currentTime: currentTime2, readyGraceMs: 3e3 });

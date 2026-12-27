@@ -1,6 +1,6 @@
 // 设置表能独立渲染。大预览和悬停后启动的小图按各自样式请求分包。
 function mpStudioEntry(id) {
-  return { render: function (props) { return h(MpStudioPreview, { mode: id, picture: props }) } }
+  return { render: function (props) { return h(MpStudioPreview, { mode: id, picture: Object.assign({}, props, { previewRenderScale: 0.5 }) }) } }
 }
 
 function MpStudioPreview(props) {
@@ -418,7 +418,7 @@ function FoliaStudioDialog(props) {
       if (results[0].setFrameScheduler) results[0].setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
       var host = {
         controls: { Button, Switch, KitInput, KitSegmented, KitSegmentedTabs, KitSelect, Tooltip: hostComponent('Tooltip') },
-        viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
+        PreviewScale: React.createContext(1), viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
         resetPool: function () { savePrefs({ lyricStyleRandomPool: null }) },
         language: LANG, clock: fmtClock, rangeFill: mpRangeFill, entry: mpStudioEntry,
         Renderer: function (props) { return h(MpStudioPreview, { mode: props.mode, stage: props, portal: host.portal }) },

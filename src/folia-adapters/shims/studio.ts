@@ -7,7 +7,10 @@ declare const studioHost: any
 export const createPortal = studioHost.portal
 export default function StudioRenderer(props: any) {
   const { temperaLayerImageAssets } = useContext(StudioContext)
-  return createElement(studioHost.Renderer, { ...props, temperaLayerImageAssets })
+  // 向上取到能覆盖显示面积的最近一档，避免放大已栅格化的文字。
+  const scale = useContext<number>(studioHost.PreviewScale)
+  const previewRenderScale = scale <= 0.5 ? 0.5 : scale <= 0.75 ? 0.75 : 1
+  return createElement(studioHost.Renderer, { ...props, temperaLayerImageAssets, previewRenderScale })
 }
 const empty = Object.freeze([])
 export const backgroundsRegistry = empty
