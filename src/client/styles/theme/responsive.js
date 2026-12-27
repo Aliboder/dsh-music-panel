@@ -116,6 +116,8 @@ var MP_THEME_CSS_RESPONSIVE = [
   '.mp-lym-foot-right{display:flex;align-items:center;gap:8px;margin-left:auto}',
   '.mp-lym-danger{color:var(--dsw-alias-state-error-primary,#f25a5a)!important}',
   '@media (max-width:860px){.mp-lym-layer{padding:12px}.mp-lym-window{width:calc(100vw - 24px);height:calc(100dvh - 24px);max-height:none;border-radius:var(--dsw-radius-xl,20px)}.mp-lym-body{flex-direction:column;overflow-y:auto}.mp-lym-left,.mp-lym-right{width:100%;flex:0 0 auto;border-right:0}.mp-lym-left{min-height:260px}.mp-lym-right{border-top:.5px solid var(--dsw-alias-border-l2,#ffffff1a);overflow:visible}.mp-lym-right-scroll{overflow:visible}.mp-lym-tools{padding:12px 12px 8px}.mp-lym-results{max-height:320px}.mp-lym-foot{padding:10px 12px}.mp-lym-foot-left{width:100%}.mp-lym-foot-right{width:100%;margin-left:0;justify-content:flex-end}}',
+  '.mp-fia-timeline > div > button{width:100%;min-width:0;overflow:hidden;cursor:ew-resize}',
+  '.mp-fia-editor label,.mp-fia-editor input{min-width:0;max-width:100%}',
   '.mp-kit-modal.mp-lym-modal .mp-kit-content{max-height:min(80vh,calc(100vh - 48px))}',
   '.mp-kit-modal.is-sm{width:min(420px,calc(100vw - 48px))}',
   '.mp-kit-content{max-height:min(720px,calc(100vh - 80px))}',

@@ -36,3 +36,4 @@ export { isLocalFolderIgnored } from '../../folia/src/services/localLibraryFolde
 export { reorderFoliaPlaylistEntries, removeFoliaPlaylistEntries } from '../../folia/src/utils/foliaPlaylistEntries'
 
 export { readAlignedPages, ARTIST_SONGS_CAP } from '../../folia/src/services/onlineMusic/alignedPages'
+export { normalizeLrcLineHeads } from '../../folia/src/utils/lyrics/lrcTimestamp'

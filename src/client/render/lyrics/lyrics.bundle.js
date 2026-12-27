@@ -7163,17 +7163,22 @@ var MPFoliaLyrics = (() => {
     applyLyricLineRules: () => applyLyricLineRules,
     applyLyricStaffPolicy: () => applyLyricStaffPolicy,
     applyLyricWordSegmentation: () => applyLyricWordSegmentation,
+    buildFoliaLyricDocument: () => buildFoliaLyricDocument,
     buildLyricFileBaseName: () => buildLyricFileBaseName,
     buildLyricFileContent: () => buildLyricFileContent,
     buildRemoteLyricSegments: () => buildRemoteLyricSegments,
     buildSegmentationBoundaries: () => buildSegmentationBoundaries,
     buildSegmentationExportText: () => buildSegmentationExportText,
+    buildTimedWords: () => buildTimedWords,
     clearLyricOffsets: () => clearLyricOffsets,
     compileLyricLineRules: () => compileLyricLineRules,
     countAppliedSegmentationLines: () => countAppliedSegmentationLines,
     createLyricSegmentationRecord: () => createLyricSegmentationRecord,
     detectNonTtmlTimedLyricFormat: () => detectNonTtmlTimedLyricFormat,
     downloadLyricFile: () => downloadLyricFile,
+    editTiming: () => editTiming,
+    editTranslation: () => editTranslation,
+    editWordText: () => editWordText,
     ensureLyricDataRenderHints: () => ensureLyricDataRenderHints,
     getLyricLineSegmentationKey: () => getLyricLineSegmentationKey,
     isIcuFoliaReady: () => isIcuFoliaReady,
@@ -7183,14 +7188,19 @@ var MPFoliaLyrics = (() => {
     isPureMusicLyricText: () => isPureMusicLyricText,
     loadIcuFoliaFromData: () => loadIcuFoliaFromData,
     looksLikeFoliaLyricDocument: () => looksLikeFoliaLyricDocument,
+    ms: () => ms,
     parse: () => parse,
     parseFoliaLyricDocument: () => parseFoliaLyricDocument,
     parseSegmentationImport: () => parseSegmentationImport,
     prepare: () => prepare,
     readLyricOffset: () => readLyricOffset,
+    resolveLyricAlternateText: () => resolveLyricAlternateText,
     resolveLyricProcessingOptions: () => resolveLyricProcessingOptions,
     serializeEnhancedLrc: () => serializeEnhancedLrc,
+    serializeFoliaLyricDocument: () => serializeFoliaLyricDocument,
+    stamp: () => stamp,
     triggerBlobDownload: () => triggerBlobDownload,
+    wordRanges: () => wordRanges,
     writeLyricOffset: () => writeLyricOffset
   });
 
@@ -8868,8 +8878,8 @@ var MPFoliaLyrics = (() => {
   var parseTimestamp6 = (minute, second, fraction) => {
     const min = parseInt(minute, 10);
     const sec = parseInt(second, 10);
-    const ms = parseFloat(`0.${fraction}`);
-    return min * 60 + sec + ms;
+    const ms2 = parseFloat(`0.${fraction}`);
+    return min * 60 + sec + ms2;
   };
   var collectTimestampMarkers6 = (content, pattern) => {
     const regex = new RegExp(pattern.source, "g");
@@ -9910,227 +9920,128 @@ var MPFoliaLyrics = (() => {
     }
   };
 
-  // src/client/utils/lyrics/layout/wordSegmentation.ts
-  var PUNCTUATION_ONLY = /^[\s\p{P}\p{S}]+$/u;
-  var isWordLikeText = (text) => !PUNCTUATION_ONLY.test(text);
-  var segmentsFromBoundaries = (boundaries) => {
-    let cursor = 0;
-    return boundaries.map((segment) => {
-      const part = { segment, index: cursor, isWordLike: isWordLikeText(segment) };
-      cursor += segment.length;
-      return part;
-    });
+  // folia/src/utils/lyrics/renderHints.ts
+  var MICRO_LINE_DURATION_THRESHOLD2 = 0.1;
+  var SHORT_LINE_DURATION_THRESHOLD2 = 0.18;
+  var MICRO_LINE_RENDER_FLOOR2 = 0.067;
+  var getLastWordEndTime2 = (line) => {
+    const lastWord = line.words?.[line.words.length - 1];
+    return lastWord?.endTime ?? line.endTime;
   };
-  var segmentTextWords = (text) => {
-    if (!text) {
-      return [];
+  var getLineTransitionTiming2 = (rawDuration, lineTransitionMode, wordRevealMode) => {
+    if (lineTransitionMode === "none") {
+      return {
+        enterDuration: 0,
+        exitDuration: 0,
+        linePassHold: 0
+      };
     }
-    const Segmenter = typeof Intl !== "undefined" ? Intl.Segmenter : void 0;
-    if (Segmenter) {
-      try {
-        return Array.from(new Segmenter(void 0, { granularity: "word" }).segment(text), (part) => ({
-          segment: part.segment,
-          index: part.index,
-          isWordLike: part.isWordLike ?? isWordLikeText(part.segment)
-        }));
-      } catch {
+    if (lineTransitionMode === "fast") {
+      return {
+        enterDuration: clamp2(rawDuration * 0.45, 0.045, 0.06),
+        exitDuration: clamp2(rawDuration * 0.22, 0.03, 0.04),
+        linePassHold: wordRevealMode === "instant" ? 0 : 0.03
+      };
+    }
+    return {
+      enterDuration: Math.min(0.42, Math.max(0.22, Math.max(rawDuration, 0.12) * 0.34)),
+      exitDuration: Math.min(0.32, Math.max(0.18, Math.max(rawDuration, 0.12) * 0.18)),
+      linePassHold: wordRevealMode === "instant" ? 0 : 0.06
+    };
+  };
+  var getTimingClass2 = (rawDuration) => {
+    if (rawDuration < MICRO_LINE_DURATION_THRESHOLD2) {
+      return "micro";
+    }
+    if (rawDuration < SHORT_LINE_DURATION_THRESHOLD2) {
+      return "short";
+    }
+    return "normal";
+  };
+  var getLineTransitionMode2 = (timingClass) => {
+    if (timingClass === "micro") {
+      return "none";
+    }
+    if (timingClass === "short") {
+      return "fast";
+    }
+    return "normal";
+  };
+  var getWordRevealMode2 = (timingClass) => {
+    if (timingClass === "micro") {
+      return "instant";
+    }
+    if (timingClass === "short") {
+      return "fast";
+    }
+    return "normal";
+  };
+  var clamp2 = (value, min, max) => Math.min(Math.max(value, min), max);
+  var buildLineRenderEndTime2 = (line, rawDuration, lineTransitionMode, wordRevealMode) => {
+    if (lineTransitionMode === "none") {
+      return Math.max(line.endTime, line.startTime + MICRO_LINE_RENDER_FLOOR2);
+    }
+    const transitionTiming = getLineTransitionTiming2(rawDuration, lineTransitionMode, wordRevealMode);
+    const linePassStart = Math.max(getLastWordEndTime2(line), line.startTime) + transitionTiming.linePassHold;
+    const exitStart = lineTransitionMode === "fast" ? Math.max(line.startTime + transitionTiming.enterDuration + 0.01, linePassStart, line.endTime - transitionTiming.exitDuration) : Math.max(linePassStart, line.endTime - transitionTiming.exitDuration);
+    return Math.max(line.endTime, exitStart + transitionTiming.exitDuration);
+  };
+  function buildLineRenderHints2(lineOrStart, endTime) {
+    const line = typeof lineOrStart === "number" ? { startTime: lineOrStart, endTime: endTime ?? lineOrStart } : lineOrStart;
+    const rawDuration = Math.max(line.endTime - line.startTime, 0);
+    const timingClass = getTimingClass2(rawDuration);
+    const lineTransitionMode = getLineTransitionMode2(timingClass);
+    const wordRevealMode = getWordRevealMode2(timingClass);
+    return {
+      rawDuration,
+      timingClass,
+      renderEndTime: buildLineRenderEndTime2(line, rawDuration, lineTransitionMode, wordRevealMode),
+      lineTransitionMode,
+      wordRevealMode
+    };
+  }
+  var hasExpectedRenderHints2 = (line, expected) => {
+    const current = line.renderHints;
+    return Boolean(
+      current && current.rawDuration === expected.rawDuration && current.timingClass === expected.timingClass && current.renderEndTime === expected.renderEndTime && current.lineTransitionMode === expected.lineTransitionMode && current.wordRevealMode === expected.wordRevealMode
+    );
+  };
+  var migrateLyricLinesRenderHints2 = (lines) => {
+    let changed = false;
+    const nextLines = lines.map((line) => {
+      const renderHints = buildLineRenderHints2(line);
+      if (hasExpectedRenderHints2(line, renderHints)) {
+        return line;
       }
-    }
-    return segmentsFromBoundaries(splitLyricGraphemes(text));
+      changed = true;
+      return {
+        ...line,
+        renderHints
+      };
+    });
+    return {
+      value: changed ? nextLines : lines,
+      changed
+    };
   };
-  var isValidWordSegmentation = (text, boundaries) => Array.isArray(boundaries) && boundaries.length > 0 && boundaries.every((segment) => typeof segment === "string") && boundaries.join("") === text;
-  var EDGE_WHITESPACE = /^(\s*)(.*?)(\s*)$/su;
-  var splitEdgeWhitespace = (boundaries) => boundaries.flatMap((boundary) => {
-    const [, lead, core, trail] = EDGE_WHITESPACE.exec(boundary) ?? [];
-    return core ? [lead, core, trail].filter(Boolean) : [boundary].filter(Boolean);
-  });
-  var segmentLyricWords = (line) => {
-    if (isValidWordSegmentation(line.fullText, line.wordSegments)) {
-      return segmentsFromBoundaries(splitEdgeWhitespace(line.wordSegments));
+  function migrateLyricDataRenderHints2(lyrics) {
+    if (!lyrics) {
+      return { value: null, changed: false };
     }
-    if (isValidWordSegmentation(line.fullText, line.autoWordSegments)) {
-      return segmentsFromBoundaries(line.autoWordSegments);
+    const migration = migrateLyricLinesRenderHints2(lyrics.lines);
+    if (!migration.changed) {
+      return { value: lyrics, changed: false };
     }
-    return segmentTextWords(line.fullText);
-  };
-
-  // src/client/utils/lyrics/parse/foliaLyricDocument.ts
-  var FOLIA_LYRIC_DOCUMENT_FORMAT = "folia-lyricdata";
-  var FOLIA_LYRIC_DOCUMENT_VERSION = 1;
-  var FOLIA_LYRIC_FILE_EXTENSION = "fia";
-  var stripLineRenderHints = (line) => {
-    if (!line.renderHints && !line.autoWordSegments) return line;
-    const { renderHints: _renderHints, autoWordSegments: _autoWordSegments, ...rest } = line;
-    return rest;
-  };
-  var compactSong = (song) => {
-    const result = {};
-    if (song?.key) result.key = song.key;
-    if (song?.title) result.title = song.title;
-    if (song?.artist) result.artist = song.artist;
-    if (song?.album) result.album = song.album;
-    if (typeof song?.durationMs === "number" && Number.isFinite(song.durationMs) && song.durationMs > 0) {
-      result.durationMs = Math.round(song.durationMs);
-    }
-    return result;
-  };
-  var buildFoliaLyricDocument = (lyrics, meta = {}) => {
-    const document2 = {
-      format: FOLIA_LYRIC_DOCUMENT_FORMAT,
-      version: FOLIA_LYRIC_DOCUMENT_VERSION,
-      exportedAt: (meta.exportedAt ?? /* @__PURE__ */ new Date()).toISOString(),
-      song: compactSong(meta.song),
-      lyrics: {
+    return {
+      value: {
         ...lyrics,
-        lines: lyrics.lines.map(stripLineRenderHints)
-      }
+        lines: migration.value
+      },
+      changed: true
     };
-    if (meta.source) document2.source = meta.source;
-    if (typeof meta.offsetMs === "number" && Number.isFinite(meta.offsetMs) && meta.offsetMs !== 0) {
-      document2.offsetMs = Math.round(meta.offsetMs);
-    }
-    return document2;
-  };
-  var serializeFoliaLyricDocument = (document2) => `${JSON.stringify(document2, null, 2)}
-`;
-  var isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
-  var isRecord = (value) => Boolean(value) && typeof value === "object";
-  var isValidWord = (value) => isRecord(value) && typeof value.text === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime);
-  var isValidLine = (value) => isRecord(value) && typeof value.fullText === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime) && Array.isArray(value.words) && value.words.every(isValidWord);
-  var isValidBackgroundVocal = (value) => isRecord(value) && typeof value.text === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime) && Array.isArray(value.words) && value.words.every(isValidWord);
-  var optionalString = (value) => typeof value === "string" ? value : void 0;
-  var sanitizeLine = (line) => {
-    const {
-      translation,
-      romanization,
-      wordSegments,
-      alternateTexts,
-      backgroundVocal,
-      backgroundVocals,
-      // 派生字段，文件里本不该有；有也丢掉，由 setter 按当前的 icu-folia 重新烘焙。
-      autoWordSegments: _autoWordSegments,
-      ...rest
-    } = line;
-    const words = rest.words.map((word) => word.syllables !== void 0 && !(Array.isArray(word.syllables) && word.syllables.every(isValidWord)) ? { text: word.text, startTime: word.startTime, endTime: word.endTime } : word);
-    const result = {
-      ...rest,
-      words,
-      endTime: Math.max(rest.endTime, rest.startTime)
-    };
-    const safeTranslation = optionalString(translation);
-    if (safeTranslation !== void 0) result.translation = safeTranslation;
-    const safeRomanization = optionalString(romanization);
-    if (safeRomanization !== void 0) result.romanization = safeRomanization;
-    if (isValidWordSegmentation(result.fullText, wordSegments)) {
-      result.wordSegments = wordSegments;
-    }
-    if (Array.isArray(alternateTexts)) {
-      const kept = alternateTexts.filter((item) => isRecord(item) && typeof item.text === "string" && typeof item.role === "string");
-      if (kept.length > 0) result.alternateTexts = kept;
-    }
-    if (isValidBackgroundVocal(backgroundVocal)) result.backgroundVocal = backgroundVocal;
-    if (Array.isArray(backgroundVocals)) {
-      const kept = backgroundVocals.filter(isValidBackgroundVocal);
-      if (kept.length > 0) result.backgroundVocals = kept;
-    }
-    return result;
-  };
-  var looksLikeFoliaLyricDocument = (text) => {
-    const trimmed = text.replace(/^\uFEFF/, "").trimStart();
-    return trimmed.startsWith("{") && trimmed.includes(`"${FOLIA_LYRIC_DOCUMENT_FORMAT}"`);
-  };
-  var parseFoliaLyricDocument = (text) => {
-    if (!looksLikeFoliaLyricDocument(text)) return null;
-    let parsed;
-    try {
-      parsed = JSON.parse(text.replace(/^\uFEFF/, ""));
-    } catch {
-      return null;
-    }
-    if (!parsed || typeof parsed !== "object") return null;
-    const document2 = parsed;
-    if (document2.format !== FOLIA_LYRIC_DOCUMENT_FORMAT) return null;
-    if (document2.version !== FOLIA_LYRIC_DOCUMENT_VERSION) {
-      console.warn("[foliaLyricDocument] Unsupported .fia version:", document2.version);
-      return null;
-    }
-    const lyrics = document2.lyrics;
-    if (!lyrics || typeof lyrics !== "object" || !Array.isArray(lyrics.lines) || !lyrics.lines.every(isValidLine)) {
-      console.warn("[foliaLyricDocument] Malformed .fia lyric payload");
-      return null;
-    }
-    const lines = lyrics.lines.map(sanitizeLine).sort((left, right) => left.startTime - right.startTime);
-    return ensureLyricDataRenderHints({
-      ...lyrics,
-      title: optionalString(lyrics.title),
-      artist: optionalString(lyrics.artist),
-      isWordByWord: typeof lyrics.isWordByWord === "boolean" ? lyrics.isWordByWord : void 0,
-      lines
-    });
-  };
-
-  // src/client/utils/lyrics/adapters/LocalFileLyricAdapter.ts
-  var LocalFileLyricAdapter = class {
-    async parse(source, options = {}) {
-      if (!source.lrcContent) return null;
-      const foliaLyrics = parseFoliaLyricDocument(source.lrcContent);
-      if (foliaLyrics) return foliaLyrics;
-      const container = extractAwlrcContainer(source.lrcContent);
-      if (container?.awlrc || container?.lrc) {
-        const translation = source.tLrcContent || container.tlrc || "";
-        const romanization = source.rLrcContent || container.rlrc || "";
-        return container.awlrc ? await parseLyricsAsync("awlrc", container.awlrc, translation, options, romanization) : await parseLyricsAsync("lrc", container.lrc, translation, options, romanization);
-      }
-      let mainLrc = source.lrcContent;
-      let transLrc = source.tLrcContent || "";
-      let romanizationLrc = source.rLrcContent || "";
-      let format = source.formatHint || detectTimedLyricFormat(mainLrc);
-      if (format !== "ttml") {
-        const { main, trans, romanization } = splitCombinedTimeline(mainLrc);
-        mainLrc = main;
-        transLrc ||= trans;
-        romanizationLrc ||= romanization;
-        format = source.formatHint || detectTimedLyricFormat(mainLrc);
-      }
-      return await parseLyricsAsync(format, mainLrc, transLrc, options, romanizationLrc);
-    }
-  };
-
-  // src/client/utils/lyrics/adapters/QrcLyricAdapter.ts
-  var QrcLyricAdapter = class {
-    async parse(source, options = {}) {
-      if (!source.qrcContent?.trim()) return null;
-      return parseLyricsAsync("qrc", source.qrcContent, source.translationContent || "", options);
-    }
-  };
-
-  // src/client/utils/lyrics/parse/LyricParserFactory.ts
-  var LyricParserFactory = class {
-    static async parse(source, options = {}) {
-      const resolvedOptions = resolveLyricProcessingOptions(options);
-      let parsed = null;
-      switch (source.type) {
-        case "embedded":
-          parsed = await new EmbeddedLyricAdapter().parse(source, resolvedOptions);
-          break;
-        case "netease":
-          parsed = await new NeteaseLyricAdapter().parse(source, resolvedOptions);
-          break;
-        case "navidrome":
-          parsed = await new NavidromeLyricAdapter().parse(source, resolvedOptions);
-          break;
-        case "local":
-          parsed = await new LocalFileLyricAdapter().parse(source, resolvedOptions);
-          break;
-        case "qrc":
-          parsed = await new QrcLyricAdapter().parse(source, resolvedOptions);
-          break;
-        default:
-          console.warn("[LyricParserFactory] Unknown lyric source type:", source?.type);
-          return null;
-      }
-      return ensureLyricDataRenderHints(parsed);
-    }
+  }
+  var ensureLyricDataRenderHints2 = (lyrics) => {
+    return migrateLyricDataRenderHints2(lyrics).value;
   };
 
   // folia/src/utils/lyrics/graphemeTiming.ts
@@ -10242,6 +10153,209 @@ var MPFoliaLyrics = (() => {
     return timeline;
   };
 
+  // folia/src/utils/lyrics/wordSegmentation.ts
+  var isValidWordSegmentation = (text, boundaries) => Array.isArray(boundaries) && boundaries.length > 0 && boundaries.every((segment) => typeof segment === "string") && boundaries.join("") === text;
+
+  // folia/src/utils/lyrics/foliaLyricDocument.ts
+  var FOLIA_LYRIC_DOCUMENT_FORMAT = "folia-lyricdata";
+  var FOLIA_LYRIC_DOCUMENT_VERSION = 1;
+  var FOLIA_LYRIC_FILE_EXTENSION = "fia";
+  var stripLineRenderHints = (line) => {
+    if (!line.renderHints && !line.autoWordSegments) return line;
+    const { renderHints: _renderHints, autoWordSegments: _autoWordSegments, ...rest } = line;
+    return rest;
+  };
+  var compactSong = (song) => {
+    const result = {};
+    if (song?.key) result.key = song.key;
+    if (song?.title) result.title = song.title;
+    if (song?.artist) result.artist = song.artist;
+    if (song?.album) result.album = song.album;
+    if (typeof song?.durationMs === "number" && Number.isFinite(song.durationMs) && song.durationMs > 0) {
+      result.durationMs = Math.round(song.durationMs);
+    }
+    return result;
+  };
+  var buildFoliaLyricDocument = (lyrics, meta = {}) => {
+    const document2 = {
+      format: FOLIA_LYRIC_DOCUMENT_FORMAT,
+      version: FOLIA_LYRIC_DOCUMENT_VERSION,
+      exportedAt: (meta.exportedAt ?? /* @__PURE__ */ new Date()).toISOString(),
+      song: compactSong(meta.song),
+      lyrics: {
+        ...lyrics,
+        lines: lyrics.lines.map(stripLineRenderHints)
+      }
+    };
+    if (meta.source) document2.source = meta.source;
+    if (typeof meta.offsetMs === "number" && Number.isFinite(meta.offsetMs) && meta.offsetMs !== 0) {
+      document2.offsetMs = Math.round(meta.offsetMs);
+    }
+    return document2;
+  };
+  var serializeFoliaLyricDocument = (document2) => `${JSON.stringify(document2, null, 2)}
+`;
+  var isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
+  var isRecord = (value) => Boolean(value) && typeof value === "object";
+  var isValidWord = (value) => isRecord(value) && typeof value.text === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime);
+  var isValidLine = (value) => isRecord(value) && typeof value.fullText === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime) && Array.isArray(value.words) && value.words.every(isValidWord);
+  var isValidBackgroundVocal = (value) => isRecord(value) && typeof value.text === "string" && isFiniteNumber(value.startTime) && isFiniteNumber(value.endTime) && Array.isArray(value.words) && value.words.every(isValidWord);
+  var optionalString = (value) => typeof value === "string" ? value : void 0;
+  var sanitizeSyllables = (item) => {
+    if (item.syllables === void 0) return item;
+    const copy = { ...item };
+    if (!Array.isArray(item.syllables) || !item.syllables.every(isValidWord)) {
+      delete copy.syllables;
+      return copy;
+    }
+    copy.syllables = item.syllables.map((part) => {
+      if (part.ruby === void 0 || Array.isArray(part.ruby) && part.ruby.every(isValidWord)) return part;
+      const { ruby: _ruby, ...rest } = part;
+      return rest;
+    });
+    return copy;
+  };
+  var sanitizeAlternates = (value) => {
+    if (!Array.isArray(value)) return void 0;
+    const tracks = value.filter((item) => isRecord(item) && typeof item.text === "string" && typeof item.role === "string");
+    return tracks.length ? tracks.map(sanitizeSyllables) : void 0;
+  };
+  var sanitizeVocal = (vocal) => ({
+    ...vocal,
+    words: vocal.words.map(sanitizeSyllables),
+    alternateTexts: sanitizeAlternates(vocal.alternateTexts)
+  });
+  var sanitizeLine = (line) => {
+    const {
+      translation,
+      romanization,
+      wordSegments,
+      alternateTexts,
+      backgroundVocal,
+      backgroundVocals,
+      // 派生字段，文件里本不该有；有也丢掉，由 setter 按当前的 icu-folia 重新烘焙。
+      autoWordSegments: _autoWordSegments,
+      ...rest
+    } = line;
+    const result = {
+      ...rest,
+      words: rest.words.map(sanitizeSyllables),
+      endTime: Math.max(rest.endTime, rest.startTime)
+    };
+    const safeTranslation = optionalString(translation);
+    if (safeTranslation !== void 0) result.translation = safeTranslation;
+    const safeRomanization = optionalString(romanization);
+    if (safeRomanization !== void 0) result.romanization = safeRomanization;
+    if (isValidWordSegmentation(result.fullText, wordSegments)) {
+      result.wordSegments = wordSegments;
+    }
+    const tracks = sanitizeAlternates(alternateTexts);
+    if (tracks) result.alternateTexts = tracks;
+    if (isValidBackgroundVocal(backgroundVocal)) result.backgroundVocal = sanitizeVocal(backgroundVocal);
+    if (Array.isArray(backgroundVocals)) {
+      const kept = backgroundVocals.filter(isValidBackgroundVocal);
+      if (kept.length > 0) result.backgroundVocals = kept.map(sanitizeVocal);
+    }
+    return result;
+  };
+  var looksLikeFoliaLyricDocument = (text) => {
+    const trimmed = text.replace(/^\uFEFF/, "").trimStart();
+    return trimmed.startsWith("{") && trimmed.includes(`"${FOLIA_LYRIC_DOCUMENT_FORMAT}"`);
+  };
+  var parseFoliaLyricDocument = (text) => {
+    if (!looksLikeFoliaLyricDocument(text)) return null;
+    let parsed;
+    try {
+      parsed = JSON.parse(text.replace(/^\uFEFF/, ""));
+    } catch {
+      return null;
+    }
+    if (!parsed || typeof parsed !== "object") return null;
+    const document2 = parsed;
+    if (document2.format !== FOLIA_LYRIC_DOCUMENT_FORMAT) return null;
+    if (document2.version !== FOLIA_LYRIC_DOCUMENT_VERSION) {
+      console.warn("[foliaLyricDocument] Unsupported .fia version:", document2.version);
+      return null;
+    }
+    const lyrics = document2.lyrics;
+    if (!lyrics || typeof lyrics !== "object" || !Array.isArray(lyrics.lines) || !lyrics.lines.every(isValidLine)) {
+      console.warn("[foliaLyricDocument] Malformed .fia lyric payload");
+      return null;
+    }
+    const lines = lyrics.lines.map(sanitizeLine).sort((left, right) => left.startTime - right.startTime);
+    return ensureLyricDataRenderHints2({
+      ...lyrics,
+      title: optionalString(lyrics.title),
+      artist: optionalString(lyrics.artist),
+      isWordByWord: typeof lyrics.isWordByWord === "boolean" ? lyrics.isWordByWord : void 0,
+      lines
+    });
+  };
+
+  // src/client/utils/lyrics/adapters/LocalFileLyricAdapter.ts
+  var LocalFileLyricAdapter = class {
+    async parse(source, options = {}) {
+      if (!source.lrcContent) return null;
+      const foliaLyrics = parseFoliaLyricDocument(source.lrcContent);
+      if (foliaLyrics) return foliaLyrics;
+      const container = extractAwlrcContainer(source.lrcContent);
+      if (container?.awlrc || container?.lrc) {
+        const translation = source.tLrcContent || container.tlrc || "";
+        const romanization = source.rLrcContent || container.rlrc || "";
+        return container.awlrc ? await parseLyricsAsync("awlrc", container.awlrc, translation, options, romanization) : await parseLyricsAsync("lrc", container.lrc, translation, options, romanization);
+      }
+      let mainLrc = source.lrcContent;
+      let transLrc = source.tLrcContent || "";
+      let romanizationLrc = source.rLrcContent || "";
+      let format = source.formatHint || detectTimedLyricFormat(mainLrc);
+      if (format !== "ttml") {
+        const { main, trans, romanization } = splitCombinedTimeline(mainLrc);
+        mainLrc = main;
+        transLrc ||= trans;
+        romanizationLrc ||= romanization;
+        format = source.formatHint || detectTimedLyricFormat(mainLrc);
+      }
+      return await parseLyricsAsync(format, mainLrc, transLrc, options, romanizationLrc);
+    }
+  };
+
+  // src/client/utils/lyrics/adapters/QrcLyricAdapter.ts
+  var QrcLyricAdapter = class {
+    async parse(source, options = {}) {
+      if (!source.qrcContent?.trim()) return null;
+      return parseLyricsAsync("qrc", source.qrcContent, source.translationContent || "", options);
+    }
+  };
+
+  // src/client/utils/lyrics/parse/LyricParserFactory.ts
+  var LyricParserFactory = class {
+    static async parse(source, options = {}) {
+      const resolvedOptions = resolveLyricProcessingOptions(options);
+      let parsed = null;
+      switch (source.type) {
+        case "embedded":
+          parsed = await new EmbeddedLyricAdapter().parse(source, resolvedOptions);
+          break;
+        case "netease":
+          parsed = await new NeteaseLyricAdapter().parse(source, resolvedOptions);
+          break;
+        case "navidrome":
+          parsed = await new NavidromeLyricAdapter().parse(source, resolvedOptions);
+          break;
+        case "local":
+          parsed = await new LocalFileLyricAdapter().parse(source, resolvedOptions);
+          break;
+        case "qrc":
+          parsed = await new QrcLyricAdapter().parse(source, resolvedOptions);
+          break;
+        default:
+          console.warn("[LyricParserFactory] Unknown lyric source type:", source?.type);
+          return null;
+      }
+      return ensureLyricDataRenderHints(parsed);
+    }
+  };
+
   // folia/src/components/remote/remoteLyricText.ts
   var ROMANIZATION_HEIGHT = 1 + 15;
   var WHITESPACE_ONLY = /^\s+$/;
@@ -10290,6 +10404,190 @@ var MPFoliaLyrics = (() => {
     });
     return pieces.map(({ text, timed, startTime, endTime }) => ({ text, timed, startTime, endTime }));
   };
+
+  // folia/src/utils/lyrics/retimeLine.ts
+  var retimeSyllables = (syllables, shift) => syllables?.map((syllable) => ({
+    ...syllable,
+    startTime: shift(syllable.startTime),
+    endTime: shift(syllable.endTime),
+    ruby: syllable.ruby?.map((ruby) => ({
+      ...ruby,
+      startTime: shift(ruby.startTime),
+      endTime: shift(ruby.endTime)
+    }))
+  }));
+  var retimeWords = (words, shift) => words.map((word) => ({
+    ...word,
+    startTime: shift(word.startTime),
+    endTime: shift(word.endTime),
+    syllables: retimeSyllables(word.syllables, shift)
+  }));
+  var retimeAlternateTexts = (alternateTexts, shift) => alternateTexts?.map((alternate) => ({
+    ...alternate,
+    syllables: retimeSyllables(alternate.syllables, shift)
+  }));
+  var retimeBackgroundVocal = (vocal, shift) => ({
+    ...vocal,
+    startTime: shift(vocal.startTime),
+    endTime: shift(vocal.endTime),
+    words: retimeWords(vocal.words, shift),
+    alternateTexts: retimeAlternateTexts(vocal.alternateTexts, shift)
+  });
+  var retimeLine = (line, startTime, endTime, shift) => {
+    return {
+      ...line,
+      startTime,
+      endTime,
+      words: retimeWords(line.words, shift),
+      alternateTexts: retimeAlternateTexts(line.alternateTexts, shift),
+      backgroundVocal: line.backgroundVocal && retimeBackgroundVocal(line.backgroundVocal, shift),
+      backgroundVocals: line.backgroundVocals?.map((vocal) => retimeBackgroundVocal(vocal, shift)),
+      renderHints: void 0
+    };
+  };
+
+  // folia/src/components/fiaEditor/timing.ts
+  var ms = (seconds2) => Math.round(seconds2 * 1e3);
+  function stamp(seconds2) {
+    const time = Math.max(0, ms(seconds2));
+    return [Math.floor(time / 6e4), Math.floor(time / 1e3) % 60].map((value) => String(value).padStart(2, "0")).join(":") + "." + String(time % 1e3).padStart(3, "0");
+  }
+  function retime(word, span) {
+    const duration = word.endTime - word.startTime;
+    const map = (time) => duration > 0 ? span.startTime + (time - word.startTime) / duration * (span.endTime - span.startTime) : span.startTime;
+    return {
+      ...word,
+      ...span,
+      ...word.syllables && { syllables: retimeSyllables(word.syllables, map) }
+    };
+  }
+  function editTiming(line, index, grip, seconds2) {
+    const target = index < 0 ? line : line.words.at(index);
+    if (!target || !Number.isSafeInteger(ms(seconds2))) return line;
+    const previous = index > 0 ? line.words.at(index - 1) : void 0;
+    const next = index < 0 ? void 0 : line.words.at(index + 1);
+    const joinedLeft = previous && previous.endTime === target.startTime;
+    const joinedRight = next && next.startTime === target.endTime;
+    const moving = grip === "move";
+    const left = previous ? joinedLeft ? previous.startTime + 1e-3 : previous.endTime : 0;
+    const right = next ? joinedRight ? next.endTime - 1e-3 : next.startTime : Infinity;
+    const duration = target.endTime - target.startTime;
+    const lower = grip === "endTime" ? target.startTime + 1e-3 : Math.max(0, left);
+    const moveMs = Math.max(1, ms(duration));
+    const upper = moving ? right - moveMs / 1e3 : grip === "startTime" ? target.endTime - 1e-3 : right;
+    const min = Math.ceil(lower * 1e3 - 1e-7);
+    const max = Math.floor(upper * 1e3 + 1e-7);
+    if (min > max || moving && duration <= 0) return line;
+    const value = Math.max(min, Math.min(max, ms(seconds2))) / 1e3;
+    const startTime = grip === "endTime" ? target.startTime : value;
+    const endTime = moving ? (ms(value) + moveMs) / 1e3 : grip === "startTime" ? target.endTime : value;
+    if (startTime === target.startTime && endTime === target.endTime) return line;
+    if (index < 0) {
+      const scale = duration > 0 ? (endTime - startTime) / duration : 1;
+      const map = (time) => time === target.endTime ? endTime : startTime + (time - target.startTime) * scale;
+      return retimeLine(line, startTime, endTime, map);
+    }
+    const words = [...line.words];
+    words[index] = retime(words[index], { startTime, endTime });
+    if (joinedLeft && grip !== "endTime") {
+      words[index - 1] = retime(previous, { startTime: previous.startTime, endTime: startTime });
+    }
+    if (joinedRight && grip !== "startTime") {
+      words[index + 1] = retime(next, { startTime: endTime, endTime: next.endTime });
+    }
+    return {
+      ...line,
+      words,
+      startTime: index === 0 && target.startTime === line.startTime ? startTime : Math.min(line.startTime, startTime),
+      endTime: !next && target.endTime === line.endTime ? endTime : Math.max(line.endTime, endTime)
+    };
+  }
+
+  // folia/src/utils/lyrics/alternateText.ts
+  var resolveSingleTrackSubtitleMode = (mode) => mode === "both" ? "translation" : mode;
+  var findAlternateText = (alternateTexts, role) => alternateTexts?.find((entry) => entry.role === role && entry.text.trim())?.text.trim() ?? null;
+  var resolveTrackText = (source, role) => {
+    const directText = role === "translation" ? source.translation : source.romanization;
+    return directText?.trim() || findAlternateText(source.alternateTexts, role);
+  };
+  var resolveLyricAlternateText = (source, mode) => {
+    const singleTrackMode = resolveSingleTrackSubtitleMode(mode);
+    if (!source || singleTrackMode === "none") {
+      return null;
+    }
+    return resolveTrackText(source, singleTrackMode);
+  };
+
+  // folia/src/components/fiaEditor/wordText.ts
+  function wordRanges(line) {
+    let offset = 0;
+    return line.words.map((word) => {
+      const text = word.text.trim();
+      const start = text ? line.fullText.indexOf(text, offset) : -1;
+      if (start < 0) return void 0;
+      offset = start + text.length;
+      return { start, end: offset, text };
+    });
+  }
+  function correctedParts(parts, before, after) {
+    if (parts.join("") !== before) return void 0;
+    let left = 0;
+    let right = parts.length;
+    while (left < right && after.startsWith(parts[left])) {
+      after = after.slice(parts[left].length);
+      left++;
+    }
+    while (right > left && after.endsWith(parts[right - 1])) {
+      after = after.slice(0, after.length - parts[--right].length);
+    }
+    const result = [...parts];
+    if (left === right) {
+      if (left === 0) return void 0;
+      result[left - 1] += after;
+    } else {
+      const chars = Array.from(after);
+      if (chars.length < right - left) return void 0;
+      for (let i = left; i < right; i++) {
+        const size = i === right - 1 ? chars.length : Math.min(Array.from(parts[i]).length, chars.length - (right - i - 1));
+        result[i] = chars.splice(0, size).join("");
+      }
+    }
+    return result;
+  }
+  function editTranslation(line, value) {
+    const text = resolveLyricAlternateText(line, "translation") ?? "";
+    if (value === text) return line;
+    const alternateTexts = line.alternateTexts?.slice();
+    const index = alternateTexts?.findIndex((track) => track.role === "translation" && track.text.trim() === text) ?? -1;
+    if (alternateTexts && index >= 0) {
+      if (value) alternateTexts[index] = { ...alternateTexts[index], text: value, syllables: void 0 };
+      else alternateTexts.splice(index, 1);
+    }
+    return { ...line, translation: value || void 0, alternateTexts };
+  }
+  function editWordText(line, index, value) {
+    const range = wordRanges(line)[index];
+    const replacement = value.trim();
+    if (!range || !replacement || replacement === range.text) return line;
+    const fullText = line.fullText.slice(0, range.start) + replacement + line.fullText.slice(range.end);
+    const words = [...line.words];
+    const old = words[index];
+    const text = old.text.replace(range.text, () => replacement);
+    const syllables = old.syllables;
+    const parts = syllables && correctedParts(syllables.map((part) => part.text), range.text, replacement);
+    words[index] = {
+      ...old,
+      text,
+      syllables: parts && syllables.map((part, i) => ({ ...part, text: parts[i] }))
+    };
+    return {
+      ...line,
+      words,
+      fullText,
+      autoWordSegments: void 0,
+      wordSegments: line.wordSegments && correctedParts(line.wordSegments, line.fullText, fullText)
+    };
+  }
 
   // folia/src/utils/blobGuards.ts
   var isBlob = (value) => typeof Blob !== "undefined" && value instanceof Blob;
@@ -10554,7 +10852,7 @@ var MPFoliaLyrics = (() => {
   };
 
   // src/client/utils/lyrics/render/staffCreditsRewrite.ts
-  var retimeSyllables = (syllables, shift) => syllables?.map((syllable) => ({
+  var retimeSyllables2 = (syllables, shift) => syllables?.map((syllable) => ({
     ...syllable,
     startTime: shift(syllable.startTime),
     endTime: shift(syllable.endTime),
@@ -10564,24 +10862,24 @@ var MPFoliaLyrics = (() => {
       endTime: shift(ruby.endTime)
     }))
   }));
-  var retimeWords = (words, shift) => words.map((word) => ({
+  var retimeWords2 = (words, shift) => words.map((word) => ({
     ...word,
     startTime: shift(word.startTime),
     endTime: shift(word.endTime),
-    syllables: retimeSyllables(word.syllables, shift)
+    syllables: retimeSyllables2(word.syllables, shift)
   }));
-  var retimeAlternateTexts = (alternateTexts, shift) => alternateTexts?.map((alternate) => ({
+  var retimeAlternateTexts2 = (alternateTexts, shift) => alternateTexts?.map((alternate) => ({
     ...alternate,
-    syllables: retimeSyllables(alternate.syllables, shift)
+    syllables: retimeSyllables2(alternate.syllables, shift)
   }));
-  var retimeBackgroundVocal = (vocal, shift) => ({
+  var retimeBackgroundVocal2 = (vocal, shift) => ({
     ...vocal,
     startTime: shift(vocal.startTime),
     endTime: shift(vocal.endTime),
-    words: retimeWords(vocal.words, shift),
-    alternateTexts: retimeAlternateTexts(vocal.alternateTexts, shift)
+    words: retimeWords2(vocal.words, shift),
+    alternateTexts: retimeAlternateTexts2(vocal.alternateTexts, shift)
   });
-  var retimeLine = (line, startTime, endTime) => {
+  var retimeLine2 = (line, startTime, endTime) => {
     const originalSpan = Math.max(line.endTime - line.startTime, 1e-3);
     const scale = (endTime - startTime) / originalSpan;
     const shift = (time) => startTime + (time - line.startTime) * scale;
@@ -10589,10 +10887,10 @@ var MPFoliaLyrics = (() => {
       ...line,
       startTime,
       endTime,
-      words: retimeWords(line.words, shift),
-      alternateTexts: retimeAlternateTexts(line.alternateTexts, shift),
-      backgroundVocal: line.backgroundVocal && retimeBackgroundVocal(line.backgroundVocal, shift),
-      backgroundVocals: line.backgroundVocals?.map((vocal) => retimeBackgroundVocal(vocal, shift)),
+      words: retimeWords2(line.words, shift),
+      alternateTexts: retimeAlternateTexts2(line.alternateTexts, shift),
+      backgroundVocal: line.backgroundVocal && retimeBackgroundVocal2(line.backgroundVocal, shift),
+      backgroundVocals: line.backgroundVocals?.map((vocal) => retimeBackgroundVocal2(vocal, shift)),
       renderHints: void 0
     };
   };
@@ -10605,7 +10903,7 @@ var MPFoliaLyrics = (() => {
     const windowEnd = firstLyric ? firstLyric.startTime - TAIL_MARGIN_SECONDS : spreadLines[spreadLines.length - 1].endTime;
     const replacement = decision.verdict === "retime" ? spreadLines.map((line, index) => {
       const slot = Math.max((windowEnd - windowStart) / spreadLines.length, minDwell);
-      return retimeLine(line, windowStart + index * slot, windowStart + (index + 1) * slot);
+      return retimeLine2(line, windowStart + index * slot, windowStart + (index + 1) * slot);
     }) : [];
     const next = [];
     lines.forEach((line, index) => {
@@ -10924,6 +11222,50 @@ var MPFoliaLyrics = (() => {
   // src/client/types/lyricSegmentation.ts
   var LYRIC_SEGMENTATION_RECORD_VERSION = 1;
 
+  // src/client/utils/lyrics/layout/wordSegmentation.ts
+  var PUNCTUATION_ONLY = /^[\s\p{P}\p{S}]+$/u;
+  var isWordLikeText = (text) => !PUNCTUATION_ONLY.test(text);
+  var segmentsFromBoundaries = (boundaries) => {
+    let cursor = 0;
+    return boundaries.map((segment) => {
+      const part = { segment, index: cursor, isWordLike: isWordLikeText(segment) };
+      cursor += segment.length;
+      return part;
+    });
+  };
+  var segmentTextWords = (text) => {
+    if (!text) {
+      return [];
+    }
+    const Segmenter = typeof Intl !== "undefined" ? Intl.Segmenter : void 0;
+    if (Segmenter) {
+      try {
+        return Array.from(new Segmenter(void 0, { granularity: "word" }).segment(text), (part) => ({
+          segment: part.segment,
+          index: part.index,
+          isWordLike: part.isWordLike ?? isWordLikeText(part.segment)
+        }));
+      } catch {
+      }
+    }
+    return segmentsFromBoundaries(splitLyricGraphemes(text));
+  };
+  var isValidWordSegmentation2 = (text, boundaries) => Array.isArray(boundaries) && boundaries.length > 0 && boundaries.every((segment) => typeof segment === "string") && boundaries.join("") === text;
+  var EDGE_WHITESPACE = /^(\s*)(.*?)(\s*)$/su;
+  var splitEdgeWhitespace = (boundaries) => boundaries.flatMap((boundary) => {
+    const [, lead, core, trail] = EDGE_WHITESPACE.exec(boundary) ?? [];
+    return core ? [lead, core, trail].filter(Boolean) : [boundary].filter(Boolean);
+  });
+  var segmentLyricWords = (line) => {
+    if (isValidWordSegmentation2(line.fullText, line.wordSegments)) {
+      return segmentsFromBoundaries(splitEdgeWhitespace(line.wordSegments));
+    }
+    if (isValidWordSegmentation2(line.fullText, line.autoWordSegments)) {
+      return segmentsFromBoundaries(line.autoWordSegments);
+    }
+    return segmentTextWords(line.fullText);
+  };
+
   // A_other/shared/lyricSegmentationPrompt.mjs
   var SEGMENTATION_SYSTEM_PROMPT = [
     "You segment song lyrics into words for a typography engine.",
@@ -11028,7 +11370,7 @@ var MPFoliaLyrics = (() => {
     let changed = false;
     const lines = lyrics.lines.map((line) => {
       const boundaries = record.lines[getLyricLineSegmentationKey(line)];
-      if (!isValidWordSegmentation(line.fullText, boundaries)) {
+      if (!isValidWordSegmentation2(line.fullText, boundaries)) {
         return line;
       }
       changed = true;
@@ -11040,7 +11382,7 @@ var MPFoliaLyrics = (() => {
     if (!lyrics || !record) return 0;
     return lyrics.lines.reduce((total, line) => {
       const boundaries = record.lines[getLyricLineSegmentationKey(line)];
-      return isValidWordSegmentation(line.fullText, boundaries) ? total + 1 : total;
+      return isValidWordSegmentation2(line.fullText, boundaries) ? total + 1 : total;
     }, 0);
   };
   var buildSegmentationBoundaries = (lyrics) => lyrics.lines.map((line) => segmentLyricWords(line).map((part) => part.segment));
@@ -11097,7 +11439,7 @@ var MPFoliaLyrics = (() => {
         return;
       }
       const realigned = realignSegmentsToText(boundaries, line.fullText);
-      if (!realigned || !isValidWordSegmentation(line.fullText, realigned)) {
+      if (!realigned || !isValidWordSegmentation2(line.fullText, realigned)) {
         throw new SegmentationImportError("line-text-mismatch", index + 1);
       }
       lines[getLyricLineSegmentationKey(line)] = realigned;

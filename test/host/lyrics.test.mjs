@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdtemp, writeFile } from 'node:fs/promises'
+import { lyricsToLrc } from 'music-metadata'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseLrc, parseLyricsText, parseSyncText, readLyricsFor, readSidecarLyrics } from '../../src/host/services/lyrics/lyrics.js'
@@ -180,6 +181,23 @@ assert.equal((await readSidecarLyrics(join(dir, 'ordering.mp3'))).formatHint, ''
 assert.equal((await readSidecarLyrics(join(dir, 'ordering.mp3'), { formatOrder: ['yrc', 'lrc'] })).formatHint, 'yrc')
 await writeFile(join(dir, 'ordering.fia'), '{"lines":[{"fullText":"x","startTime":0,"endTime":1}]}')
 assert.equal((await readSidecarLyrics(join(dir, 'ordering.mp3'), { formatOrder: ['yrc', 'lrc'] })).file.endsWith('ordering.fia'), true)
+
+// Folia 0.8.6 兼容非标准行首与超长音频，正文中提到的时间不能变成新一行。
+assert.deepEqual(parseLrc('[[100:08]]甲[03:00]\n[100:12][100:15.123]乙\n其它[02:04]'), [
+  { time: 6008, text: '甲[03:00]', translation: '' },
+  { time: 6012, text: '乙', translation: '' },
+  { time: 6015.123, text: '乙', translation: '' },
+])
+const syllables = [
+  { text: 'A ', timestamp: 1200 }, { text: 'B', timestamp: 1400 },
+  { text: '\nC', timestamp: 2000 }, { text: 'D', timestamp: 3000 },
+]
+const joined = parseSyncText(syllables, 2, lyricsToLrc)
+assert.deepEqual(joined.lines.map(line => line.text), ['A B','CD'])
+assert.equal(joined.lines[1].time, 2)
+assert.match(joined.raw, /<00:01\.400>B/)
+assert.equal(parseSyncText(syllables, 1, lyricsToLrc), null)
+assert.equal(parseSyncText([{ text:'A',timestamp:400 },{ text:'B',timestamp:400 }], 2, lyricsToLrc).lines[0].translation, 'B')
 
 console.log('lyrics.test.mjs ok')
 

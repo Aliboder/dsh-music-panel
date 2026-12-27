@@ -15,9 +15,10 @@
 
 import { readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
+import { normalizeLrcLineHeads } from '../../vendor/local-library-folia/scan.bundle.mjs'
 import { loadMusicMetadata } from '../media/meta.js'
 
-const TIME_TAG = /\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g
+const TIME_TAG = /\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/y
 const META_TAG = /^\[(ar|al|ti|by|offset|re|ve|length)\s*:[^\]]*\]$/i
 const CREDIT_TAG = /^(作词|作曲|编曲|制作|监制|出品|发行|录音|混音|母带|和声|吉他|贝斯|鼓|键盘|弦乐|词|曲)\s*[:：]/i
 const CREDIT_EN = /^(lyrics?|composed|composer|arranged|arranger|producer|produced|mixed|mastered|written|music|words)\b[^:：]{0,24}[:：]/i
@@ -95,17 +96,20 @@ export function parseLrc(raw) {
   if (typeof raw !== 'string' || raw === '') return []
 
   const rows = []
-  for (const rawLine of raw.split(/\r?\n/)) {
+  for (const rawLine of normalizeLrcLineHeads(raw).split(/\r?\n/)) {
     const line = rawLine.trim()
     if (line === '' || META_TAG.test(line)) continue
 
-    TIME_TAG.lastIndex = 0
     const times = []
+    let end = 0
+    TIME_TAG.lastIndex = 0
     let match
-    while ((match = TIME_TAG.exec(line)) !== null) times.push(secondsOf(match))
-    if (times.length === 0) continue
-
-    const body = line.replace(/\[(\d{1,2}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g, '').trim()
+    while ((match = TIME_TAG.exec(line)) !== null) {
+      times.push(secondsOf(match))
+      end = TIME_TAG.lastIndex
+    }
+    if (!end) continue
+    const body = line.slice(end).trim()
     for (const time of times) rows.push({ time, text: body })
   }
 
@@ -141,11 +145,25 @@ export function parseLrc(raw) {
  *
  * @param {unknown} syncText
  * @param {number | undefined} timeStampFormat
+ * @param {typeof import("music-metadata").lyricsToLrc} [lyricsToLrc]
+ * @param {string} [text]
  * @returns {{ lines: Array<{ time: number, text: string, translation: string }>, timed: true, source: 'embedded' } | null}
  */
-export function parseSyncText(syncText, timeStampFormat) {
+export function parseSyncText(syncText, timeStampFormat, lyricsToLrc, text) {
   if (!Array.isArray(syncText) || syncText.length === 0) return null
   if (timeStampFormat === TIMESTAMP_FORMAT_FRAMES) return null
+
+  // Folia metadataParser.worker 交给 music-metadata 识别带换行的逐字 SYLT。
+  // 未分行的旧标签仍走原来的同帧译文配对，不能把一整首歌合并成一句。
+  if (lyricsToLrc && timeStampFormat === 2 && syncText.some((entry) => /[\r\n]/.test(entry?.text)) &&
+      syncText.every((entry) => typeof entry?.text === 'string')) {
+    const tag = { syncText, timeStampFormat, text: typeof text === 'string' ? text : undefined }
+    const plain = lyricsToLrc(tag)
+    const lines = parseLrc(plain)
+    if (lines.length) {
+      return { lines, timed: true, source: 'embedded', raw: lyricsToLrc(tag, { wordTimes: true }) || plain, translation: '' }
+    }
+  }
 
   const entries = syncText
     .filter((entry) => entry !== null && typeof entry === 'object' && typeof entry.text === 'string')
@@ -214,7 +232,7 @@ export function parseLyricsText(text, source) {
  */
 export async function readEmbeddedLyrics(audioFile) {
   try {
-    const { parseFile } = await loadMusicMetadata()
+    const { parseFile, lyricsToLrc } = await loadMusicMetadata()
     const meta = await parseFile(audioFile, { duration: false, skipCovers: true })
     // The tags as stored come first: `common.lyrics` is the parsed view, in which an LRC
     // text is split into lines and loses its stamps, and with them the word timing of
@@ -225,7 +243,7 @@ export async function readEmbeddedLyrics(audioFile) {
 
     // 1. Synced frames: exact timeline.
     for (const tag of tags) {
-      const synced = parseSyncText(tag && tag.syncText, tag && tag.timeStampFormat)
+      const synced = parseSyncText(tag?.syncText, tag?.timeStampFormat, lyricsToLrc, tag?.text)
       if (synced !== null) return synced
     }
 
@@ -268,7 +286,7 @@ function nativeLyricTags(meta) {
         if (value.trim() !== '') out.push({ text: value })
       } else if (typeof value === 'object') {
         if (Array.isArray(value.syncText)) {
-          if (value.syncText.length > 0) out.push({ syncText: value.syncText, timeStampFormat: value.timeStampFormat })
+          if (value.syncText.length > 0) out.push({ syncText: value.syncText, timeStampFormat: value.timeStampFormat, text: value.text })
         } else if (typeof value.text === 'string' && value.text.trim() !== '') {
           out.push({ text: value.text })
         }

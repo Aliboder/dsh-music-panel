@@ -71,7 +71,7 @@ var MP_I18N_ZH_LIBRARY = {
     'export.editor': "导出编辑内容",
     'export.hint': "上方导出使用原始歌词。分词和单曲偏移保存在 .fia 中，译文和音译开关只影响 LRC。",
     'export.onlineHint': "可导入 .fia 或 LRC。保存后仅用于这首在线歌曲。",
-    'export.invalid': "请检查 .fia 格式。本地歌曲请将同名 .fia 放在音频文件旁。",
+    'export.invalid': "无法读取 .fia，请检查文件格式和版本。",
     'export.long': "增强 LRC 无法完整保存超过 99:59 的时间戳，请选择无损 .fia。",
     'batch.open': "搜索与整理队列",
     'batch.find': "搜索歌曲、歌手、专辑或序号",

@@ -12,6 +12,18 @@ function GalleryLyricDisplay() {
   return h('div', { className: 'mp-set-card-body' }, pane.lyricDisplayBlock())
 }
 
+function GalleryFiaTimeline() {
+  var [line, setLine] = useState(function () {
+    return fiaTimelineLine({ startTime: 1, endTime: 3, fullText: 'A B C', words: [] })
+  })
+  var [word, setWord] = useState(0)
+  return h('div', { className: 'mp-fia-editor', style: { width: '100%', minWidth: 0 } },
+    h(FiaWordStrip, { line: line, selected: word, select: setWord, change: setLine }),
+    h(FiaEditField, { label: t('fia.start'), numeric: true, value: MPFoliaLyrics.ms(line.words[word].startTime),
+      commit: function (value) { setLine(MPFoliaLyrics.editTiming(line, word, 'startTime', Number(value) / 1000)) } }),
+    h(FiaWordStrip, { line: line, selected: word, disabled: true }))
+}
+
 function ComponentGallery(props) {
   var sectionPair = useState('buttons')
   var section = sectionPair[0]
@@ -527,6 +539,10 @@ function ComponentGallery(props) {
           prefs: motionPrefs,
           patch: function (patch) { setMotionPrefs(Object.assign({}, motionPrefs, patch)) },
         }), h(ComposerMotionControl, { prefs: { composerLyrics: false } })),
+        h(GalleryCase, {
+            title: t('fia.title'), adapter: 'FiaWordStrip / FiaEditField', wide: true,
+            code: "h(FiaWordStrip, { line, selected, select, change })",
+        }, h(GalleryFiaTimeline)),
         h(GalleryCase, {
             title: t('export.current'), adapter: 'LyricExportActions',
             code: "h(LyricExportActions, { entry, onError })",

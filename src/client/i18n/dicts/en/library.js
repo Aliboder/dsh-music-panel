@@ -71,7 +71,7 @@ var MP_I18N_EN_LIBRARY = {
     'export.editor': "Export edits",
     'export.hint': "The buttons above export the source lyrics. Only .fia saves word splits and the track offset. The options apply to LRC only.",
     'export.onlineHint': "Import .fia or LRC. Saving applies only to this online track.",
-    'export.invalid': "Check the .fia format. For local tracks, place a matching .fia beside the audio file.",
+    'export.invalid': "Cannot read this .fia. Check its format and version.",
     'export.long': "Enhanced LRC cannot preserve timestamps beyond 99:59. Choose lossless .fia.",
     'batch.open': "Search and edit queue",
     'batch.find': "Search title, artist, album or number",

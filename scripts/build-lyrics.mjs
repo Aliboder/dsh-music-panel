@@ -55,7 +55,7 @@ const inlineWorker = {
   },
 }
 
-// 复用播放时的解析器和文档格式。两份序列化器与镜像只有 import 路径差异。
+// 复用播放时的解析器和文档格式。FIA 的客户端入口直接转出镜像的实现。
 const exportParsers = {
   name: 'shared-lyric-export-parsers',
   setup(pluginBuild) {

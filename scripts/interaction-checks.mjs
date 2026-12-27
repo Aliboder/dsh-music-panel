@@ -510,3 +510,64 @@ export async function checkSearchReturn(page) {
   assert.equal(await left(), 0, '输入新的搜索词，从第一张专辑开始')
   await page.evaluate(() => { panel.p3SetSearchQuery(''); seedMusic(); panel.p3SelectBrowseTab('songs') })
 }
+
+// 实际弹窗走本地、在线两条保存路径。不读写桌面用户的歌曲与账号。
+export async function checkFiaEditor(page) {
+  await page.setViewportSize({width:760,height:690})
+  await page.evaluate(() => {
+    const original = window.fetch
+    window.stopFiaCheck = () => { window.fetch = original; panel.overlayStore.set({layers:[]}) }
+    window.fiaPosts = []
+    window.fetch = async (url,init) => {
+      const path = new URL(url, location.href).pathname
+      if (path.endsWith('/lyrics/import') || path.endsWith('/online/lyric-import')) {
+        fiaPosts.push({path, body:JSON.parse(init.body)})
+        return Response.json({ok:true})
+      }
+      return original(url,init)
+    }
+    window.startFiaCheck = online => panel.overlayStore.set({layers:[{kind:'lyricFile',props:{
+      path:online?'online:qq:0000':'demo.mp3', online:online?{provider:'qq',id:'0000'}:null,
+      text:'[00:02.000]<00:02.000>A<00:03.000>B\n[00:04.000]C',
+    }}]})
+  })
+  try {
+    for (const online of [false,true]) {
+      await page.setViewportSize({width:online ? 360 : 760,height:690})
+      await page.evaluate(online => startFiaCheck(online), online)
+      await page.locator('.mp-fia-open').click({timeout:3000})
+      const editor = page.locator('.mp-fia-editor')
+      const token = editor.locator('.mp-fia-timeline button').first()
+      await token.waitFor({timeout:3000})
+      await token.click()
+      const fields = editor.locator('input[type=number]')
+      assert.equal(await fields.first().inputValue(), '2000')
+      await token.press('ArrowRight')
+      assert.equal(await fields.first().inputValue(), '2010')
+      const rect = await token.boundingBox()
+      await page.mouse.move(rect.x+10,rect.y+10)
+      await page.mouse.down()
+      await page.mouse.move(rect.x+22,rect.y+10,{steps:3})
+      await page.mouse.up()
+      assert.ok(Number(await fields.first().inputValue())>2010)
+      const modal = page.locator('.mp-lym-modal').filter({has:editor})
+      assert.ok(await modal.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'FIA 窗口超出可用宽度')
+      await modal.getByText('撤销',{exact:true}).click({timeout:2000})
+      assert.equal(await fields.first().inputValue(),'2010')
+      const translation = editor.locator('input[aria-label="本句译文"]')
+      await translation.fill('译文验证')
+      await translation.press('Enter')
+      await modal.getByText('保存到本曲',{exact:true}).click({timeout:2000})
+      await editor.waitFor({state:'detached',timeout:2500})
+      const {path,body} = await page.evaluate(() => fiaPosts.at(-1))
+      assert.ok(path.endsWith(online ? '/online/lyric-import' : '/lyrics/import'))
+      assert.match(body.name,/\.fia$/)
+      if (online) assert.equal(body.id,'0000')
+      else assert.equal(body.path,'demo.mp3')
+      const line = JSON.parse(body.text).lyrics.lines[0]
+      assert.equal(line.startTime,2.01)
+      assert.equal(line.translation,'译文验证')
+    }
+    console.log('FIA 逐字拖动、键盘微调、撤销、改译文与本地 / 在线保存通过')
+  } finally { await page.evaluate(() => stopFiaCheck()) }
+}

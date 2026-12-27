@@ -1,6 +1,6 @@
 // 由 test-visualizers.mjs --pages 运行。只使用合成数据，所有接口均在浏览器内部响应。
 import assert from 'node:assert/strict'
-import { checkSelectionBar, checkPlaylistPickers, checkPlaylistHeader, checkTrackMenus, checkReturnPosition, checkCollectionCards, checkArtistDetails, checkSearchReturn } from './interaction-checks.mjs'
+import { checkSelectionBar, checkFiaEditor, checkPlaylistPickers, checkPlaylistHeader, checkTrackMenus, checkReturnPosition, checkCollectionCards, checkArtistDetails, checkSearchReturn } from './interaction-checks.mjs'
 
 const routes = [
   ...['songs','albums','artists','folders','favorites','playlists','stats'].map(key => ['local',key]),
@@ -578,6 +578,7 @@ export async function checkPages(page) {
   }
   await checkDirectoryPicker(page)
   await checkPlaylistPickers(page)
+  await checkFiaEditor(page)
   await checkPlaylistHeader(page)
   await checkTrackMenus(page)
   await checkReturnPosition(page)

@@ -306,6 +306,20 @@ assert.equal(answer.body.source, 'local')
 assert.equal(answer.body.raw, '[00:03.000]imported')
 assert.equal(answer.body.formatHint, 'qrc')
 
+// 保存 FIA 仅更新插件记录，完整保留毫秒、译文和音节。
+{
+  const savedFia = JSON.stringify({
+    format: 'folia-lyricdata', version: 1, song: { title: 'Demo' }, offsetMs: -250,
+    lyrics: { lines: [{ fullText:'A', startTime:1, endTime:2, translation:'B',
+      words: [{ text:'A', startTime:1, endTime:2, syllables:[{ text:'A', startTime:1, endTime:2 }] }] }] }
+  })
+  const imported = await call('POST', '/music/lyrics/import', { path:routeFile, text:savedFia, name:'Demo.fia' })
+  assert.equal(imported.status, 200)
+  const reread = await call('GET', '/music/lyrics?path=' + encodeURIComponent(routeFile))
+  assert.equal(reread.body.source, 'local')
+  assert.equal(reread.body.raw, savedFia)
+}
+
 const sources = (await call('GET', '/music/lyrics/sources?path=' + encodeURIComponent(routeFile))).body
 assert.equal(sources.local, true)
 assert.equal(sources.online, false)
@@ -391,6 +405,20 @@ const embeddedAnswer = await call('GET', '/music/lyrics?path=' + encodeURICompon
 assert.equal(embeddedAnswer.status, 200)
 assert.equal(embeddedAnswer.body.source, 'embedded')
 assert.equal(embeddedAnswer.body.raw, enhanced)
+
+// 导入 FIA 不改写标签，随后保存普通 LRC 会切换到刚写入的内嵌歌词。
+const fiaCopy = JSON.stringify({ format:'folia-lyricdata', version:1,
+  lyrics:{ lines:[{ fullText:'A', startTime:1, endTime:2, words:[] }] } })
+answer = await call('POST', '/music/lyrics/import', { path:embedFile, name:'Word.fia', text:fiaCopy })
+assert.equal(answer.body.raw, fiaCopy)
+assert.equal((await readTags(embedFile)).tags.lyrics, enhanced)
+const newText = '[00:03.00]B'
+answer = await call('POST', '/music/lyrics/save', { path:embedFile, lrc:newText })
+assert.equal(answer.status, 200)
+const selected = await call('GET', '/music/lyrics?path=' + encodeURIComponent(embedFile))
+assert.equal(selected.body.source,'embedded')
+assert.equal(selected.body.raw,newText)
+assert.equal((await matchStore.readPayload(embedFile)).text,fiaCopy)
 
 // "Stop matching this song" is a real answer on the record.
 answer = await call('POST', '/music/lyrics/match-apply', { path: routeFile, noAutoMatch: true })

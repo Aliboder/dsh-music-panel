@@ -311,6 +311,7 @@
     "src/client/components/ui/dialogs/lyric-match.js",
     "src/client/components/ui/lyric-preview.js",
     "src/client/components/ui/online-add-to-playlist-dialog.js",
+    "src/client/components/ui/fia-editor.js",
     "src/client/components/ui/lyric-file.js",
     "src/client/components/ui/look-picker.js",
     "src/client/components/ui/fx.js",

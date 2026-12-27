@@ -14,7 +14,11 @@ export { LyricParserFactory } from '../../utils/lyrics/parse/LyricParserFactory'
 export { isInterludeLine } from '../../utils/lyrics/parse/parserCore';
 export { buildRemoteLyricSegments } from '../../../../folia/src/components/remote/remoteLyricText';
 export { detectNonTtmlTimedLyricFormat } from '../../utils/lyrics/parse/formatDetection';
-export { looksLikeFoliaLyricDocument, parseFoliaLyricDocument } from '../../utils/lyrics/parse/foliaLyricDocument';
+export { editTiming, stamp, ms } from '../../../../folia/src/components/fiaEditor/timing';
+export { editTranslation, editWordText, wordRanges } from '../../../../folia/src/components/fiaEditor/wordText';
+export { resolveLyricAlternateText } from '../../../../folia/src/utils/lyrics/alternateText';
+export { buildTimedWords } from '../../utils/lyrics/layout/estimatedLineTiming';
+export { buildFoliaLyricDocument, serializeFoliaLyricDocument, looksLikeFoliaLyricDocument, parseFoliaLyricDocument } from '../../utils/lyrics/parse/foliaLyricDocument';
 export { downloadLyricFile, buildLyricFileBaseName, buildLyricFileContent, triggerBlobDownload } from '../../../../folia/src/services/lyricExport/lyricExportFiles';
 export { serializeEnhancedLrc } from '../../utils/lyrics/parse/enhancedLrcSerializer';
 export { ensureLyricDataRenderHints } from '../../utils/lyrics/render/renderHints';

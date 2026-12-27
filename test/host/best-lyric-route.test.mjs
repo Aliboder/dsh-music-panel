@@ -252,6 +252,20 @@ async function send(routes, pathname, method, params, body) {
   assert.equal(answer.body.source, 'imported')
   assert.equal(answer.body.imported, 'mine.lrc')
 
+  const savedFia = JSON.stringify({
+    format: 'folia-lyricdata', version: 1, song: { title: 'Demo' }, offsetMs: -250,
+    lyrics: { lines: [{ fullText:'A', startTime:1, endTime:2, translation:'B',
+      words: [{ text:'A', startTime:1, endTime:2, syllables:[{ text:'A', startTime:1, endTime:2 }] }] }] }
+  })
+  const fiaTrack = { ...target, id:'record-fia' }
+  const imported = await send(routes, '/online/lyric-import', 'POST', {}, {
+    ...fiaTrack, text:savedFia, name:'Demo.fia', formatHint:'fia',
+  })
+  assert.equal(imported.status, 200)
+  const reread = await send(routes, '/online/lyric', 'GET', fiaTrack)
+  assert.equal(reread.body.source, 'imported')
+  assert.equal(reread.body.raw.lrcContent, savedFia)
+
   // The instrumental verdict is an answer too: nothing is fetched, no lyric is shown.
   answer = await send(routes, '/online/lyric-choice', 'POST', {}, { ...target, pureMusic: true })
   assert.equal(answer.status, 200)

@@ -85,6 +85,14 @@ var isIgnoredByFoliaMatchers = (matchers, relativePath, isDirectory) => {
   return ignored;
 };
 
+// folia/src/utils/lyrics/lrcTimestamp.ts
+var LINE_HEAD_TAGS = /^[ \t]*(?:(?:\[\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\]\]|\[\d{2,3}:\d{2}(?:[.:]\d{2,3})?\])(?!\]))+/gm;
+var HEAD_TAG = /\[\[?(\d{2,3}:\d{2})([.:]\d{2,3})?\]\]?/g;
+var normalizeLrcLineHeads = (text) => text.replace(
+  LINE_HEAD_TAGS,
+  (head) => head.trim().replace(HEAD_TAG, (_tag, clock, fraction) => `[${clock}${fraction ?? ".00"}]`)
+);
+
 // folia/src/utils/lyrics/formatDetection.ts
 var EXPLICIT_FILE_FORMATS = {
   vtt: "vtt",
@@ -1750,6 +1758,7 @@ export {
   navidromePlayAccount,
   nextLyricSearchMisses,
   normalizeLocalLibraryName,
+  normalizeLrcLineHeads,
   planImport,
   readAlignedPages,
   removeFoliaPlaylistEntries,

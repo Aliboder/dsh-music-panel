@@ -49,19 +49,44 @@ function LyricFileDialog(props) {
   // (Folia's `handleImportOnlineLyrics`).
   var online = layer.props && layer.props.online && typeof layer.props.online === 'object' ? layer.props.online : null
 
-  var fia = MPFoliaLyrics.looksLikeFoliaLyricDocument(text)
+  var [editor, setEditor] = useState(null)
+  async function openEditor() {
+    if (busy) return
+    setError('')
+    setBusy(true)
+    try {
+      var doc
+      var meta = { song: entry?.song || { title: baseName }, source: 'imported', offsetMs: entry?.offsetMs }
+      if (entry && text === String(layer.props.text || '')) {
+        // 歌词框只显示纯文本预览，优先取原文档以保留音节、分词、和声和译文。
+        doc = entry.lyrics
+        meta = entry
+      } else if (MPFoliaLyrics.looksLikeFoliaLyricDocument(text)) {
+        doc = MPFoliaLyrics.parseFoliaLyricDocument(text)
+        if (!doc) return setError(t('export.invalid'))
+        var file = JSON.parse(text.replace(/^\uFEFF/, ''))
+        if (Number.isFinite(file.offsetMs)) meta.offsetMs = file.offsetMs
+      } else {
+        doc = await MPFoliaLyrics.parse({ type: 'local', lrcContent: text }, { songId: 0 })
+      }
+      if (!doc?.lines?.length) return setError(t('fia.none'))
+      setEditor({ doc: doc, meta: meta })
+    } catch (exception) {
+      setError(errorText(exception))
+    } finally { setBusy(false) }
+  }
   function pick() {
     if (typeof document === 'undefined') return
     var input = document.createElement('input') // dsh-ui-allow 仅打开系统文件选择器，触发入口为宿主 Button
     input.type = 'file'
-    input.accept = online ? '.lrc,.txt,.fia,text/plain' : '.lrc,.txt,text/plain'
+    input.accept = '.lrc,.txt,.fia,text/plain'
     input.onchange = function () {
       var file = input.files && input.files[0]
       if (!file) return
       var reader = new FileReader()
       reader.onload = function () {
         var content = String(reader.result || '')
-        if (/\.fia$/i.test(file.name) && (!online || !MPFoliaLyrics.parseFoliaLyricDocument(content))) {
+        if (/\.fia$/i.test(file.name) && !MPFoliaLyrics.parseFoliaLyricDocument(content)) {
           setError(t('export.invalid'))
           return
         }
@@ -73,28 +98,32 @@ function LyricFileDialog(props) {
     input.click()
   }
 
-  function exportFile() {
-    if (typeof document === 'undefined' || text.trim() === '') return
+  function exportFile(content) {
+    var fia = MPFoliaLyrics.looksLikeFoliaLyricDocument(content)
+    if (typeof document === 'undefined' || content.trim() === '') return
     try {
       var type = fia ? 'application/json' : 'text/plain'
-      MPFoliaLyrics.triggerBlobDownload(new Blob([text], { type: type + ';charset=utf-8' }), baseName + (fia ? '.fia' : '.lrc'))
+      MPFoliaLyrics.triggerBlobDownload(new Blob([content], { type: type + ';charset=utf-8' }), baseName + (fia ? '.fia' : '.lrc'))
     } catch (error) { setError(errorText(error)) }
   }
 
-  function save() {
+  function save(content) {
+    var fia = MPFoliaLyrics.looksLikeFoliaLyricDocument(content)
     if (busy || (online === null && path === '')) return
-    if (fia && (!online || !MPFoliaLyrics.parseFoliaLyricDocument(text))) {
+    if (fia && !MPFoliaLyrics.parseFoliaLyricDocument(content)?.lines.length) {
       setError(t('export.invalid'))
       return
     }
     setBusy(true)
     setError('')
     var request = online === null
-      ? postJson(API + 'lyrics/save', { path: path, lrc: text })
+      ? (fia
+        ? postJson(API + 'lyrics/import', { path: path, text: content, name: baseName + '.fia' })
+        : postJson(API + 'lyrics/save', { path: path, lrc: content }))
       : postJson(API + 'online/lyric-import', {
           provider: String(online.provider || ''),
           id: String(online.id || ''),
-          text: text,
+          text: content,
           name: baseName + (fia ? '.fia' : '.lrc'),
           formatHint: fia ? 'fia' : '',
         })
@@ -111,18 +140,24 @@ function LyricFileDialog(props) {
       })
   }
 
+  if (editor) return h(FiaEditor, {
+    doc: editor.doc, meta: editor.meta, path: path, error: error, busy: busy,
+    close: function () { if (!busy) { setEditor(null); setError('') } },
+    save: save, download: exportFile,
+  })
+
   return h(
     KitModal,
     {
       title: t('sheet.lyricFileTitle'),
-      onClose: popLayer,
+      onClose: function () { if (!busy) popLayer() },
       className: 'mp-lym-modal',
       footer: [
-        h(Button, { key: 'import', variant: 'ghost', onClick: pick }, t('sheet.lyricImport')),
-        h(Button, { key: 'export', variant: 'ghost', onClick: exportFile, disabled: !text.trim() }, t('export.editor')),
+        h(Button, { key: 'import', variant: 'ghost', disabled: busy, onClick: pick }, t('sheet.lyricImport')),
+        h(Button, { key: 'export', variant: 'ghost', onClick: function () { exportFile(text) }, disabled: busy || !text.trim() }, t('export.editor')),
         h('div', { key: 'gap', style: { flex: '1 1 auto' } }),
-        h(Button, { key: 'cancel', variant: 'ghost', onClick: popLayer }, t('sheet.cancel')),
-        h(Button, { key: 'save', variant: 'primary', disabled: busy || !text.trim(), onClick: save },
+        h(Button, { key: 'cancel', variant: 'ghost', disabled: busy, onClick: popLayer }, t('sheet.cancel')),
+        h(Button, { key: 'save', variant: 'primary', disabled: busy || !text.trim(), onClick: function () { save(text) } },
           busy ? t('sheet.saving') : t('sheet.save')),
       ],
     },
@@ -131,9 +166,10 @@ function LyricFileDialog(props) {
       { style: { display: 'flex', flexDirection: 'column', gap: '8px', minHeight: '320px' } },
       entry ? h(LyricExportActions, { entry: entry, onError: setError }) : null,
       entry ? h('div', { style: { color: 'var(--dsw-alias-label-secondary)' } }, t('export.hint')) : null,
+      h(Button, { variant: 'outline', className: 'mp-fia-open', disabled: busy || (!entry && !text.trim()), onClick: openEditor }, t('fia.title')),
       error !== '' ? h('div', { role: 'alert', className: 'mp-online-error' }, error) : null,
       h('textarea', {
-        value: text,
+        value: text, disabled: busy,
         'aria-label': t('sheet.lyricFileTitle'),
         spellCheck: false,
         placeholder: '[00:01.00]…',

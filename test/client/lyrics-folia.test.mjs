@@ -257,3 +257,71 @@ for (const head of ['[00:01]', '[[00:01.00]]']) {
   assert.doesNotMatch(enhanced, /fixture-romanized/)
   assert.match(enhanced, /\[00:02\.00\]/)
 }
+
+// FIA 编辑只修改草稿。相邻词与内嵌音节共享时间边界，导出后还能读回原分词和译文。
+{
+  const ui = '../../src/client/components/ui/'
+  for (const file of ['fia-editor.js', 'primitives/player-controls.js']) {
+    vm.runInContext(readFileSync(join(here, ui + file), 'utf8'), sandbox)
+  }
+  const line = { startTime: 1, endTime: 3, fullText: 'AB', wordSegments: ['A', 'B'], words: [
+    { startTime: 1, endTime: 2, text: 'A', syllables: [{ startTime: 1, endTime: 2, text: 'A' }] },
+    { startTime: 2, endTime: 3, text: 'B' },
+  ] }
+  const moved = lyrics.editTiming(line, 1, 'startTime', 2.124)
+  assert.equal(moved.words[0].endTime, 2.124)
+  assert.equal(moved.words[0].syllables[0].endTime, 2.124)
+  assert.equal(moved.words[1].startTime, 2.124)
+  assert.equal(lyrics.editTiming(line, 1, 'startTime', -10).words[1].startTime, 1.001)
+  const fixed = lyrics.editTranslation(lyrics.editWordText(moved, 1, 'C'), 'test')
+  const doc = { lines: [line] }
+  const next = sandbox.fiaChangeLine(doc, 0, fixed, false)
+  const serialized = sandbox.fiaDocumentText(next, { offsetMs: 100, song: { title: 'demo' } })
+  const back = lyrics.parseFoliaLyricDocument(serialized).lines[0]
+  assert.equal(doc.lines[0].fullText, 'AB')
+  assert.equal(back.fullText, 'AC')
+  assert.equal(back.words[0].syllables[0].endTime, 2.124)
+  assert.deepEqual(Array.from(back.wordSegments), ['A', 'C'])
+  assert.equal(back.translation, 'test')
+  assert.equal(JSON.parse(serialized).offsetMs, 100)
+  const unsafe = JSON.parse(serialized)
+  unsafe.lyrics.lines[0].words[0].syllables = [null]
+  assert.equal(lyrics.parseFoliaLyricDocument(JSON.stringify(unsafe)).lines[0].words[0].syllables, undefined)
+  const plain = { ...line, words: [] }
+  const split = sandbox.fiaTimelineLine(plain)
+  assert.ok(split.words.length)
+  assert.equal(sandbox.fiaChangeLine({lines:[plain]},0,lyrics.editTranslation(split, 'ALT'),true).lines[0].words.length,0)
+
+  // 单句循环，含试听片段偏移、手工调时、全局偏移，同名文件换到另一队列项后不能再 seek。
+  const snap = { queue:[{path:'demo'}, {path:'demo'}], index:0, playing:true }
+  const seeks = []
+  let tick
+  let now = 0.9
+  let loop = false
+  const cleanups = []
+  const hooks = {
+    player:{ getSnapshot:()=>snap, getPlaybackTime:()=>({currentTime:now, duration:30, clipStartMs:400}),
+      seek:x=>seeks.push(x), subscribe:()=>()=>{} },
+    prefsStore:{ get:()=>({lyricGlobalOffsetMs:200}) },
+    useState:initial=>typeof initial === 'function' ? [initial()] : initial === false ? [loop, v=>{loop=v}] : [initial],
+    useEffect:fn=>{const cleanup=fn(); if (cleanup) cleanups.push(cleanup)},
+    setInterval:fn=>{tick=fn;return 9}, clearInterval:id=>{assert.equal(id,9);tick=null},
+  }
+  Object.assign(sandbox,hooks)
+  sandbox.useFiaPreview('demo',line,100).preview(true)
+  sandbox.useFiaPreview('demo',line,100)
+  assert.deepEqual(seeks,[0.9])
+  now = 2.91
+  tick()
+  tick()
+  assert.deepEqual(seeks,[0.9,0.9])
+  now = 1
+  tick()
+  now = 3
+  snap.index = 1
+  tick()
+  assert.equal(loop,false)
+  assert.equal(seeks.length,2)
+  cleanups.forEach(fn=>fn())
+  assert.equal(tick,null)
+}

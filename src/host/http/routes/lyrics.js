@@ -68,6 +68,8 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       }
       try {
         const target = await writeEmbeddedLyrics(file, lrc)
+        // 和匹配窗口一样，仅在写入成功后选中内嵌歌词，保留用户导入的 FIA 副本。
+        await lyricRecords.patch(file, { source: 'embedded', markedPureMusic: false }).catch(() => {})
         return ok(res, 200, { ok: true, target, backup })
       } catch (error) {
         const code =
