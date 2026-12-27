@@ -46,3 +46,4 @@ export { resolveGridRestoreIndex } from '../../folia/src/library/suites/grid/sha
 export { createLocalAlbumCoverLookup } from '../../folia/src/library/core/collection/cover/localAlbumCoverFallback'
 export { resolveTrackClickQueue } from '../../folia/src/library/core/collection/collectionView'
 export { applyQueueAddBehavior } from '../../folia/src/utils/queueAddBehavior'
+export { PlaybackListenTracker } from '../../folia/src/utils/playbackListenTracker'

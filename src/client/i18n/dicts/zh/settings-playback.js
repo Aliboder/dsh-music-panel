@@ -88,7 +88,7 @@ var MP_I18N_ZH_SETTINGS_PLAYBACK = {
     'settings.playbackFade': '暂停/播放淡入淡出',
     'settings.playbackFadeHint': '暂停淡出、恢复淡入。',
     'settings.playbackReports': '播放上报',
-    'settings.playbackReportsHint': '播放满 30 秒后上报网易云；默认关闭。',
+    'settings.playbackReportsHint': '实际收听满 30 秒，在切歌、重播或播放结束时向网易云上报。默认关闭。',
     'settings.replayGainModeDesc': '按 ReplayGain 统一响度；智能平衡会测量。',
     'settings.dioramaAudio': '点云音频响应',
     'settings.lumiereAudio': '随音乐变亮',

@@ -80,7 +80,7 @@ var MP_I18N_EN_SETTINGS_PLAYBACK = {
     'settings.playbackFade': 'Pause/play fades',
     'settings.playbackFadeHint': 'Fade out on pause; fade in on resume.',
     'settings.playbackReports': 'Playback reports',
-    'settings.playbackReportsHint': 'Report to NetEase after 30 seconds; off by default.',
+    'settings.playbackReportsHint': 'Report to NetEase on skip, replay or completion after 30 seconds of listening. Off by default.',
     'settings.replayGain': 'ReplayGain mode (loudness leveling)',
     'settings.replayGainHint': 'With gain data, single/album ReplayGain levels the playback loudness; Smart balance measures each song and turns loud ones down.',
     'settings.replayGainOff': 'Off',

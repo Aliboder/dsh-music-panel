@@ -33,7 +33,6 @@ function createListeningSession(deps) {
       pending: 0,
       lastTime: 0,
       counted: false,
-      reported: false,
       preview: false,
       // Where a preview clip starts inside the whole song (Folia's clipStartMs); 0 for a
       // whole song and for every source that does not tell.
@@ -41,27 +40,55 @@ function createListeningSession(deps) {
     }
   }
 
-  /**
-   * Send the one listening report a track earned, if its platform takes them.
-   * The Host still checks the capability; this client-side check only avoids a
-   * request for local tracks and platforms without reports.
-   */
-  function reportProviderPlayback(item) {
-    if (item === null || item === undefined || item.kind === 'podcast' || session.reported === true) return
-    if (session.preview === true) return
-    if (item.onlineProvider === 'navidrome' || session.seconds < 30) return
-    if (readPrefs().playbackReports !== true) return
-    var provider = String(item.onlineProvider || '')
-    if (provider === '' || typeof supports !== 'function' || !supports(provider, 'playbackReports')) return
-    session.reported = true
+  function mayReport(item) {
+    if (!item || !item.onlineProvider || !item.onlineId || item.onlineProvider === 'navidrome' ||
+        item.kind === 'podcast' || session.preview || typeof supports !== 'function') return false
+    if (readPrefs().playbackReports !== true || !supports(item.onlineProvider, 'playbackReports')) return false
+    return session.statsScope === sessionScope(item)
+  }
+
+  // 两条播放通路共用 Folia 的时长、重播与墙钟判定。只推进实际播放的时间步，
+  // 让显式短距离 seek（lastTime 为 NaN）、暂停时校准都不计入报告。
+  function sampleProviderPlayback(item, duration, current, step, paused) {
+    if (!mayReport(item)) {
+      session.tracker = null
+      return
+    }
+    if (!session.tracker) {
+      var Tracker = mpLibraryTools().PlaybackListenTracker
+      session.tracker = new Tracker()
+      session.tracker.start({ songKey: session.path, mediaId: String(item.onlineId), totalSeconds: duration })
+      session.tracker.handleProgress(0)
+      session.cursor = 0
+    }
+    var rewound = current < session.previousPosition
+    session.previousPosition = current
+    if (rewound) {
+      session.cursor = Math.min(current, session.cursor)
+      if (session.tracker.handleProgress(session.cursor).restarted) reportProviderPlayback()
+    } else if (!paused && step > 0 && isFinite(step)) {
+      session.cursor += step
+      session.tracker.handleProgress(session.cursor)
+    }
+  }
+
+  // 结算时队列可能已经改动，必须使用这次收听开始时的曲目与账号。
+  function reportProviderPlayback() {
+    var item = session.item
+    var tracker = session.tracker
+    if (!tracker) return
+    session.tracker = null
+    var report = tracker.settle()
+    if (!report || !mayReport(item)) return
+    var provider = item.onlineProvider
     try {
       postJson(API + 'online/report-playback', {
         provider: provider,
-        id: String(item.onlineId || ''),
+        id: report.mediaId,
         title: trackTitleOf(item),
         artist: trackArtistOf(item),
-        playedSeconds: Math.round(session.seconds),
-        totalSeconds: Math.round(durationOf(item)),
+        playedSeconds: report.playedSeconds,
+        totalSeconds: report.totalSeconds,
         quality: String(readPrefs().onlineQuality || 'standard'),
       }).catch(function () {
         // Reporting is a background courtesy; a failure never touches playback.
@@ -200,6 +227,7 @@ function createListeningSession(deps) {
       showToast(t('online.previewOnly'))
     }
     var paused = snapshot ? !snapshot.playing : audio.paused || audio.seeking || !deps.getState().playing
+    sampleProviderPlayback(item, duration, current, step, paused)
     if (!paused && step > 0 && step <= MAX_STEP_SECONDS) {
       session.seconds += step
       session.pending += step

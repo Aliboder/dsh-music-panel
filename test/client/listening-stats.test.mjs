@@ -357,3 +357,68 @@ test('缺图统计按账号读取 Folia 最近播放，旧平台记录仅查缓�
     assert.equal(api.trackCoverSrc(api.queue[i]), api.trackCoverSrc(rows[i].track))
   }
 })
+
+function providerRecorder() {
+  const item = { path: 'online:netease:1', title: 'A', artist: 'X', onlineProvider: 'netease', onlineId: '1', durationSec: 180 }
+  const state = recorder(item)
+  const { audio, context, posts, tick } = state
+  let now = 0
+  const prefs = { playbackReports: true }
+  audio.duration = 180
+  context.Date = { now: () => now }
+  context.readPrefs = () => prefs
+  context.supports = (source, capability) => source === 'netease' && capability === 'playbackReports'
+  context.trackTitleOf = row => row.title
+  context.trackArtistOf = row => row.artist
+  runInNewContext(source('components/library/tools.bundle.js'), context)
+  const tools = context.createLibraryTools()
+  context.mpLibraryTools = () => tools
+  const reports = () => posts.filter(row => row.url.endsWith('/report-playback'))
+  const listen = (seconds, interval = 1000) => {
+    for (let i = 0; i < seconds; i++) { now += interval; tick(1) }
+  }
+  return { ...state, reports, listen, prefs, item }
+}
+
+test('Folia 平台上报跨暂停累加，跳转不计时，交接只结算一次且归属原曲', () => {
+  const { session, listen, audio, reports } = providerRecorder()
+  listen(35)
+  audio.paused = true
+  session.flushListening(true)
+  listen(8)
+  assert.equal(reports().length, 0)
+  audio.paused = false
+  audio.currentTime += 90
+  session.trackListening()
+  session.get().lastTime = NaN
+  audio.currentTime++
+  session.trackListening()
+  listen(20)
+  session.reportProviderPlayback()
+  session.reportProviderPlayback()
+  assert.deepEqual(reports().map(r => [r.id, r.playedSeconds, r.totalSeconds]), [['1', 55, 180]])
+  const code = source('services/player/core.js')
+  assert.doesNotMatch(code.slice(code.indexOf('function onPause('), code.indexOf('function onEnded(')), /reportProviderPlayback/)
+  assert.match(code.slice(code.indexOf('function adoptIncoming(')), /reportProviderPlayback\(\)[^]*?swapDecks\(\)/)
+})
+
+test('播放报告仅在真实听满阈值后结算，重播单独计时，换号、试听和关闭授权不发送', () => {
+  for (const mode of ['fast', 'preview', 'off', 'account', 'replay']) {
+    const { item, session, listen, prefs, audio, reports, context } = providerRecorder()
+    const provider = { statsScope: 'first' }
+    context.onlineStore = { get: () => ({ providers: { netease: provider } }) }
+    session.resetSession(item)
+    listen(35, mode === 'fast' ? 10 : 1000)
+    if (mode === 'off') prefs.playbackReports = false
+    if (mode === 'preview') session.get().preview = true
+    if (mode === 'account') provider.statsScope = 'second'
+    if (mode === 'replay') {
+      audio.currentTime = 0
+      session.trackListening()
+      assert.equal(reports()[0].playedSeconds, 35)
+      listen(32)
+    }
+    session.reportProviderPlayback()
+    assert.deepEqual(reports().map(row => row.playedSeconds), mode === 'replay' ? [35, 32] : [], mode)
+  }
+})

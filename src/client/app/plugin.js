@@ -109,6 +109,7 @@ function apply(ctx) {
       if (document.visibilityState === 'hidden') player.flushOnHide()
     }
     function onUnload() {
+      player.finishListening()
       player.flushOnHide()
     }
     document.addEventListener('visibilitychange', onVisibility)

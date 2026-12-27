@@ -644,7 +644,6 @@ var mseFallbackToken = -1
 
   function onPause(event) {
     if (!isActiveEvent(event)) return
-    sessionApi.reportProviderPlayback(currentItem())
     sessionApi.flushListening(true)
     sessionApi.flushSessionPosition()
     sessionApi.savePlaybackState()
@@ -658,12 +657,11 @@ var mseFallbackToken = -1
     if (!isActiveEvent(event)) return
     // Folia's cache rule: the song was heard whole, so the Host may keep it.
     sessionApi.reportPlayed(currentItem())
-    sessionApi.reportProviderPlayback(currentItem())
+    sessionApi.reportProviderPlayback()
     sessionApi.flushListening(true)
     sessionApi.flushSessionPosition()
     if (pendingSelection || state.queue.length === 0) return
     if (state.loop === 'one') {
-      sessionApi.reportProviderPlayback(currentItem())
       sessionApi.resetSession(currentItem())
       if (mpHifiActive()) {
         mpHifiSeek(0)
@@ -2119,7 +2117,7 @@ var mseFallbackToken = -1
     cancelPrefetch()
     currentBlob = null
     // Close the previous listening session before switching tracks.
-    sessionApi.reportProviderPlayback(currentItem())
+    sessionApi.reportProviderPlayback()
     sessionApi.flushListening(true)
     sessionApi.flushSessionPosition()
     var token = (loadToken += 1)
@@ -2633,6 +2631,7 @@ var mseFallbackToken = -1
     if (prepared === null || audio === null || audioB === null) return abortCrossfade()
     var nextAt = prepared.nextAt
     if (nextAt < 0 || !state.queue[nextAt]) return abortCrossfade()
+    sessionApi.reportProviderPlayback()
     sessionApi.flushListening(true)
     sessionApi.flushSessionPosition()
     // The outgoing element can drain its completed SourceBuffer. A seek on
@@ -3031,12 +3030,12 @@ var mseFallbackToken = -1
     tryRestore: sessionApi.tryRestore,
     /** Flush statistics + resume state when the page is hidden/closed. */
     flushOnHide: sessionApi.flushOnHide,
+    finishListening: sessionApi.reportProviderPlayback,
     clearListening: function () {
       var previous = sessionApi.get()
       sessionApi.resetSession(currentItem())
       sessionApi.get().preview = previous.preview
       sessionApi.get().clipStartMs = previous.clipStartMs
-      sessionApi.get().reported = previous.reported
       sessionApi.get().lastTime = previous.lastTime
     },
     /**
@@ -3345,6 +3344,8 @@ var mseFallbackToken = -1
       onlineRequests.reset()
     },
     clearQueue: function () {
+      sessionApi.reportProviderPlayback()
+      sessionApi.flushListening(true)
       if (radioSession !== null) leaveRadio('cleared')
       sessionApi.flushSessionPosition()
       savedPodcastPlayback = null
@@ -3764,6 +3765,8 @@ var mseFallbackToken = -1
       return next
     },
     clear: function () {
+      // 清空数据或注销账号时丢弃待上报的会话。
+      sessionApi.resetSession(null)
       if (radioSession !== null) leaveRadio('cleared')
       sessionApi.invalidateRestore()
       savedPodcastPlayback = null
@@ -3803,6 +3806,7 @@ var mseFallbackToken = -1
       else if (audio) audio.pause()
     },
     destroy: function () {
+      sessionApi.reportProviderPlayback()
       if (radioSession !== null) leaveRadio('destroyed')
       api.clearOnlineRequests()
       leaderElection.stopLeaderElection()
