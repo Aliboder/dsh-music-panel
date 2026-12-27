@@ -81,6 +81,8 @@ var MP_THEME_CSS_RESPONSIVE = [
   '.mp-lym-source{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--dsw-alias-label-secondary)}',
   '.mp-lym-search{display:flex;align-items:center;gap:12px;margin-top:14px}',
   '.mp-lym-search-input,.mp-lym-search .mp-kit-input-wrap{flex:1;min-width:0}',
+  // 输入框外壳已用 :focus-within 标出焦点，避免音乐面板的通用焦点框再圈住输入文字。
+  '.mp-lym-search input:focus-visible{outline:none}',
   '.mp-lym-error{margin-top:8px;font-size:12px;line-height:18px;overflow-wrap:anywhere;max-height:54px;overflow:auto;color:var(--dsw-alias-state-error-primary)}',
   '.mp-lym-results{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;display:flex;flex-direction:column;gap:6px}',
   '.mp-lym-state{display:flex;align-items:center;justify-content:center;gap:8px;min-height:160px;color:var(--dsw-alias-label-tertiary)}',

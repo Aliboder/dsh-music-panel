@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "b67071a86804"
+    var CLIENT_BUILD = "4719158f5c50"
 
     // ── src/client/app/runtime.js
     /**
@@ -45705,6 +45705,8 @@ window.__ModuleLoader__.load({
       '.mp-lym-source{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--dsw-alias-label-secondary)}',
       '.mp-lym-search{display:flex;align-items:center;gap:12px;margin-top:14px}',
       '.mp-lym-search-input,.mp-lym-search .mp-kit-input-wrap{flex:1;min-width:0}',
+      // 输入框外壳已用 :focus-within 标出焦点，避免音乐面板的通用焦点框再圈住输入文字。
+      '.mp-lym-search input:focus-visible{outline:none}',
       '.mp-lym-error{margin-top:8px;font-size:12px;line-height:18px;overflow-wrap:anywhere;max-height:54px;overflow:auto;color:var(--dsw-alias-state-error-primary)}',
       '.mp-lym-results{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px;display:flex;flex-direction:column;gap:6px}',
       '.mp-lym-state{display:flex;align-items:center;justify-content:center;gap:8px;min-height:160px;color:var(--dsw-alias-label-tertiary)}',
@@ -70471,11 +70473,10 @@ window.__ModuleLoader__.load({
     }
 
     // 每次换行或尺寸变化时才测量。逐帧只更新正在变化的字和横向滚动位置。
-    function mpPaintMatchLine(container, line, time, measure) {
+    function mpPaintMatchLine(container, line, time, segments) {
       if (!container || !line) return
       var metrics = container.mpMatchMetrics
-      if (!measure && metrics && metrics.line !== line) return
-      if (!metrics || measure) {
+      if (segments) {
         container.style.textAlign = 'left'
         var width = container.clientWidth
         var max = Math.max(0, container.scrollWidth - width)
@@ -70483,13 +70484,14 @@ window.__ModuleLoader__.load({
           return node.offsetLeft + node.offsetWidth / 2
         })
         if (!max) container.style.textAlign = 'center'
-        metrics = container.mpMatchMetrics = { line: line, max: max, width: width, centers: centers }
+        metrics = container.mpMatchMetrics = { line: line, segments: segments, max: max, width: width, centers: centers }
       }
-      var words = line.words && line.words.length ? line.words : null
+      if (!metrics || metrics.line !== line) return
+      var words = metrics.segments
       var scroll = 0
       for (var i = 0; i < container.children.length; i++) {
         var node = container.children[i]
-        var word = words ? words[i] : line
+        var word = words.length ? words[i] : line
         var duration = word.endTime - word.startTime
         var progress = duration > 0 ? MPFoliaLyrics.clampMatchProgress((time - word.startTime) * 100 / duration)
           : time >= word.startTime ? 100 : 0
@@ -70497,7 +70499,9 @@ window.__ModuleLoader__.load({
           node.mpMatchProgress = progress
           node.style.backgroundImage = MPFoliaLyrics.matchGradient('var(--dsw-alias-state-business-primary)', 'var(--dsw-alias-label-tertiary)', progress)
         }
-        if (time >= word.startTime) scroll = words ? metrics.centers[i] - metrics.width / 2 : progress * metrics.max / 100
+        if (word.timed !== false && time >= word.startTime) {
+          scroll = words.length ? metrics.centers[i] - metrics.width / 2 : progress * metrics.max / 100
+        }
       }
       if (metrics.max) container.scrollLeft = Math.min(metrics.max, Math.max(0, scroll))
     }
@@ -70510,6 +70514,12 @@ window.__ModuleLoader__.load({
       var display = displayPair[0]
       var visible = useRef(display)
       var line = display.currentLine || data.lines[0]
+      // 与播放栏共用 Folia 的原文分段。时间轴可能省略空格、标点，逐词直接拼接会丢字。
+      var segments = useMemo(function () {
+        if (!line.words?.length) return []
+        if (line.words.length === 1 && line.words[0].text === line.fullText) return line.words
+        return composerSegments({ text: line.fullText, time: line.startTime, end: line.endTime, words: line.words })
+      }, [line])
       var next = display.currentLine ? display.nextLine : data.lines[1]
       var subtitle = line.translation || (next && next.fullText) || ''
       useLayoutEffect(function () {
@@ -70526,13 +70536,13 @@ window.__ModuleLoader__.load({
       }, [props.path, props.offsetMs, data])
       useLayoutEffect(function () {
         var el = scroller.current
-        function measure() { mpPaintMatchLine(el, line, latest.current, true) }
+        function measure() { mpPaintMatchLine(el, line, latest.current, segments) }
         measure()
         if (typeof ResizeObserver !== 'function') return
         var observer = new ResizeObserver(measure)
         observer.observe(el)
         return function () { observer.disconnect() }
-      }, [line])
+      }, [line, segments])
       var key = MPFoliaLyrics.matchLineKey(line)
       return h('div', { className: cx('mp-lym-lines', (data.wordLevel || data.translation || data.romaji) && 'has-badges') },
         h('div', { className: 'mp-lym-badges' },
@@ -70541,8 +70551,8 @@ window.__ModuleLoader__.load({
           data.romaji ? h(KitTag, { tone: 'accent' }, t('sheet.badgeRomaji')) : null,
         ),
         h('div', { key: key, ref: scroller, className: 'mp-lym-line', title: line.fullText },
-          line.words && line.words.length
-            ? line.words.map(function (word, index) { return h('span', { key: index }, word.text) })
+          segments.length
+            ? segments.map(function (segment, index) { return h('span', { key: index }, segment.text) })
             : h('span', null, line.fullText),
         ),
         h('div', { key: 'sub-' + key, className: cx('mp-lym-sub', line.translation && 'is-translation'), title: subtitle }, subtitle),

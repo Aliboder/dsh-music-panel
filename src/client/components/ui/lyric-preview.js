@@ -86,11 +86,10 @@ function mpMatchClock(path, offsetMs, listener) {
 }
 
 // 每次换行或尺寸变化时才测量。逐帧只更新正在变化的字和横向滚动位置。
-function mpPaintMatchLine(container, line, time, measure) {
+function mpPaintMatchLine(container, line, time, segments) {
   if (!container || !line) return
   var metrics = container.mpMatchMetrics
-  if (!measure && metrics && metrics.line !== line) return
-  if (!metrics || measure) {
+  if (segments) {
     container.style.textAlign = 'left'
     var width = container.clientWidth
     var max = Math.max(0, container.scrollWidth - width)
@@ -98,13 +97,14 @@ function mpPaintMatchLine(container, line, time, measure) {
       return node.offsetLeft + node.offsetWidth / 2
     })
     if (!max) container.style.textAlign = 'center'
-    metrics = container.mpMatchMetrics = { line: line, max: max, width: width, centers: centers }
+    metrics = container.mpMatchMetrics = { line: line, segments: segments, max: max, width: width, centers: centers }
   }
-  var words = line.words && line.words.length ? line.words : null
+  if (!metrics || metrics.line !== line) return
+  var words = metrics.segments
   var scroll = 0
   for (var i = 0; i < container.children.length; i++) {
     var node = container.children[i]
-    var word = words ? words[i] : line
+    var word = words.length ? words[i] : line
     var duration = word.endTime - word.startTime
     var progress = duration > 0 ? MPFoliaLyrics.clampMatchProgress((time - word.startTime) * 100 / duration)
       : time >= word.startTime ? 100 : 0
@@ -112,7 +112,9 @@ function mpPaintMatchLine(container, line, time, measure) {
       node.mpMatchProgress = progress
       node.style.backgroundImage = MPFoliaLyrics.matchGradient('var(--dsw-alias-state-business-primary)', 'var(--dsw-alias-label-tertiary)', progress)
     }
-    if (time >= word.startTime) scroll = words ? metrics.centers[i] - metrics.width / 2 : progress * metrics.max / 100
+    if (word.timed !== false && time >= word.startTime) {
+      scroll = words.length ? metrics.centers[i] - metrics.width / 2 : progress * metrics.max / 100
+    }
   }
   if (metrics.max) container.scrollLeft = Math.min(metrics.max, Math.max(0, scroll))
 }
@@ -125,6 +127,12 @@ function LyricMatchPreview(props) {
   var display = displayPair[0]
   var visible = useRef(display)
   var line = display.currentLine || data.lines[0]
+  // 与播放栏共用 Folia 的原文分段。时间轴可能省略空格、标点，逐词直接拼接会丢字。
+  var segments = useMemo(function () {
+    if (!line.words?.length) return []
+    if (line.words.length === 1 && line.words[0].text === line.fullText) return line.words
+    return composerSegments({ text: line.fullText, time: line.startTime, end: line.endTime, words: line.words })
+  }, [line])
   var next = display.currentLine ? display.nextLine : data.lines[1]
   var subtitle = line.translation || (next && next.fullText) || ''
   useLayoutEffect(function () {
@@ -141,13 +149,13 @@ function LyricMatchPreview(props) {
   }, [props.path, props.offsetMs, data])
   useLayoutEffect(function () {
     var el = scroller.current
-    function measure() { mpPaintMatchLine(el, line, latest.current, true) }
+    function measure() { mpPaintMatchLine(el, line, latest.current, segments) }
     measure()
     if (typeof ResizeObserver !== 'function') return
     var observer = new ResizeObserver(measure)
     observer.observe(el)
     return function () { observer.disconnect() }
-  }, [line])
+  }, [line, segments])
   var key = MPFoliaLyrics.matchLineKey(line)
   return h('div', { className: cx('mp-lym-lines', (data.wordLevel || data.translation || data.romaji) && 'has-badges') },
     h('div', { className: 'mp-lym-badges' },
@@ -156,8 +164,8 @@ function LyricMatchPreview(props) {
       data.romaji ? h(KitTag, { tone: 'accent' }, t('sheet.badgeRomaji')) : null,
     ),
     h('div', { key: key, ref: scroller, className: 'mp-lym-line', title: line.fullText },
-      line.words && line.words.length
-        ? line.words.map(function (word, index) { return h('span', { key: index }, word.text) })
+      segments.length
+        ? segments.map(function (segment, index) { return h('span', { key: index }, segment.text) })
         : h('span', null, line.fullText),
     ),
     h('div', { key: 'sub-' + key, className: cx('mp-lym-sub', line.translation && 'is-translation'), title: subtitle }, subtitle),

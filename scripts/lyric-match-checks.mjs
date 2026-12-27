@@ -56,6 +56,7 @@ export async function checkLyricMatch(page) {
       })) })
     }
     if (server) return reply({ raw: { type: 'local', lrcContent: submitted.lrc } })
+    if (platform === 'ncm') return reply({ raw: { type: 'local', lrcContent: "[00:00.00]It's a quiet day\n[00:05.00]次の行" } })
     if (id === '1' && failures++ === 0) return reply({ ok: false, error: 'preview error' })
     if (id === '2') return reply({ lrc: '' })
     if (id === '3') {
@@ -73,6 +74,12 @@ export async function checkLyricMatch(page) {
         { time: 8, end: 15, text: '第三句' },
         { t: 16, end: 22, text: '长行'.repeat(30), words: Array.from({ length: 30 }, (_, i) =>
           ({ t: 16 + i / 5, end: 16 + (i + 1) / 5, text: '长行' })) },
+        { t: 24, end: 28, text: 'Wind,  water and light!', words: ['Wind', 'water', 'and', 'light'].map((text, i) =>
+          ({ t: 24 + i, end: 25 + i, text })) },
+        { t: 28, end: 32, text: '星空と海', words: ['星', '空', 'と', '海'].map((text, i) =>
+          ({ t: 28 + i, end: 29 + i, text })) },
+        { t: 32, end: 36, text: 'Sea breeze', words: [{ t: 32, end: 34, text: 'Sea ' }, { t: 34, end: 36, text: 'breeze' }] },
+        { t: 36, end: 40, text: 'Original line', words: [{ t: 36, end: 40, text: 'mismatch' }] },
       ],
     })
   })
@@ -118,6 +125,7 @@ export async function checkLyricMatch(page) {
   assert.deepEqual(await mask.boundingBox(), await stage.boundingBox())
   assert.deepEqual(await dialog.boundingBox(), { x: 505, y: 161, width: 1024, height: 736 })
   assert.equal(await search.evaluate(el => el === document.activeElement), true)
+  assert.equal(await search.evaluate(el => getComputedStyle(el).outlineStyle), 'none')
   await sidebar.click()
   assert.equal(await sidebar.getAttribute('data-clicked'), 'true')
   assert.equal(await dialog.isVisible(), true)
@@ -142,6 +150,16 @@ export async function checkLyricMatch(page) {
   assert.match(await line.locator('span').first().evaluate(el => el.style.backgroundImage), /50%/)
   await page.evaluate(() => seekMatch(21))
   await page.waitForFunction(() => document.querySelector('.mp-lym-line')?.scrollLeft > 0)
+  async function checkText(time, expected) {
+    await page.evaluate(t => seekMatch(t), time)
+    await page.waitForFunction(text => document.querySelector('.mp-lym-line')?.title === text, expected)
+    assert.equal(await line.textContent(), expected)
+  }
+  await checkText(25.5, 'Wind,  water and light!')
+  assert.match(await line.locator('span').filter({ hasText: 'water' }).evaluate(el => el.style.backgroundImage), /50%/)
+  await checkText(29, '星空と海')
+  await checkText(33, 'Sea breeze')
+  await checkText(38, 'Original line')
   await page.evaluate(() => seekMatch(5))
   await page.waitForFunction(() => document.querySelector('.mp-lym-line')?.textContent === '第二句')
   assert.equal(await sub.textContent(), '第三句')
@@ -160,8 +178,15 @@ export async function checkLyricMatch(page) {
   await page.locator('.mp-lym-tabs [role=tab]').nth(1).click()
   await line.waitFor()
   assert.deepEqual(requests.at(-1), ['amll', title])
+  await checkText(1, "It's a quiet day")
+  const gaps = await line.locator('span').evaluateAll(nodes => nodes.filter(el => el.textContent === ' ').map(el => el.offsetWidth))
+  assert.equal(gaps.length, 3)
+  assert.ok(gaps.every(width => width > 0), 'word spaces occupy visible width')
+  if (shots) {
+    await page.waitForTimeout(260)
+    await preview.screenshot({ path: join(shots, 'spacing.png') })
+  }
   releasePreview()
-  await page.evaluate(() => seekMatch(1))
   await pick.nth(1).focus()
   await page.keyboard.press('Enter')
   await page.waitForFunction(() => document.querySelector('.mp-lym-line')?.textContent === 'qq')
