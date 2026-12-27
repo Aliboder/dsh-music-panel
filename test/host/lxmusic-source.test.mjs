@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRoutes } from '../../src/host/http/routes.js'
+import { inspectLxPlatform } from '../../src/host/http/routes/online/lxmusic.js'
 import { registry, omni } from '../../src/host/providers/sources/index.js'
 import { activateSourceModules } from '../../src/host/providers/sources/modules.js'
 import { sourceModule } from '../../src/host/providers/sources/lxmusic-folia/index.js'
@@ -61,6 +62,12 @@ const windows = {
 const fetchCatalog = async (url, opts) => {
   requests.push(url)
   assert.equal(opts.credentials, 'omit')
+  if (url.toLowerCase().includes('1khz')) {
+    return Response.json({ TOTAL: '2', abslist: [
+      { MUSICRID: 'MUSIC_40', SONGNAME: 'Unrelated', ARTIST: 'LX' },
+      { MUSICRID: 'MUSIC_41', SONGNAME: '1kHz UL实验室专用', ARTIST: 'LX' },
+    ] })
+  }
   if (url.startsWith('https://c.y.qq.com/')) return new Response('', { status: 500 })
   if (url.startsWith('https://kbangserver.kuwo.cn/')) {
     return Response.json({ num: 1, musiclist: [{ MUSICRID: 'MUSIC_42', SONGNAME: 'Test Song', ARTIST: 'LX' }] })
@@ -92,6 +99,7 @@ async function request(path, body, headers = {}) {
 const upload = { action: 'importScript', fileName: 'test.js', content: '/** @name Test */\nlx.send("inited", {sources: {}}); // private raw text' }
 try {
   assert.equal((await request(endpoint)).enabled, false)
+  assert.equal((await request(endpoint, { action: 'probe', scriptId: 'old', platform: 'kw' })).error.code, 'LX_disabled')
   assert.equal((await request(endpoint, upload)).ok, false)
   assert.equal((await request(endpoint, { action: 'enable', enabled: true }, { origin: 'https://example.org', host: 'localhost' })).ok, false)
   assert.deepEqual(await readdir(dir), [])
@@ -101,6 +109,8 @@ try {
   assert.equal((await request(endpoint, { action: 'audio' })).ok, false)
   const state = await request(endpoint, upload)
   assert.deepEqual(state.platforms, ['kw', 'tx', 'wy'])
+  assert.equal((await request(endpoint, { action: 'probe', scriptId: 'old', platform: 'kw' })).error.code, 'LX_disabled')
+  assert.equal((await request(endpoint, { action: 'probe', scriptId: state.activeId, platform: 'kg' })).error.code, 'LX_invalid')
   assert.ok(!JSON.stringify(state).includes('private raw text'))
   assert.equal(requests.length, 0)
   const row = (await request('/online/providers')).providers.lxmusic
@@ -199,6 +209,7 @@ try {
   assert.deepEqual((await request(endpoint)).scripts, [])
   assert.deepEqual(await readdir(dir), [])
   assert.equal(registry.get('qq'), original)
+  await exerciseChecks()
   if (process.argv.includes('--browser')) {
     await sourceModules.dispose()
     await exerciseDesktop()
@@ -208,6 +219,32 @@ try {
   await rm(dir, { recursive: true, force: true })
 }
 console.log('lxmusic-source.test.mjs ok')
+
+async function exerciseChecks() {
+  let items = [], bytes = '<html>service unavailable'
+  let opened = 0
+  const fixture = {
+    definition: { capabilities: {
+      'search@1': { searchSongs: async () => ({ items }) },
+      'playback.audio@1': { getAudioSource: async () => ({ url: 'private', quality: 'standard' }) },
+    } },
+    open: async (_, options) => {
+      opened++
+      assert.equal(options.headers.Range, 'bytes=0-4095')
+      return new Response(new ReadableStream({
+        start(c) { c.enqueue(Buffer.from(bytes.slice(0, 2))); c.enqueue(Buffer.from(bytes.slice(2))); c.close() },
+      }))
+    },
+  }
+  const check = () => inspectLxPlatform(fixture, 'kg', new AbortController().signal)
+  items = [{ id: 'kw:1', title: '1KHz正弦波 0dB' }, { id: 'kg:2', title: 'other' }]
+  assert.deepEqual(await check(), { stage: 'search', case: 'no-sample' })
+  assert.equal(opened, 0)
+  items.push({ id: 'kg:3', title: '1KHz正弦波 0dB' })
+  assert.deepEqual(await check(), { stage: 'stream', case: 'lx-non-audio' })
+  bytes = 'ID3\x04test data'
+  assert.deepEqual(await check(), { stage: 'ready', quality: 'standard' })
+}
 
 // Real Chromium → Folia sandbox and media token → DSH /stream, no accounts or internet.
 async function exerciseDesktop() {
@@ -220,6 +257,10 @@ async function exerciseDesktop() {
       return res.end(JSON.stringify({ url: origin + '/sample' }))
     }
     assert.equal(req.url, '/sample')
+    if (req.headers.range === 'bytes=0-4095') {
+      res.writeHead(206, { 'content-range': 'bytes 0-15/200000', 'content-type': 'audio/mpeg' })
+      return res.end('ID3\x04' + '0'.repeat(12))
+    }
     assert.equal(req.headers.range, 'bytes=1-3')
     res.writeHead(206, { 'content-range': 'bytes 1-3/5', 'content-type': 'audio/mpeg' })
     res.end('123')
@@ -258,6 +299,29 @@ async function exerciseDesktop() {
       assert.equal(Buffer.concat(chunks).toString(), '123')
     }
     assert.deepEqual(lookups, state.platforms.map(platform => '/lookup/' + platform + '/42'))
+    const check = { action: 'probe', platform: 'kw', scriptId: state.activeId }
+    const before = await request(endpoint)
+    const originalSource = registry.get('lxmusic')
+    const result = await request(endpoint, check)
+    assert.equal(result.result?.stage, 'ready', JSON.stringify(result))
+    assert.equal(result.result.quality, 'standard')
+    assert.ok(result.result.elapsedMs > 0)
+    assert.ok(!JSON.stringify(result).includes(origin))
+    assert.equal(lookups.at(-1), '/lookup/kw/41')
+    assert.deepEqual(await request(endpoint), before)
+    assert.equal(registry.get('lxmusic'), originalSource)
+    const controller = sourceModules.get('lxmusic')
+    let started
+    const entered = new Promise(resolve => { started = resolve })
+    const pending = controller.withProbe(state.activeId, 'kw', new AbortController().signal, () => {
+      started()
+      return new Promise(() => {})
+    })
+    await entered
+    assert.equal((await request(endpoint, check)).error.code, 'LX_busy')
+    const cancelled = assert.rejects(pending, { reason: 'disabled' })
+    await request(endpoint, { action: 'enable', enabled: false })
+    await cancelled
   } finally {
     if (previous === undefined) delete process.defaultApp
     else process.defaultApp = previous

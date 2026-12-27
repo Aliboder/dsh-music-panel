@@ -24,8 +24,10 @@ function createLxMusic({ dir, sources, fetchCatalog, windows }) {
   let state = empty()
   let source
   let disposed = false
+  let probe
 
   function publish() {
+    probe?.abort()
     if (source) sources.unregister()
     source = null
     if (disposed || !state.enabled || !state.activeId) return
@@ -81,6 +83,34 @@ function createLxMusic({ dir, sources, fetchCatalog, windows }) {
     throw Object.assign(new Error('Invalid LX setting'), { reason })
   }
 
+  // 不通过 command 改正在播放的脚本。检测独占一份临时清单和浏览器，切换脚本、
+  // 停用或清空时销毁，不能签发主播放器可用的地址，也不能写回用户的平台选择。
+  async function withProbe(scriptId, platform, signal, inspect) {
+    await ready
+    if (disposed || !source || !state.enabled || state.activeId !== scriptId) invalid('disabled')
+    if (!state.platforms.includes(platform)) invalid('invalid')
+    if (probe) invalid('busy')
+    const isolated = createLxRuntime({ storage: new Map(storage), fetchCatalog })
+    const controller = new AbortController()
+    probe = controller
+    const cancel = AbortSignal.any([signal, controller.signal, AbortSignal.timeout(30000)])
+    let finish
+    const abort = new Promise(resolve => { finish = () => resolve({ stage: 'timeout', case: 'lx-timeout' }) })
+    cancel.addEventListener('abort', finish, { once: true })
+    try {
+      cancel.throwIfAborted()
+      await isolated.read()
+      await isolated.command('setPlatform', platform)
+      cancel.throwIfAborted()
+      const result = await Promise.race([inspect(isolated, platform, cancel), abort])
+      if (controller.signal.aborted || signal.aborted) invalid('disabled')
+      return result
+    } finally {
+      cancel.removeEventListener('abort', finish)
+      try { await isolated.dispose() } finally { probe = null }
+    }
+  }
+
   async function command(action, body) {
     if (disposed) invalid('disabled')
     if (action === 'enable') {
@@ -127,6 +157,7 @@ function createLxMusic({ dir, sources, fetchCatalog, windows }) {
 
   return {
     ready,
+    withProbe,
     state: () => state,
     command: (action, body) => withJsonLock(folder, () => command(action, body)),
     // 与导入/切换串行，防止清空期间迟到的导入把原文写回磁盘。
