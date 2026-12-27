@@ -596,6 +596,10 @@ function ComponentGallery(props) {
             enabled: true, scripts: [{ id: 'demo', name: 'Demo', fileName: 'demo.js', version: '1.0' }],
             activeId: 'demo', platform: 'kw', platforms: ['kw', 'kg', 'tx', 'wy'],
           } }),
+          h(LxProbeRows, { current: 'tx', platforms: ['kw', 'kg', 'tx'], results: {
+            kw: { stage: 'resolve', case: 'lx-short', elapsedMs: 1300 },
+            kg: { stage: 'ready', elapsedMs: 1700 },
+          } }),
         ),
         h(GalleryCase, {
             title: t('gallery.caseSetRow'),

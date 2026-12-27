@@ -15,9 +15,88 @@ function lxMusicError(error) {
   if (code === 'LX_too-large') return t('lx.tooLarge')
   if (code === 'LX_too-many') return t('lx.tooMany')
   if (code === 'LX_browser') return t('lx.browser')
+  if (code === 'LX_busy') return t('lx.probeBusy')
   if (code === 'LX_no-platform') return t('lx.unsupported')
   if (code === 'LX_not-a-script' || code === 'LX_load-failed') return t('lx.invalid')
   return t('lx.failed')
+}
+
+function lxProbeStatus(result) {
+  if (result.case === 'no-sample') return t('lx.probeNoSample')
+  if (result.stage === 'search') return t('lx.probeSearch')
+  if (result.stage === 'resolve') return t('lx.probeResolve')
+  if (result.stage === 'stream') return t('lx.probeStream')
+  if (result.stage === 'timeout') return t('lx.probeTimeout')
+  return result.stage === 'ready' ? t('lx.probeReady') : t('lx.failed')
+}
+
+function LxProbeRows(props) {
+  return h('div', { 'aria-live': 'polite' }, props.platforms.map(function (id) {
+    var row = props.results[id]
+    var name = lxPlatformName(id)
+    if (!row) return props.current === id
+      ? h(SetRow, { key: id, label: name }, h(Spinner), t('lx.probeRunning')) : null
+    var ready = row.stage === 'ready'
+    var note = row.case === 'no-sample' ? t('lx.probeNoSampleHint')
+      : row.case === 'catalog-error' ? t('lx.probeSearchHint')
+        : ready ? null : t(PlayerOnlineFailure.keyOf(row.case), { source: t('lx.name') })
+    return h(SetRow, { key: id, label: name, desc: note },
+      h('span', { className: 'mp-set-status ' + (ready ? 'is-on' : row.case === 'no-sample' ? 'is-off' : 'is-bad'),
+        style: { margin: 0 } }, h('i'), lxProbeStatus(row), ' · ', t('lx.probeTime', { seconds: (row.elapsedMs / 1000).toFixed(1) })),
+      !ready ? h(Button, {
+        variant: 'ghost', disabled: Boolean(props.current), 'aria-label': t('lx.probeRetry', { platform: name }),
+        onClick: function () { props.run(id) },
+      }, t('p3.retry')) : null,
+    )
+  }))
+}
+
+function LxAvailability(props) {
+  var running = useRef(null)
+  var [current, setCurrent] = useState('')
+  var [results, setResults] = useState({})
+  var [error, setError] = useState('')
+  useEffect(function () {
+    return function () { running.current?.abort() }
+  }, [])
+  function stop() {
+    running.current?.abort()
+    running.current = null
+    setCurrent('')
+  }
+  async function run(only) {
+    if (running.current) return
+    var controller = new AbortController()
+    running.current = controller
+    var rows = only ? Object.assign({}, results) : {}
+    if (only) delete rows[only]
+    setResults(rows)
+    setError('')
+    try {
+      for (var id of only ? [only] : props.platforms) {
+        setCurrent(id)
+        var answer = await postJson(API + 'online/lxmusic', {
+          action: 'probe', scriptId: props.scriptId, platform: id,
+        }, { signal: controller.signal })
+        if (controller.signal.aborted) return
+        if (!Number.isFinite(answer.result?.elapsedMs) ||
+            !['ready', 'search', 'resolve', 'stream', 'timeout'].includes(answer.result.stage)) throw Error('LX probe')
+        rows = Object.assign({}, rows, { [id]: answer.result })
+        setResults(rows)
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) setError(lxMusicError(err))
+    } finally {
+      if (!controller.signal.aborted) stop()
+    }
+  }
+  return h(React.Fragment, null,
+    h(SetRow, { label: t('lx.probe'), desc: t('lx.probeHint') },
+      h(Button, { variant: 'outline', onClick: current ? stop : function () { return run() } },
+        current ? t('lx.probeStop') : t('lx.probeStart'))),
+    error ? h('p', { role: 'alert', className: 'mp-set-desc' }, error) : null,
+    h(LxProbeRows, { platforms: props.platforms, current: current, results: results, run: run }),
+  )
 }
 
 async function lxMusicChange(payload) {
@@ -71,6 +150,9 @@ function LxMusicCard(props) {
           onChange: function (value) { if (value !== state.platform) change({ action: 'setPlatform', value: value }) },
         }),
       ) : null,
+      enabled && active && !disabled ? h(LxAvailability, {
+        key: active.id, scriptId: active.id, platforms: state.platforms,
+      }) : null,
       enabled && !active ? h('p', { className: 'mp-set-desc' }, t('lx.files')) : null,
       !enabled && active ? h('p', { className: 'mp-set-desc' }, t('lx.retained', { n: state.scripts.length })) : null,
       pending ? h('p', { className: 'mp-set-desc', style: { overflowWrap: 'anywhere' } },

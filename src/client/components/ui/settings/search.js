@@ -30,7 +30,7 @@ var MP_SETTINGS_CATALOG = {
   ],
   online: [
     ['online.groupAccounts', 'online.login'],
-    ['lx.name', 'lx.enable', 'lx.script', 'lx.platform'],
+    ['lx.name', 'lx.enable', 'lx.script', 'lx.platform', 'lx.probe'],
   ],
   library: [
     ['settings.foldersTitle', 'settings.addFolder', 'index.rebuild'],

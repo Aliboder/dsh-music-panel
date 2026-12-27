@@ -82,4 +82,71 @@ await render().confirm()
 assert.equal(actions[2].action, 'removeScript')
 assert.equal(actions[2].value, 'first')
 assert.equal(reads, 1)
+
+// A settings visit must never run an imported script as a side effect of rendering.
+hooks.length = 0
+let cleanup
+ctx.useRef = initial => ctx.useState({ current: initial })[0]
+ctx.useEffect = effect => { cleanup = effect() }
+ctx.AbortController = AbortController
+ctx.PlayerOnlineFailure = { keyOf: reason => 'failure.' + reason }
+const checked = []
+let inFlight = 0
+ctx.postJson = async (url, body, { signal }) => {
+  assert.equal(url, '/music/online/lxmusic')
+  assert.equal(body.action, 'probe')
+  assert.equal(body.scriptId, 'first')
+  assert.equal(signal.aborted, false)
+  assert.equal(inFlight++, 0)
+  checked.push(body.platform)
+  await Promise.resolve()
+  inFlight--
+  return { result: checked.length === 2
+    ? { stage: 'resolve', case: 'lx-short', elapsedMs: 1500 }
+    : { stage: 'ready', elapsedMs: 500 } }
+}
+function renderProbe() {
+  index = 0
+  const view = ctx.LxAvailability({ scriptId: 'first', platforms: ['kw', 'kg'] })
+  const button = view.children[0].children[0]
+  return { button, alert: view.children.find(c => c.props.role === 'alert'), ...view.children.at(-1).props }
+}
+const idle = renderProbe()
+assert.equal(checked.length, 0)
+const firstRun = idle.button.props.onClick()
+assert.equal(renderProbe().current, 'kw')
+await idle.run()
+await firstRun
+assert.deepEqual(checked, ['kw', 'kg'])
+const report = renderProbe()
+assert.equal(report.current, '')
+assert.equal(report.results.kw.stage, 'ready')
+const rows = ctx.LxProbeRows(report).children[0]
+assert.equal(rows[1].props.desc, 'failure.lx-short')
+assert.equal(ctx.lxProbeStatus({ stage: 'search', case: 'no-sample' }), 'lx.probeNoSample')
+await report.run('kg')
+assert.deepEqual(checked, ['kw', 'kg', 'kg'])
+assert.equal(renderProbe().results.kw, report.results.kw)
+assert.equal(renderProbe().results.kg.stage, 'ready')
+
+let finish, lastSignal
+ctx.postJson = (_url, _body, { signal }) => new Promise(resolve => { finish = resolve; lastSignal = signal })
+const delayed = renderProbe().button.props.onClick()
+renderProbe().button.props.onClick()
+assert.equal(lastSignal.aborted, true)
+assert.equal(renderProbe().current, '')
+finish({ result: { stage: 'ready', elapsedMs: 3000 } })
+await delayed
+assert.deepEqual(Object.keys(renderProbe().results), [])
+const leaving = renderProbe().run()
+cleanup()
+assert.equal(lastSignal.aborted, true)
+finish({ result: { stage: 'ready', elapsedMs: 3000 } })
+await leaving
+assert.deepEqual(Object.keys(renderProbe().results), [])
+hooks.length = 0
+ctx.postJson = async () => ({ result: { stage: 'unexpected', elapsedMs: 10 } })
+await renderProbe().run()
+assert.equal(renderProbe().alert.children[0], 'lx.failed')
+assert.equal(ctx.lxMusicError({ body: { error: { code: 'LX_busy' } } }), 'lx.probeBusy')
 console.log('lxmusic.test.mjs ok')

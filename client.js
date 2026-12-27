@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.0"
-    var CLIENT_BUILD = "4dc8bd671f96"
+    var CLIENT_BUILD = "8a22aa6f938e"
 
     // ── src/client/app/runtime.js
     /**
@@ -2583,6 +2583,22 @@ window.__ModuleLoader__.load({
         'lx.notice': '仅导入你信任的洛雪自定义源脚本。脚本来自第三方，可在隔离环境中请求公网。插件不提供脚本，运行需要本机安装 Edge、Chrome 或 Chromium。',
         'lx.script': '当前脚本',
         'lx.platform': '搜索平台',
+        'lx.probe': '音源可用性',
+        'lx.probeHint': '用测试信号检查搜索、取址和音频文件头。不会播放声音或切换平台。',
+        'lx.probeStart': '检测全部',
+        'lx.probeStop': '停止检测',
+        'lx.probeRetry': '重新检测{platform}',
+        'lx.probeBusy': '已有检测在进行，请稍后再试。',
+        'lx.probeRunning': '检测中',
+        'lx.probeNoSample': '未测到',
+        'lx.probeNoSampleHint': '没有找到测试信号，暂时无法判断音源是否可用。',
+        'lx.probeSearch': '搜索失败',
+        'lx.probeSearchHint': '未能获取曲库搜索结果，请稍后重试。',
+        'lx.probeResolve': '取址失败',
+        'lx.probeStream': '读取失败',
+        'lx.probeTimeout': '检测超时',
+        'lx.probeReady': '检测通过',
+        'lx.probeTime': '{seconds} 秒',
         'lx.searchOn': '在{platform}搜索',
         'lx.use': '在顶部音源菜单选择「洛雪音源」，点顶栏的平台名称即可切换搜索和榜单。',
         'lx.files': '支持 .js、.json 和 .txt 文件，每个脚本最多 2 MB，可保存 16 个。',
@@ -5368,6 +5384,22 @@ window.__ModuleLoader__.load({
         'lx.notice': 'Only import LX Music scripts you trust. Third-party scripts can access the public internet from an isolated session. No scripts are bundled. Edge, Chrome or Chromium is required.',
         'lx.script': 'Active script',
         'lx.platform': 'Search platform',
+        'lx.probe': 'Source availability',
+        'lx.probeHint': 'Check search, URL resolution and audio headers using a test tone. This won’t play sound or switch platforms.',
+        'lx.probeStart': 'Check all',
+        'lx.probeStop': 'Stop',
+        'lx.probeRetry': 'Check {platform} again',
+        'lx.probeBusy': 'Another check is running. Try again shortly.',
+        'lx.probeRunning': 'Checking…',
+        'lx.probeNoSample': 'No sample',
+        'lx.probeNoSampleHint': 'No test tone found. Availability is unknown.',
+        'lx.probeSearch': 'Search failed',
+        'lx.probeSearchHint': 'Couldn’t retrieve search results. Try again later.',
+        'lx.probeResolve': 'URL failed',
+        'lx.probeStream': 'Read failed',
+        'lx.probeTimeout': 'Timed out',
+        'lx.probeReady': 'Passed',
+        'lx.probeTime': '{seconds} s',
         'lx.searchOn': 'Search {platform}',
         'lx.use': 'Select LX Music in the source menu. Choose a platform in the top bar to switch search results and charts.',
         'lx.files': 'Choose a .js, .json or .txt file. Up to 16 scripts, 2 MB each.',
@@ -48940,6 +48972,10 @@ window.__ModuleLoader__.load({
                 enabled: true, scripts: [{ id: 'demo', name: 'Demo', fileName: 'demo.js', version: '1.0' }],
                 activeId: 'demo', platform: 'kw', platforms: ['kw', 'kg', 'tx', 'wy'],
               } }),
+              h(LxProbeRows, { current: 'tx', platforms: ['kw', 'kg', 'tx'], results: {
+                kw: { stage: 'resolve', case: 'lx-short', elapsedMs: 1300 },
+                kg: { stage: 'ready', elapsedMs: 1700 },
+              } }),
             ),
             h(GalleryCase, {
                 title: t('gallery.caseSetRow'),
@@ -55349,9 +55385,88 @@ window.__ModuleLoader__.load({
       if (code === 'LX_too-large') return t('lx.tooLarge')
       if (code === 'LX_too-many') return t('lx.tooMany')
       if (code === 'LX_browser') return t('lx.browser')
+      if (code === 'LX_busy') return t('lx.probeBusy')
       if (code === 'LX_no-platform') return t('lx.unsupported')
       if (code === 'LX_not-a-script' || code === 'LX_load-failed') return t('lx.invalid')
       return t('lx.failed')
+    }
+
+    function lxProbeStatus(result) {
+      if (result.case === 'no-sample') return t('lx.probeNoSample')
+      if (result.stage === 'search') return t('lx.probeSearch')
+      if (result.stage === 'resolve') return t('lx.probeResolve')
+      if (result.stage === 'stream') return t('lx.probeStream')
+      if (result.stage === 'timeout') return t('lx.probeTimeout')
+      return result.stage === 'ready' ? t('lx.probeReady') : t('lx.failed')
+    }
+
+    function LxProbeRows(props) {
+      return h('div', { 'aria-live': 'polite' }, props.platforms.map(function (id) {
+        var row = props.results[id]
+        var name = lxPlatformName(id)
+        if (!row) return props.current === id
+          ? h(SetRow, { key: id, label: name }, h(Spinner), t('lx.probeRunning')) : null
+        var ready = row.stage === 'ready'
+        var note = row.case === 'no-sample' ? t('lx.probeNoSampleHint')
+          : row.case === 'catalog-error' ? t('lx.probeSearchHint')
+            : ready ? null : t(PlayerOnlineFailure.keyOf(row.case), { source: t('lx.name') })
+        return h(SetRow, { key: id, label: name, desc: note },
+          h('span', { className: 'mp-set-status ' + (ready ? 'is-on' : row.case === 'no-sample' ? 'is-off' : 'is-bad'),
+            style: { margin: 0 } }, h('i'), lxProbeStatus(row), ' · ', t('lx.probeTime', { seconds: (row.elapsedMs / 1000).toFixed(1) })),
+          !ready ? h(Button, {
+            variant: 'ghost', disabled: Boolean(props.current), 'aria-label': t('lx.probeRetry', { platform: name }),
+            onClick: function () { props.run(id) },
+          }, t('p3.retry')) : null,
+        )
+      }))
+    }
+
+    function LxAvailability(props) {
+      var running = useRef(null)
+      var [current, setCurrent] = useState('')
+      var [results, setResults] = useState({})
+      var [error, setError] = useState('')
+      useEffect(function () {
+        return function () { running.current?.abort() }
+      }, [])
+      function stop() {
+        running.current?.abort()
+        running.current = null
+        setCurrent('')
+      }
+      async function run(only) {
+        if (running.current) return
+        var controller = new AbortController()
+        running.current = controller
+        var rows = only ? Object.assign({}, results) : {}
+        if (only) delete rows[only]
+        setResults(rows)
+        setError('')
+        try {
+          for (var id of only ? [only] : props.platforms) {
+            setCurrent(id)
+            var answer = await postJson(API + 'online/lxmusic', {
+              action: 'probe', scriptId: props.scriptId, platform: id,
+            }, { signal: controller.signal })
+            if (controller.signal.aborted) return
+            if (!Number.isFinite(answer.result?.elapsedMs) ||
+                !['ready', 'search', 'resolve', 'stream', 'timeout'].includes(answer.result.stage)) throw Error('LX probe')
+            rows = Object.assign({}, rows, { [id]: answer.result })
+            setResults(rows)
+          }
+        } catch (err) {
+          if (!controller.signal.aborted) setError(lxMusicError(err))
+        } finally {
+          if (!controller.signal.aborted) stop()
+        }
+      }
+      return h(React.Fragment, null,
+        h(SetRow, { label: t('lx.probe'), desc: t('lx.probeHint') },
+          h(Button, { variant: 'outline', onClick: current ? stop : function () { return run() } },
+            current ? t('lx.probeStop') : t('lx.probeStart'))),
+        error ? h('p', { role: 'alert', className: 'mp-set-desc' }, error) : null,
+        h(LxProbeRows, { platforms: props.platforms, current: current, results: results, run: run }),
+      )
     }
 
     async function lxMusicChange(payload) {
@@ -55405,6 +55520,9 @@ window.__ModuleLoader__.load({
               onChange: function (value) { if (value !== state.platform) change({ action: 'setPlatform', value: value }) },
             }),
           ) : null,
+          enabled && active && !disabled ? h(LxAvailability, {
+            key: active.id, scriptId: active.id, platforms: state.platforms,
+          }) : null,
           enabled && !active ? h('p', { className: 'mp-set-desc' }, t('lx.files')) : null,
           !enabled && active ? h('p', { className: 'mp-set-desc' }, t('lx.retained', { n: state.scripts.length })) : null,
           pending ? h('p', { className: 'mp-set-desc', style: { overflowWrap: 'anywhere' } },
@@ -56870,7 +56988,7 @@ window.__ModuleLoader__.load({
       ],
       online: [
         ['online.groupAccounts', 'online.login'],
-        ['lx.name', 'lx.enable', 'lx.script', 'lx.platform'],
+        ['lx.name', 'lx.enable', 'lx.script', 'lx.platform', 'lx.probe'],
       ],
       library: [
         ['settings.foldersTitle', 'settings.addFolder', 'index.rebuild'],
