@@ -82,13 +82,13 @@ function AudioEqualizerBand(props) {
     'div',
     { className: cx('mp-eq-fader', (Number(props.value) || 0) !== 0 && 'is-active') },
     h('span', { className: 'mp-eq-fader-value' }, eqFormatDb(props.value)),
-    h('input', {
-      type: 'range',
+    mpRange({
       min: -EQ_MAX_DB,
       max: EQ_MAX_DB,
       step: 0.5,
       value: Number(props.value) || 0,
       'aria-label': props.label + ' Hz',
+      'aria-orientation': 'vertical',
       'aria-valuetext': eqFormatDb(props.value) + ' dB',
       onChange: function (event) {
         props.onChange(Number(event.target.value))
@@ -124,9 +124,7 @@ function AudioEqualizerEffect(props) {
         : null,
       h('span', { className: 'mp-eqwin-effect-value' }, valueText),
     ),
-    h('input', {
-      type: 'range',
-      className: 'mp-range',
+    mpRange({
       min: control.min,
       max: control.max,
       step: control.step,

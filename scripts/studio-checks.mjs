@@ -136,6 +136,8 @@ export async function checkStudio(page) {
       const dialog = studio.getByRole('dialog').last()
       await dialog.locator('input[type=file][multiple]').setInputFiles('src/host/assets/lyric-style-thumbs/classic.webp')
       await dialog.locator('img[src^="blob:"]').first().waitFor({ state: 'attached' })
+      const frequency = dialog.locator('input.mp-range.mp-tempera-range').first()
+      assert.ok(await frequency.evaluate(node => parseFloat(node.style.getPropertyValue('--mp-fill')) === node.valueAsNumber * 100))
       await page.keyboard.press('Escape')
       await page.waitForFunction(() => panel.prefsStore.get().temperaLayerImageAssets?.length === 1)
       await side.locator('img[src^="blob:"]').first().waitFor({ state: 'attached' })
@@ -258,5 +260,15 @@ export async function checkStudio(page) {
   assert.equal(await rates.last().inputValue(), meshSpeed)
   await page.keyboard.press('Escape')
   await studio.waitFor({ state: 'detached' })
+  await player.locator('.mp-card-tabs').getByText('音频', { exact: true }).click()
+  const volume = player.locator('.mp-range-row input.mp-range[aria-label="音量"]')
+  await volume.waitFor()
+  assert.ok(await volume.evaluate(node => {
+    const row = node.closest('.mp-range-row')
+    const readout = row.querySelector('.mp-range-readout')
+    const rect = node.getBoundingClientRect()
+    return parseFloat(node.style.getPropertyValue('--mp-fill')) === node.valueAsNumber * 100
+      && readout.getBoundingClientRect().bottom <= rect.top + 1 && rect.width >= row.clientWidth * 0.85
+  }), '音量填充跟随实际数值，滑杆在读数下方铺满整行')
   console.log('Folia 歌词样式面板通过，含随机排序、外观与背景入口、工作区缩放、播放页返回、设置页入口、按需加载、内置与实时预览、五个页签、21 个选项、保存和重开')
 }

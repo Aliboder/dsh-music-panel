@@ -63,7 +63,11 @@ export const Segmented: React.FC<{ value?: string; options?: ReadonlyArray<{ val
 
 export const Slider: React.FC<{ value?: number; min?: number; max?: number; step?: number; onChange?: (value: number) => void; disabled?: boolean; stacked?: boolean }> = ({ value = 0, min = 0, max = 1, step = 0.01, onChange, disabled }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: '160px' }}>
-        <input type="range" min={min} max={max} step={step} value={value} disabled={disabled} onChange={event => onChange && onChange(Number(event.target.value))} style={{ flex: '1 1 auto', minWidth: 0 }} />
+        <input type="range" className="mp-range" min={min} max={max} step={step} value={value} disabled={disabled}
+            onChange={event => onChange?.(Number(event.target.value))}
+            style={{ flex: '1 1 auto', minWidth: 0,
+                '--mp-fill': (max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) * 100 : 0) + '%',
+            } as React.CSSProperties} />
         <span style={{ fontSize: '11px', color: 'var(--dsw-alias-label-tertiary)', width: '36px', textAlign: 'right' }}>{String(value)}</span>
     </div>
 )

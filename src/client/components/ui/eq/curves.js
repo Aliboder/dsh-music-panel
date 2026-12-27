@@ -58,13 +58,13 @@ function EqFader(props) {
     'div',
     { className: cx('mp-eq-fader', (Number(props.value) || 0) !== 0 && 'is-active') },
     h('span', { className: 'mp-eq-fader-value' }, eqFormatDb(props.value)),
-    h('input', {
-      type: 'range',
+    mpRange({
       min: -EQ_MAX_DB,
       max: EQ_MAX_DB,
       step: 0.5,
       value: Number(props.value) || 0,
       'aria-label': props.label + ' Hz',
+      'aria-orientation': 'vertical',
       title: props.label + ' Hz',
       onChange: function (event) {
         props.onChange(Number(event.target.value))
@@ -104,13 +104,11 @@ function EqEffectRow(props) {
     'div',
     { className: 'mp-eq-fx-row' },
     h('span', { className: 'mp-eq-fx-label' }, t(EQ_EFFECT_LABEL_KEYS[control.id])),
-    h('input', {
-      type: 'range',
+    mpRange({
       min: control.min,
       max: control.max,
       step: control.step,
       value: isFinite(value) ? value : control.neutral,
-      className: 'mp-range',
       'aria-label': t(EQ_EFFECT_LABEL_KEYS[control.id]),
       onChange: function (event) {
         var next = normalizeEqEffects(props.effects)

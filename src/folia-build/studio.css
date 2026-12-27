@@ -110,6 +110,7 @@
   color: var(--dsw-alias-state-business-primary);
 }
 .mp-folia-studio .st-window .mp-range { --mp-fill: var(--st-p); max-width: 100% }
+.mp-folia-studio .mp-tempera-range,
 .mp-folia-studio .st-slider-stacked .mp-range { width: 100% }
 .mp-folia-studio .mp-studio-ui {
   max-width: 100%;

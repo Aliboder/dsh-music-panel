@@ -1,6 +1,32 @@
-/**
- * 滑杆滚轮刻度与 useWheelStep。
- */
+// Folia kit/Slider 的已填充比例。输入值可能来自秒数、负增益或百分比。
+// 保留原生 input 本身，避免拖动时丢失指针捕获、键盘焦点或滚轮监听。
+function mpRangeFill(value, min, max) {
+  var low = Number(min === undefined ? 0 : min)
+  var high = Number(max === undefined ? 100 : max)
+  var fraction = high > low ? (Number(value) - low) / (high - low) : 0
+  return (isFinite(fraction) ? Math.max(0, Math.min(1, fraction)) * 100 : 0) + '%'
+}
+
+function mpRange(props) {
+  return h('input', Object.assign({}, props, {
+    type: 'range',
+    className: props.className ? 'mp-range ' + props.className : 'mp-range',
+    style: Object.assign({}, props.style, { '--mp-fill': mpRangeFill(props.value, props.min, props.max) }),
+  }))
+}
+
+// 与歌词面板的 stacked 布局一致。SetRow 继续负责设置搜索和说明文字。
+function mpRangeRow(props) {
+  return h(SetRow, { key: props.key, label: props.label, desc: props.desc, className: 'mp-range-row' },
+    h('span', { className: 'mp-range-readout' }, props.action, props.text),
+    mpRange({
+      min: props.min, max: props.max, step: props.step, value: props.value,
+      'aria-label': props.label, 'aria-valuetext': props.text,
+      onChange: function (event) { props.onChange(Number(event.target.value)) },
+    }),
+  )
+}
+
 /**
  * Sliders: one wheel contract for the whole plugin.
  *

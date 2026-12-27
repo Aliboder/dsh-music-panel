@@ -23,6 +23,24 @@ const player = read('src/client/components/ui/now-playing/index.js')
 const gallery = gallerySrc()
 const theme = themeCss()
 
+test('shared range scales the filled track to bounds and retains input props', () => {
+  const sandbox = vm.createContext({ h: (type, props) => ({ type, props }) })
+  vm.runInContext(primitives, sandbox)
+  const onChange = () => {}
+  for (const [min, max, value, expected] of [
+    [-12, 12, 0, '50%'], [1, 9, 3, '25%'], ['0', '1', '0.54', '54%'],
+    [1, 1, 1, '0%'], [1, 4, 9, '100%'], [0, 100, NaN, '0%'], [-10, 10, -12, '0%'],
+  ]) {
+    const { type, props } = sandbox.mpRange({ min, max, value, onChange, className: 'sample', style: { '--mp-buffer': '94%' } })
+    assert.equal(type, 'input')
+    assert.equal(props.type, 'range')
+    assert.equal(props.className, 'mp-range sample')
+    assert.equal(props.style['--mp-fill'], expected)
+    assert.equal(props.style['--mp-buffer'], '94%')
+    assert.equal(props.onChange, onChange)
+  }
+})
+
 test('one wheel contract feeds the volume slider and the appearance sliders', () => {
   assert.match(primitives, /MP_SLIDER_WHEEL_RATIO = 0\.05/)
   assert.match(primitives, /function useWheelStep\(nodeRef, onStep\)/)
@@ -50,7 +68,7 @@ test('the button opens a vertical slider; the bars keep no resident track', () =
   assert.match(control, /onClick: togglePanel/, 'the trigger opens the panel')
   assert.match(control, /haspopup: 'dialog'/, 'the trigger says it opens a dialog')
   assert.match(control, /expanded: open/, 'the trigger reports its expanded state')
-  assert.match(control, /className: 'mp-range mp-volume-slider'/, 'the panel owns the one slider')
+  assert.match(control, /mpRange\(\{\s*ref: sliderRef,\s*className: 'mp-volume-slider'/, 'the panel owns the one slider')
   assert.match(control, /className: 'mp-volume-pop-mute'/, 'mute moved into the panel')
   assert.match(control, /role: 'dialog'/, 'the panel is a dialog for the outside-click guards')
   assert.match(theme, /'\.mp-volume-pop \.mp-range\.mp-volume-slider\{[^']*rotate\(-90deg\)/, 'the vertical axis is the rotated range')

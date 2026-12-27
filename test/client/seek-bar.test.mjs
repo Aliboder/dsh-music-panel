@@ -6,7 +6,7 @@ import vm from 'node:vm'
 // 保留两次渲染之间的 hook 状态，模拟原生 range 在切歌后才收到松手事件。
 function mount(name) {
   let snap = { queue: [{ path: 'a' }, { path: 'b' }], index: 0 }
-  let time = { currentTime: 12, duration: 200 }
+  let time = { currentTime: 12, duration: 200, buffered: 150 }
   const seeks = []
   const slots = []
   let cursor, effects, move, preview = null
@@ -30,7 +30,7 @@ function mount(name) {
     },
     useEffect() {}, // 不创建画布和动画循环
   })
-  for (const file of ['primitives/player-controls.js', 'now-playing/seek-bar.js']) {
+  for (const file of ['primitives/slider.js', 'primitives/player-controls.js', 'now-playing/seek-bar.js']) {
     vm.runInContext(readFileSync(new URL('../../src/client/components/ui/' + file, import.meta.url), 'utf8'), context)
   }
   function render() {
@@ -73,6 +73,20 @@ test('SeekBar 拖完后指针仍在进度条上，原位换歌也要清掉预览
 })
 
 for (const name of ['SeekBar', 'WaveSeekBar']) {
+  test(name + ' 拖动时更新统一轨道，缓存位置保持独立', () => {
+    const bar = mount(name)
+    const input = bar.render()
+    assert.ok(input.className.split(' ').includes('mp-range'))
+    assert.equal(input.style['--mp-fill'], '6%')
+    assert.equal(input.style['--mp-buffer'], '75%')
+    input.onPointerDown(pointer(12))
+    input.onInput(pointer(176))
+    assert.equal(bar.render().style['--mp-fill'], '88%')
+    input.onPointerCancel(pointer(176))
+    assert.equal(bar.render().style['--mp-fill'], '6%')
+    assert.deepEqual(bar.seeks, [])
+  })
+
   test(name + ' 切歌撤销旧拖动，下一首保留自己的起播位置', () => {
     const bar = mount(name)
     const old = bar.render()

@@ -843,6 +843,8 @@ assert.equal(internals.player.getEq().enabled, true, 'a chip switches processing
 const fader = nodesWithClass(panel(), 'mp-eq-fader')[0]
 const bandInput = (fader.children || []).find((child) => child && child.type === 'input')
 assert.ok(bandInput, 'a band fader has its range input')
+assert.equal(bandInput.props['aria-orientation'], 'vertical')
+assert.match(bandInput.props.className, /\bmp-range\b/)
 bandInput.props.onChange({ target: { value: '6' } })
 const afterEdit = internals.player.getEq()
 assert.equal(afterEdit.preset, 'custom1', 'an edit goes into the first custom slot')
@@ -855,6 +857,10 @@ assert.equal(internals.prefsStore.get().eqBands[0], 6, 'the edit reaches the pre
 const resetButton = nodesWithClass(panel(), 'mp-eqwin-reset')[0]
 resetButton.props.onClick()
 assert.equal(internals.player.getEq().bands[0], 0, 'reset clears the custom slot')
+for (const band of nodesWithClass(panel(), 'mp-eq-fader')) {
+  const input = band.children.find(child => child?.type === 'input')
+  assert.equal(input.props.style['--mp-fill'], '50%', '0 dB lies at the midpoint of the range')
+}
 assert.equal(internals.player.getEq().preset, 'custom1', 'reset keeps the chosen custom slot')
 
 internals.overlayStore.set({ layers: [] })

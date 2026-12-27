@@ -97,7 +97,7 @@ test('歌词显示 has named controls, not glyph-only buttons', () => {
 })
 
 test('style tuning sliders are one stable component on the shared wheel contract', () => {
-  assert.match(sheet, /mp-range mp-tuning-range-input/, 'the slider uses the native range')
+  assert.match(sheet, /mpRange\(\{\s*className: 'mp-tuning-range-input'/, 'the slider uses the native range')
   assert.match(sheet, /onPointerDown: function \(event\) \{ event\.stopPropagation\(\) \}/, 'the slider stops parent pointer capture')
   assert.match(sheet, /useWheelStep\(rootRef,/, 'the wheel is the shared contract (primitives.js), not a local listener')
   assert.match(sheet, /mpSliderWheelValue\(/, 'one notch is 5% of the range, snapped to step')

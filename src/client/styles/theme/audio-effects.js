@@ -22,7 +22,7 @@ var MP_THEME_CSS_AUDIO_EFFECTS = [
   '.mp-fx-hint{margin-top:auto;padding-top:12px;font-size:11px;line-height:16px;color:rgba(255,255,255,.4)}',
   '.mp-fx-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75)}',
   '.mp-fx-value{font-size:11px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}',
-  '.mp-fx-range{width:100%;margin-top:8px}',
+  '.mp-fx-range{margin-top:8px}',
   '.mp-eqp{display:flex;flex:1;flex-direction:column;min-height:0;gap:8px}',
   '.mp-eq-tabs-row{display:flex;align-items:center;gap:8px;flex:none}',
   '.mp-eq-tabs{display:flex;flex:1;min-width:0;gap:2px;padding:2px;border-radius:8px;background:rgba(255,255,255,.06)}',
@@ -87,7 +87,7 @@ var MP_THEME_CSS_AUDIO_EFFECTS = [
   '.mp-eq-fader{position:relative;display:flex;flex-direction:column;align-items:center;width:28px;height:118px}',
   '.mp-eq-fader-value{position:absolute;top:0;font-size:11px;line-height:14px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}',
   '.mp-eq-fader.is-active .mp-eq-fader-value{color:#fff}',
-  '.mp-eq-fader input{position:absolute;top:54px;left:50%;width:88px;height:16px;margin:0;transform:translateX(-50%) rotate(-90deg);accent-color:rgba(150,180,255,.95)}',
+  '.mp-eq-fader .mp-range{position:absolute;top:50%;left:50%;width:84px;max-width:none;transform:translate(-50%,-50%) rotate(-90deg)}',
   '.mp-eq-fader-label{position:absolute;bottom:0;font-size:11px;line-height:14px;color:rgba(255,255,255,.45)}',
   '.mp-eq-hint{font-size:11px;line-height:1.5;color:rgba(255,255,255,.4)}',
   '.mp-eq-effects{display:flex;flex-direction:column;gap:6px;padding-top:2px}',
@@ -137,7 +137,6 @@ var MP_THEME_CSS_AUDIO_EFFECTS = [
   '.mp-eqwin .mp-eq-fader-value{color:var(--dsw-alias-label-secondary,#b4b4bd)}',
   '.mp-eqwin .mp-eq-fader.is-active .mp-eq-fader-value{color:var(--dsw-alias-label-primary,#f4f4f5)}',
   '.mp-eqwin .mp-eq-fader-label{color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-  '.mp-eqwin .mp-eq-fader input{accent-color:var(--dsw-alias-state-business-primary,#4176E6)}',
   // The device browser is shared with the dark EQ popover, so re-theme its nested controls
   // at the light-aware effects window instead of hardcoding a second palette there.
   '.mp-eqwin .mp-eq-search{width:100%;border:.5px solid var(--dsw-alias-border-l1,#e5e5ea);background:var(--dsw-alias-bg-layer-2,#f2f2f7);color:var(--dsw-alias-label-primary,#1a1a1e)}',
@@ -167,36 +166,9 @@ var MP_THEME_CSS_AUDIO_EFFECTS = [
   '.mp-eqwin-effect-tag{flex:none;padding:0 5px;border-radius:var(--dsw-radius-xs,4px);background:var(--dsw-alias-bg-layer-2,#1e1e22);color:var(--dsw-alias-label-secondary,#b4b4bd);font-size:11px;line-height:16px}',
   '.mp-eqwin-effect-tag.is-on{background:var(--dsw-alias-state-business-primary,#4176E6);color:var(--dsw-alias-label-primary-foreground,#fff)}',
   '.mp-eqwin-effect-value{flex:none;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bd);font-variant-numeric:tabular-nums}',
-  '.mp-eqwin-effect input{width:100%;accent-color:var(--dsw-alias-state-business-primary,#4176E6)}',
+  '.mp-eqwin-effect .mp-range,.mp-npe-row .mp-range,.mp-fx-row + .mp-fx-range{width:100%}',
   '.mp-eqwin :focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4176E6));outline-offset:2px}',
   '@media (max-width:900px){.mp-eqwin-layer{padding:12px}.mp-eqwin{width:100%;height:100%}.mp-eqwin-head{padding:12px 16px}.mp-eqwin-body{padding:12px 16px 16px;gap:12px}}',
-  '.mp-np .mp-seek{height:16px}',
-  '.mp-np .mp-seek::before{height:2px;background:rgba(255,255,255,.24)}',
-  '.mp-np .mp-seek-buffer{height:2px;background:rgba(255,255,255,.34)}',
-  '.mp-np .mp-seek::after{height:2px;background:#fff}',
-  '.mp-np .mp-seek:hover::before,.mp-np .mp-seek:hover::after,.mp-np .mp-seek:hover .mp-seek-buffer{height:3px}',
-  '.mp-np .mp-seek input{height:16px}',
-  '.mp-np .mp-seek input::-webkit-slider-runnable-track{height:16px}',
-  '.mp-np .mp-seek input::-webkit-slider-thumb{width:10px;height:10px;margin-top:3px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16);opacity:1}',
-  '.mp-np .mp-seek:hover input::-webkit-slider-thumb{width:12px;height:12px;margin-top:2px}',
-  '.mp-np .mp-seek input::-moz-range-track{height:16px}',
-  '.mp-np .mp-seek input::-moz-range-thumb{width:10px;height:10px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16);opacity:1}',
-  // The capsule is a host-theme surface inside the dark player page: its seek bar
-  // must not inherit the page's white seek overrides.
-  '.mp-np .mp-cap .mp-seek::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 18%,transparent)}',
-  '.mp-np .mp-cap .mp-seek-buffer{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 30%,transparent)}',
-  '.mp-np .mp-cap .mp-seek::after{background:var(--dsw-alias-state-business-primary,#4176E6)}',
-  '.mp-np .mp-cap .mp-seek input::-webkit-slider-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
-  '.mp-np .mp-cap .mp-seek input::-moz-range-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
-  // The integrated console bar is a host-theme surface, but it still sits under
-  // .mp-np: the player page's white seek overrides would otherwise make the track
-  // nearly invisible on a light bar. Use the host labels for the track and the
-  // business accent for the filled part, in both themes.
-  '.mp-console .mp-console-bar .mp-seek::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 18%,transparent)}',
-  '.mp-console .mp-console-bar .mp-seek-buffer{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 30%,transparent)}',
-  '.mp-console .mp-console-bar .mp-seek::after{background:var(--dsw-alias-state-business-primary,#4176E6)}',
-  '.mp-console .mp-console-bar .mp-seek input::-webkit-slider-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
-  '.mp-console .mp-console-bar .mp-seek input::-moz-range-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
   '.mp-bgmode-cover .mp-np-bg-drift img{filter:blur(2px) saturate(1.25) brightness(.9);transform:scale(1.02)}',
   '.mp-bgmode-off .mp-np-bg{display:none}',
   '.mp-shell{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#f4f4f5;background:#101014;font-family:inherit}',

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "0334e9b5d5fc"
+    var CLIENT_BUILD = "b35ff67ffb94"
 
     // ── src/client/app/runtime.js
     /**
@@ -24231,7 +24231,7 @@ window.__ModuleLoader__.load({
             controls: { Button, Switch, KitInput, KitSegmented, KitSegmentedTabs, KitSelect, Tooltip: hostComponent('Tooltip') },
             viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
             resetPool: function () { savePrefs({ lyricStyleRandomPool: null }) },
-            language: LANG, clock: fmtClock, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
+            language: LANG, clock: fmtClock, rangeFill: mpRangeFill, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
             toast: showToast, translate: t, thumbnail: mpLyricStyleThumb,
             cover: function (id) { return foliaAbsoluteUrl(API + 'assets/lyric-style-thumbs/placeholder_cover' + (id === 2 ? '-2' : '') + '.jpg') },
             portal: function (child, target, key) { return portal(child, target === document.body ? root.current : target, key) },
@@ -44288,7 +44288,7 @@ window.__ModuleLoader__.load({
 
       '.mp-time{font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93);font-variant-numeric:tabular-nums;width:38px;text-align:center;flex:none;transition:color .12s}',
       '.mp-time.is-preview{color:var(--dsw-alias-state-business-primary,#4176E6)}',
-      '.mp-seek{position:relative;flex:1;height:18px;display:flex;align-items:center;min-width:0;cursor:pointer}',
+      '.mp-seek{position:relative;flex:1;display:flex;align-items:center;min-width:0}',
       // 歌单内搜索：放在 Hero 操作行最右侧（和按钮同一行），样式与顶栏搜索一致。
       '.mpv3-hero-search{margin-left:auto;flex:1 1 180px;display:flex;justify-content:flex-end;min-width:0;max-width:340px}',
       '.mpv3-list-search{display:flex;align-items:center;gap:6px;width:100%;min-width:0}',
@@ -44299,29 +44299,10 @@ window.__ModuleLoader__.load({
       // 进度条上的高潮起点标记（Folia 的 chorus marker）。
       '.mp-seek-chorus{position:absolute;top:50%;transform:translate(-50%,-50%);width:2px;height:10px;border-radius:1px;background:var(--dsw-alias-state-business-primary,#7aaaff);opacity:.9;pointer-events:none;z-index:2}',
       '.mp-wave-seek .mp-seek-chorus{height:14px}',
-      '.mp-seek::before{content:\'\';position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary,#f4f4f5) 16%,transparent);pointer-events:none;transition:height .16s,background .16s}',
-      '.mp-seek-buffer{position:absolute;left:0;top:50%;height:3px;transform:translateY(-50%);border-radius:999px;background:color-mix(in srgb,var(--dsw-alias-label-primary,#f4f4f5) 24%,transparent);pointer-events:none;transition:height .16s,width .2s}',
-      '.mp-seek::after{content:\'\';position:absolute;left:0;top:50%;height:3px;width:var(--mp-p,0%);transform:translateY(-50%);border-radius:999px;background:linear-gradient(90deg,var(--dsw-alias-state-business-primary,#4176E6),#8bd0ff);pointer-events:none;transition:height .16s}',
-      '.mp-seek:hover::before,.mp-seek:hover::after,.mp-seek:hover .mp-seek-buffer{height:4px}',
-      '.mp-seek input{-webkit-appearance:none;appearance:none;position:relative;z-index:2;width:100%;height:18px;margin:0;background:transparent;cursor:pointer}',
-      '.mp-seek input::-webkit-slider-runnable-track{height:18px;background:transparent}',
-      '.mp-seek input::-moz-range-track{height:18px;background:transparent}',
-      '.mp-seek input::-moz-range-progress{background:transparent}',
-      '.mp-seek input::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;border-radius:50%;background:var(--dsw-alias-label-primary,#f4f4f5);margin-top:4.5px;box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1,#15151a),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent),0 2px 7px rgba(0,0,0,.28);opacity:.88;transition:width .12s,height .12s,opacity .12s,transform .12s}',
-      '.mp-seek:hover input::-webkit-slider-thumb,.mp-seek input:focus-visible::-webkit-slider-thumb,.mp-seek input:active::-webkit-slider-thumb{width:12px;height:12px;margin-top:3px;opacity:1;transform:scale(1.05)}',
-      '.mp-seek input::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:var(--dsw-alias-label-primary,#f4f4f5);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1,#15151a),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent);opacity:.88;transition:width .12s,height .12s,opacity .12s}',
-      '.mp-seek:hover input::-moz-range-thumb,.mp-seek input:focus-visible::-moz-range-thumb,.mp-seek input:active::-moz-range-thumb{width:12px;height:12px;opacity:1}',
+      '.mp-seek .mp-range{width:100%;min-width:0}',
       '.mp-pb-right{display:flex;align-items:center;justify-content:flex-end;gap:4px}',
       '.mp-pb-right .mp-iconbtn{width:30px;height:30px}',
       '.mp-pb-vol{display:flex;align-items:center;gap:6px;width:98px;margin:0 4px 0 2px;flex:none}',
-      '.mp-pb-vol input{width:64px;height:16px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}',
-      '.mp-pb-vol input::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--dsw-alias-label-secondary,#a1a1aa) var(--mp-v,60%),var(--dsw-alias-interactive-bg-active,rgba(255,255,255,.12)) var(--mp-v,60%))}',
-      '.mp-pb-vol input::-moz-range-track{height:3px;border-radius:2px;background:var(--dsw-alias-interactive-bg-active,rgba(255,255,255,.12))}',
-      '.mp-pb-vol input::-moz-range-progress{height:3px;border-radius:2px;background:var(--dsw-alias-label-secondary,#a1a1aa)}',
-      '.mp-pb-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--dsw-alias-label-primary,#f4f4f5);margin-top:-3px;box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1,#15151a);opacity:0;transition:opacity .12s}',
-      '.mp-pb-vol:hover input::-webkit-slider-thumb,.mp-pb-vol input:focus-visible::-webkit-slider-thumb{opacity:1}',
-      '.mp-pb-vol input::-moz-range-thumb{width:10px;height:10px;border:0;border-radius:50%;background:var(--dsw-alias-label-primary,#f4f4f5);opacity:0}',
-      '.mp-pb-vol:hover input::-moz-range-thumb,.mp-pb-vol input:focus-visible::-moz-range-thumb{opacity:1}',
       '.mp-playerbar.is-empty .mp-pb-cover{box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1,rgba(255,255,255,.06))}',
       '.mp-playerbar.is-empty .mp-pb-play{background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.07));color:var(--dsw-alias-label-tertiary,#8a8a93);box-shadow:none}',
 
@@ -44477,9 +44458,9 @@ window.__ModuleLoader__.load({
       '.mp-np-quality-name{color:rgba(255,255,255,.95)}',
       '.mp-np-progress{position:relative;width:100%;margin:12px 0 0;padding:0;order:3}',
       '.mp-wave-seek{position:relative;width:100%;height:36px;display:flex;align-items:center;border-radius:8px}',
-      '.mp-wave-seek:focus-within{outline:2px solid var(--dsw-focus-ring-color,#4176E6);outline-offset:4px}',
-      '.mp-wave-seek-input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}',
-      '.mp-wave-seek-input:disabled{cursor:default}',
+      '.mp-wave-seek .mp-wave-seek-input{position:absolute;inset:0;width:100%;height:100%;margin:0}',
+      '.mp-wave-seek-input.is-wave::-webkit-slider-runnable-track{background:transparent}',
+      '.mp-wave-seek-input.is-wave::-moz-range-track,.mp-wave-seek-input.is-wave::-moz-range-progress{background:transparent}',
       '.mp-np-times{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:12px;order:4;font-size:13px;font-weight:500;color:rgba(255,255,255,.86);font-variant-numeric:tabular-nums}',
       '.mp-np-transport{display:flex;align-items:center;justify-content:center;gap:84px;margin:0;order:2}',
       '.mp-np-transport .mp-iconbtn{width:46px;height:46px;border-radius:50%;color:#fff}.mp-np-transport svg{stroke-width:2}.mp-np-secondary svg{stroke-width:1.9}',
@@ -44573,7 +44554,7 @@ window.__ModuleLoader__.load({
       '.mp-fx-hint{margin-top:auto;padding-top:12px;font-size:11px;line-height:16px;color:rgba(255,255,255,.4)}',
       '.mp-fx-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75)}',
       '.mp-fx-value{font-size:11px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}',
-      '.mp-fx-range{width:100%;margin-top:8px}',
+      '.mp-fx-range{margin-top:8px}',
       '.mp-eqp{display:flex;flex:1;flex-direction:column;min-height:0;gap:8px}',
       '.mp-eq-tabs-row{display:flex;align-items:center;gap:8px;flex:none}',
       '.mp-eq-tabs{display:flex;flex:1;min-width:0;gap:2px;padding:2px;border-radius:8px;background:rgba(255,255,255,.06)}',
@@ -44638,7 +44619,7 @@ window.__ModuleLoader__.load({
       '.mp-eq-fader{position:relative;display:flex;flex-direction:column;align-items:center;width:28px;height:118px}',
       '.mp-eq-fader-value{position:absolute;top:0;font-size:11px;line-height:14px;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}',
       '.mp-eq-fader.is-active .mp-eq-fader-value{color:#fff}',
-      '.mp-eq-fader input{position:absolute;top:54px;left:50%;width:88px;height:16px;margin:0;transform:translateX(-50%) rotate(-90deg);accent-color:rgba(150,180,255,.95)}',
+      '.mp-eq-fader .mp-range{position:absolute;top:50%;left:50%;width:84px;max-width:none;transform:translate(-50%,-50%) rotate(-90deg)}',
       '.mp-eq-fader-label{position:absolute;bottom:0;font-size:11px;line-height:14px;color:rgba(255,255,255,.45)}',
       '.mp-eq-hint{font-size:11px;line-height:1.5;color:rgba(255,255,255,.4)}',
       '.mp-eq-effects{display:flex;flex-direction:column;gap:6px;padding-top:2px}',
@@ -44688,7 +44669,6 @@ window.__ModuleLoader__.load({
       '.mp-eqwin .mp-eq-fader-value{color:var(--dsw-alias-label-secondary,#b4b4bd)}',
       '.mp-eqwin .mp-eq-fader.is-active .mp-eq-fader-value{color:var(--dsw-alias-label-primary,#f4f4f5)}',
       '.mp-eqwin .mp-eq-fader-label{color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-eqwin .mp-eq-fader input{accent-color:var(--dsw-alias-state-business-primary,#4176E6)}',
       // The device browser is shared with the dark EQ popover, so re-theme its nested controls
       // at the light-aware effects window instead of hardcoding a second palette there.
       '.mp-eqwin .mp-eq-search{width:100%;border:.5px solid var(--dsw-alias-border-l1,#e5e5ea);background:var(--dsw-alias-bg-layer-2,#f2f2f7);color:var(--dsw-alias-label-primary,#1a1a1e)}',
@@ -44718,36 +44698,9 @@ window.__ModuleLoader__.load({
       '.mp-eqwin-effect-tag{flex:none;padding:0 5px;border-radius:var(--dsw-radius-xs,4px);background:var(--dsw-alias-bg-layer-2,#1e1e22);color:var(--dsw-alias-label-secondary,#b4b4bd);font-size:11px;line-height:16px}',
       '.mp-eqwin-effect-tag.is-on{background:var(--dsw-alias-state-business-primary,#4176E6);color:var(--dsw-alias-label-primary-foreground,#fff)}',
       '.mp-eqwin-effect-value{flex:none;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bd);font-variant-numeric:tabular-nums}',
-      '.mp-eqwin-effect input{width:100%;accent-color:var(--dsw-alias-state-business-primary,#4176E6)}',
+      '.mp-eqwin-effect .mp-range,.mp-npe-row .mp-range,.mp-fx-row + .mp-fx-range{width:100%}',
       '.mp-eqwin :focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4176E6));outline-offset:2px}',
       '@media (max-width:900px){.mp-eqwin-layer{padding:12px}.mp-eqwin{width:100%;height:100%}.mp-eqwin-head{padding:12px 16px}.mp-eqwin-body{padding:12px 16px 16px;gap:12px}}',
-      '.mp-np .mp-seek{height:16px}',
-      '.mp-np .mp-seek::before{height:2px;background:rgba(255,255,255,.24)}',
-      '.mp-np .mp-seek-buffer{height:2px;background:rgba(255,255,255,.34)}',
-      '.mp-np .mp-seek::after{height:2px;background:#fff}',
-      '.mp-np .mp-seek:hover::before,.mp-np .mp-seek:hover::after,.mp-np .mp-seek:hover .mp-seek-buffer{height:3px}',
-      '.mp-np .mp-seek input{height:16px}',
-      '.mp-np .mp-seek input::-webkit-slider-runnable-track{height:16px}',
-      '.mp-np .mp-seek input::-webkit-slider-thumb{width:10px;height:10px;margin-top:3px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16);opacity:1}',
-      '.mp-np .mp-seek:hover input::-webkit-slider-thumb{width:12px;height:12px;margin-top:2px}',
-      '.mp-np .mp-seek input::-moz-range-track{height:16px}',
-      '.mp-np .mp-seek input::-moz-range-thumb{width:10px;height:10px;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16);opacity:1}',
-      // The capsule is a host-theme surface inside the dark player page: its seek bar
-      // must not inherit the page's white seek overrides.
-      '.mp-np .mp-cap .mp-seek::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 18%,transparent)}',
-      '.mp-np .mp-cap .mp-seek-buffer{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 30%,transparent)}',
-      '.mp-np .mp-cap .mp-seek::after{background:var(--dsw-alias-state-business-primary,#4176E6)}',
-      '.mp-np .mp-cap .mp-seek input::-webkit-slider-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
-      '.mp-np .mp-cap .mp-seek input::-moz-range-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
-      // The integrated console bar is a host-theme surface, but it still sits under
-      // .mp-np: the player page's white seek overrides would otherwise make the track
-      // nearly invisible on a light bar. Use the host labels for the track and the
-      // business accent for the filled part, in both themes.
-      '.mp-console .mp-console-bar .mp-seek::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 18%,transparent)}',
-      '.mp-console .mp-console-bar .mp-seek-buffer{background:color-mix(in srgb,var(--dsw-alias-label-primary,#1a1a1e) 30%,transparent)}',
-      '.mp-console .mp-console-bar .mp-seek::after{background:var(--dsw-alias-state-business-primary,#4176E6)}',
-      '.mp-console .mp-console-bar .mp-seek input::-webkit-slider-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
-      '.mp-console .mp-console-bar .mp-seek input::-moz-range-thumb{background:var(--dsw-alias-label-primary,#1a1a1e);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1),0 0 0 4px color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 22%,transparent)}',
       '.mp-bgmode-cover .mp-np-bg-drift img{filter:blur(2px) saturate(1.25) brightness(.9);transform:scale(1.02)}',
       '.mp-bgmode-off .mp-np-bg{display:none}',
       '.mp-shell{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;color:#f4f4f5;background:#101014;font-family:inherit}',
@@ -45139,7 +45092,7 @@ window.__ModuleLoader__.load({
       '.mp-prefs-item{margin-bottom:12px}',
       '.mp-prefs-label{margin-bottom:6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#b4b4bb)}',
       '.mp-prefs-ratio{display:flex;align-items:center;gap:10px}',
-      '.mp-prefs-ratio input[type=range]{flex:1;accent-color:var(--dsw-alias-label-primary,#f4f4f5)}',
+      '.mp-prefs-ratio input[type=range]{flex:1}',
       '.mp-prefs-value{min-width:26px;text-align:right;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93);font-variant-numeric:tabular-nums}',
       '.mp-prefs-actions{display:flex;justify-content:flex-end;margin-top:6px}',
       '.mp-fm-menu-wrap{position:relative}',
@@ -45202,13 +45155,18 @@ window.__ModuleLoader__.load({
       '.mp-hifi-help-prompt{width:100%;height:min(46vh,340px);padding:10px 12px;border:.5px solid var(--dsw-alias-border-l4,rgba(255,255,255,.12));border-radius:var(--dsw-radius-md,12px);background:var(--dsw-alias-bg-layer-1,#1b1b1c);color:var(--dsw-alias-label-primary,#eee);font-family:var(--dsw-font-family-code,ui-monospace,"Cascadia Mono",Consolas,monospace);font-size:12px;line-height:1.55;resize:vertical;box-sizing:border-box}',
       '.mp-set-control{flex:0 1 auto;max-width:100%;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}',
       '.mp-set-control select{height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14));background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04));color:var(--dsw-alias-label-primary,#f4f4f5);font-size:12px}',
-      '.mp-range{box-sizing:border-box;width:140px;height:20px;padding:0;border:0;background:transparent;appearance:none;-webkit-appearance:none;accent-color:var(--dsw-alias-state-business-primary);cursor:pointer}',
-      '.mp-range::-webkit-slider-runnable-track{height:4px;border-radius:999px;corner-shape:round;background:linear-gradient(90deg,var(--dsw-alias-state-business-primary) 0%,var(--dsw-alias-state-business-primary) var(--mp-fill,0%),var(--dsw-alias-border-l2) var(--mp-fill,0%),var(--dsw-alias-border-l2) 100%)}',
+      '.mp-set-row.mp-range-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}',
+      '.mp-range-row .mp-set-control{display:contents}',
+      '.mp-range-readout{display:inline-flex;align-items:center;gap:6px;align-self:start;color:var(--dsw-alias-label-secondary);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums;white-space:nowrap}',
+      '.mp-range-row .mp-range{grid-column:1/-1;width:100%;min-width:0}',
+      // 与 Folia 工作室共享 4px 轨道、16px 圆形手柄。播放进度可额外标出缓冲段。
+      '.mp-range{box-sizing:border-box;width:140px;height:20px;margin:0;padding:0;border:0;background:transparent;appearance:none;-webkit-appearance:none;accent-color:var(--dsw-alias-state-business-primary);cursor:pointer}',
+      '.mp-range::-webkit-slider-runnable-track{height:4px;border-radius:999px;corner-shape:round;background:linear-gradient(90deg,var(--dsw-alias-state-business-primary) var(--mp-fill,0%),color-mix(in srgb,var(--dsw-alias-label-primary) 26%,transparent) 0 var(--mp-buffer,0%),var(--dsw-alias-border-l2) 0)}',
       '.mp-range::-webkit-slider-thumb{box-sizing:border-box;width:16px;height:16px;margin-top:-6px;border:0;border-radius:999px;corner-shape:round;background:var(--dsw-alias-state-business-primary);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1);appearance:none;-webkit-appearance:none}',
-      '.mp-range::-moz-range-track{height:4px;border:0;border-radius:999px;background:var(--dsw-alias-border-l2)}',
+      '.mp-range::-moz-range-track{height:4px;border:0;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--dsw-alias-label-primary) 26%,transparent) var(--mp-buffer,0%),var(--dsw-alias-border-l2) 0)}',
       '.mp-range::-moz-range-progress{height:4px;border-radius:999px;background:var(--dsw-alias-state-business-primary)}',
       '.mp-range::-moz-range-thumb{box-sizing:border-box;width:16px;height:16px;border:0;border-radius:999px;background:var(--dsw-alias-state-business-primary);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1)}',
-      '.mp-range:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:3px}',
+      '.mp-range:focus-visible{outline:var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color);outline-offset:2px}',
       '.mp-range:disabled{cursor:not-allowed;opacity:.45}',
       '.mp-volume{display:inline-flex;align-items:center;gap:6px;min-width:0;font-family:var(--dsw-font-family,inherit)}',
       '.mp-volume-value{min-width:30px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
@@ -45218,7 +45176,7 @@ window.__ModuleLoader__.load({
       '.mp-volume-pop::backdrop{background:transparent}',
       '.mp-volume-pop-value{font-size:11px;line-height:16px;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-secondary,#c8c9cc)}',
       '.mp-volume-pop-track{display:flex;align-items:center;justify-content:center;width:24px;height:108px;flex:none}',
-      '.mp-volume-pop .mp-range.mp-volume-slider{width:108px;height:20px;flex:none;transform:rotate(-90deg)}',
+      '.mp-volume-pop .mp-range.mp-volume-slider{width:108px;max-width:none;height:20px;flex:none;transform:rotate(-90deg)}',
       '.mp-volume-pop .mp-iconbtn.mp-volume-pop-mute{width:28px;height:28px;border-radius:8px}',
       '.mp-side-vol-btn{color:var(--dsw-alias-label-secondary,#a1a1aa)}',
       '.mp-np-meta-volume{flex:none}',
@@ -45658,9 +45616,7 @@ window.__ModuleLoader__.load({
 
 
       '.mp-pb-seek-full{position:absolute;left:0;right:0;top:0;height:18px;z-index:4}',
-      '.mp-pb-seek-full .mp-seek{height:18px;width:100%}',
-      '.mp-pb-seek-full .mp-seek input{height:18px}',
-      '.mp-pb-seek-full .mp-seek::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#f4f4f5) 13%,transparent)}',
+      '.mp-pb-seek-full .mp-seek{width:100%}',
       '.mp-pb-time{width:auto;min-width:0;margin-right:4px;white-space:nowrap}',
       '.mp-pb-queue-wrap{position:relative;display:flex;align-items:center}',
       '@media (max-height:860px){.mp-np-reflect-wave{height:30px}.mp-np{--mp-cover:min(31vw,40vh,440px)}.mp-np-body{padding-top:64px}.mp-np-meta{margin-bottom:20px}.mp-np-title{font-size:24px}.mp-np-artist{font-size:13px;margin-top:4px}.mp-np-cover-stage{margin-bottom:12px}.mp-np-quality{margin-bottom:12px;font-size:12px}.mp-np-transport{margin-top:16px;gap:40px}.mp-np-left{padding-bottom:46px}.mp-np-right{padding-bottom:46px}.mp-np-lyrics{padding-top:28px}}',
@@ -45914,9 +45870,35 @@ window.__ModuleLoader__.load({
     }
 
     // ── src/client/components/ui/primitives/slider.js
-    /**
-     * 滑杆滚轮刻度与 useWheelStep。
-     */
+    // Folia kit/Slider 的已填充比例。输入值可能来自秒数、负增益或百分比。
+    // 保留原生 input 本身，避免拖动时丢失指针捕获、键盘焦点或滚轮监听。
+    function mpRangeFill(value, min, max) {
+      var low = Number(min === undefined ? 0 : min)
+      var high = Number(max === undefined ? 100 : max)
+      var fraction = high > low ? (Number(value) - low) / (high - low) : 0
+      return (isFinite(fraction) ? Math.max(0, Math.min(1, fraction)) * 100 : 0) + '%'
+    }
+
+    function mpRange(props) {
+      return h('input', Object.assign({}, props, {
+        type: 'range',
+        className: props.className ? 'mp-range ' + props.className : 'mp-range',
+        style: Object.assign({}, props.style, { '--mp-fill': mpRangeFill(props.value, props.min, props.max) }),
+      }))
+    }
+
+    // 与歌词面板的 stacked 布局一致。SetRow 继续负责设置搜索和说明文字。
+    function mpRangeRow(props) {
+      return h(SetRow, { key: props.key, label: props.label, desc: props.desc, className: 'mp-range-row' },
+        h('span', { className: 'mp-range-readout' }, props.action, props.text),
+        mpRange({
+          min: props.min, max: props.max, step: props.step, value: props.value,
+          'aria-label': props.label, 'aria-valuetext': props.text,
+          onChange: function (event) { props.onChange(Number(event.target.value)) },
+        }),
+      )
+    }
+
     /**
      * Sliders: one wheel contract for the whole plugin.
      *
@@ -46200,7 +46182,6 @@ window.__ModuleLoader__.load({
       }
       return {
         key: key,
-        type: 'range',
         min: 0,
         max: duration > 0 ? duration : 1,
         step: 0.5,
@@ -46243,9 +46224,7 @@ window.__ModuleLoader__.load({
       var chorusFraction = mpChorusFractionOf(chorusStart, readSavedLyricOffset(track ? track.path : '') + Number(prefs.lyricGlobalOffsetMs || 0), effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true))
       var duration = effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true)
       var input = useSeekInput(snap, time, duration, clearPreview)
-      var percent = duration > 0 ? clamp(input.value / duration, 0, 1) * 100 : 0
       var buffered = Math.min(duration, Math.max(0, Number(time.buffered) || 0))
-      var bufferedPercent = duration > 0 ? clamp(buffered / duration, 0, 1) * 100 : 0
 
       function clearPreview() {
         if (typeof props.onPreview === 'function') props.onPreview(null)
@@ -46262,17 +46241,13 @@ window.__ModuleLoader__.load({
         'div',
         {
           className: 'mp-seek',
-          style: { '--mp-p': percent + '%', '--mp-b': bufferedPercent + '%' },
           onPointerMove: preview,
           onPointerLeave: clearPreview,
         },
-        h('span', { className: 'mp-seek-buffer', style: { width: bufferedPercent + '%' } }),
         chorusFraction !== null
           ? h('span', { className: 'mp-seek-chorus', style: { left: (chorusFraction * 100) + '%' }, 'aria-hidden': 'true', title: t('player.chorusMarker') })
           : null,
-        h('input', Object.assign(input, {
-          style: { '--mp-p': percent + '%', '--mp-b': bufferedPercent + '%' },
-        })),
+        mpRange(Object.assign(input, { style: { '--mp-buffer': mpRangeFill(buffered, 0, duration) } })),
       )
     }
 
@@ -47108,13 +47083,9 @@ window.__ModuleLoader__.load({
         },
         h('span', { className: 'mp-volume-pop-value' }, percent + '%'),
         h('div', { className: 'mp-volume-pop-track' },
-          h('input', {
+          mpRange({
             ref: sliderRef,
-            type: 'range',
-            className: 'mp-range mp-volume-slider',
-            // 左实右空：原生 range 轨道没有 progress 层，用变量把已填充比例交给 CSS 渐变；
-            // 竖排只旋转这个输入框，渐变因此自然变成从下往上。
-            style: { '--mp-fill': percent + '%' },
+            className: 'mp-volume-slider',
             min: '0',
             max: '1',
             step: '0.01',
@@ -47123,6 +47094,7 @@ window.__ModuleLoader__.load({
             title: t('page.volume') + ' · ' + percent + '%',
             'aria-label': t('page.volume'),
             'aria-valuetext': percent + '%',
+            'aria-orientation': 'vertical',
             onChange: function (event) { props.onChange(Number(event.target.value)) },
             onPointerDown: function (event) { event.stopPropagation() },
           }),
@@ -47832,15 +47804,6 @@ window.__ModuleLoader__.load({
     .mpv3-player-seek.is-long .mpv3-player-time { width: 8ch; }
     .mpv3-player-time:first-child { text-align: right; }
     .mpv3-player-time.is-preview { color: var(--dsw-alias-state-business-primary); }
-    .mpv3-player-seek .mp-seek::after { background: var(--dsw-alias-state-business-primary); }
-    .mpv3-player-seek .mp-seek::before { background: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent); }
-    .mpv3-player-seek .mp-seek-buffer { background: color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent); }
-    .mpv3-player-seek .mp-seek input::-webkit-slider-thumb {
-      opacity: 0;
-      background: var(--dsw-alias-state-business-primary);
-      box-shadow: 0 0 0 2px var(--dsw-alias-bg-layer-1);
-    }
-    .mpv3-player-seek .mp-seek input:is(:focus-visible,:active)::-webkit-slider-thumb { opacity: 1; }
     .mpv3-player-right { grid-area: tools; justify-content: flex-end; gap: 8px; }
     .mpv3-player-right .mpv3-player-vol { position: relative; flex: none; gap: 0; }
     .mpv3-player-vol .mp-volume-value, .mpv3-player-total, .mpv3-player-sleep {
@@ -47869,7 +47832,6 @@ window.__ModuleLoader__.load({
     @media (hover: hover) {
       .mpv3-player .mpv3-player-play:hover:not(:disabled) { transform: scale(1.06); }
       .mpv3-player-cover:hover img { transform: scale(1.05); }
-      .mpv3-player-seek .mp-seek:hover input::-webkit-slider-thumb { opacity: 1; }
     }
     .mpv3-player-cover img { transition: transform .2s ease; }
     .mpv3-player .mpv3-player-play:active:not(:disabled) { transform: scale(.95); }
@@ -48386,12 +48348,10 @@ window.__ModuleLoader__.load({
             ),
             h(GalleryCase, {
                 title: t('gallery.caseRange'),
-                adapter: '.mp-range',
-                code: "h('input', { type: 'range', className: 'mp-range', min, max, value, onChange })",
+                adapter: 'mpRange',
+                code: "mpRange({ min, max, value, 'aria-label': label, onChange })",
               },
-              h('input', {
-                type: 'range',
-                className: 'mp-range',
+              mpRange({
                 min: 0,
                 max: 100,
                 value: rangeValue,
@@ -48401,6 +48361,7 @@ window.__ModuleLoader__.load({
                 },
               }),
               h('span', { className: 'mp-set-val' }, rangeValue + '%'),
+              mpRange({ min: -10, max: 10, value: 0, disabled: true, 'aria-label': t('gallery.disabled') }),
             ),
             h(GalleryCase, {
                 title: t('gallery.caseVolume'),
@@ -48915,13 +48876,13 @@ window.__ModuleLoader__.load({
         'div',
         { className: cx('mp-eq-fader', (Number(props.value) || 0) !== 0 && 'is-active') },
         h('span', { className: 'mp-eq-fader-value' }, eqFormatDb(props.value)),
-        h('input', {
-          type: 'range',
+        mpRange({
           min: -EQ_MAX_DB,
           max: EQ_MAX_DB,
           step: 0.5,
           value: Number(props.value) || 0,
           'aria-label': props.label + ' Hz',
+          'aria-orientation': 'vertical',
           title: props.label + ' Hz',
           onChange: function (event) {
             props.onChange(Number(event.target.value))
@@ -48961,13 +48922,11 @@ window.__ModuleLoader__.load({
         'div',
         { className: 'mp-eq-fx-row' },
         h('span', { className: 'mp-eq-fx-label' }, t(EQ_EFFECT_LABEL_KEYS[control.id])),
-        h('input', {
-          type: 'range',
+        mpRange({
           min: control.min,
           max: control.max,
           step: control.step,
           value: isFinite(value) ? value : control.neutral,
-          className: 'mp-range',
           'aria-label': t(EQ_EFFECT_LABEL_KEYS[control.id]),
           onChange: function (event) {
             var next = normalizeEqEffects(props.effects)
@@ -49018,9 +48977,8 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'mp-fx-label' }, t('page.volume')),
                 h('span', { className: 'mp-fx-value' }, Math.round((muted ? 0 : volume) * 100) + '%'),
               ),
-              h('input', {
-                type: 'range',
-                className: 'mp-range mp-fx-range',
+              mpRange({
+                className: 'mp-fx-range',
                 min: 0,
                 max: 1,
                 step: 0.01,
@@ -49597,13 +49555,13 @@ window.__ModuleLoader__.load({
         'div',
         { className: cx('mp-eq-fader', (Number(props.value) || 0) !== 0 && 'is-active') },
         h('span', { className: 'mp-eq-fader-value' }, eqFormatDb(props.value)),
-        h('input', {
-          type: 'range',
+        mpRange({
           min: -EQ_MAX_DB,
           max: EQ_MAX_DB,
           step: 0.5,
           value: Number(props.value) || 0,
           'aria-label': props.label + ' Hz',
+          'aria-orientation': 'vertical',
           'aria-valuetext': eqFormatDb(props.value) + ' dB',
           onChange: function (event) {
             props.onChange(Number(event.target.value))
@@ -49639,9 +49597,7 @@ window.__ModuleLoader__.load({
             : null,
           h('span', { className: 'mp-eqwin-effect-value' }, valueText),
         ),
-        h('input', {
-          type: 'range',
-          className: 'mp-range',
+        mpRange({
           min: control.min,
           max: control.max,
           step: control.step,
@@ -50395,30 +50351,8 @@ window.__ModuleLoader__.load({
             if (Math.abs(morph - target) < 0.003) morph = target
             morphRef.current = morph
 
+            // The native range draws the rail and the thumb. Only the waveform and hover hint need canvas.
             if (morph < 0.02 && target === 0) {
-              var trackH = 4
-              var trackY = h / 2
-              function rail(x, width, color) {
-                if (width <= 0) return
-                ctx.fillStyle = color
-                if (typeof ctx.roundRect === 'function') {
-                  ctx.beginPath()
-                  ctx.roundRect(x, trackY - trackH / 2, width, trackH, trackH / 2)
-                  ctx.fill()
-                } else {
-                  ctx.fillRect(x, trackY - trackH / 2, width, trackH)
-                }
-              }
-              rail(0, w, '#26262c')
-              if (durationRef.current > 0 && bufferedRef.current > 0) {
-                rail(0, Math.min(1, bufferedRef.current / durationRef.current) * w, '#3a3a43')
-              }
-              var playedWidth = progressRef.current * w
-              rail(0, playedWidth, 'hsla(' + tone.h + ',' + tone.s + '%,' + tone.l + '%,1)')
-              ctx.fillStyle = '#f7f7f8'
-              ctx.beginPath()
-              ctx.arc(Math.max(5, Math.min(w - 5, playedWidth)), trackY, 5, 0, Math.PI * 2)
-              ctx.fill()
               if (hoverRef.current !== null) {
                 ctx.fillStyle = 'rgba(255,255,255,.3)'
                 ctx.fillRect(Math.max(0, Math.min(w - 1, hoverRef.current * w)), 0, 1, h)
@@ -50481,10 +50415,6 @@ window.__ModuleLoader__.load({
                 ctx.fillStyle = 'rgba(255,255,255,' + (0.22 + 0.68 * morph).toFixed(3) + ')'
                 ctx.fillRect(Math.max(0, Math.min(w - 1.5, head - 0.75)), 2, 1.5, h - 4)
               }
-              ctx.fillStyle = '#f7f7f8'
-              ctx.beginPath()
-              ctx.arc(Math.max(5, Math.min(w - 5, head)), h / 2, 5 - 2 * morph, 0, Math.PI * 2)
-              ctx.fill()
             }
             if (hoverRef.current !== null) {
               ctx.fillStyle = 'rgba(255,255,255,.3)'
@@ -50539,8 +50469,9 @@ window.__ModuleLoader__.load({
         chorusFraction !== null
           ? h('span', { className: 'mp-seek-chorus', style: { left: (chorusFraction * 100) + '%' }, 'aria-hidden': 'true', title: t('player.chorusMarker') })
           : null,
-        h('input', Object.assign(input, {
-          className: 'mp-wave-seek-input',
+        mpRange(Object.assign(input, {
+          className: props.wave === false ? 'mp-wave-seek-input' : 'mp-wave-seek-input is-wave',
+          style: { '--mp-buffer': mpRangeFill(buffered, 0, duration) },
           onPointerMove: function (event) {
             var rect = event.currentTarget.getBoundingClientRect()
             hoverRef.current = clamp((event.clientX - rect.left) / Math.max(1, rect.width), 0, 1)
@@ -51103,9 +51034,7 @@ window.__ModuleLoader__.load({
             h('span', null, label),
             h('span', { className: 'mp-npe-val' }, value + unit),
           ),
-          h('input', {
-            type: 'range',
-            className: 'mp-range',
+          mpRange({
             min: min,
             max: max,
             step: step,
@@ -54087,6 +54016,8 @@ window.__ModuleLoader__.load({
 
     function playbackTab(scope) {
       var prefs = scope.prefs
+      var duckPercent = Math.round((isFinite(Number(prefs.audioFocusDuckLevel)) ? Number(prefs.audioFocusDuckLevel) : 0.3) * 100)
+      var fadeMs = Number(prefs.audioFocusFadeMs) || 0
       var sleepRemaining = scope.sleepRemaining
       var online = scope.online
       var audioFocus = scope.audioFocus
@@ -54139,20 +54070,12 @@ window.__ModuleLoader__.load({
             onChange: function (value) { patchPrefs({ automixEnabled: value }) },
           })),
           crossfadeOn && !prefs.automixEnabled
-            ? h(
-                SetRow,
-                { key: 'crossfade-seconds', label: t('settings.crossfadeSeconds'), desc: t('settings.crossfadeSecondsHint') },
-                h('input', {
-                  type: 'range',
-                  className: 'mp-range',
-                  min: CROSSFADE_MIN_SECONDS,
-                  max: CROSSFADE_MAX_SECONDS,
-                  step: 1,
-                  value: crossfadeFadeSeconds(prefs),
-                  onChange: function (event) { patchPrefs({ crossfadeSeconds: Number(event.target.value) }) },
-                }),
-                h('span', { className: 'mp-set-val' }, crossfadeFadeSeconds(prefs) + ' s'),
-              )
+            ? mpRangeRow({
+                key: 'crossfade-seconds', label: t('settings.crossfadeSeconds'), desc: t('settings.crossfadeSecondsHint'),
+                min: CROSSFADE_MIN_SECONDS, max: CROSSFADE_MAX_SECONDS, step: 1,
+                value: crossfadeFadeSeconds(prefs), text: crossfadeFadeSeconds(prefs) + ' s',
+                onChange: function (value) { patchPrefs({ crossfadeSeconds: value }) },
+              })
             : null,
         ]
 
@@ -54444,38 +54367,18 @@ window.__ModuleLoader__.load({
             }),
           ),
           prefs.audioFocusDucking !== false
-            ? h(
-                SetRow,
-                { key: 'audio-focus-level', label: t('settings.audioFocusDuckLevel'), desc: t('settings.audioFocusDuckLevelDesc') },
-                h('input', {
-                  type: 'range',
-                  className: 'mp-range',
-                  min: 0,
-                  max: 100,
-                  step: 5,
-                  value: Math.round((isFinite(Number(prefs.audioFocusDuckLevel)) ? Number(prefs.audioFocusDuckLevel) : 0.3) * 100),
-                  onChange: function (event) {
-                    patchPrefs({ audioFocusDuckLevel: Number(event.target.value) / 100 })
-                  },
-                }),
-                h('span', { className: 'mp-set-val' }, Math.round((isFinite(Number(prefs.audioFocusDuckLevel)) ? Number(prefs.audioFocusDuckLevel) : 0.3) * 100) + '%'),
-              )
+            ? mpRangeRow({
+                key: 'audio-focus-level', label: t('settings.audioFocusDuckLevel'), desc: t('settings.audioFocusDuckLevelDesc'),
+                min: 0, max: 100, step: 5, value: duckPercent, text: duckPercent + '%',
+                onChange: function (value) { patchPrefs({ audioFocusDuckLevel: value / 100 }) },
+              })
             : null,
           prefs.audioFocusDucking !== false
-            ? h(
-                SetRow,
-                { key: 'audio-focus-fade', label: t('settings.audioFocusFade'), desc: t('settings.audioFocusFadeDesc') },
-                h('input', {
-                  type: 'range',
-                  className: 'mp-range',
-                  min: 0,
-                  max: 1000,
-                  step: 50,
-                  value: Number(prefs.audioFocusFadeMs) || 0,
-                  onChange: function (event) { patchPrefs({ audioFocusFadeMs: Number(event.target.value) }) },
-                }),
-                h('span', { className: 'mp-set-val' }, (Number(prefs.audioFocusFadeMs) || 0) + ' ms'),
-              )
+            ? mpRangeRow({
+                key: 'audio-focus-fade', label: t('settings.audioFocusFade'), desc: t('settings.audioFocusFadeDesc'),
+                min: 0, max: 1000, step: 50, value: fadeMs, text: fadeMs + ' ms',
+                onChange: function (value) { patchPrefs({ audioFocusFadeMs: value }) },
+              })
             : null,
           h(
             SetRow,
@@ -67977,9 +67880,8 @@ window.__ModuleLoader__.load({
         onPointerDown: function (event) { event.stopPropagation() },
         onClick: function (event) { event.stopPropagation() },
       },
-        h('input', {
-          type: 'range',
-          className: 'mp-range mp-tuning-range-input',
+        mpRange({
+          className: 'mp-tuning-range-input',
           min: String(min),
           max: String(max),
           step: String(step),
@@ -68764,32 +68666,17 @@ window.__ModuleLoader__.load({
         if (!isFinite(volume)) volume = 1
         var muted = snap.muted === true
         var heard = muted ? 0 : volume
-        return h(
-          'div',
-          { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-          h(IconButton, {
+        return mpRangeRow({
+          key: 'volume', label: t('sheet.volume'), min: 0, max: 1, step: 0.01,
+          value: heard, text: Math.round(heard * 100) + '%',
+          action: h(IconButton, {
             icon: muted || heard === 0 ? 'mute' : heard < 0.5 ? 'volumeLow' : 'volume',
             size: 16,
             title: muted ? t('sheet.unmute') : t('sheet.mute'),
-            onClick: function () {
-              player.setMuted(!muted)
-            },
+            onClick: function () { player.setMuted(!muted) },
           }),
-          h('input', {
-            type: 'range',
-            className: 'mp-range',
-            min: '0',
-            max: '1',
-            step: '0.01',
-            value: String(heard),
-            'aria-label': t('sheet.volume'),
-            onChange: function (event) {
-              player.setVolume(Number(event.target.value))
-            },
-            style: { width: '96px', minWidth: '0' },
-          }),
-          h('span', { className: 'mp-set-val', style: { width: '36px' } }, String(Math.round(heard * 100)) + '%'),
-        )
+          onChange: function (value) { player.setVolume(value) },
+        })
       }
 
       // 音频 tab — quality, volume, how playback flows, the loudness fix and the effects window.
@@ -68841,7 +68728,7 @@ window.__ModuleLoader__.load({
           ),
           mpCard('audio-playback', t('sheet.audioPlaybackSection'), 'volume',
             h('div', null,
-              mpPanelRow(t('sheet.volume'), volumeBlock()),
+              volumeBlock(),
               mpPanelRow(t('sheet.smartFade'), h(Switch, {
                 value: crossfadeFadeSeconds(prefs) > 0,
                 label: t('sheet.smartFade'),

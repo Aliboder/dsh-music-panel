@@ -66,9 +66,7 @@ function NpEditor(props) {
         h('span', null, label),
         h('span', { className: 'mp-npe-val' }, value + unit),
       ),
-      h('input', {
-        type: 'range',
-        className: 'mp-range',
+      mpRange({
         min: min,
         max: max,
         step: step,

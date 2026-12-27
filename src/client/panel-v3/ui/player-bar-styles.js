@@ -88,15 +88,6 @@ P3_CSS += `
 .mpv3-player-seek.is-long .mpv3-player-time { width: 8ch; }
 .mpv3-player-time:first-child { text-align: right; }
 .mpv3-player-time.is-preview { color: var(--dsw-alias-state-business-primary); }
-.mpv3-player-seek .mp-seek::after { background: var(--dsw-alias-state-business-primary); }
-.mpv3-player-seek .mp-seek::before { background: color-mix(in srgb, var(--dsw-alias-label-primary) 12%, transparent); }
-.mpv3-player-seek .mp-seek-buffer { background: color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent); }
-.mpv3-player-seek .mp-seek input::-webkit-slider-thumb {
-  opacity: 0;
-  background: var(--dsw-alias-state-business-primary);
-  box-shadow: 0 0 0 2px var(--dsw-alias-bg-layer-1);
-}
-.mpv3-player-seek .mp-seek input:is(:focus-visible,:active)::-webkit-slider-thumb { opacity: 1; }
 .mpv3-player-right { grid-area: tools; justify-content: flex-end; gap: 8px; }
 .mpv3-player-right .mpv3-player-vol { position: relative; flex: none; gap: 0; }
 .mpv3-player-vol .mp-volume-value, .mpv3-player-total, .mpv3-player-sleep {
@@ -125,7 +116,6 @@ P3_CSS += `
 @media (hover: hover) {
   .mpv3-player .mpv3-player-play:hover:not(:disabled) { transform: scale(1.06); }
   .mpv3-player-cover:hover img { transform: scale(1.05); }
-  .mpv3-player-seek .mp-seek:hover input::-webkit-slider-thumb { opacity: 1; }
 }
 .mpv3-player-cover img { transition: transform .2s ease; }
 .mpv3-player .mpv3-player-play:active:not(:disabled) { transform: scale(.95); }

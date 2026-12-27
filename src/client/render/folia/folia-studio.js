@@ -382,7 +382,7 @@ function FoliaStudioDialog(props) {
         controls: { Button, Switch, KitInput, KitSegmented, KitSegmentedTabs, KitSelect, Tooltip: hostComponent('Tooltip') },
         viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
         resetPool: function () { savePrefs({ lyricStyleRandomPool: null }) },
-        language: LANG, clock: fmtClock, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
+        language: LANG, clock: fmtClock, rangeFill: mpRangeFill, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
         toast: showToast, translate: t, thumbnail: mpLyricStyleThumb,
         cover: function (id) { return foliaAbsoluteUrl(API + 'assets/lyric-style-thumbs/placeholder_cover' + (id === 2 ? '-2' : '') + '.jpg') },
         portal: function (child, target, key) { return portal(child, target === document.body ? root.current : target, key) },

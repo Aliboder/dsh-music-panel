@@ -217,13 +217,9 @@ function VolumePopover(props) {
     },
     h('span', { className: 'mp-volume-pop-value' }, percent + '%'),
     h('div', { className: 'mp-volume-pop-track' },
-      h('input', {
+      mpRange({
         ref: sliderRef,
-        type: 'range',
-        className: 'mp-range mp-volume-slider',
-        // 左实右空：原生 range 轨道没有 progress 层，用变量把已填充比例交给 CSS 渐变；
-        // 竖排只旋转这个输入框，渐变因此自然变成从下往上。
-        style: { '--mp-fill': percent + '%' },
+        className: 'mp-volume-slider',
         min: '0',
         max: '1',
         step: '0.01',
@@ -232,6 +228,7 @@ function VolumePopover(props) {
         title: t('page.volume') + ' · ' + percent + '%',
         'aria-label': t('page.volume'),
         'aria-valuetext': percent + '%',
+        'aria-orientation': 'vertical',
         onChange: function (event) { props.onChange(Number(event.target.value)) },
         onPointerDown: function (event) { event.stopPropagation() },
       }),

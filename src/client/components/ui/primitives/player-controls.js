@@ -30,7 +30,6 @@ function useSeekInput(snap, time, duration, clearPreview) {
   }
   return {
     key: key,
-    type: 'range',
     min: 0,
     max: duration > 0 ? duration : 1,
     step: 0.5,
@@ -73,9 +72,7 @@ function SeekBar(props) {
   var chorusFraction = mpChorusFractionOf(chorusStart, readSavedLyricOffset(track ? track.path : '') + Number(prefs.lyricGlobalOffsetMs || 0), effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true))
   var duration = effectivePlayerDuration(time.duration, props.fallbackDuration, time.preview === true)
   var input = useSeekInput(snap, time, duration, clearPreview)
-  var percent = duration > 0 ? clamp(input.value / duration, 0, 1) * 100 : 0
   var buffered = Math.min(duration, Math.max(0, Number(time.buffered) || 0))
-  var bufferedPercent = duration > 0 ? clamp(buffered / duration, 0, 1) * 100 : 0
 
   function clearPreview() {
     if (typeof props.onPreview === 'function') props.onPreview(null)
@@ -92,17 +89,13 @@ function SeekBar(props) {
     'div',
     {
       className: 'mp-seek',
-      style: { '--mp-p': percent + '%', '--mp-b': bufferedPercent + '%' },
       onPointerMove: preview,
       onPointerLeave: clearPreview,
     },
-    h('span', { className: 'mp-seek-buffer', style: { width: bufferedPercent + '%' } }),
     chorusFraction !== null
       ? h('span', { className: 'mp-seek-chorus', style: { left: (chorusFraction * 100) + '%' }, 'aria-hidden': 'true', title: t('player.chorusMarker') })
       : null,
-    h('input', Object.assign(input, {
-      style: { '--mp-p': percent + '%', '--mp-b': bufferedPercent + '%' },
-    })),
+    mpRange(Object.assign(input, { style: { '--mp-buffer': mpRangeFill(buffered, 0, duration) } })),
   )
 }
 

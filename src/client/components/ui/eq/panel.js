@@ -36,9 +36,8 @@ function AudioEffectsPanel(props) {
             h('span', { className: 'mp-fx-label' }, t('page.volume')),
             h('span', { className: 'mp-fx-value' }, Math.round((muted ? 0 : volume) * 100) + '%'),
           ),
-          h('input', {
-            type: 'range',
-            className: 'mp-range mp-fx-range',
+          mpRange({
+            className: 'mp-fx-range',
             min: 0,
             max: 1,
             step: 0.01,

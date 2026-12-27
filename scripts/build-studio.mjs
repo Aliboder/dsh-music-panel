@@ -105,6 +105,14 @@ const result = await build({
         if (contents === source) throw Error('请复核歌词样式滑杆的类名')
         return { contents, loader: 'tsx' }
       })
+      // 凝彩图片弹窗有独立的 range；保留原版的拖动提交、取消与格式化。
+      ctx.onLoad({ filter: /[\\/]tempera[\\/]TemperaSettingsControls\.tsx$/ }, args => {
+        const source = read(args.path)
+        const contents = source.replace('className={rangeInputClass}',
+          'className="mp-range mp-tempera-range" aria-label={label} aria-valuetext={formatValue(value)} style={{ "--mp-fill": studioHost.rangeFill(value, min, max) }}')
+        if (contents === source) throw Error('请复核凝彩图片滑杆')
+        return { contents, loader: 'tsx' }
+      })
       // 两处使用 window 读取布局的原版模块共享音乐工作区尺寸。
       ctx.onLoad({ filter: /[\\/](?:LyricPreviewContext\.tsx|useMediaQuery\.ts)$/ }, args => ({
         contents: 'const window = studioHost.viewport;\n' + read(args.path), loader: 'tsx',

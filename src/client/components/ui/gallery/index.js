@@ -259,12 +259,10 @@ function ComponentGallery(props) {
         ),
         h(GalleryCase, {
             title: t('gallery.caseRange'),
-            adapter: '.mp-range',
-            code: "h('input', { type: 'range', className: 'mp-range', min, max, value, onChange })",
+            adapter: 'mpRange',
+            code: "mpRange({ min, max, value, 'aria-label': label, onChange })",
           },
-          h('input', {
-            type: 'range',
-            className: 'mp-range',
+          mpRange({
             min: 0,
             max: 100,
             value: rangeValue,
@@ -274,6 +272,7 @@ function ComponentGallery(props) {
             },
           }),
           h('span', { className: 'mp-set-val' }, rangeValue + '%'),
+          mpRange({ min: -10, max: 10, value: 0, disabled: true, 'aria-label': t('gallery.disabled') }),
         ),
         h(GalleryCase, {
             title: t('gallery.caseVolume'),

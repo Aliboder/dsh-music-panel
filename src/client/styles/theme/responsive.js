@@ -155,9 +155,7 @@ var MP_THEME_CSS_RESPONSIVE = [
 
 
   '.mp-pb-seek-full{position:absolute;left:0;right:0;top:0;height:18px;z-index:4}',
-  '.mp-pb-seek-full .mp-seek{height:18px;width:100%}',
-  '.mp-pb-seek-full .mp-seek input{height:18px}',
-  '.mp-pb-seek-full .mp-seek::before{background:color-mix(in srgb,var(--dsw-alias-label-primary,#f4f4f5) 13%,transparent)}',
+  '.mp-pb-seek-full .mp-seek{width:100%}',
   '.mp-pb-time{width:auto;min-width:0;margin-right:4px;white-space:nowrap}',
   '.mp-pb-queue-wrap{position:relative;display:flex;align-items:center}',
   '@media (max-height:860px){.mp-np-reflect-wave{height:30px}.mp-np{--mp-cover:min(31vw,40vh,440px)}.mp-np-body{padding-top:64px}.mp-np-meta{margin-bottom:20px}.mp-np-title{font-size:24px}.mp-np-artist{font-size:13px;margin-top:4px}.mp-np-cover-stage{margin-bottom:12px}.mp-np-quality{margin-bottom:12px;font-size:12px}.mp-np-transport{margin-top:16px;gap:40px}.mp-np-left{padding-bottom:46px}.mp-np-right{padding-bottom:46px}.mp-np-lyrics{padding-top:28px}}',

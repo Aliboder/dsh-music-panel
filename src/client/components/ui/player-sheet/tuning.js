@@ -83,9 +83,8 @@ function TuningRange(props) {
     onPointerDown: function (event) { event.stopPropagation() },
     onClick: function (event) { event.stopPropagation() },
   },
-    h('input', {
-      type: 'range',
-      className: 'mp-range mp-tuning-range-input',
+    mpRange({
+      className: 'mp-tuning-range-input',
       min: String(min),
       max: String(max),
       step: String(step),

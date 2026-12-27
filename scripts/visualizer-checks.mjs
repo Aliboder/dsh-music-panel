@@ -229,7 +229,9 @@ async function checkStatsControls(page) {
   }
   async function choose(label) {
     await page.getByRole('button', { name: '统计来源' }).press('Enter')
-    await page.getByRole('option', { name: label, exact: true }).press('Enter')
+    // 宿主菜单和独立预览页的列表分别使用 menuitem 和 option。
+    await page.getByRole('option', { name: label, exact: true })
+      .or(page.getByRole('menuitem', { name: label, exact: true })).press('Enter')
   }
   async function expectCover(id) {
     const img = page.locator('.mpv3-stats-row').filter({ hasText: 'Online ' + id }).locator('.mpv3-stats-cover img')
@@ -534,6 +536,7 @@ async function checkPlayerBar(page) {
     const percent = await bar.locator('.mp-volume-value').boundingBox()
     await page.mouse.click(percent.x+percent.width/2,percent.y+percent.height/2)
     await page.locator('.mp-volume-pop').waitFor({timeout:3000})
+    assert.equal(await page.locator('.mp-volume-pop .mp-range').evaluate(node => node.style.getPropertyValue('--mp-fill')), '60%')
     await page.keyboard.press('Escape')
     await page.locator('.mp-volume-pop').waitFor({state:'hidden',timeout:3000})
     const actions = await page.evaluate(()=>barCalls)

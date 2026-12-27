@@ -126,30 +126,8 @@ function WaveSeekBar(props) {
         if (Math.abs(morph - target) < 0.003) morph = target
         morphRef.current = morph
 
+        // The native range draws the rail and the thumb. Only the waveform and hover hint need canvas.
         if (morph < 0.02 && target === 0) {
-          var trackH = 4
-          var trackY = h / 2
-          function rail(x, width, color) {
-            if (width <= 0) return
-            ctx.fillStyle = color
-            if (typeof ctx.roundRect === 'function') {
-              ctx.beginPath()
-              ctx.roundRect(x, trackY - trackH / 2, width, trackH, trackH / 2)
-              ctx.fill()
-            } else {
-              ctx.fillRect(x, trackY - trackH / 2, width, trackH)
-            }
-          }
-          rail(0, w, '#26262c')
-          if (durationRef.current > 0 && bufferedRef.current > 0) {
-            rail(0, Math.min(1, bufferedRef.current / durationRef.current) * w, '#3a3a43')
-          }
-          var playedWidth = progressRef.current * w
-          rail(0, playedWidth, 'hsla(' + tone.h + ',' + tone.s + '%,' + tone.l + '%,1)')
-          ctx.fillStyle = '#f7f7f8'
-          ctx.beginPath()
-          ctx.arc(Math.max(5, Math.min(w - 5, playedWidth)), trackY, 5, 0, Math.PI * 2)
-          ctx.fill()
           if (hoverRef.current !== null) {
             ctx.fillStyle = 'rgba(255,255,255,.3)'
             ctx.fillRect(Math.max(0, Math.min(w - 1, hoverRef.current * w)), 0, 1, h)
@@ -212,10 +190,6 @@ function WaveSeekBar(props) {
             ctx.fillStyle = 'rgba(255,255,255,' + (0.22 + 0.68 * morph).toFixed(3) + ')'
             ctx.fillRect(Math.max(0, Math.min(w - 1.5, head - 0.75)), 2, 1.5, h - 4)
           }
-          ctx.fillStyle = '#f7f7f8'
-          ctx.beginPath()
-          ctx.arc(Math.max(5, Math.min(w - 5, head)), h / 2, 5 - 2 * morph, 0, Math.PI * 2)
-          ctx.fill()
         }
         if (hoverRef.current !== null) {
           ctx.fillStyle = 'rgba(255,255,255,.3)'
@@ -270,8 +244,9 @@ function WaveSeekBar(props) {
     chorusFraction !== null
       ? h('span', { className: 'mp-seek-chorus', style: { left: (chorusFraction * 100) + '%' }, 'aria-hidden': 'true', title: t('player.chorusMarker') })
       : null,
-    h('input', Object.assign(input, {
-      className: 'mp-wave-seek-input',
+    mpRange(Object.assign(input, {
+      className: props.wave === false ? 'mp-wave-seek-input' : 'mp-wave-seek-input is-wave',
+      style: { '--mp-buffer': mpRangeFill(buffered, 0, duration) },
       onPointerMove: function (event) {
         var rect = event.currentTarget.getBoundingClientRect()
         hoverRef.current = clamp((event.clientX - rect.left) / Math.max(1, rect.width), 0, 1)

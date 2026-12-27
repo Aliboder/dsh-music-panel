@@ -27,32 +27,17 @@ function createAudioPane(deps) {
     if (!isFinite(volume)) volume = 1
     var muted = snap.muted === true
     var heard = muted ? 0 : volume
-    return h(
-      'div',
-      { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-      h(IconButton, {
+    return mpRangeRow({
+      key: 'volume', label: t('sheet.volume'), min: 0, max: 1, step: 0.01,
+      value: heard, text: Math.round(heard * 100) + '%',
+      action: h(IconButton, {
         icon: muted || heard === 0 ? 'mute' : heard < 0.5 ? 'volumeLow' : 'volume',
         size: 16,
         title: muted ? t('sheet.unmute') : t('sheet.mute'),
-        onClick: function () {
-          player.setMuted(!muted)
-        },
+        onClick: function () { player.setMuted(!muted) },
       }),
-      h('input', {
-        type: 'range',
-        className: 'mp-range',
-        min: '0',
-        max: '1',
-        step: '0.01',
-        value: String(heard),
-        'aria-label': t('sheet.volume'),
-        onChange: function (event) {
-          player.setVolume(Number(event.target.value))
-        },
-        style: { width: '96px', minWidth: '0' },
-      }),
-      h('span', { className: 'mp-set-val', style: { width: '36px' } }, String(Math.round(heard * 100)) + '%'),
-    )
+      onChange: function (value) { player.setVolume(value) },
+    })
   }
 
   // 音频 tab — quality, volume, how playback flows, the loudness fix and the effects window.
@@ -104,7 +89,7 @@ function createAudioPane(deps) {
       ),
       mpCard('audio-playback', t('sheet.audioPlaybackSection'), 'volume',
         h('div', null,
-          mpPanelRow(t('sheet.volume'), volumeBlock()),
+          volumeBlock(),
           mpPanelRow(t('sheet.smartFade'), h(Switch, {
             value: crossfadeFadeSeconds(prefs) > 0,
             label: t('sheet.smartFade'),

@@ -6,6 +6,8 @@
 
 function playbackTab(scope) {
   var prefs = scope.prefs
+  var duckPercent = Math.round((isFinite(Number(prefs.audioFocusDuckLevel)) ? Number(prefs.audioFocusDuckLevel) : 0.3) * 100)
+  var fadeMs = Number(prefs.audioFocusFadeMs) || 0
   var sleepRemaining = scope.sleepRemaining
   var online = scope.online
   var audioFocus = scope.audioFocus
@@ -58,20 +60,12 @@ function playbackTab(scope) {
         onChange: function (value) { patchPrefs({ automixEnabled: value }) },
       })),
       crossfadeOn && !prefs.automixEnabled
-        ? h(
-            SetRow,
-            { key: 'crossfade-seconds', label: t('settings.crossfadeSeconds'), desc: t('settings.crossfadeSecondsHint') },
-            h('input', {
-              type: 'range',
-              className: 'mp-range',
-              min: CROSSFADE_MIN_SECONDS,
-              max: CROSSFADE_MAX_SECONDS,
-              step: 1,
-              value: crossfadeFadeSeconds(prefs),
-              onChange: function (event) { patchPrefs({ crossfadeSeconds: Number(event.target.value) }) },
-            }),
-            h('span', { className: 'mp-set-val' }, crossfadeFadeSeconds(prefs) + ' s'),
-          )
+        ? mpRangeRow({
+            key: 'crossfade-seconds', label: t('settings.crossfadeSeconds'), desc: t('settings.crossfadeSecondsHint'),
+            min: CROSSFADE_MIN_SECONDS, max: CROSSFADE_MAX_SECONDS, step: 1,
+            value: crossfadeFadeSeconds(prefs), text: crossfadeFadeSeconds(prefs) + ' s',
+            onChange: function (value) { patchPrefs({ crossfadeSeconds: value }) },
+          })
         : null,
     ]
 
@@ -363,38 +357,18 @@ function playbackTab(scope) {
         }),
       ),
       prefs.audioFocusDucking !== false
-        ? h(
-            SetRow,
-            { key: 'audio-focus-level', label: t('settings.audioFocusDuckLevel'), desc: t('settings.audioFocusDuckLevelDesc') },
-            h('input', {
-              type: 'range',
-              className: 'mp-range',
-              min: 0,
-              max: 100,
-              step: 5,
-              value: Math.round((isFinite(Number(prefs.audioFocusDuckLevel)) ? Number(prefs.audioFocusDuckLevel) : 0.3) * 100),
-              onChange: function (event) {
-                patchPrefs({ audioFocusDuckLevel: Number(event.target.value) / 100 })
-              },
-            }),
-            h('span', { className: 'mp-set-val' }, Math.round((isFinite(Number(prefs.audioFocusDuckLevel)) ? Number(prefs.audioFocusDuckLevel) : 0.3) * 100) + '%'),
-          )
+        ? mpRangeRow({
+            key: 'audio-focus-level', label: t('settings.audioFocusDuckLevel'), desc: t('settings.audioFocusDuckLevelDesc'),
+            min: 0, max: 100, step: 5, value: duckPercent, text: duckPercent + '%',
+            onChange: function (value) { patchPrefs({ audioFocusDuckLevel: value / 100 }) },
+          })
         : null,
       prefs.audioFocusDucking !== false
-        ? h(
-            SetRow,
-            { key: 'audio-focus-fade', label: t('settings.audioFocusFade'), desc: t('settings.audioFocusFadeDesc') },
-            h('input', {
-              type: 'range',
-              className: 'mp-range',
-              min: 0,
-              max: 1000,
-              step: 50,
-              value: Number(prefs.audioFocusFadeMs) || 0,
-              onChange: function (event) { patchPrefs({ audioFocusFadeMs: Number(event.target.value) }) },
-            }),
-            h('span', { className: 'mp-set-val' }, (Number(prefs.audioFocusFadeMs) || 0) + ' ms'),
-          )
+        ? mpRangeRow({
+            key: 'audio-focus-fade', label: t('settings.audioFocusFade'), desc: t('settings.audioFocusFadeDesc'),
+            min: 0, max: 1000, step: 50, value: fadeMs, text: fadeMs + ' ms',
+            onChange: function (value) { patchPrefs({ audioFocusFadeMs: value }) },
+          })
         : null,
       h(
         SetRow,
