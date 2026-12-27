@@ -25,9 +25,17 @@ export async function checkStudio(page) {
   const side = studio.locator('aside')
   const tabs = side.locator('.mp-studio-tabs')
   const click = (scope, name) => scope.getByText(name, { exact: true }).first().evaluate(element => element.click())
+  async function checkSegments(name) {
+    const overflow = await side.locator('.mp-studio-segments').evaluateAll(groups =>
+      groups.filter(group => [group, ...group.querySelectorAll('[role=tablist],[role=tab]')].some(el =>
+        el.clientWidth && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+      )).map(group => group.innerText))
+    assert.deepEqual(overflow, [], name + ' 分段选项应完整显示')
+  }
   const select = async name => {
     await click(tabs, name)
     await tabs.getByRole('tab', { name, selected: true }).waitFor()
+    await checkSegments(name)
   }
   await open.waitFor()
   const settingsChoice = page.locator('.mp-set-row').filter({ has: open }).locator('.mp-set-val')
@@ -105,6 +113,20 @@ export async function checkStudio(page) {
     console.log('检查样式', name)
     await click(studio.locator('section'), name)
     await page.waitForTimeout(200)
+    await checkSegments(name)
+    if (name === '绘光') {
+      const neighbours = side.getByRole('tablist', { name: '邻行' })
+      const previous = neighbours.getByRole('tab', { name: '上一行 + 当前行', exact: true })
+      const both = neighbours.getByRole('tab', { name: '上一行 + 当前行 + 下一行' })
+      await previous.click()
+      await page.waitForFunction(() => panel.prefsStore.get().lumiereTuning?.windowNeighbors === 1)
+      await page.setViewportSize({ width: 340, height: 740 })
+      await both.click()
+      await page.waitForFunction(() => panel.prefsStore.get().lumiereTuning?.windowNeighbors === 2)
+      await checkSegments('窄窗绘光')
+      assert.equal(await previous.evaluate(node => node.offsetHeight), await both.evaluate(node => node.offsetHeight))
+      await page.setViewportSize({ width: 1260, height: 850 })
+    }
     if (name === '时计' || name === '莫奈') {
       const label = name === '时计' ? '垂直位置' : '肖像位置'
       await side.getByText(label, { exact: true }).waitFor()
