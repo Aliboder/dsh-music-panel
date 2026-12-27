@@ -134,6 +134,7 @@ The lyrics matching bundle includes the t2cn converter from opencc-js 1.4.2 (MIT
 - 歌词舞台、样式过渡、字幕、20 款样式和六种背景的源码位于 `folia/src/components/visualizer/`。节拍时钟和动效信号位于 `folia/src/services/beatFx/` 和 `folia/src/stores/motionSignals.ts`。插件在 `src/folia-adapters/` 接入宿主与本机音频分析，构建入口位于 `src/folia-build/`。
 - 舞台使用 `folia-major-main` 0.8.2 基准及 [Folia 0.8.6](https://github.com/chthollyphile/folia-major/tree/770fe5c925249bd1ae43b91cf067cfd819c777ed) 补充镜像。文件校验值和适配清单见 `folia/mirror.manifest.json`。
 - 0.8.6 的米偌、雾笺、莫奈、FIA 编辑算法、歌词装饰和 QQ 音乐简介处理均保留原始路径。插件复用雾笺的字体骨架估算书写轨迹，不分发笔画推理模型。
+- 歌词匹配预览复用 `folia/src/components/modal/lyric-match/LyricPreviewPanel.tsx` 的行选择与高亮逻辑，以及 `folia/src/components/remote/remoteLyricText.ts` 的原文分段。队列插入、收听时长结算、在线曲目关联与本地字段整理分别使用 `queueAddBehavior.ts`、`playbackListenTracker.ts`、`catalogRefs.ts` 和 `localSongFieldPlan.ts`。
 - 随本项目以 AGPL-3.0-only 分发；完整对应源码即本仓库的上述目录。
 
 ## Fusion Pixel Font
