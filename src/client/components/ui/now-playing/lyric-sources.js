@@ -46,7 +46,7 @@ function useNowPlayingLyricSources(props) {
             'online/lyric-state?provider=' +
             encodeURIComponent(props.track.onlineProvider) +
             '&id=' +
-            encodeURIComponent(props.track.onlineId || ''),
+            encodeURIComponent(props.track.onlineId || '') + MPLyricUrls.cloudQuery(props.track),
         )
           .then(function (body) {
             if (cancelled) return

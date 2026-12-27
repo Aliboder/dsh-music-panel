@@ -227,6 +227,8 @@ export function onlineSongId(song) {
 }
 
 /** The lyric record key for an online song (the same store local files use). */
-export function onlineLyricKey(provider, id) {
-  return `online:${String(provider ?? '')}:${String(id ?? '')}`
+export function onlineLyricKey(provider, id, cloudOwner) {
+  const suffix = provider === 'netease' && typeof cloudOwner === 'string'
+    ? ':cloud:' + (/^[a-f0-9]{64}$/.test(cloudOwner) ? cloudOwner : '') : ''
+  return 'online:' + String(provider ?? '') + ':' + String(id ?? '') + suffix
 }

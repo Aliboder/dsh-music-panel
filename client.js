@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "4cf14d561341"
+    var CLIENT_BUILD = "cd1c12e547eb"
 
     // ── src/client/app/runtime.js
     /**
@@ -8717,13 +8717,17 @@ window.__ModuleLoader__.load({
         return encodeURIComponent(String(value === undefined || value === null ? '' : value))
       }
 
+      function cloudQuery(track) {
+        return track.variant === 'cloud' ? '&variant=cloud&cloudOwner=' + enc(track.cloudOwner) : ''
+      }
+
       /** 平台歌词；preferred 是用户在设置里选的优先来源。 */
       function onlineLyric(track, wanted) {
         return (
           API +
           'online/lyric?provider=' + enc(track.onlineProvider) +
           '&id=' + enc(track.onlineId) +
-          (track.variant === 'cloud' ? '&variant=cloud&cloudOwner=' + enc(track.cloudOwner) : '') +
+          cloudQuery(track) +
           '&title=' + enc(track.title) +
           '&artist=' + enc(track.artist) +
           '&album=' + enc(track.album) +
@@ -8771,7 +8775,7 @@ window.__ModuleLoader__.load({
         var opts = options !== null && typeof options === 'object' ? options : {}
         return (
           API +
-          'online/best-lyric?provider=' + enc(track.onlineProvider) +
+          'online/best-lyric?provider=' + enc(track.onlineProvider) + cloudQuery(track) +
           '&id=' + enc(track.onlineId) +
           '&title=' + enc(track.title) +
           '&artist=' + enc(track.artist) +
@@ -8786,6 +8790,7 @@ window.__ModuleLoader__.load({
       }
 
       return {
+        cloudQuery: cloudQuery,
         onlineLyric: onlineLyric,
         onlineChorus: onlineChorus,
         local: local,
@@ -9219,6 +9224,34 @@ window.__ModuleLoader__.load({
         })
       }
 
+      // 跟随 Folia 的资源键：只重载仍在订阅这首歌的界面。改偏移无需重新联网。
+      function refresh(key) {
+        if (!key) return
+        invalidate(key)
+        notify(key, { key: key, invalidated: true })
+      }
+
+      function rebake(key) {
+        var result = cache.get(key)
+        if (!result || !result.document) return false
+        result.lyrics = mpPrepareLyrics(result.document, key, result.chorusRanges).lyrics
+        notify(key, Object.assign({}, result, { rebaked: true }))
+        return true
+      }
+
+      function updateOffset(key, value) {
+        var result = cache.get(key)
+        if (result) result.offsetMs = value
+        notify(key, { key: key, offsetOnly: true, offsetMs: value })
+      }
+
+      // 多个界面同时响应首选来源变化时，只有第一个清理共享请求。
+      var priority
+      function syncPriority(next) {
+        if (priority !== undefined && priority !== next) invalidate()
+        priority = next
+      }
+
       /** Forget one song's resolved lyric (after the listener changes its source), or all. */
       function invalidate(key) {
         if ((key === undefined || key === nextMatchKey) && warmController) {
@@ -9252,7 +9285,7 @@ window.__ModuleLoader__.load({
         var lines = result && (result.document ? result.document.lines : result.lyrics)
         return Array.isArray(lines) && lines.every(function (line) { return typeof line.fullText === 'string' }) ? lines : null
       }
-      return { load: load, prefetch: prefetch, whenReady: whenReady, cachedLines: cachedLines, invalidate: invalidate, keyOf: keyOf, subscribe: subscribe }
+      return { refresh: refresh, rebake: rebake, updateOffset: updateOffset, syncPriority: syncPriority, load: load, prefetch: prefetch, whenReady: whenReady, cachedLines: cachedLines, invalidate: invalidate, keyOf: keyOf, subscribe: subscribe }
     })()
 
     // ── src/client/render/lyrics/worker-source.js
@@ -51310,7 +51343,6 @@ window.__ModuleLoader__.load({
       var wordBtnRef = deps.wordBtnRef
       var offsetMs = deps.offsetMs
       var setOffsetMs = deps.setOffsetMs
-      var setLyricReload = deps.setLyricReload
       var cover = deps.cover
       var sourceInfo = deps.sourceInfo
       var lyricDocRef = deps.lyricDocRef
@@ -51321,6 +51353,7 @@ window.__ModuleLoader__.load({
         setOffsetMs(next)
         // Remembered per song, exactly as Folia's lyricOffsetMemory does for every track.
         rememberLyricOffset(trackPath, next)
+        MPLyricLoader.updateOffset(trackPath, next)
         // Local tracks also keep the host-side offset (and can write it into the file).
         if (track.onlineProvider) return
         postJson(API + 'lyrics/calibrate', { path: track.path, offsetMs: next }).catch(function (error) {
@@ -51375,9 +51408,7 @@ window.__ModuleLoader__.load({
         if (!track || track.onlineProvider) return
         postJson(API + 'lyrics/calibrate', { path: track.path, offsetMs: offsetMs, write: true })
           .then(function () {
-            setLyricReload(function (value) {
-              return value + 1
-            })
+            MPLyricLoader.refresh(trackPath)
             showToast(t('page.lyricsSaved'))
           })
           .catch(function (error) {
@@ -51393,6 +51424,9 @@ window.__ModuleLoader__.load({
        * baked boundaries cannot be removed from an already-prepared copy.
        */
       function applyLyricSegmentation(record) {
+        if (MPLyricLoader.rebake(trackPath)) return
+        var current = player.getSnapshot()
+        if (MPLyricLoader.keyOf(current.queue[current.index]) !== trackPath) return
         if (typeof MPFoliaLyrics === 'undefined' || MPFoliaLyrics === null) return
         if (!Array.isArray(lyrics) || lyrics.length === 0) return
         if (record === null) {
@@ -51429,7 +51463,7 @@ window.__ModuleLoader__.load({
         // window keeps only the lyric half (`OnlineSongLyricMatch`).
         pushLayer('lyricMatch', {
           track: {
-            path: track.path,
+            path: trackPath,
             title: trackTitleOf(track),
             artist: trackArtistOf(track),
             album: track.album || '',
@@ -51442,10 +51476,7 @@ window.__ModuleLoader__.load({
           online: Boolean(track.onlineProvider),
           applyToRecord: true,
           onSaved: function () {
-            MPLyricLoader.invalidate(track.path)
-            setLyricReload(function (value) {
-              return value + 1
-            })
+            MPLyricLoader.refresh(trackPath)
           },
         })
       }
@@ -51567,7 +51598,6 @@ window.__ModuleLoader__.load({
       var setSourceInfo = deps.setSourceInfo
       var lyricPriorityKey = deps.lyricPriorityKey
       var lyricDocRef = deps.lyricDocRef
-      var lyricPrefsKeyRef = deps.lyricPrefsKeyRef
       var lyricRulesKey = deps.lyricRulesKey
 
       function armIcuFolia() {
@@ -51584,10 +51614,7 @@ window.__ModuleLoader__.load({
         function () {
           if (props.open !== true || trackPath === '') return undefined
           var cancelled = false
-          if (lyricPrefsKeyRef.current !== lyricPriorityKey) {
-            lyricPrefsKeyRef.current = lyricPriorityKey
-            MPLyricLoader.invalidate()
-          }
+          MPLyricLoader.syncPriority(lyricPriorityKey)
           lyricDocRef.current = null
           setLyrics([])
           setLyricSource('')
@@ -51598,7 +51625,15 @@ window.__ModuleLoader__.load({
           // way; this is where its replacement lands. The listener is also the diagnostics
           // point: an upgrade is a second lyric load, told apart from the platform's own.
           var unsubscribe = MPLyricLoader.subscribe(trackPath, function (next) {
-            if (cancelled || next.upgraded === undefined) return
+            if (cancelled) return
+            if (next.invalidated) {
+              cancelled = true
+              setLyricReload(function (value) { return value + 1 })
+              return
+            }
+            if (next.rebaked) return setLyrics(next.lyrics)
+            if (next.offsetOnly) return setOffsetMs(next.offsetMs)
+            if (next.upgraded === undefined) return
             setLyrics(next.document === null ? legacyLinesToFolia(next.lyrics) : next.lyrics)
             lyricDocRef.current = next.document === null
               ? null
@@ -51638,6 +51673,7 @@ window.__ModuleLoader__.load({
               // lyric where playback starts, so this asks the same module the gate already
               // did instead of fetching a second copy.
               var loaded = await MPLyricLoader.load(current)
+              if (cancelled) return
               var lyricsNow = loaded.lyrics
               var usedFolia = loaded.document !== null
               if (current.onlineProvider) {
@@ -51915,10 +51951,10 @@ window.__ModuleLoader__.load({
 
     // 导出使用显示规则生效前的原文。Folia 仅把单曲偏移记在 .fia 中，不改音节的时间戳。
     function currentLyricFileEntry(track, saved, source, offsetMs) {
-      if (!track || !saved || saved.path !== track.path || source === 'pure') return null
+      if (!track || !saved || saved.path !== (track.variant === 'cloud' ? MPLyricLoader.keyOf(track) : track.path) || source === 'pure') return null
       var original = saved.document
       if (!original || !Array.isArray(original.lines) || !original.lines.length) return null
-      var segments = readLyricSegmentation(track.path)
+      var segments = readLyricSegmentation(saved.path)
       var lyrics = segments ? MPFoliaLyrics.applyLyricWordSegmentation(original, segments) || original : original
       var online = !!track.onlineProvider
       var kind = source === 'imported' || source === 'embedded' ? source
@@ -52247,7 +52283,7 @@ window.__ModuleLoader__.load({
                 'online/lyric-state?provider=' +
                 encodeURIComponent(props.track.onlineProvider) +
                 '&id=' +
-                encodeURIComponent(props.track.onlineId || ''),
+                encodeURIComponent(props.track.onlineId || '') + MPLyricUrls.cloudQuery(props.track),
             )
               .then(function (body) {
                 if (cancelled) return
@@ -52439,7 +52475,7 @@ window.__ModuleLoader__.load({
       var time = usePlayerTime(props.open === true && pageHidden !== true)
       var prefs = usePrefs()
       var track = snap.queue[snap.index] || null
-      var trackPath = track ? track.path : ''
+      var trackPath = MPLyricLoader.keyOf(track)
       // Fade the incoming cover/title/artist only. Removing the outgoing node with
       // a zero-length animation keeps rapid next/previous clicks responsive; the
       // old implementation kept it on screen for the whole fade and felt blocked.
@@ -52616,12 +52652,11 @@ window.__ModuleLoader__.load({
       var lyricDocRef = useRef(null)
       // Which priority/preferred-source pair the shared loader was filled with: a change means
       // the resolved lyrics on record may differ now, so its cache is dropped once.
-      var lyricPrefsKeyRef = useRef(lyricPriorityKey)
       var lyricRulesKey = mpLyricRulesKey()
       // Folia loads icu-folia's engines lazily and re-bakes the shown lyrics when they land.
       // Armed with the first document that can carry a split; the reload is a module-level
       // one-shot (a per-run flag would re-arm every pass and loop: see the note in CHANGELOG).
-      var npIcu = createNowPlayingIcu({ props: props, snap: snap, time: time, prefs: prefs, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricsLoading: setLyricsLoading, setLyricError: setLyricError, setLyricSource: setLyricSource, setChromeVisible: setChromeVisible, chromePinned: chromePinned, offsetMs: offsetMs, setOffsetMs: setOffsetMs, lyricReload: lyricReload, setLyricReload: setLyricReload, setSourceInfo: setSourceInfo, lyricPriorityKey: lyricPriorityKey, lyricDocRef: lyricDocRef, lyricPrefsKeyRef: lyricPrefsKeyRef, lyricRulesKey: lyricRulesKey })
+      var npIcu = createNowPlayingIcu({ props: props, snap: snap, time: time, prefs: prefs, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricsLoading: setLyricsLoading, setLyricError: setLyricError, setLyricSource: setLyricSource, setChromeVisible: setChromeVisible, chromePinned: chromePinned, offsetMs: offsetMs, setOffsetMs: setOffsetMs, lyricReload: lyricReload, setLyricReload: setLyricReload, setSourceInfo: setSourceInfo, lyricPriorityKey: lyricPriorityKey, lyricDocRef: lyricDocRef, lyricRulesKey: lyricRulesKey })
       var armIcuFolia = npIcu.armIcuFolia
       var duration = effectivePlayerDuration(time.duration, track ? track.durationSec : 0, time.preview === true)
       var favorite = track !== null && props.favoriteSet[track.path] === true
@@ -52629,7 +52664,7 @@ window.__ModuleLoader__.load({
       // Every offset edit goes through here: state + Folia's per-song memory. The card used to
       // receive the raw setter, so its changes never reached the memory and the next load reset
       // them to the stored value (usually 0).
-      var npLyric = createNowPlayingLyricControls({ props: props, track: track, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricError: setLyricError, setEditorOpen: setEditorOpen, setIsFullscreen: setIsFullscreen, settingsOpen: settingsOpen, setSettingsOpen: setSettingsOpen, settingsBtnRef: settingsBtnRef, npRef: npRef, setSettingsPos: setSettingsPos, setExtraPanel: setExtraPanel, sleepCustom: sleepCustom, sheetOpen: sheetOpen, setSheetOpen: setSheetOpen, setSheetAnchor: setSheetAnchor, wordBtnRef: wordBtnRef, offsetMs: offsetMs, setOffsetMs: setOffsetMs, setLyricReload: setLyricReload, cover: cover, sourceInfo: sourceInfo, lyricDocRef: lyricDocRef })
+      var npLyric = createNowPlayingLyricControls({ props: props, track: track, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricError: setLyricError, setEditorOpen: setEditorOpen, setIsFullscreen: setIsFullscreen, settingsOpen: settingsOpen, setSettingsOpen: setSettingsOpen, settingsBtnRef: settingsBtnRef, npRef: npRef, setSettingsPos: setSettingsPos, setExtraPanel: setExtraPanel, sleepCustom: sleepCustom, sheetOpen: sheetOpen, setSheetOpen: setSheetOpen, setSheetAnchor: setSheetAnchor, wordBtnRef: wordBtnRef, offsetMs: offsetMs, setOffsetMs: setOffsetMs, cover: cover, sourceInfo: sourceInfo, lyricDocRef: lyricDocRef })
       var setLyricOffset = npLyric.setLyricOffset
       var applyOffset = npLyric.applyOffset
       var setSleep = npLyric.setSleep
@@ -52692,8 +52727,7 @@ window.__ModuleLoader__.load({
           lyricsText: lyricsText,
           lyricsPath: trackPath,
           onLyricsSaved: function () {
-            MPLyricLoader.invalidate(trackPath)
-            setLyricReload(lyricReload + 1)
+            MPLyricLoader.refresh(trackPath)
           },
           accentCss: mpAccentCss(flowAccent),
           gainAutoEstimated: snap.gainEstimated === true,
@@ -52715,6 +52749,7 @@ window.__ModuleLoader__.load({
               var record = {
                 provider: String(track.onlineProvider),
                 id: String(track.onlineId || ''),
+                cloudOwner: track.variant === 'cloud' ? (track.cloudOwner || '') : undefined,
               }
               request = key === 'pure'
                 ? postJson(API + 'online/lyric-choice', Object.assign({}, record, { pureMusic: true }))
@@ -52726,10 +52761,7 @@ window.__ModuleLoader__.load({
             }
             request
               .then(function () {
-                MPLyricLoader.invalidate(trackPath)
-                setLyricReload(function (value) {
-                  return value + 1
-                })
+                MPLyricLoader.refresh(trackPath)
               })
               .catch(function (error) {
                 if (typeof showToast === 'function') showToast(errorText(error))
@@ -52740,15 +52772,13 @@ window.__ModuleLoader__.load({
               ? postJson(API + 'online/lyric-choice', {
                   provider: String(track.onlineProvider),
                   id: String(track.onlineId || ''),
+                  cloudOwner: track.variant === 'cloud' ? (track.cloudOwner || '') : undefined,
                   source: null,
                 })
               : postJson(API + 'lyrics/choice', { path: trackPath, source: 'auto' })
             request
               .then(function () {
-                MPLyricLoader.invalidate(trackPath)
-                setLyricReload(function (value) {
-                  return value + 1
-                })
+                MPLyricLoader.refresh(trackPath)
               })
               .catch(function (error) {
                 if (typeof showToast === 'function') showToast(errorText(error))
@@ -52758,17 +52788,16 @@ window.__ModuleLoader__.load({
           onOpenLyricSegmentation: openLyricSegmentation,
           onOpenLyricFile: function () {
             pushLayer('lyricFile', {
-              path: trackPath,
-              name: (trackPath.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
+              path: track.path,
+              name: (track.path.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
               text: lyricsText,
               entry: currentLyricFileEntry(track, lyricDocRef.current, lyricSource, offsetMs),
               // An online song imports onto its record; there is no file to write.
               online: track !== null && track.onlineProvider
-                ? { provider: String(track.onlineProvider), id: String(track.onlineId || '') }
+                ? { provider: String(track.onlineProvider), id: String(track.onlineId || ''), cloudOwner: track.variant === 'cloud' ? (track.cloudOwner || '') : undefined }
                 : null,
               onSaved: function () {
-                MPLyricLoader.invalidate(trackPath)
-                setLyricReload(lyricReload + 1)
+                MPLyricLoader.refresh(trackPath)
               },
             })
           },
@@ -52825,7 +52854,7 @@ window.__ModuleLoader__.load({
               if (track !== null) {
                 pushLayer('lyricMatch', {
                   track: {
-                    path: track.path,
+                    path: trackPath,
                     title: trackTitleOf(track),
                     artist: trackArtistOf(track),
                     album: track.album || '',
@@ -52838,10 +52867,7 @@ window.__ModuleLoader__.load({
                   online: Boolean(track.onlineProvider),
                   applyToRecord: true,
                   onSaved: function () {
-                    MPLyricLoader.invalidate(track.path)
-                    setLyricReload(function (value) {
-                      return value + 1
-                    })
+                    MPLyricLoader.refresh(trackPath)
                   },
                 })
               }
@@ -53405,7 +53431,6 @@ window.__ModuleLoader__.load({
       var key = MPLyricLoader.keyOf(track)
       var priority = nowPlayingLyricPriorityKey(prefs)
       var rules = mpLyricRulesKey()
-      var priorityRef = useRef(priority)
       var loadedPair = useState(null)
       var loaded = loadedPair[0]
       var setLoaded = loadedPair[1]
@@ -53428,10 +53453,7 @@ window.__ModuleLoader__.load({
         if (key === '') return undefined
         var live = true
         var upgraded = false
-        if (priorityRef.current !== priority) {
-          priorityRef.current = priority
-          MPLyricLoader.invalidate(key)
-        }
+        MPLyricLoader.syncPriority(priority)
         function accept(result) {
           if (!live) return
           setLoaded({ key: key, priority: priority, reload: reload, result: result })
@@ -53442,6 +53464,19 @@ window.__ModuleLoader__.load({
           }
         }
         var unsubscribe = MPLyricLoader.subscribe(key, function (result) {
+          if (result.invalidated) {
+            live = false
+            setReload(function (value) { return value + 1 })
+            return
+          }
+          if (result.offsetOnly) {
+            setLoaded(function (previous) {
+              return previous && previous.key === key
+                ? Object.assign({}, previous, { result: Object.assign({}, previous.result, { offsetMs: result.offsetMs }) })
+                : previous
+            })
+            return
+          }
           upgraded = true
           accept(result)
         })
@@ -53458,7 +53493,7 @@ window.__ModuleLoader__.load({
         : null
       var lines = useMemo(function () {
         if (result === null || result.pureMusic) return MP_AMBIENT_NO_LYRICS
-        if (result.document) return mpPrepareLyrics(result.document, track ? track.path : '', result.chorusRanges).lyrics
+        if (result.document) return mpPrepareLyrics(result.document, key, result.chorusRanges).lyrics
         return legacyLinesToFolia(result.lyrics)
       }, [result, rules, icuReady, key])
       return { lines: lines, offsetMs: result ? Number(result.offsetMs) || 0 : 0 }
@@ -70960,6 +70995,7 @@ window.__ModuleLoader__.load({
           : postJson(API + 'online/lyric-import', {
               provider: String(online.provider || ''),
               id: String(online.id || ''),
+              cloudOwner: online.cloudOwner,
               text: content,
               name: baseName + (fia ? '.fia' : '.lrc'),
               formatHint: fia ? 'fia' : '',
@@ -72000,7 +72036,7 @@ window.__ModuleLoader__.load({
       var track = snap.queue[snap.index]
       if (!prefs.composerLyrics || !track || !track.path) return null
       return h(ComposerLyricStrip, {
-        key: (display.external ? 'external:' : 'player:') + track.path,
+        key: (display.external ? 'external:' : 'player:') + MPLyricLoader.keyOf(track),
         track: track, prefs: prefs, playing: snap.playing === true, external: display.external,
       })
     }
@@ -72009,7 +72045,7 @@ window.__ModuleLoader__.load({
     function ComposerLyricStrip(props) {
       var prefs = props.prefs
       var track = props.track
-      var trackPath = track.path
+      var trackPath = MPLyricLoader.keyOf(track)
       var stripRef = useRef(null)
       var pair = useState([])
       var lines = pair[0]
@@ -72022,11 +72058,7 @@ window.__ModuleLoader__.load({
       var docRef = useRef(null)
       var lyricRulesKey = mpLyricRulesKey()
       // The same source settings the player page reloads for: the strip follows the same lyric.
-      var lyricSourceKey = (prefs.lyricLocalPriority === 'online' ? 'online' : 'local')
-        + '\u0000' + String(prefs.lyricPreferredSource || '')
-        + '\u0000' + (prefs.lyricKeepProviderWordTiming !== false ? 'keep-own' : 'all-sources')
-        + '\u0000' + (Array.isArray(prefs.lyricFormatOrder) ? prefs.lyricFormatOrder.join(',') : '')
-      var lastSourceKeyRef = useRef(null)
+      var lyricSourceKey = nowPlayingLyricPriorityKey(prefs)
       var reloadPair = useState(0)
       var lyricReload = reloadPair[0]
       var setLyricReload = reloadPair[1]
@@ -72050,12 +72082,17 @@ window.__ModuleLoader__.load({
         function () {
           var cancelled = false
           // A changed source setting invalidates the shared load before reading it again.
-          if (lastSourceKeyRef.current !== null && lastSourceKeyRef.current !== lyricSourceKey) {
-            MPLyricLoader.invalidate(trackPath)
-          }
-          lastSourceKeyRef.current = lyricSourceKey
+          MPLyricLoader.syncPriority(lyricSourceKey)
           var unsubscribe = MPLyricLoader.subscribe(trackPath, function (next) {
-            if (cancelled || next.upgraded === undefined) return
+            if (cancelled) return
+            if (next.invalidated) {
+              cancelled = true
+              setLyricReload(function (value) { return value + 1 })
+              return
+            }
+            if (next.rebaked) return setLines(composerLyricRows(next))
+            if (next.offsetOnly) return setLyricOffsetMs(next.offsetMs)
+            if (next.upgraded === undefined) return
             docRef.current = next.document === null
               ? null
               : { document: next.document, chorusRanges: next.chorusRanges }

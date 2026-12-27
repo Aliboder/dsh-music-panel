@@ -422,6 +422,34 @@ var MPLyricLoader = (function () {
     })
   }
 
+  // 跟随 Folia 的资源键：只重载仍在订阅这首歌的界面。改偏移无需重新联网。
+  function refresh(key) {
+    if (!key) return
+    invalidate(key)
+    notify(key, { key: key, invalidated: true })
+  }
+
+  function rebake(key) {
+    var result = cache.get(key)
+    if (!result || !result.document) return false
+    result.lyrics = mpPrepareLyrics(result.document, key, result.chorusRanges).lyrics
+    notify(key, Object.assign({}, result, { rebaked: true }))
+    return true
+  }
+
+  function updateOffset(key, value) {
+    var result = cache.get(key)
+    if (result) result.offsetMs = value
+    notify(key, { key: key, offsetOnly: true, offsetMs: value })
+  }
+
+  // 多个界面同时响应首选来源变化时，只有第一个清理共享请求。
+  var priority
+  function syncPriority(next) {
+    if (priority !== undefined && priority !== next) invalidate()
+    priority = next
+  }
+
   /** Forget one song's resolved lyric (after the listener changes its source), or all. */
   function invalidate(key) {
     if ((key === undefined || key === nextMatchKey) && warmController) {
@@ -455,5 +483,5 @@ var MPLyricLoader = (function () {
     var lines = result && (result.document ? result.document.lines : result.lyrics)
     return Array.isArray(lines) && lines.every(function (line) { return typeof line.fullText === 'string' }) ? lines : null
   }
-  return { load: load, prefetch: prefetch, whenReady: whenReady, cachedLines: cachedLines, invalidate: invalidate, keyOf: keyOf, subscribe: subscribe }
+  return { refresh: refresh, rebake: rebake, updateOffset: updateOffset, syncPriority: syncPriority, load: load, prefetch: prefetch, whenReady: whenReady, cachedLines: cachedLines, invalidate: invalidate, keyOf: keyOf, subscribe: subscribe }
 })()

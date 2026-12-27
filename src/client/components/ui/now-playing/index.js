@@ -24,7 +24,7 @@ function NowPlaying(props) {
   var time = usePlayerTime(props.open === true && pageHidden !== true)
   var prefs = usePrefs()
   var track = snap.queue[snap.index] || null
-  var trackPath = track ? track.path : ''
+  var trackPath = MPLyricLoader.keyOf(track)
   // Fade the incoming cover/title/artist only. Removing the outgoing node with
   // a zero-length animation keeps rapid next/previous clicks responsive; the
   // old implementation kept it on screen for the whole fade and felt blocked.
@@ -201,12 +201,11 @@ function NowPlaying(props) {
   var lyricDocRef = useRef(null)
   // Which priority/preferred-source pair the shared loader was filled with: a change means
   // the resolved lyrics on record may differ now, so its cache is dropped once.
-  var lyricPrefsKeyRef = useRef(lyricPriorityKey)
   var lyricRulesKey = mpLyricRulesKey()
   // Folia loads icu-folia's engines lazily and re-bakes the shown lyrics when they land.
   // Armed with the first document that can carry a split; the reload is a module-level
   // one-shot (a per-run flag would re-arm every pass and loop: see the note in CHANGELOG).
-  var npIcu = createNowPlayingIcu({ props: props, snap: snap, time: time, prefs: prefs, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricsLoading: setLyricsLoading, setLyricError: setLyricError, setLyricSource: setLyricSource, setChromeVisible: setChromeVisible, chromePinned: chromePinned, offsetMs: offsetMs, setOffsetMs: setOffsetMs, lyricReload: lyricReload, setLyricReload: setLyricReload, setSourceInfo: setSourceInfo, lyricPriorityKey: lyricPriorityKey, lyricDocRef: lyricDocRef, lyricPrefsKeyRef: lyricPrefsKeyRef, lyricRulesKey: lyricRulesKey })
+  var npIcu = createNowPlayingIcu({ props: props, snap: snap, time: time, prefs: prefs, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricsLoading: setLyricsLoading, setLyricError: setLyricError, setLyricSource: setLyricSource, setChromeVisible: setChromeVisible, chromePinned: chromePinned, offsetMs: offsetMs, setOffsetMs: setOffsetMs, lyricReload: lyricReload, setLyricReload: setLyricReload, setSourceInfo: setSourceInfo, lyricPriorityKey: lyricPriorityKey, lyricDocRef: lyricDocRef, lyricRulesKey: lyricRulesKey })
   var armIcuFolia = npIcu.armIcuFolia
   var duration = effectivePlayerDuration(time.duration, track ? track.durationSec : 0, time.preview === true)
   var favorite = track !== null && props.favoriteSet[track.path] === true
@@ -214,7 +213,7 @@ function NowPlaying(props) {
   // Every offset edit goes through here: state + Folia's per-song memory. The card used to
   // receive the raw setter, so its changes never reached the memory and the next load reset
   // them to the stored value (usually 0).
-  var npLyric = createNowPlayingLyricControls({ props: props, track: track, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricError: setLyricError, setEditorOpen: setEditorOpen, setIsFullscreen: setIsFullscreen, settingsOpen: settingsOpen, setSettingsOpen: setSettingsOpen, settingsBtnRef: settingsBtnRef, npRef: npRef, setSettingsPos: setSettingsPos, setExtraPanel: setExtraPanel, sleepCustom: sleepCustom, sheetOpen: sheetOpen, setSheetOpen: setSheetOpen, setSheetAnchor: setSheetAnchor, wordBtnRef: wordBtnRef, offsetMs: offsetMs, setOffsetMs: setOffsetMs, setLyricReload: setLyricReload, cover: cover, sourceInfo: sourceInfo, lyricDocRef: lyricDocRef })
+  var npLyric = createNowPlayingLyricControls({ props: props, track: track, trackPath: trackPath, lyrics: lyrics, setLyrics: setLyrics, setLyricError: setLyricError, setEditorOpen: setEditorOpen, setIsFullscreen: setIsFullscreen, settingsOpen: settingsOpen, setSettingsOpen: setSettingsOpen, settingsBtnRef: settingsBtnRef, npRef: npRef, setSettingsPos: setSettingsPos, setExtraPanel: setExtraPanel, sleepCustom: sleepCustom, sheetOpen: sheetOpen, setSheetOpen: setSheetOpen, setSheetAnchor: setSheetAnchor, wordBtnRef: wordBtnRef, offsetMs: offsetMs, setOffsetMs: setOffsetMs, cover: cover, sourceInfo: sourceInfo, lyricDocRef: lyricDocRef })
   var setLyricOffset = npLyric.setLyricOffset
   var applyOffset = npLyric.applyOffset
   var setSleep = npLyric.setSleep
@@ -277,8 +276,7 @@ function NowPlaying(props) {
       lyricsText: lyricsText,
       lyricsPath: trackPath,
       onLyricsSaved: function () {
-        MPLyricLoader.invalidate(trackPath)
-        setLyricReload(lyricReload + 1)
+        MPLyricLoader.refresh(trackPath)
       },
       accentCss: mpAccentCss(flowAccent),
       gainAutoEstimated: snap.gainEstimated === true,
@@ -300,6 +298,7 @@ function NowPlaying(props) {
           var record = {
             provider: String(track.onlineProvider),
             id: String(track.onlineId || ''),
+            cloudOwner: track.variant === 'cloud' ? (track.cloudOwner || '') : undefined,
           }
           request = key === 'pure'
             ? postJson(API + 'online/lyric-choice', Object.assign({}, record, { pureMusic: true }))
@@ -311,10 +310,7 @@ function NowPlaying(props) {
         }
         request
           .then(function () {
-            MPLyricLoader.invalidate(trackPath)
-            setLyricReload(function (value) {
-              return value + 1
-            })
+            MPLyricLoader.refresh(trackPath)
           })
           .catch(function (error) {
             if (typeof showToast === 'function') showToast(errorText(error))
@@ -325,15 +321,13 @@ function NowPlaying(props) {
           ? postJson(API + 'online/lyric-choice', {
               provider: String(track.onlineProvider),
               id: String(track.onlineId || ''),
+              cloudOwner: track.variant === 'cloud' ? (track.cloudOwner || '') : undefined,
               source: null,
             })
           : postJson(API + 'lyrics/choice', { path: trackPath, source: 'auto' })
         request
           .then(function () {
-            MPLyricLoader.invalidate(trackPath)
-            setLyricReload(function (value) {
-              return value + 1
-            })
+            MPLyricLoader.refresh(trackPath)
           })
           .catch(function (error) {
             if (typeof showToast === 'function') showToast(errorText(error))
@@ -343,17 +337,16 @@ function NowPlaying(props) {
       onOpenLyricSegmentation: openLyricSegmentation,
       onOpenLyricFile: function () {
         pushLayer('lyricFile', {
-          path: trackPath,
-          name: (trackPath.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
+          path: track.path,
+          name: (track.path.split(/[\\/]/).pop() || 'lyrics').replace(/\.[^.]+$/, ''),
           text: lyricsText,
           entry: currentLyricFileEntry(track, lyricDocRef.current, lyricSource, offsetMs),
           // An online song imports onto its record; there is no file to write.
           online: track !== null && track.onlineProvider
-            ? { provider: String(track.onlineProvider), id: String(track.onlineId || '') }
+            ? { provider: String(track.onlineProvider), id: String(track.onlineId || ''), cloudOwner: track.variant === 'cloud' ? (track.cloudOwner || '') : undefined }
             : null,
           onSaved: function () {
-            MPLyricLoader.invalidate(trackPath)
-            setLyricReload(lyricReload + 1)
+            MPLyricLoader.refresh(trackPath)
           },
         })
       },
@@ -410,7 +403,7 @@ function NowPlaying(props) {
           if (track !== null) {
             pushLayer('lyricMatch', {
               track: {
-                path: track.path,
+                path: trackPath,
                 title: trackTitleOf(track),
                 artist: trackArtistOf(track),
                 album: track.album || '',
@@ -423,10 +416,7 @@ function NowPlaying(props) {
               online: Boolean(track.onlineProvider),
               applyToRecord: true,
               onSaved: function () {
-                MPLyricLoader.invalidate(track.path)
-                setLyricReload(function (value) {
-                  return value + 1
-                })
+                MPLyricLoader.refresh(trackPath)
               },
             })
           }

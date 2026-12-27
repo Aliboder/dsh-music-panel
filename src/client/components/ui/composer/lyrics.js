@@ -8,7 +8,7 @@ function ComposerLyrics() {
   var track = snap.queue[snap.index]
   if (!prefs.composerLyrics || !track || !track.path) return null
   return h(ComposerLyricStrip, {
-    key: (display.external ? 'external:' : 'player:') + track.path,
+    key: (display.external ? 'external:' : 'player:') + MPLyricLoader.keyOf(track),
     track: track, prefs: prefs, playing: snap.playing === true, external: display.external,
   })
 }
@@ -17,7 +17,7 @@ function ComposerLyrics() {
 function ComposerLyricStrip(props) {
   var prefs = props.prefs
   var track = props.track
-  var trackPath = track.path
+  var trackPath = MPLyricLoader.keyOf(track)
   var stripRef = useRef(null)
   var pair = useState([])
   var lines = pair[0]
@@ -30,11 +30,7 @@ function ComposerLyricStrip(props) {
   var docRef = useRef(null)
   var lyricRulesKey = mpLyricRulesKey()
   // The same source settings the player page reloads for: the strip follows the same lyric.
-  var lyricSourceKey = (prefs.lyricLocalPriority === 'online' ? 'online' : 'local')
-    + '\u0000' + String(prefs.lyricPreferredSource || '')
-    + '\u0000' + (prefs.lyricKeepProviderWordTiming !== false ? 'keep-own' : 'all-sources')
-    + '\u0000' + (Array.isArray(prefs.lyricFormatOrder) ? prefs.lyricFormatOrder.join(',') : '')
-  var lastSourceKeyRef = useRef(null)
+  var lyricSourceKey = nowPlayingLyricPriorityKey(prefs)
   var reloadPair = useState(0)
   var lyricReload = reloadPair[0]
   var setLyricReload = reloadPair[1]
@@ -58,12 +54,17 @@ function ComposerLyricStrip(props) {
     function () {
       var cancelled = false
       // A changed source setting invalidates the shared load before reading it again.
-      if (lastSourceKeyRef.current !== null && lastSourceKeyRef.current !== lyricSourceKey) {
-        MPLyricLoader.invalidate(trackPath)
-      }
-      lastSourceKeyRef.current = lyricSourceKey
+      MPLyricLoader.syncPriority(lyricSourceKey)
       var unsubscribe = MPLyricLoader.subscribe(trackPath, function (next) {
-        if (cancelled || next.upgraded === undefined) return
+        if (cancelled) return
+        if (next.invalidated) {
+          cancelled = true
+          setLyricReload(function (value) { return value + 1 })
+          return
+        }
+        if (next.rebaked) return setLines(composerLyricRows(next))
+        if (next.offsetOnly) return setLyricOffsetMs(next.offsetMs)
+        if (next.upgraded === undefined) return
         docRef.current = next.document === null
           ? null
           : { document: next.document, chorusRanges: next.chorusRanges }

@@ -10,13 +10,17 @@ var MPLyricUrls = (function () {
     return encodeURIComponent(String(value === undefined || value === null ? '' : value))
   }
 
+  function cloudQuery(track) {
+    return track.variant === 'cloud' ? '&variant=cloud&cloudOwner=' + enc(track.cloudOwner) : ''
+  }
+
   /** 平台歌词；preferred 是用户在设置里选的优先来源。 */
   function onlineLyric(track, wanted) {
     return (
       API +
       'online/lyric?provider=' + enc(track.onlineProvider) +
       '&id=' + enc(track.onlineId) +
-      (track.variant === 'cloud' ? '&variant=cloud&cloudOwner=' + enc(track.cloudOwner) : '') +
+      cloudQuery(track) +
       '&title=' + enc(track.title) +
       '&artist=' + enc(track.artist) +
       '&album=' + enc(track.album) +
@@ -64,7 +68,7 @@ var MPLyricUrls = (function () {
     var opts = options !== null && typeof options === 'object' ? options : {}
     return (
       API +
-      'online/best-lyric?provider=' + enc(track.onlineProvider) +
+      'online/best-lyric?provider=' + enc(track.onlineProvider) + cloudQuery(track) +
       '&id=' + enc(track.onlineId) +
       '&title=' + enc(track.title) +
       '&artist=' + enc(track.artist) +
@@ -79,6 +83,7 @@ var MPLyricUrls = (function () {
   }
 
   return {
+    cloudQuery: cloudQuery,
     onlineLyric: onlineLyric,
     onlineChorus: onlineChorus,
     local: local,

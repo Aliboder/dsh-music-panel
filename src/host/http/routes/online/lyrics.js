@@ -79,7 +79,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
         return ok(res, 200, await resolveOnlineLyric(
           { lyricRecords, providerStore, omni, fetchLyricSource, payloadHasWords,
             active: () => !req.aborted && !res.destroyed && epoch === ctx.localLyricMatcher?.generation,
-            onlineLyricKey: async (source, key) => onlineLyricKey(source, await ctx.storageId(source, key)) },
+            onlineLyricKey: async (source, key) => onlineLyricKey(source, await ctx.storageId(source, key), params.get('cloudOwner')) },
           { provider, id, variant: params.get('variant'), cloudOwner: params.get('cloudOwner') },
         ))
       } catch (error) {
@@ -107,7 +107,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       try {
         const library = provider === 'navidrome' && ctx.localLyricMatcher
         const generation = ctx.localLyricMatcher?.generation
-        const recordKey = onlineLyricKey(provider, await ctx.storageId(provider, id))
+        const recordKey = onlineLyricKey(provider, await ctx.storageId(provider, id), params.get('cloudOwner'))
         const before = params.get('persist') === '1' ? await lyricRecords.get(recordKey) : null
         const key = 'online:' + provider + ':' + id
         const fingerprint = JSON.stringify(['title','artist','album','duration','preferred','only','requireWordLevel'].map(k => params.get(k)))
@@ -115,7 +115,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
         if (params.get('warm') === '1') {
           if (library && matchable) {
             const active = library.retain(key, params.get('current'))
-            const record = await lyricRecords.get(onlineLyricKey(provider, await ctx.storageId(provider, id)))
+            const record = await lyricRecords.get(recordKey)
             if (active() && !record?.markedPureMusic && !record?.noAutoMatch && !record?.matched && record?.source !== 'imported') {
               library.prematches.start(key, fingerprint, run, Boolean)
             }
@@ -193,7 +193,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       const provider = (params.get('provider') || '').trim()
       const id = (params.get('id') || '').trim()
       if (!isOnlineSource(provider) || id === '') return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
-      const record = await lyricRecords.get(onlineLyricKey(provider, await ctx.storageId(provider, id)))
+      const record = await lyricRecords.get(onlineLyricKey(provider, await ctx.storageId(provider, id), params.get('cloudOwner')))
       return ok(res, 200, {
         ok: true,
         source: record?.source ?? null,
@@ -212,7 +212,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       const provider = String(body?.provider ?? '').trim()
       const id = String(body?.id ?? '').trim()
       if (!isOnlineSource(provider) || id === '') return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
-      const lyricKey = onlineLyricKey(provider, await ctx.storageId(provider, id))
+      const lyricKey = onlineLyricKey(provider, await ctx.storageId(provider, id), body?.cloudOwner)
       const requested = body?.source === null || body?.source === undefined || body?.source === 'auto'
         ? null
         : String(body.source)
@@ -252,7 +252,7 @@ export async function handleLyricsRoutes(ctx, req, res, route) {
       if (!isOnlineSource(provider) || id === '') return err(res, 400, 'BAD_REQUEST', '缺少 provider / id')
       const text = typeof body?.text === 'string' ? body.text : ''
       if (text.trim() === '') return err(res, 400, 'EMPTY', '歌词为空')
-      const lyricKey = onlineLyricKey(provider, await ctx.storageId(provider, id))
+      const lyricKey = onlineLyricKey(provider, await ctx.storageId(provider, id), body?.cloudOwner)
       const payload = await lyricRecords.writePayload(lyricKey, {
         text,
         formatHint: typeof body?.formatHint === 'string' ? body.formatHint : '',

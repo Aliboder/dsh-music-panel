@@ -37,10 +37,10 @@ function nowPlayingLyricExportText(lyrics) {
 
 // 导出使用显示规则生效前的原文。Folia 仅把单曲偏移记在 .fia 中，不改音节的时间戳。
 function currentLyricFileEntry(track, saved, source, offsetMs) {
-  if (!track || !saved || saved.path !== track.path || source === 'pure') return null
+  if (!track || !saved || saved.path !== (track.variant === 'cloud' ? MPLyricLoader.keyOf(track) : track.path) || source === 'pure') return null
   var original = saved.document
   if (!original || !Array.isArray(original.lines) || !original.lines.length) return null
-  var segments = readLyricSegmentation(track.path)
+  var segments = readLyricSegmentation(saved.path)
   var lyrics = segments ? MPFoliaLyrics.applyLyricWordSegmentation(original, segments) || original : original
   var online = !!track.onlineProvider
   var kind = source === 'imported' || source === 'embedded' ? source

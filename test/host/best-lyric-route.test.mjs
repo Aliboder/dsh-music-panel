@@ -339,3 +339,22 @@ async function send(routes, pathname, method, params, body) {
 
 console.log('best-lyric-route.test.mjs ok')
 
+
+{
+  const routes = routesWith(unusedIo())
+  const base = { provider: 'netease', id: '4271' }
+  const cloud = { ...base, variant: 'cloud', cloudOwner: '1'.repeat(64) }
+  const other = { ...cloud, cloudOwner: '2'.repeat(64) }
+  const save = await send(routes, '/online/lyric-import', 'POST', {}, {
+    ...cloud, text: '[00:01.000]cloud test', name: 'cloud.lrc',
+  })
+  assert.equal(save.status, 200)
+  assert.equal((await send(routes, '/online/lyric', 'GET', cloud)).body.source, 'imported')
+  const state = async target => (await send(routes, '/online/lyric-state', 'GET', target)).body
+  assert.equal((await state(cloud)).imported, 'cloud.lrc')
+  assert.equal((await state(base)).imported, '')
+  assert.equal((await state(other)).imported, '')
+  await send(routes, '/online/lyric-choice', 'POST', {}, { ...other, pureMusic: true })
+  assert.equal((await state(other)).pureMusic, true)
+  assert.equal((await state(cloud)).pureMusic, false)
+}

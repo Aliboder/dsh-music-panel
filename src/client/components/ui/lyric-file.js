@@ -123,6 +123,7 @@ function LyricFileDialog(props) {
       : postJson(API + 'online/lyric-import', {
           provider: String(online.provider || ''),
           id: String(online.id || ''),
+          cloudOwner: online.cloudOwner,
           text: content,
           name: baseName + (fia ? '.fia' : '.lrc'),
           formatHint: fia ? 'fia' : '',

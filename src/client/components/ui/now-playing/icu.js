@@ -23,7 +23,6 @@ function createNowPlayingIcu(deps) {
   var setSourceInfo = deps.setSourceInfo
   var lyricPriorityKey = deps.lyricPriorityKey
   var lyricDocRef = deps.lyricDocRef
-  var lyricPrefsKeyRef = deps.lyricPrefsKeyRef
   var lyricRulesKey = deps.lyricRulesKey
 
   function armIcuFolia() {
@@ -40,10 +39,7 @@ function createNowPlayingIcu(deps) {
     function () {
       if (props.open !== true || trackPath === '') return undefined
       var cancelled = false
-      if (lyricPrefsKeyRef.current !== lyricPriorityKey) {
-        lyricPrefsKeyRef.current = lyricPriorityKey
-        MPLyricLoader.invalidate()
-      }
+      MPLyricLoader.syncPriority(lyricPriorityKey)
       lyricDocRef.current = null
       setLyrics([])
       setLyricSource('')
@@ -54,7 +50,15 @@ function createNowPlayingIcu(deps) {
       // way; this is where its replacement lands. The listener is also the diagnostics
       // point: an upgrade is a second lyric load, told apart from the platform's own.
       var unsubscribe = MPLyricLoader.subscribe(trackPath, function (next) {
-        if (cancelled || next.upgraded === undefined) return
+        if (cancelled) return
+        if (next.invalidated) {
+          cancelled = true
+          setLyricReload(function (value) { return value + 1 })
+          return
+        }
+        if (next.rebaked) return setLyrics(next.lyrics)
+        if (next.offsetOnly) return setOffsetMs(next.offsetMs)
+        if (next.upgraded === undefined) return
         setLyrics(next.document === null ? legacyLinesToFolia(next.lyrics) : next.lyrics)
         lyricDocRef.current = next.document === null
           ? null
@@ -94,6 +98,7 @@ function createNowPlayingIcu(deps) {
           // lyric where playback starts, so this asks the same module the gate already
           // did instead of fetching a second copy.
           var loaded = await MPLyricLoader.load(current)
+          if (cancelled) return
           var lyricsNow = loaded.lyrics
           var usedFolia = loaded.document !== null
           if (current.onlineProvider) {

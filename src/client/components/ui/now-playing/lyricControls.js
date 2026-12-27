@@ -25,7 +25,6 @@ function createNowPlayingLyricControls(deps) {
   var wordBtnRef = deps.wordBtnRef
   var offsetMs = deps.offsetMs
   var setOffsetMs = deps.setOffsetMs
-  var setLyricReload = deps.setLyricReload
   var cover = deps.cover
   var sourceInfo = deps.sourceInfo
   var lyricDocRef = deps.lyricDocRef
@@ -36,6 +35,7 @@ function createNowPlayingLyricControls(deps) {
     setOffsetMs(next)
     // Remembered per song, exactly as Folia's lyricOffsetMemory does for every track.
     rememberLyricOffset(trackPath, next)
+    MPLyricLoader.updateOffset(trackPath, next)
     // Local tracks also keep the host-side offset (and can write it into the file).
     if (track.onlineProvider) return
     postJson(API + 'lyrics/calibrate', { path: track.path, offsetMs: next }).catch(function (error) {
@@ -90,9 +90,7 @@ function createNowPlayingLyricControls(deps) {
     if (!track || track.onlineProvider) return
     postJson(API + 'lyrics/calibrate', { path: track.path, offsetMs: offsetMs, write: true })
       .then(function () {
-        setLyricReload(function (value) {
-          return value + 1
-        })
+        MPLyricLoader.refresh(trackPath)
         showToast(t('page.lyricsSaved'))
       })
       .catch(function (error) {
@@ -108,6 +106,9 @@ function createNowPlayingLyricControls(deps) {
    * baked boundaries cannot be removed from an already-prepared copy.
    */
   function applyLyricSegmentation(record) {
+    if (MPLyricLoader.rebake(trackPath)) return
+    var current = player.getSnapshot()
+    if (MPLyricLoader.keyOf(current.queue[current.index]) !== trackPath) return
     if (typeof MPFoliaLyrics === 'undefined' || MPFoliaLyrics === null) return
     if (!Array.isArray(lyrics) || lyrics.length === 0) return
     if (record === null) {
@@ -144,7 +145,7 @@ function createNowPlayingLyricControls(deps) {
     // window keeps only the lyric half (`OnlineSongLyricMatch`).
     pushLayer('lyricMatch', {
       track: {
-        path: track.path,
+        path: trackPath,
         title: trackTitleOf(track),
         artist: trackArtistOf(track),
         album: track.album || '',
@@ -157,10 +158,7 @@ function createNowPlayingLyricControls(deps) {
       online: Boolean(track.onlineProvider),
       applyToRecord: true,
       onSaved: function () {
-        MPLyricLoader.invalidate(track.path)
-        setLyricReload(function (value) {
-          return value + 1
-        })
+        MPLyricLoader.refresh(trackPath)
       },
     })
   }

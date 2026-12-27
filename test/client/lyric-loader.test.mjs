@@ -363,3 +363,36 @@ console.log('lyric-loader.test.mjs ok')
   await Promise.all([old,fresh])
   assert.equal((await loader.load(song)).source,'imported')
 }
+
+{
+  loader.invalidate()
+  const base = { onlineProvider: 'netease', onlineId: '92', path: 'online:netease:92' }
+  const song = { ...base, variant: 'cloud', cloudOwner: 'a'.repeat(64) }
+  const other = { ...song, cloudOwner: 'b'.repeat(64) }
+  const key = loader.keyOf(song)
+  let source = 'online'
+  responder = async url => url.includes('chorus') ? {} : { source, pureMusic: true }
+  const [before, normal, second] = await Promise.all([song, base, other].map(loader.load))
+  assert.equal(before.source, 'online')
+  const events = []
+  const stop = loader.subscribe(key, event => events.push(event))
+  loader.updateOffset(key, -100)
+  assert.equal((await loader.load(song)).offsetMs, -100)
+  assert.equal(events[0].offsetOnly, true)
+  source = 'imported'
+  loader.refresh(key)
+  assert.equal(events[1].invalidated, true)
+  const [a, b] = await Promise.all([loader.load(song), loader.load(song)])
+  assert.equal(a.source, 'imported')
+  assert.equal(a, b)
+  assert.equal(await loader.load(base), normal)
+  assert.equal(await loader.load(other), second)
+  stop()
+  loader.refresh(key)
+  assert.equal(events.length, 2)
+  loader.syncPriority('first')
+  const initial = loader.load(song)
+  loader.syncPriority('first')
+  assert.equal(loader.load(song), initial)
+  await initial
+}

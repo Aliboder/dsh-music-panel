@@ -37,7 +37,6 @@ function useAmbientTrackLyrics(track, prefs) {
   var key = MPLyricLoader.keyOf(track)
   var priority = nowPlayingLyricPriorityKey(prefs)
   var rules = mpLyricRulesKey()
-  var priorityRef = useRef(priority)
   var loadedPair = useState(null)
   var loaded = loadedPair[0]
   var setLoaded = loadedPair[1]
@@ -60,10 +59,7 @@ function useAmbientTrackLyrics(track, prefs) {
     if (key === '') return undefined
     var live = true
     var upgraded = false
-    if (priorityRef.current !== priority) {
-      priorityRef.current = priority
-      MPLyricLoader.invalidate(key)
-    }
+    MPLyricLoader.syncPriority(priority)
     function accept(result) {
       if (!live) return
       setLoaded({ key: key, priority: priority, reload: reload, result: result })
@@ -74,6 +70,19 @@ function useAmbientTrackLyrics(track, prefs) {
       }
     }
     var unsubscribe = MPLyricLoader.subscribe(key, function (result) {
+      if (result.invalidated) {
+        live = false
+        setReload(function (value) { return value + 1 })
+        return
+      }
+      if (result.offsetOnly) {
+        setLoaded(function (previous) {
+          return previous && previous.key === key
+            ? Object.assign({}, previous, { result: Object.assign({}, previous.result, { offsetMs: result.offsetMs }) })
+            : previous
+        })
+        return
+      }
       upgraded = true
       accept(result)
     })
@@ -90,7 +99,7 @@ function useAmbientTrackLyrics(track, prefs) {
     : null
   var lines = useMemo(function () {
     if (result === null || result.pureMusic) return MP_AMBIENT_NO_LYRICS
-    if (result.document) return mpPrepareLyrics(result.document, track ? track.path : '', result.chorusRanges).lyrics
+    if (result.document) return mpPrepareLyrics(result.document, key, result.chorusRanges).lyrics
     return legacyLinesToFolia(result.lyrics)
   }, [result, rules, icuReady, key])
   return { lines: lines, offsetMs: result ? Number(result.offsetMs) || 0 : 0 }
