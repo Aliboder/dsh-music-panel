@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "73d05ccf046d"
+    var CLIENT_BUILD = "0c86638a4e42"
 
     // ── src/client/app/runtime.js
     /**
@@ -1569,7 +1569,8 @@ window.__ModuleLoader__.load({
       '@font-face{font-family:"Folia Noto Serif SC";font-style:normal;font-weight:400;font-display:swap;src:url(https://cdn.jsdmirror.cn/npm/@fontsource/noto-serif-sc@5.2.9/files/noto-serif-sc-chinese-simplified-400-normal.woff2) format("woff2")}',
       '@font-face{font-family:"Folia Noto Serif SC";font-style:normal;font-weight:500;font-display:swap;src:url(https://cdn.jsdmirror.cn/npm/@fontsource/noto-serif-sc@5.2.9/files/noto-serif-sc-chinese-simplified-500-normal.woff2) format("woff2")}',
       '.mp-folia-visualizer,'
-        + '.mp-folia-visualizer *,'
+        // Studio 的宿主原语自带盒模型和控件样式，不能被舞台的预设清空。
+        + '.mp-folia-visualizer *:where(:not(.mp-studio-ui *)),'
         + '.mp-folia-visualizer *::before,'
         + '.mp-folia-visualizer *::after,'
         + '.mp-folia-visualizer *::backdrop{box-sizing:border-box;margin:0;padding:0;border:0 solid}',
@@ -1594,7 +1595,7 @@ window.__ModuleLoader__.load({
       '.mp-folia-visualizer :where(summary){display:list-item}',
       '.mp-folia-visualizer :where(progress){vertical-align:baseline}',
       // Form controls: the UA chrome and font would show through on Folia's button rows.
-      '.mp-folia-visualizer :where(button,input,optgroup,select,textarea){font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;background-color:transparent;border-radius:0;opacity:1}',
+      '.mp-folia-visualizer :where(button,input,optgroup,select,textarea):where(:not(.mp-studio-ui *)){font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;background-color:transparent;border-radius:0;opacity:1}',
       '.mp-folia-visualizer :where(button,input:where([type=button]),input:where([type=reset]),input:where([type=submit])){-webkit-appearance:button;appearance:button}',
       '.mp-folia-visualizer :where(textarea){resize:vertical}',
       '.mp-folia-visualizer :where(input::placeholder,textarea::placeholder){opacity:1;color:color-mix(in oklab,currentColor 50%,transparent)}',
@@ -24173,6 +24174,7 @@ window.__ModuleLoader__.load({
         var panel = node.closest('.mpv3-root')
         var bar = playerPage && panel && panel.querySelector('.mp-np.is-open .mp-console')
         var dock = bar && bar.querySelector('.mp-console-dock')
+        if (bar) bar.setAttribute('data-studio-open', '')
         function layout() {
           var width = node.clientWidth
           var height = node.clientHeight
@@ -24192,6 +24194,7 @@ window.__ModuleLoader__.load({
         if (dock) dock.addEventListener('click', close)
         return function () {
           observer.disconnect()
+          if (bar) bar.removeAttribute('data-studio-open')
           if (dock) dock.removeEventListener('click', close)
         }
       }, [viewport, playerPage, close])
@@ -24200,7 +24203,6 @@ window.__ModuleLoader__.load({
 
     function FoliaStudioDialog(props) {
       var root = useRef(null)
-      var daylight = usePrefs().lyricColorMode === 'light'
       var loaded = useState(null)
       var attempt = useState(0)
       var portal = require('react-dom').createPortal
@@ -24219,6 +24221,7 @@ window.__ModuleLoader__.load({
           if (!results[0] || !foliaVisualLoaded()) throw new Error('Folia Studio unavailable')
           if (results[0].setFrameScheduler) results[0].setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
           var host = {
+            controls: { Button, Switch, KitInput, KitSegmented, KitSegmentedTabs, KitSelect, Tooltip: hostComponent('Tooltip') },
             viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
             language: LANG, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
             toast: showToast, translate: t, thumbnail: mpLyricStyleThumb,
@@ -24238,7 +24241,8 @@ window.__ModuleLoader__.load({
       useEffect(function () {
         function back(event) {
           if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.repeat) return
-          if (root.current && root.current.querySelectorAll('[role="dialog"]').length > 1) return
+          if (root.current && (root.current.querySelectorAll('[role="dialog"]').length > 1 ||
+            root.current.querySelector('.mp-select.is-open'))) return
           event.preventDefault()
           event.stopPropagation()
           close()
@@ -24251,13 +24255,21 @@ window.__ModuleLoader__.load({
         ? h(React.Fragment, null,
             h('style', null, session.api.windowCss + '@scope (.mp-folia-studio){' + session.api.css + '}'),
             h(MpStudioContent, { api: session.api, host: session.host, section: props.layer.props && props.layer.props.section, close: close }))
-        : h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, height: '100%' } },
-            session ? h('button', { onClick: function () { delete MP_CHUNK_STATE.studio; loaded[1](null); attempt[1](attempt[0] + 1) } }, t('studio.retry')) : t('studio.loading'),
-            h('button', { onClick: close }, t('studio.back')))
+        : h('div', { role: 'status', className: 'mp-studio-ui', style: {
+            position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)',
+            display: 'flex', alignItems: 'center', gap: 12, padding: 16, whiteSpace: 'nowrap',
+            borderRadius: 'var(--dsw-radius-lg)', background: 'var(--dsw-alias-bg-layer-2)', boxShadow: 'var(--dsw-elevation-prominent)',
+          } },
+            session ? h(Button, { variant: 'primary', onClick: function () {
+              delete MP_CHUNK_STATE.studio
+              loaded[1](null)
+              attempt[1](attempt[0] + 1)
+            } }, t('studio.retry')) : t('studio.loading'),
+            h(Button, { variant: 'ghost', onClick: close }, t('studio.back')))
       var windowNode = h('div', {
         ref: root, tabIndex: -1, className: 'mp-folia-studio mp-folia-visualizer' + (playerPage ? ' is-player' : ''), 'aria-label': t('studio.title'),
-        style: { position: 'absolute', inset: 0, zIndex: 'var(--mp-z-dialog,85)', color: 'var(--text-primary)', '--text-primary': daylight ? '#18181b' : '#fafafa',
-          colorScheme: daylight ? 'light' : 'dark', fontFamily: 'system-ui, sans-serif', outline: 'none' },
+        style: { position: 'absolute', inset: 0, zIndex: 'var(--mp-z-dialog,85)', color: 'var(--dsw-alias-label-primary)',
+          '--text-primary': 'var(--dsw-alias-label-primary)', fontFamily: 'var(--dsw-font-family)', outline: 'none' },
         onClick: function (event) { event.stopPropagation() },
         onPointerDown: function (event) { event.stopPropagation() },
       }, h('div', { className: 'mp-studio-view' }, content))
@@ -46052,6 +46064,7 @@ window.__ModuleLoader__.load({
             'aria-expanded': props['aria-expanded'],
             'aria-haspopup': props['aria-haspopup'],
             'aria-pressed': props['aria-pressed'],
+            'aria-disabled': props['aria-disabled'],
           },
           props.children,
         )
@@ -46830,6 +46843,7 @@ window.__ModuleLoader__.load({
           'aria-expanded': open ? 'true' : 'false',
           disabled: props.disabled === true,
           onClick: function () {
+            if (!open && props.onOpen) props.onOpen()
             setOpen(!open)
           },
         },

@@ -4,7 +4,6 @@
   position: absolute;
   inset: 0;
   z-index: var(--mp-z-dialog,85);
-  outline: none;
   pointer-events: none;
   overflow: hidden;
   isolation: isolate;
@@ -24,19 +23,21 @@
   padding: var(--studio-top,12px) 0 0;
 }
 .mp-folia-studio .mp-studio-view > .fixed > .backdrop-blur-xl {
-  background: rgba(0,0,0,.25);
+  background: var(--dsw-alias-bg-mask-1);
   backdrop-filter: blur(4px);
 }
 .mp-folia-studio.is-player .mp-studio-view > .fixed > .backdrop-blur-xl {
-  mask-image: linear-gradient(black calc(100% - 32px),transparent);
+  background: linear-gradient(var(--dsw-alias-bg-mask-1) calc(100% - 88px),transparent);
+  backdrop-filter: none;
 }
 .mp-folia-studio .mp-studio-view .st-window[data-ponder="vis-playground"] {
   width: var(--studio-width);
   height: var(--studio-height);
-  box-shadow: 0 14px 50px rgba(0,0,0,.25);
+  border-radius: var(--dsw-radius-panel);
+  box-shadow: var(--dsw-elevation-prominent);
 }
 /* 保留播放卡的滚动位置与当前页签，只露出底部导航和播放控制。 */
-.mpv3-root:has(.mp-folia-studio.is-player) .mp-np .mp-console-panel-pad {
+.mp-np .mp-console[data-studio-open] .mp-console-panel-pad {
   position: absolute;
   inset-inline: 0;
   bottom: 100%;
@@ -53,7 +54,7 @@
 }
 .mp-folia-studio[data-split="true"] .st-window > .st-scroll > aside {
   min-height: 0;
-  border-left-width: 1px;
+  border-left-width: .5px;
   border-top-width: 0;
 }
 .mp-folia-studio[data-split="true"] .st-window > .st-scroll > aside > .st-scroll {
@@ -71,7 +72,7 @@
 }
 .mp-folia-studio[data-split="false"] .st-window > .st-scroll > aside {
   border-left: none;
-  border-top-width: 1px;
+  border-top-width: .5px;
   min-height: auto;
 }
 .mp-folia-studio[data-split="false"] .st-window > .st-scroll > aside > .st-scroll {
@@ -80,6 +81,75 @@
 }
 /* 竖版预览保持舞台比例，给内置、实时与暂停按钮留出一行。 */
 .mp-folia-studio .st-window > .st-scroll > section > .grid:first-child > .relative {
-  min-width: min(100cqw,218px);
+  min-width: min(100cqw,240px);
   max-height: 100cqh;
 }
+
+/* 设置面板继承 DSH 的色板。歌词、背景和缩略图仍使用 Folia 的预览主题。 */
+.mp-folia-studio .st-window > header h2 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 500;
+}
+.mp-folia-studio .st-window > .st-scroll > aside,
+.mp-folia-studio .st-window > .st-scroll > section {
+  --st-accent: var(--dsw-alias-state-business-primary);
+}
+.mp-folia-studio .st-window .st-card {
+  background: var(--dsw-alias-settings-card-fill);
+  border: .5px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: var(--dsw-radius-lg);
+  box-shadow: none;
+}
+.mp-folia-studio .st-card > .st-row { gap: 8px 12px }
+.mp-folia-studio .st-window .st-row::before { height: .5px }
+.mp-folia-studio .st-window h3,
+.mp-folia-studio .st-window [role="radio"][aria-checked="true"] > span:last-child { font-weight: 500 }
+.mp-folia-studio .st-window [role="radio"] { border-radius: var(--dsw-radius-sm) }
+.mp-folia-studio .st-window [role="radio"][aria-checked="true"] > span:last-child {
+  color: var(--dsw-alias-state-business-primary);
+}
+.mp-folia-studio .st-window .mp-range { --mp-fill: var(--st-p); max-width: 100% }
+.mp-folia-studio .st-slider-stacked .mp-range { width: 100% }
+.mp-folia-studio .mp-studio-ui {
+  max-width: 100%;
+  min-width: 0;
+}
+.mp-folia-studio .mp-studio-field { display: flex; width: 260px }
+.mp-folia-studio .mp-studio-field > * { flex: 1; min-width: 0 }
+.mp-folia-studio .mp-studio-option { display: inline-flex; gap: 6px; align-items: center }
+.mp-folia-studio .mp-studio-segments { display: inline-flex; overflow-x: auto }
+.mp-folia-studio .mp-studio-segments.is-fill,
+.mp-folia-studio .mp-studio-segments.is-fill > * { width: 100% }
+.mp-folia-studio .mp-studio-tabs {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 4px 0 12px 16px;
+  align-items: center;
+  border-bottom: .5px solid var(--dsw-alias-border-l4);
+}
+.mp-folia-studio .mp-studio-tabs > div:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+.mp-folia-studio .mp-studio-tabs > div:first-child > [role="tablist"] {
+  box-sizing: border-box;
+  min-width: 308px;
+  width: 100%;
+}
+.mp-folia-studio .mp-studio-tabs > :last-child:not(:first-child) { flex: none }
+.mp-folia-studio .mp-studio-tab { flex-shrink: 0 }
+.mp-folia-studio .mp-studio-tabs [role="tab"],
+.mp-folia-studio .mp-studio-segments [role="tab"] { white-space: nowrap }
+.mp-folia-studio .mp-studio-segments [role="tablist"] { flex: none }
+.mp-folia-studio section .mp-studio-ui.absolute > [role="group"],
+.mp-folia-studio section .mp-studio-ui.absolute > button {
+  display: inline-flex;
+  background: var(--dsw-alias-button-floating-fill);
+  border-radius: var(--dsw-radius-md);
+  box-shadow: var(--dsw-elevation-soft);
+}
+.mp-folia-studio section .mp-studio-ui.absolute > button { width: 36px; height: 36px; justify-content: center }
+.mp-folia-studio section .mp-studio-ui > [role="group"] > .mp-studio-segments { display: flex }

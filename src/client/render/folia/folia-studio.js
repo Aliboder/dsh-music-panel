@@ -321,6 +321,7 @@ function useStudioWindow(root, playerPage, close) {
     var panel = node.closest('.mpv3-root')
     var bar = playerPage && panel && panel.querySelector('.mp-np.is-open .mp-console')
     var dock = bar && bar.querySelector('.mp-console-dock')
+    if (bar) bar.setAttribute('data-studio-open', '')
     function layout() {
       var width = node.clientWidth
       var height = node.clientHeight
@@ -340,6 +341,7 @@ function useStudioWindow(root, playerPage, close) {
     if (dock) dock.addEventListener('click', close)
     return function () {
       observer.disconnect()
+      if (bar) bar.removeAttribute('data-studio-open')
       if (dock) dock.removeEventListener('click', close)
     }
   }, [viewport, playerPage, close])
@@ -348,7 +350,6 @@ function useStudioWindow(root, playerPage, close) {
 
 function FoliaStudioDialog(props) {
   var root = useRef(null)
-  var daylight = usePrefs().lyricColorMode === 'light'
   var loaded = useState(null)
   var attempt = useState(0)
   var portal = require('react-dom').createPortal
@@ -367,6 +368,7 @@ function FoliaStudioDialog(props) {
       if (!results[0] || !foliaVisualLoaded()) throw new Error('Folia Studio unavailable')
       if (results[0].setFrameScheduler) results[0].setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
       var host = {
+        controls: { Button, Switch, KitInput, KitSegmented, KitSegmentedTabs, KitSelect, Tooltip: hostComponent('Tooltip') },
         viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
         language: LANG, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
         toast: showToast, translate: t, thumbnail: mpLyricStyleThumb,
@@ -386,7 +388,8 @@ function FoliaStudioDialog(props) {
   useEffect(function () {
     function back(event) {
       if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.repeat) return
-      if (root.current && root.current.querySelectorAll('[role="dialog"]').length > 1) return
+      if (root.current && (root.current.querySelectorAll('[role="dialog"]').length > 1 ||
+        root.current.querySelector('.mp-select.is-open'))) return
       event.preventDefault()
       event.stopPropagation()
       close()
@@ -399,13 +402,21 @@ function FoliaStudioDialog(props) {
     ? h(React.Fragment, null,
         h('style', null, session.api.windowCss + '@scope (.mp-folia-studio){' + session.api.css + '}'),
         h(MpStudioContent, { api: session.api, host: session.host, section: props.layer.props && props.layer.props.section, close: close }))
-    : h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, height: '100%' } },
-        session ? h('button', { onClick: function () { delete MP_CHUNK_STATE.studio; loaded[1](null); attempt[1](attempt[0] + 1) } }, t('studio.retry')) : t('studio.loading'),
-        h('button', { onClick: close }, t('studio.back')))
+    : h('div', { role: 'status', className: 'mp-studio-ui', style: {
+        position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)',
+        display: 'flex', alignItems: 'center', gap: 12, padding: 16, whiteSpace: 'nowrap',
+        borderRadius: 'var(--dsw-radius-lg)', background: 'var(--dsw-alias-bg-layer-2)', boxShadow: 'var(--dsw-elevation-prominent)',
+      } },
+        session ? h(Button, { variant: 'primary', onClick: function () {
+          delete MP_CHUNK_STATE.studio
+          loaded[1](null)
+          attempt[1](attempt[0] + 1)
+        } }, t('studio.retry')) : t('studio.loading'),
+        h(Button, { variant: 'ghost', onClick: close }, t('studio.back')))
   var windowNode = h('div', {
     ref: root, tabIndex: -1, className: 'mp-folia-studio mp-folia-visualizer' + (playerPage ? ' is-player' : ''), 'aria-label': t('studio.title'),
-    style: { position: 'absolute', inset: 0, zIndex: 'var(--mp-z-dialog,85)', color: 'var(--text-primary)', '--text-primary': daylight ? '#18181b' : '#fafafa',
-      colorScheme: daylight ? 'light' : 'dark', fontFamily: 'system-ui, sans-serif', outline: 'none' },
+    style: { position: 'absolute', inset: 0, zIndex: 'var(--mp-z-dialog,85)', color: 'var(--dsw-alias-label-primary)',
+      '--text-primary': 'var(--dsw-alias-label-primary)', fontFamily: 'var(--dsw-font-family)', outline: 'none' },
     onClick: function (event) { event.stopPropagation() },
     onPointerDown: function (event) { event.stopPropagation() },
   }, h('div', { className: 'mp-studio-view' }, content))

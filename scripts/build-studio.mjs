@@ -78,6 +78,22 @@ const result = await build({
   plugins: [{
     name: 'folia-studio',
     setup(ctx) {
+      // 保持 Folia 的窗口、布局、设置行、预览和状态。控件按原路径接 DSH。
+      const kit = join(components, 'modal/settings/kit')
+      const kitAdapters = join(root, 'src/folia-adapters/components/modal/settings/kit')
+      ctx.onResolve({ filter: /\/(?:Button|Toggle|Tabs|TextField|Segmented|Select|Tooltip|kitTheme)$/ }, args => {
+        const source = join(args.resolveDir, args.path)
+        if (dirname(source) !== kit || dirname(args.importer) === kitAdapters) return
+        return { path: join(kitAdapters, source.slice(kit.length + 1) + (source.endsWith('kitTheme') ? '.ts' : '.tsx')) }
+      })
+      // Folia 的原生 range 保留刻度吸附、输入事件与数值格式，共用插件滑杆外观。
+      ctx.onLoad({ filter: /[\\/]kit[\\/]Slider\.tsx$/ }, args => {
+        const source = read(args.path)
+        const contents = source.replace(/const RANGE_CLASS = \[[\s\S]*?\]\.join\(' '\);/,
+          "const RANGE_CLASS = 'mp-range min-w-0 max-w-full';")
+        if (contents === source) throw Error('请复核歌词样式滑杆的类名')
+        return { contents, loader: 'tsx' }
+      })
       // 两处使用 window 读取布局的原版模块共享音乐工作区尺寸。
       ctx.onLoad({ filter: /[\\/](?:LyricPreviewContext\.tsx|useMediaQuery\.ts)$/ }, args => ({
         contents: 'const window = studioHost.viewport;\n' + read(args.path), loader: 'tsx',

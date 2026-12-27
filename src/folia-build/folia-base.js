@@ -23,7 +23,8 @@ var FOLIA_BASE_CSS = [
   '@font-face{font-family:"Folia Noto Serif SC";font-style:normal;font-weight:400;font-display:swap;src:url(https://cdn.jsdmirror.cn/npm/@fontsource/noto-serif-sc@5.2.9/files/noto-serif-sc-chinese-simplified-400-normal.woff2) format("woff2")}',
   '@font-face{font-family:"Folia Noto Serif SC";font-style:normal;font-weight:500;font-display:swap;src:url(https://cdn.jsdmirror.cn/npm/@fontsource/noto-serif-sc@5.2.9/files/noto-serif-sc-chinese-simplified-500-normal.woff2) format("woff2")}',
   '.mp-folia-visualizer,'
-    + '.mp-folia-visualizer *,'
+    // Studio 的宿主原语自带盒模型和控件样式，不能被舞台的预设清空。
+    + '.mp-folia-visualizer *:where(:not(.mp-studio-ui *)),'
     + '.mp-folia-visualizer *::before,'
     + '.mp-folia-visualizer *::after,'
     + '.mp-folia-visualizer *::backdrop{box-sizing:border-box;margin:0;padding:0;border:0 solid}',
@@ -48,7 +49,7 @@ var FOLIA_BASE_CSS = [
   '.mp-folia-visualizer :where(summary){display:list-item}',
   '.mp-folia-visualizer :where(progress){vertical-align:baseline}',
   // Form controls: the UA chrome and font would show through on Folia's button rows.
-  '.mp-folia-visualizer :where(button,input,optgroup,select,textarea){font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;background-color:transparent;border-radius:0;opacity:1}',
+  '.mp-folia-visualizer :where(button,input,optgroup,select,textarea):where(:not(.mp-studio-ui *)){font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;background-color:transparent;border-radius:0;opacity:1}',
   '.mp-folia-visualizer :where(button,input:where([type=button]),input:where([type=reset]),input:where([type=submit])){-webkit-appearance:button;appearance:button}',
   '.mp-folia-visualizer :where(textarea){resize:vertical}',
   '.mp-folia-visualizer :where(input::placeholder,textarea::placeholder){opacity:1;color:color-mix(in oklab,currentColor 50%,transparent)}',

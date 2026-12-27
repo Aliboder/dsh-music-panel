@@ -61,6 +61,7 @@ function Button(props) {
         'aria-expanded': props['aria-expanded'],
         'aria-haspopup': props['aria-haspopup'],
         'aria-pressed': props['aria-pressed'],
+        'aria-disabled': props['aria-disabled'],
       },
       props.children,
     )

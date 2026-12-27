@@ -208,6 +208,7 @@ function KitSelect(props) {
       'aria-expanded': open ? 'true' : 'false',
       disabled: props.disabled === true,
       onClick: function () {
+        if (!open && props.onOpen) props.onOpen()
         setOpen(!open)
       },
     },

@@ -106,6 +106,34 @@ try {
         return rq(name)
       }
     }, saved)
+    if (process.env.DSH_STUDIO_UI_ROOT) {
+      // 可选。指定已解包的 @deepseek-ai 目录，按 DSH 加载顺序验证真实主题和原语。
+      for (const name of ['theme', 'primitives']) {
+        const id = '@deepseek-ai/dsh-client-ui-' + name
+        await page.addScriptTag({ path: process.env.DSH_STUDIO_UI_ROOT + '/dsh-client-ui-' + name + '/lib/client.js' })
+        await page.evaluate(key => {
+          document.body.toggleAttribute('data-ds-dark-theme', true)
+          const sheets = defs[key].meta().stylesheets
+          const style = document.createElement('style')
+          style.textContent = Object.values(sheets).map(s => s.text({ asset: () => 'data:,' })).join('\n')
+          document.head.appendChild(style)
+          if (key.endsWith('primitives')) {
+            // 宿主启动时把 ICON_SYMBOLS 注册在文档里，按钮中的 <use> 依赖它。
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+            svg.style.display = 'none'
+            for (const [id, source] of Object.entries(rq(key).ICON_SYMBOLS)) {
+              const icon = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement
+              const symbol = document.createElementNS(svg.namespaceURI, 'symbol')
+              for (const attr of icon.attributes) symbol.setAttribute(attr.name, attr.value)
+              symbol.id = id
+              symbol.append(...icon.children)
+              svg.appendChild(symbol)
+            }
+            document.body.appendChild(svg)
+          }
+        }, id)
+      }
+    }
     for (const path of saved ? ['client.js'] : ['client.visual.js', 'client.backgrounds.js', 'client.pendolo.js', 'client.js']) await page.addScriptTag({ path })
     return page.evaluate(async ({ cold, images, controls }) => {
       if (images) localStorage.setItem('music.prefs.v2', JSON.stringify({ monetPortraitImage: { name: 'old', url: document.createElement('canvas').toDataURL() } }))
