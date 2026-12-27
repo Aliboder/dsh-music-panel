@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.1"
-    var CLIENT_BUILD = "8a22aa6f938e"
+    var CLIENT_BUILD = "a498d87f2b93"
 
     // ── src/client/app/runtime.js
     /**
@@ -48932,9 +48932,18 @@ window.__ModuleLoader__.load({
             }, h(P3SearchSourceTabs, { source: 'local', hasLocal: true, onChange: function () {},
               providers: { qq: { capabilities: { search: true }, loggedIn: true } } })),
             h(GalleryCase, {
-                title: t('batch.createAdd'), adapter: 'OnlineNewPlaylistRow',
-                code: "h(OnlineNewPlaylistRow, { busy, create })",
-            }, h(OnlineNewPlaylistRow, { busy: false, create: function () {} }), h(OnlineNewPlaylistRow, { busy: true })),
+              title: t('batch.createAdd'), adapter: 'PlaylistPickerBody', wide: true,
+              code: "h(PlaylistPickerBody, { phase: 'ready', provider, songs, items, busy, onPick, onCreate })",
+            }, ['', 'demo'].map(function (busy) {
+              return h('div', { key: busy, style: { flex: '1 1 230px', minWidth: 0 } },
+                h(PlaylistPickerBody, {
+                  phase: 'ready', provider: 'qq', busy: busy,
+                  songs: [{ title: t('gallery.tabSongs') }],
+                  items: [{ id: 'demo', row: {}, name: t('v2.playlist'), count: 1 }],
+                  onPick: function () { showToast(t('v2.playlist')) },
+                  onCreate: function (name) { showToast(name) },
+                }))
+            })),
             h(GalleryCase, {
                 title: t('batch.open'), adapter: 'QueueManagerButton',
                 code: "h(QueueManagerButton, { snap })",

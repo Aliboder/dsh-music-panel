@@ -27,9 +27,13 @@ global.document = {
   removeEventListener() {},
 }
 
+// Preserve the gallery's selected section across mock renders, like React would.
+let section = 'buttons'
 const React = {
   createElement: (type, props, ...children) => ({ type, props: Object.assign({}, props, children.length ? { children: children.length === 1 ? children[0] : children } : {}), children }),
-  useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
+  useState: (initial) => initial === 'buttons'
+    ? [section, (next) => { section = next }]
+    : [typeof initial === 'function' ? initial() : initial, () => {}],
   useEffect() {},
   useLayoutEffect() {},
   useRef: (initial) => ({ current: initial }),
@@ -77,4 +81,32 @@ assert.ok(adapters.includes('IconButton'), 'the icon-button case carries its ada
 assert.ok(codes.length > 0, 'cases render their copyable snippet')
 const codeText = JSON.stringify(codes)
 assert.ok(codeText.includes('h(Button'), 'the snippet shows the real call')
+
+function sectionTabs(root) {
+  const tabs = []
+  walk(root, (node) => {
+    if (node.props?.className === 'mp-gallery-nav') tabs.push(...node.props.children)
+  })
+  return tabs
+}
+
+const tabs = sectionTabs(tree)
+assert.ok(tabs.some(tab => tab.props.key === 'states'), 'the state examples are reachable')
+for (const tab of tabs) {
+  tab.props.onClick()
+  const page = expand(gallery({ onClose() {} }), 0)
+  const active = sectionTabs(page).find(item => item.props['aria-selected'] === 'true')
+  assert.equal(active?.props.key, tab.props.key)
+  const cases = []
+  const pickerStates = []
+  walk(page, node => {
+    if (node.props?.['data-adapter']) cases.push(node.props['data-adapter'])
+    if (node.props?.className === 'mp-pick-list') pickerStates.push(node.props['aria-busy'])
+  })
+  assert.ok(cases.length, `${section} renders live cases`)
+  if (section === 'states') {
+    assert.ok(cases.includes('PlaylistPickerBody'))
+    assert.deepEqual(pickerStates, [false, true], 'the online picker renders both ready and saving states')
+  }
+}
 console.log('gallery.render.test.mjs ok')
