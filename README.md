@@ -5,7 +5,7 @@
 **在 DeepSeek Harness 里，把本地歌曲、在线歌单和自建音乐库放进同一个播放队列。**
 
 [![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=237d77)](https://www.npmjs.com/package/dsh-music-panel)
-[![Release](https://img.shields.io/badge/release-0.55.0-5269c7)](https://github.com/Aliboder/dsh-music-panel/releases/latest)
+[![Release](https://img.shields.io/badge/release-0.55.1-5269c7)](https://github.com/Aliboder/dsh-music-panel/releases/latest)
 [![CI](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--only-526070)](https://github.com/Aliboder/dsh-music-panel/blob/main/LICENSE)
 
@@ -44,7 +44,7 @@ pnpm add dsh-music-panel
 
 </details>
 
-> **[0.55.0 更新](https://github.com/Aliboder/dsh-music-panel/releases/tag/v0.55.0)**　在新的歌词样式面板里，用正在播放的歌曲预览 20 款样式，试试「米偌」的雪夜街景。在线匹配歌词时可以边听边核对原文和译文。歌词快了半拍？打开 FIA 时间轴编辑，循环试听一句，拖动词块就能校时。更新后请完全退出并重启 DSH。
+> **[0.55.1 更新](https://github.com/Aliboder/dsh-music-panel/releases/tag/v0.55.1)**　洛雪音源无法播放时，在「设置 → 在线与账号 → 洛雪音源」点「检测全部」，即可查看各平台的响应耗时和失败原因。新版还改进了音源切换、账号管理和聊天背景歌词。更新后请完全退出并重启 DSH。
 
 ## 歌词舞台
 
@@ -74,7 +74,7 @@ pnpm add dsh-music-panel
 | **在线音乐与播客** | 在顶部切换网易云音乐、QQ 音乐、酷狗、波点、汽水。搜索时可保留关键词换平台。网易云还支持播客。歌单、推荐、云盘和收藏等能力因平台而异。 |
 | **Navidrome / Subsonic** | 填写服务器地址和账号，浏览自己的曲库、收藏和歌单。播放上报默认关闭。 |
 | **飞牛音乐** | 用服务器地址或 FN ID 连接，按歌曲、专辑和歌单浏览。[连接指南](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#连接飞牛音乐) |
-| **洛雪自定义源** | 默认关闭，需自备可信脚本和 Edge、Chrome 或 Chromium。可用平台与音质取决于脚本。[导入指南](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#使用洛雪音源) |
+| **洛雪自定义源** | 默认关闭，需自备可信脚本和 Edge、Chrome 或 Chromium。支持逐个平台检测与单项重试，可用曲目和音质取决于脚本及其服务。[导入与检测指南](https://github.com/Aliboder/dsh-music-panel/blob/main/docs/使用详情.md#使用洛雪音源) |
 
 在线服务使用非官方接口。曲目能否播放、音质和会员权益由对应平台决定。插件不提供音源脚本或音乐资源。
 
