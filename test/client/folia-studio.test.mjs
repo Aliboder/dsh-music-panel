@@ -7,6 +7,7 @@ import { loadFragments } from './helpers/fragment.mjs'
 function studio() {
   const disk = new Map()
   const sandbox = loadFragments([
+    'src/client/render/frame-rate-limiter.js',
     'src/client/components/library/tools.bundle.js',
     'src/client/stores/prefs/defaults.js',
     'src/client/stores/prefs/migrations.js',

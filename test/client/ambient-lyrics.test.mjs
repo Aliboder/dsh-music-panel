@@ -212,10 +212,20 @@ test('偏好：默认关闭、延时夹在 1–600、旧数据保持关闭', () 
   const legacy = prefs.readPrefs()
   assert.equal(legacy.idleLyricsEnabled, false)
   assert.equal(legacy.chatLyricsBackgroundEnabled, false)
+  assert.equal(legacy.chatLyricsFrameRate, 'off')
   assert.equal(legacy.idleLyricsDelaySec, 30)
   const saved = prefs.savePrefs({ idleLyricsEnabled: true, idleLyricsDelaySec: 800, chatLyricsBackgroundEnabled: true })
   assert.equal(saved.idleLyricsDelaySec, 600, '上限 600')
   assert.equal(prefs.readPrefs().chatLyricsBackgroundEnabled, true)
+  for (const rate of [15, 24, 30, 60]) {
+    prefs.savePrefs({ chatLyricsFrameRate: String(rate) })
+    assert.equal(prefs.readPrefs().chatLyricsFrameRate, rate)
+  }
+  for (const rate of ['off', 0, 90, 'auto', [30], '损坏']) {
+    raw = JSON.stringify({ chatLyricsFrameRate: rate })
+    assert.equal(prefs.readPrefs().chatLyricsFrameRate, 'off')
+    assert.equal(prefs.savePrefs({ chatLyricsFrameRate: rate }).chatLyricsFrameRate, 'off')
+  }
   assert.ok(prefs.prefKeys().includes('idleLyricsDelaySec'))
   raw = JSON.stringify({ idleLyricsEnabled: 'false', idleLyricsDelaySec: 'broken' })
   assert.equal(prefs.readPrefs().idleLyricsEnabled, false)

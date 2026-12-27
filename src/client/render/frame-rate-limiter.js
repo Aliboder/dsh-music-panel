@@ -3,6 +3,7 @@
  * A single queue means all visualizer callbacks flush on the same allowed frame.
  */
 var MP_FRAME_RATE_OPTIONS = [60, 90, 120]
+var MP_CHAT_FRAME_RATE_OPTIONS = [15, 24, 30, 60]
 var MP_FRAME_RATE_STORAGE_KEY = 'dsh_music_visualizer_frame_rate'
 var MP_FRAME_INTERVAL_TOLERANCE_MS = 1
 var mpInstalledFrameLimiter = null
@@ -11,6 +12,11 @@ function mpParseFrameRate(value) {
   if (value === 'off' || value === 'auto' || value === null || value === undefined) return 'off'
   var parsed = Number(value)
   return MP_FRAME_RATE_OPTIONS.indexOf(parsed) >= 0 ? parsed : 'off'
+}
+
+function mpParseChatFrameRate(value) {
+  var rate = typeof value === 'string' ? Number(value) : value
+  return MP_CHAT_FRAME_RATE_OPTIONS.includes(rate) ? rate : 'off'
 }
 
 function mpShouldProcessFrameAtRate(timestampMs, lastProcessedTimestampMs, frameRate) {
@@ -112,8 +118,9 @@ function mpTrackFrameVisibility() {
 
 function mpEffectiveFrameRate(value, chatRate) {
   var base = mpParseFrameRate(value)
-  if (!mpChatFrames || mpPlayerFrames || ![15, 24, 30, 60].includes(Number(chatRate))) return base
-  return base === 'off' ? Number(chatRate) : Math.min(base, Number(chatRate))
+  var cap = mpParseChatFrameRate(chatRate)
+  if (!mpChatFrames || mpPlayerFrames || cap === 'off') return base
+  return base === 'off' ? cap : Math.min(base, cap)
 }
 
 function mpSetGlobalFrameRate(frameRate) {

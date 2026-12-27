@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.0"
-    var CLIENT_BUILD = "0c3f96b09f86"
+    var CLIENT_BUILD = "e01f4dff32ea"
 
     // ── src/client/app/runtime.js
     /**
@@ -322,6 +322,7 @@ window.__ModuleLoader__.load({
      * A single queue means all visualizer callbacks flush on the same allowed frame.
      */
     var MP_FRAME_RATE_OPTIONS = [60, 90, 120]
+    var MP_CHAT_FRAME_RATE_OPTIONS = [15, 24, 30, 60]
     var MP_FRAME_RATE_STORAGE_KEY = 'dsh_music_visualizer_frame_rate'
     var MP_FRAME_INTERVAL_TOLERANCE_MS = 1
     var mpInstalledFrameLimiter = null
@@ -330,6 +331,11 @@ window.__ModuleLoader__.load({
       if (value === 'off' || value === 'auto' || value === null || value === undefined) return 'off'
       var parsed = Number(value)
       return MP_FRAME_RATE_OPTIONS.indexOf(parsed) >= 0 ? parsed : 'off'
+    }
+
+    function mpParseChatFrameRate(value) {
+      var rate = typeof value === 'string' ? Number(value) : value
+      return MP_CHAT_FRAME_RATE_OPTIONS.includes(rate) ? rate : 'off'
     }
 
     function mpShouldProcessFrameAtRate(timestampMs, lastProcessedTimestampMs, frameRate) {
@@ -431,8 +437,9 @@ window.__ModuleLoader__.load({
 
     function mpEffectiveFrameRate(value, chatRate) {
       var base = mpParseFrameRate(value)
-      if (!mpChatFrames || mpPlayerFrames || ![15, 24, 30, 60].includes(Number(chatRate))) return base
-      return base === 'off' ? Number(chatRate) : Math.min(base, Number(chatRate))
+      var cap = mpParseChatFrameRate(chatRate)
+      if (!mpChatFrames || mpPlayerFrames || cap === 'off') return base
+      return base === 'off' ? cap : Math.min(base, cap)
     }
 
     function mpSetGlobalFrameRate(frameRate) {
@@ -25816,6 +25823,7 @@ window.__ModuleLoader__.load({
       prefs.idleLyricsEnabled = prefs.idleLyricsEnabled === true
       prefs.idleLyricsDelaySec = normalizeIdleLyricsDelay(prefs.idleLyricsDelaySec)
       prefs.chatLyricsBackgroundEnabled = prefs.chatLyricsBackgroundEnabled === true
+      prefs.chatLyricsFrameRate = mpParseChatFrameRate(prefs.chatLyricsFrameRate)
     }
 
     function readPrefs() {
@@ -54843,10 +54851,10 @@ window.__ModuleLoader__.load({
         prefs.chatLyricsBackgroundEnabled && h(SetRow, { key: 'chat-rate', label: t('settings.chatLyricsFrameRate') },
           h(KitSelect, {
             label: t('settings.chatLyricsFrameRate'), value: String(prefs.chatLyricsFrameRate || 'off'),
-            options: ['off', '15', '24', '30', '60'].map(function (rate) {
-              return { value: rate, label: rate === 'off' ? t('settings.followGlobalShort') : rate + ' fps' }
+            options: ['off'].concat(MP_CHAT_FRAME_RATE_OPTIONS).map(function (rate) {
+              return { value: String(rate), label: rate === 'off' ? t('settings.followGlobalShort') : rate + ' fps' }
             }),
-            onChange: function (value) { patchPrefs({ chatLyricsFrameRate: value === 'off' ? value : Number(value) }) },
+            onChange: function (value) { patchPrefs({ chatLyricsFrameRate: mpParseChatFrameRate(value) }) },
           })),
       )
     }

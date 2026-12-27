@@ -14,6 +14,7 @@ function normalizeAmbientLyricsPrefs(prefs) {
   prefs.idleLyricsEnabled = prefs.idleLyricsEnabled === true
   prefs.idleLyricsDelaySec = normalizeIdleLyricsDelay(prefs.idleLyricsDelaySec)
   prefs.chatLyricsBackgroundEnabled = prefs.chatLyricsBackgroundEnabled === true
+  prefs.chatLyricsFrameRate = mpParseChatFrameRate(prefs.chatLyricsFrameRate)
 }
 
 function readPrefs() {

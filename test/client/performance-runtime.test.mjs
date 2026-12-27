@@ -182,6 +182,48 @@ test('画质按实际样式独立解析，跟随全局与调谐初始化保持�
   assert.deepEqual(scope.__mpTuneQuality(), { density: 3, aa: false })
 })
 
+test('聊天舞台在 60、120 Hz 宿主下按各档限帧，跟随全局，切回前台立即复原', () => {
+  for (const hz of [60, 120]) {
+    const frames = new Map()
+    let id = 0
+    const host = { requestAnimationFrame(cb) { frames.set(++id, cb); return id }, cancelAnimationFrame(h) { frames.delete(h) } }
+    const prefs = { visualizerFrameRate: 'off', chatLyricsFrameRate: 15 }
+    const api = new Function('window', 'prefsStore', read('src/client/render/frame-rate-limiter.js') +
+      '\nreturn { mount:mpUseStageFrameRate, apply:mpApplyVisualizerFrameRate, request:mpRequestVisualFrame }')(host, { get: () => prefs })
+    const closeChat = api.mount(true)
+    let count = 0, stamp = 0
+    function draw() { count++; api.request(draw) }
+    api.request(draw)
+    function sample(expected) {
+      count = 0
+      for (let i = 0; i < hz; i++) {
+        const callbacks = [...frames.values()]
+        frames.clear()
+        stamp += 1000 / hz
+        callbacks.forEach(cb => cb(stamp))
+      }
+      assert.equal(count, expected, hz + ' Hz 下的舞台回调次数')
+    }
+    for (const cap of [15, 24, 30, 60, 'off']) {
+      prefs.chatLyricsFrameRate = cap
+      api.apply()
+      sample(cap === 'off' ? hz : cap)
+    }
+    prefs.visualizerFrameRate = 60
+    api.apply()
+    sample(60)
+    prefs.chatLyricsFrameRate = 15
+    api.apply()
+    sample(15)
+    const closePlayer = api.mount(false)
+    sample(60)
+    closePlayer()
+    sample(15)
+    closeChat()
+    sample(60)
+  }
+})
+
 test('聊天背景单独限帧，前台优先，隐藏后保留回调但不请求帧', () => {
   let id = 0
   const frames = new Map()
