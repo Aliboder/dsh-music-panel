@@ -37,6 +37,22 @@ function p3SelectedTrackActions(layer, tracks) {
   return items
 }
 
+function p3SongLinks(track) {
+  var caps = p3SourceCaps(track.onlineProvider)
+  var items = []
+  if (caps.albums === true && (track.album || track.albumId || caps.songDetail)) {
+    items.push({ key: 'openAlbum', icon: 'disc', label: t('online.goAlbum'),
+      run: function () { return p3OpenAlbum(track) } })
+  }
+  if (caps.artists === true) {
+    trackArtistNames(track).forEach(function (name, index) {
+      items.push({ key: 'openArtist-' + index, icon: 'user', label: t('online.goArtist', { name: name }),
+        run: function () { return p3OpenArtist(track, name, index) } })
+    })
+  }
+  return items
+}
+
 function p3SingleTrackActions(layer, track) {
   var online = !!track.onlineProvider
   var favorite = libraryStore.get().favorites.includes(track.path)
@@ -154,6 +170,7 @@ function p3SingleTrackActions(layer, track) {
       },
     })
   }
+  if (online && track.kind !== 'podcast') items.push.apply(items, p3SongLinks(track))
   // The same panel serves both kinds: a local file's stat and tags, or an online row's
   // provider metadata plus what the media cache holds for it.
   items.push({
@@ -180,9 +197,9 @@ function ContextMenu(props) {
   var selected = layer.props.selectedSongs || []
   useStore(onlineStore)
   useStore(libraryStore)
-  var items = selected.length > 1
+  var items = layer.props.catalogActions || (selected.length > 1
     ? p3SelectedTrackActions(layer, selected)
-    : p3SingleTrackActions(layer, layer.props.track)
+    : p3SingleTrackActions(layer, layer.props.track))
   function close() {
     if (topLayer() === layer) popLayer()
   }

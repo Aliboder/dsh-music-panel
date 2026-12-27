@@ -47,3 +47,4 @@ export { createLocalAlbumCoverLookup } from '../../folia/src/library/core/collec
 export { resolveTrackClickQueue } from '../../folia/src/library/core/collection/collectionView'
 export { applyQueueAddBehavior } from '../../folia/src/utils/queueAddBehavior'
 export { PlaybackListenTracker } from '../../folia/src/utils/playbackListenTracker'
+export { catalogRefOf } from '../../folia/src/services/onlineMusic/catalogRefs'

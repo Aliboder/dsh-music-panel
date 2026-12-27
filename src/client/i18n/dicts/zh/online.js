@@ -5,6 +5,11 @@
  */
 
 var MP_I18N_ZH_ONLINE = {
+    'online.catalogMissing': "没有找到可打开的专辑或歌手信息",
+    'online.catalogFailed': "获取歌曲详情失败，请重试",
+    'online.artistUnsupported': "该平台不提供歌手页",
+    'online.goArtist': "查看歌手 · {name}",
+    'online.goAlbum': "查看专辑",
     'online.noAccounts': "暂无可登录的平台",
     'online.credentialsRequired': "请填写用户名和密码",
     'online.settingsHint': '登录后可播放更多曲目；音质在「播放控制」里设置。Cookie 只保存在本机。',

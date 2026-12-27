@@ -52,7 +52,7 @@ function createPlaybackPersistence(deps) {
       title: trackTitleOf(track),
       artist: trackArtistOf(track),
       album: track.album || '',
-      albumId: track.albumId || '',
+      albumId: track.albumDetail?.ref === false ? '' : track.albumId || '',
       durationSec: Number(track.durationSec) || 0,
       coverUrl: track.coverUrl || '',
       ...(track.statsCover ? { statsCover: track.statsCover } : {}),
@@ -68,7 +68,9 @@ function createPlaybackPersistence(deps) {
       ...(track.libraryScope ? { libraryScope: track.libraryScope } : {}),
       qualityHint: track.qualityHint || '',
       // The artist page opens on catalog ids; a restored queue must keep them too.
-      artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail : [],
+      artistsDetail: Array.isArray(track.artistsDetail) ? track.artistsDetail.map(function (row) {
+        return row?.ref === false ? { name: row.name, id: '' } : row
+      }) : [],
     }
     // 来源歌单跟着队列持久化：重启后「定位歌曲」仍能回到那张歌单。
     if (track.sourcePlaylist && typeof track.sourcePlaylist === 'object') snapshot.sourcePlaylist = track.sourcePlaylist

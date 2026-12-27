@@ -94,3 +94,35 @@ try {
 }
 
 console.log('song-registry.test.mjs ok')
+
+// 目录请求复用已有的歌曲侧车。缺少 songmid 时回退到该平台的数字歌曲详情。
+{
+  const { registry } = await import('../../src/host/providers/sources/index.js')
+  const { createOnlineRoutes } = await import('../../src/host/http/routes/online.js')
+  const { fakeReq, fakeRes } = await import('../helpers.mjs')
+  const calls = []
+  registry.register({ id: 'qq', displayName: 'QQ', kind: 'online', capabilities: { songDetail: true },
+    async songCatalogRefs(ctx, song) {
+      calls.push('refs-' + song.id)
+      return { provider: 'qq', id: song.id, albumDetail: { id: song.id === '1' ? 'midA' : '' },
+        data: { secret: 'not for client' } }
+    },
+    async songDetail(ctx, id) {
+      calls.push('detail-' + id)
+      return { id, provider: 'qq', albumDetail: { id: 'midB' } }
+    },
+  })
+  const routes = createOnlineRoutes({ settings: { get: () => ({}) }, invalidateProviderCaches() {},
+    profileState: async () => null, vipInfoState: async () => null, vipState: async () => null })
+  for (const id of ['1', '2']) {
+    const pathname = '/online/song-detail'
+    const url = new URL('http://127.0.0.1/music' + pathname + '?catalog=1&provider=qq&id=' + id)
+    const res = fakeRes()
+    await routes(fakeReq(url.pathname + url.search, 'GET', { host: '127.0.0.1:1' }), res,
+      { url, pathname, method: 'GET', params: url.searchParams })
+    assert.equal(res.status, 200)
+    assert.equal(res.json().song.albumDetail.id, id === '1' ? 'midA' : 'midB')
+    assert.equal(res.json().song.data, undefined)
+  }
+  assert.deepEqual(calls, ['refs-1', 'refs-2', 'detail-2'])
+}

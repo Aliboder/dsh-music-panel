@@ -107,6 +107,7 @@ export function createOmni(registry) {
     useNativeSongs: (id, session) => registry.get(id)?.useNativeSongs?.(session) === true,
     supportsLegacyStream: id => typeof registry.get(id)?.legacyStream === 'function',
     supportsReplayGain: id => typeof registry.get(id)?.replayGain === 'function',
+    supportsSongCatalogRefs: id => typeof registry.get(id)?.songCatalogRefs === 'function',
     supportsCoverArt: id => typeof registry.get(id)?.coverArtUrl === 'function',
     legacyStream: route('legacyStream'),
     replayGain: route('replayGain'),

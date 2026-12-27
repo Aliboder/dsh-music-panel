@@ -121,7 +121,9 @@ function QueueTrackInfo(props) {
     className: 'mpv3-queue-track', role: 'button', tabIndex: 0,
     'aria-current': props.active ? 'true' : undefined,
     onClick: props.onSelect,
+    onContextMenu: function (event) { p3OpenSongLinks(event, track) },
     onKeyDown: function (event) {
+      p3OpenSongLinks(event, track)
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault()
         props.onSelect()

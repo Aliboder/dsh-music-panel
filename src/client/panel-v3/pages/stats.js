@@ -109,6 +109,8 @@ function P3StatsRow(props) {
     className: cx('mpv3-stats-row', log && 'is-log', row.available && 'is-playable',
       track && !row.available && 'is-unavailable', current && 'is-current'),
     'aria-current': current ? 'true' : undefined,
+    onContextMenu: function (event) { if (row.available) p3OpenSongLinks(event, track) },
+    onKeyDown: function (event) { if (row.available) p3OpenSongLinks(event, track) },
   },
     log
       ? h('time', { className: 'mpv3-stats-date', dateTime: new Date(log.startedAt).toISOString() },

@@ -32,7 +32,8 @@ test('菜单标签与目标一致，重复点击和切换账号不再发起写�
     let layer
     Object.assign(ctx, {
       p3Collection: { get: () => ({ playlist: { id: '44', isOwned: true } }) },
-      p3SourceCaps: () => ({ playlistTrackMutations: true, likeWrite: true }), accountLikedPlaylist: () => liked,
+      player: { canAppendMusic: () => !liked },
+      p3SourceCaps: () => ({ playlistTrackMutations: true, likeWrite: true, albums: true, songDetail: true }), accountLikedPlaylist: () => liked,
       pushLayer: (_, props) => { layer = { props } }, popLayer() {}, topLayer: () => layer, P3ActionList:'menu', refreshChangedOnlinePlaylist() {},
       postJson: url => { calls.push(url); return gate.promise },
       toggleLikeTrack: (_, flag) => { calls.push(flag); return gate.promise },
@@ -42,6 +43,9 @@ test('菜单标签与目标一致，重复点击和切换账号不再发起写�
     const list = ctx.P3OnlinePlaylistPage({ route: { source: 'netease', param: 'netease:44' }, online: ctx.onlineStore.get() }).props
     ctx.p3OpenTrackMenu(list.items[0], {}, list.items, list.onRemove)
     const menu = ctx.ContextMenu({ layer }).props
+    assert.equal(menu.items.some(el => el.key === 'openAlbum'), true)
+    assert.equal(menu.items.some(el => el.key === 'next'), !liked)
+    assert.equal(menu.items.some(el => el.key === 'queue'), !liked)
     const row = menu.items.find(el => el.key === 'remove')
     assert.equal(row.label, liked ? 'page.unfavorite' : 'p3.removeFromPlaylist')
     menu.onSelect(row)

@@ -47,6 +47,21 @@ function canAddOnlineSelection(source, tracks) {
     tracks.every(function (item) { return item.onlineProvider === source && item.onlineId })
 }
 
+// 统计和队列只提供目录跳转，不把浏览中的歌单或多选状态带入。
+function p3OpenSongLinks(event, track) {
+  if (!track?.onlineProvider || track.kind === 'podcast' || track.unavailable) return
+  if (event.type === 'keydown' && event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return
+  var actions = p3SongLinks(track)
+  if (!actions.length) return
+  event.preventDefault()
+  event.stopPropagation()
+  var trigger = event.currentTarget
+  var rect = trigger.getBoundingClientRect()
+  var pointer = event.type !== 'keydown' && (event.clientX || event.clientY)
+  pushLayer('menu', { trigger: trigger, track: track, catalogActions: actions,
+    x: pointer ? event.clientX : rect.left, y: pointer ? event.clientY : rect.bottom })
+}
+
 function p3OpenTrackMenu(track, event, list, onRemove) {
   if (!track) return
   // Menu actions like 下一首播放 / 加入队列 insert a single object; stamp the

@@ -5,6 +5,11 @@
  */
 
 var MP_I18N_EN_ONLINE = {
+    'online.catalogMissing': "No album or artist information is available for this song.",
+    'online.catalogFailed': "Could not load song details. Try again.",
+    'online.artistUnsupported': "This platform has no artist page.",
+    'online.goArtist': "View artist · {name}",
+    'online.goAlbum': "View album",
     'online.noAccounts': "No sign-in options available",
     'online.credentialsRequired': "Enter your username and password.",
     'online.settingsHint': 'Sign in for more tracks; playback quality lives under Playback control. Cookies stay on this machine.',

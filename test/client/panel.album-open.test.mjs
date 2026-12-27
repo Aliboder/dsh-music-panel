@@ -148,3 +148,64 @@ console.log('  ok  opening an album ends the search it came from')
 console.log('  ok  the album view is the one that renders afterwards')
 console.log('\npanel.album-open.test.mjs ok')
 
+
+// 使用真实的 Folia 引用匹配与客户端 DTO，模拟缺少 mid、合作歌手重排及迟到的详情请求。
+{
+  const { runInNewContext } = await import('node:vm')
+  let route = { source: 'qq' }, session = {}, request
+  const urls = [], visits = [], errors = []
+  const context = {
+    API: '/music/', onlineStreamUrl: () => '', t: key => key, showToast: value => errors.push(value),
+    p3SourceCaps: () => ({ albums: true, artists: true, songDetail: true }),
+    p3RouteStore: { get: () => route },
+    onlineAccountSession: () => session, onlineSessionCurrent: value => value === session,
+    getJson(url) { urls.push(url); return new Promise(resolve => { request = resolve }) },
+  }
+  for (const file of ['components/library/tools.bundle.js', 'services/api/online-shape.js', 'panel-v3/model/descriptors.js']) {
+    runInNewContext(read('src/client/' + file), context)
+  }
+  const tools = context.createLibraryTools()
+  context.mpLibraryTools = () => tools
+  context.p3PushCollection = item => visits.push(item)
+  const row = context.onlineTrackOf({
+    provider: 'qq', id: '121', albumId: '456', album: 'Album', artist: 'A / B',
+    albumDetail: { id: '456', ref: false, name: 'Album' },
+    artistsDetail: [{ name: 'A', id: '123', ref: false }, { name: 'B', id: '', ref: false }],
+  })
+  const body = { provider: 'qq', song: { provider: 'qq', id: '121',
+    albumDetail: { name: 'Album', id: 'albumMID', ref: true },
+    artistsDetail: [{ name: 'B', id: 'midB' }, { name: 'A', id: 'midA' }] } }
+  const album = context.p3OpenAlbum(row)
+  const artist = context.p3OpenArtist(row, 'B')
+  assert.equal(urls.length, 1)
+  assert.match(urls[0], /song-detail.*catalog=1.*provider=qq.*id=121/)
+  request(body)
+  await Promise.all([album, artist])
+  assert.equal(visits.length, 1)
+  assert.equal(visits[0].artistId, 'midB')
+  const second = context.p3OpenAlbum(row)
+  request(body)
+  await second
+  assert.equal(visits[1].albumId, 'albumMID')
+  const complete = { ...row, ...body.song }
+  await context.p3OpenArtist(complete, 'A')
+  await context.p3OpenAlbum(complete)
+  assert.equal(visits[2].artistId, 'midA')
+  assert.equal(visits[3].albumId, 'albumMID')
+  assert.equal(urls.length, 2)
+  for (const change of [() => { route = { source: 'netease' } }, () => { session = {} }]) {
+    const stale = context.p3OpenArtist(row, 'B')
+    change()
+    request(body)
+    await stale
+  }
+  assert.equal(errors.length, 0)
+  for (const bad of [{ ...body, provider: 'other' }, { ...body, song: { ...body.song, id: 'wrong' } },
+    { provider: 'qq', song: { ...row, id: '121', provider: 'qq' } }]) {
+    const navigation = context.p3OpenAlbum(row)
+    request(bad)
+    await navigation
+  }
+  assert.equal(visits.length, 4)
+  assert.deepEqual(errors, Array(3).fill('online.catalogMissing'))
+}

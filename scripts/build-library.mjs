@@ -44,9 +44,14 @@ const result = await build({
       build.onResolve({ filter: /onlineMusic\/songMetadata$/ }, () => ({
         path: resolve(fileURLToPath(new URL('../src/folia-adapters/services/onlineMusic/songMetadata.ts', import.meta.url))),
       }))
+      // DSH 经 Host 请求详情，取原版的目标定位与引用校验，摇掉桌面端请求。
+      build.onLoad({ filter: /catalogRefs\.ts$/ }, async ({ path }) => ({
+        contents: await readFile(path, 'utf8') + '\nexport { catalogRefOf }',
+        loader: 'ts',
+      }))
       // 仅连接浏览器可读的能力表，Host 的歌词匹配注册表不可进入客户端。
       build.onResolve({ filter: /\/(omni|providerRegistry|sourceStates|navidromeService)$/ }, ({ path, importer }) => {
-        if (!/(playableSong|trackSourceState|sourceReadiness|songAvailability)\.ts$/.test(importer)) return
+        if (!/(catalogRefs|playableSong|trackSourceState|sourceReadiness|songAvailability)\.ts$/.test(importer)) return
         const name = path.endsWith('/navidromeService') ? 'navidromeService' :
           'onlineMusic/' + (path.endsWith('/sourceStates') ? 'sourceStates' : 'omni')
         return { path: fileURLToPath(new URL('../src/folia-adapters/services/' + name + '.ts', import.meta.url)) }

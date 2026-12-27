@@ -420,11 +420,25 @@ export function createOnlineRoutes(deps) {
   const onlineCtx = { storageId, accountScope, nasReports, localLyricMatcher: deps.localLyricMatcher, getHandle: function () { return handle }, REQUIRED_DEPS, lyricRecords, mediaCache, cacheWriter, streamCache, onlineFailureOf, resolveStreamInfo, serveCachedAudio, isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, recentReports, allowPlaybackReport, loginStore, login, lyricMatchIo, ioOverride, fetchLyricSource, payloadHasWords, findMatchedLyric, settings, providerStore, accountStore, accountReads, kugouSessions, profileState, vipInfoState, vipState, invalidateProviderCaches }
 
   // 详情页和缺封面的统计行共用 Folia songs@1.getSong，只按平台曲目 ID 查询。
-  onlineCtx.readSongDetail = async (provider, id) => {
+  onlineCtx.readSongDetail = async (provider, id, catalog = false) => {
     if (omni.capabilities(provider).songDetail !== true) return null
     const session = providerStore === undefined ? {} : await providerStore.session(provider)
     const cookie = providerStore === undefined ? '' : await providerStore.cookie(provider)
-    return omni.songDetail(provider, { cookie, session }, id)
+    const context = { cookie, session }
+    if (!catalog) return omni.songDetail(provider, context, id)
+    // QQ 优先用歌曲侧车的 songmid。历史队列可能只有数字 ID，此时按歌曲详情补全。
+    let song
+    if (omni.supportsSongCatalogRefs(provider)) {
+      song = await omni.songCatalogRefs(provider, context, { id })
+    }
+    if (!song?.albumDetail?.id && !song?.artistsDetail?.length) {
+      song = await omni.songDetail(provider, context, id)
+    }
+    if (!song || (song.provider && song.provider !== provider)) return null
+    if (![song.id, song.lyricIds?.qq, song.data?.songMid].some(value => value != null && String(value) === id)) return null
+    return { provider, id,
+      albumDetail: song.albumDetail || { id: song.albumId || '', name: song.album || '' },
+      artistsDetail: song.artistsDetail || [] }
   }
   onlineCtx.desktopMedia = desktopMedia
   onlineCtx.invalidateProviderCaches = (provider) => {

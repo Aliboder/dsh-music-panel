@@ -199,29 +199,102 @@ function p3PlaylistDescriptor(playlist, provider) {
   }
 }
 
-function p3OpenAlbum(track) {
-  if (!track) return
-  if (track.onlineProvider && track.onlineProvider !== 'local') {
-    var albumCaps = p3SourceCaps(track.onlineProvider)
-    if (albumCaps && albumCaps.albums === false) { showToast(t('online.albumUnsupported')); return }
-    p3PushCollection(p3OnlineAlbumDescriptor(track.onlineProvider, track))
+// Folia catalogRefs.ts 使用专辑/歌手引用定位。展示 ID（尤其是 QQ 的数字 ID）不能用作 mid。
+function p3CatalogSong(track, provider) {
+  function target(kind, raw, name, fallbackId) {
+    var id = String(raw?.id || fallbackId || '').trim()
+    var valid = id && raw?.ref !== false && !(provider === 'qq' && /^\d+$/.test(id))
+    return {
+      id: id, name: String(raw?.name || name || ''),
+      catalogRef: valid ? { providerId: provider, kind: kind, id: id } : undefined,
+    }
+  }
+  return {
+    sourceRef: { kind: 'online', providerId: provider },
+    album: target('album', track.albumDetail, track.album, track.albumId),
+    artists: (track.artistsDetail || []).map(function (artist) { return target('artist', artist) }),
+  }
+}
+
+// 一次点击只允许打开一个目标。账号切换、返回、换页或再次点击都会让旧结果失效。
+var p3CatalogClick = 0
+async function p3OpenSongTarget(track, kind, name) {
+  var click = ++p3CatalogClick
+  var provider = track.onlineProvider
+  var caps = p3SourceCaps(provider)
+  var album = kind === 'album'
+  if (caps[album ? 'albums' : 'artists'] === false) {
+    showToast(t(album ? 'online.albumUnsupported' : 'online.artistUnsupported'))
     return
   }
+  var song = p3CatalogSong(track, provider)
+  var slot = album ? -1 : song.artists.findIndex(function (artist) { return artist.name.trim() === name.trim() })
+  var requested = album ? song.album : song.artists[slot] || { name: name, id: '' }
+  var target = requested
+  var id = requested.catalogRef?.id || ''
+  var invalidRef = album ? track.albumDetail?.ref === false : track.artistsDetail?.[slot]?.ref === false
+  var needsRef = invalidRef || provider === 'qq' || provider === 'bodian' || provider === 'qishui'
+  var canRead = track.onlineId && (caps.songDetail === true || (provider === 'qq' && caps.songDetail !== false))
+  if (!id && canRead) {
+    var route = p3RouteStore.get()
+    var session = onlineAccountSession(provider)
+    var songId = String(track.onlineId)
+    function active() {
+      return click === p3CatalogClick && route === p3RouteStore.get() && onlineSessionCurrent(session)
+    }
+    var pending = session.catalogRequest
+    try {
+      if (!pending || pending.id !== songId) {
+        pending = { id: songId, promise: getJson(API + 'online/song-detail?catalog=1&provider=' +
+          encodeURIComponent(provider) + '&id=' + encodeURIComponent(songId)) }
+        session.catalogRequest = pending
+      }
+      var body = await pending.promise
+      if (!active()) return
+      var detail = body.song
+      if (body.provider !== provider || detail && (detail.provider !== provider || String(detail.id) !== songId)) {
+        showToast(t('online.catalogMissing'))
+        return
+      }
+      if (detail) {
+        var resolved = p3CatalogSong(detail, provider)
+        var found = mpLibraryTools().catalogRefOf(song, resolved, kind, requested, slot)
+        if (found) {
+          target = found.target
+          id = found.ref.id
+        }
+      }
+    } catch (error) {
+      if (active()) showToast(t('online.catalogFailed'))
+      return
+    } finally {
+      if (session.catalogRequest === pending) delete session.catalogRequest
+    }
+  }
+  // 不要求独立 ID 的平台仍可按名称检索；绝不把歌曲 ID 当作专辑 ID。
+  if (!id && (needsRef || !target.name)) {
+    showToast(t('online.catalogMissing'))
+    return
+  }
+  if (album) {
+    p3PushCollection(p3OnlineAlbumDescriptor(provider, {
+      albumId: id, album: target.name, artist: track.artist, coverUrl: track.coverUrl, coverArtId: track.coverArtId,
+    }))
+  } else {
+    p3PushCollection(p3OnlineArtistDescriptor(provider, { artist: target.name, artistId: id, coverUrl: track.coverUrl }))
+  }
+}
+
+function p3OpenAlbum(track) {
+  if (!track) return
+  if (track.onlineProvider && track.onlineProvider !== 'local') return p3OpenSongTarget(track, 'album')
   p3PushCollection(p3LocalAlbumDescriptorForTrack(track))
 }
 
 function p3OpenArtist(track, name, index) {
   if (!track) return
   var artist = name || track.artist || ''
-  if (track.onlineProvider && track.onlineProvider !== 'local') {
-    var artistCaps = p3SourceCaps(track.onlineProvider)
-    if (artistCaps && artistCaps.artists === false) { showToast(t('online.albumUnsupported')); return }
-    var detail = Array.isArray(track.artistsDetail) ? track.artistsDetail : []
-    var id = ''
-    detail.forEach(function (item) { if (item && item.name === artist && item.id) id = String(item.id) })
-    p3PushCollection(p3OnlineArtistDescriptor(track.onlineProvider, { artist: artist, artistId: id, coverUrl: track.coverUrl || '' }))
-    return
-  }
+  if (track.onlineProvider && track.onlineProvider !== 'local') return p3OpenSongTarget(track, 'artist', artist)
   var slot = index === undefined ? trackArtistNames(track).indexOf(artist) : index
   p3PushCollection(p3LocalArtistDescriptor({ id: track.artistEntityIds?.[slot], name: artist }))
 }

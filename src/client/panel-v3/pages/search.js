@@ -16,7 +16,7 @@ function p3OnlineSearchArtists(tracks) {
         name: name, artistId: '', coverUrl: track.coverUrl || '', coverArtId: track.coverArtId || '', tracks: [],
       })
       var entry = artists.get(name)
-      if (!entry.artistId && item && item.id) entry.artistId = String(item.id)
+      if (!entry.artistId && item && item.ref !== false && item.id) entry.artistId = String(item.id)
       entry.tracks.push(track)
     })
   })
@@ -343,7 +343,9 @@ function P3SearchPage(props) {
       subtitle: p3CountText(artistCount),
       onClick: function () {
         if (local) p3PushCollection(p3LocalArtistDescriptor(bestArtist))
-        else p3PushCollection(p3OnlineArtistDescriptor(source, bestArtist))
+        else if (!bestArtist.artistId && bestArtist.tracks?.length) {
+          p3OpenArtist(bestArtist.tracks[0], bestArtist.name)
+        } else p3PushCollection(p3OnlineArtistDescriptor(source, bestArtist))
       },
     }),
   ) : null

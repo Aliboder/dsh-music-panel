@@ -141,7 +141,7 @@ export async function handleDiscoverRoutes(ctx, req, res, route) {
       if (!isOnlineSource(provider)) return err(res, 400, 'BAD_PROVIDER', '未知平台')
       if (id === '') return err(res, 400, 'BAD_ID', '缺少歌曲 id')
       try {
-        const song = await ctx.readSongDetail(provider, id)
+        const song = await ctx.readSongDetail(provider, id, params.get('catalog') === '1')
         return ok(res, 200, { ok: true, provider, song })
       } catch (error) {
         return err(res, 502, 'SONG_DETAIL_FAILED', error instanceof Error ? error.message : '单曲详情获取失败')
