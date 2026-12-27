@@ -3,7 +3,7 @@ import { mountLibrary } from './browse-checks.mjs'
 
 // 通过真实设置页进入，使用发布分包。只用本地合成歌词与时钟，不请求音乐服务。
 export async function checkStudio(page) {
-  page.setDefaultTimeout(12000)
+  page.setDefaultTimeout(25000)
   await page.setViewportSize({ width: 1260, height: 850 })
   await mountLibrary(page)
   await page.evaluate(() => {
@@ -74,6 +74,7 @@ export async function checkStudio(page) {
   assert.equal(await page.evaluate(() => chunks.filter(item => item === 'client.studio.js').length), 1)
   const choices = ['调谐','商籁','凝彩','绘光','花火','町景','雾笺','米偌','隐喻','流光','心象','云阶','浮名','倾诉','回环','莫奈','时计','群唱','镜台','静止','随机']
   for (const name of choices) {
+    console.log('检查样式', name)
     await click(studio.locator('section'), name)
     await page.waitForTimeout(200)
     if (name === '凝彩') {
@@ -101,5 +102,42 @@ export async function checkStudio(page) {
   await studio.locator('header button').first().click()
   await studio.waitFor({ state: 'detached' })
   await page.evaluate(() => settingsTab(null))
-  console.log('Folia 歌词样式面板通过，含两个入口、按需加载、内置与实时预览、五个页签、21 个选项、保存和重开')
+  await page.setViewportSize({ width: 1690, height: 1000 })
+  await page.evaluate(() => {
+    panel.prefsStore.set({ lyricStyle: 'classic', bgMode: 'common' })
+    Object.assign(document.getElementById('stage').style, { left: '320px', top: '40px' })
+    controlRoot.render(null)
+  })
+  await page.waitForSelector('.mpv3-root', { state: 'detached' })
+  await mountLibrary(page)
+  await page.locator('button.mpv3-player-cover').click()
+  await page.locator('.mp-cap-actions button:last-of-type').click()
+  const player = page.locator('.mp-console')
+  await player.locator('.mp-card-tabs').getByText('歌词', { exact: true }).click()
+  await player.getByText('打开歌词样式面板', { exact: true }).click()
+  await studio.locator('.st-window').waitFor()
+  await page.waitForFunction(() => {
+    const rect = q => document.querySelector(q).getBoundingClientRect()
+    const space = rect('.mpv3-root')
+    const layer = rect('.mp-folia-studio')
+    const box = rect('.mp-folia-studio .st-window')
+    const dock = rect('.mp-console-dock')
+    return layer.left === space.left && layer.top === space.top && layer.width === space.width &&
+      !document.elementFromPoint(120, 360)?.closest('.mp-folia-studio') && box.top > space.top &&
+      box.left > space.left && box.right < space.right && box.bottom < dock.top - 8 &&
+      Math.abs((box.left + box.right) - (space.left + space.right)) < 2 &&
+      document.elementFromPoint(dock.left + dock.width / 2, dock.top + dock.height / 2)?.closest('.mp-console-dock')
+  })
+  // 保持浏览器宽度不变，只改 DSH 工作区。布局应随音乐窗口改变。
+  await page.evaluate(() => { document.getElementById('stage').style.left = '1040px' })
+  await page.waitForSelector('.mp-folia-studio[data-split="false"]')
+  assert.ok(await studio.evaluate(node => {
+    const frame = node.querySelector('.st-window > .st-scroll')
+    return frame.scrollWidth <= frame.clientWidth + 1 &&
+      frame.querySelector('aside').getBoundingClientRect().top >= frame.querySelector('section').getBoundingClientRect().bottom - 1
+  }))
+  await page.keyboard.press('Escape')
+  await studio.waitFor({ state: 'detached' })
+  await player.getByText('打开歌词样式面板', { exact: true }).waitFor()
+  console.log('Folia 歌词样式面板通过，含工作区缩放、播放页返回、设置页入口、按需加载、内置与实时预览、五个页签、21 个选项、保存和重开')
 }

@@ -9,3 +9,4 @@ declare const studioHost: any
 // 保留原版 entry 的设置和缩略图元数据，共用已加载的播放器渲染函数。
 for (const entry of VISUALIZER_REGISTRY) entry.render = studioHost.entry(entry.mode).render
 export { draftImage, clearTemperaLayerImage } from '../folia-adapters/services/temperaLayerImages'
+export { default as windowCss } from './studio.css'

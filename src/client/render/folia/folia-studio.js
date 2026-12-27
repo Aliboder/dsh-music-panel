@@ -280,13 +280,81 @@ function MpStudioContent(props) {
   return h(api.StudioContext.Provider, { value: settings }, h(api.VisPlayground, bindings))
 }
 
+// StudioWindow 在 Folia 自己占一个窗口。这里以音乐工作区为视口，窗口底部给播放卡留位。
+function mpStudioBounds(width, height, transport) {
+  var edge = width < 640 || height < 520 ? 8 : 16
+  var bottom = Math.min(transport, Math.max(0, height - 340))
+  var w = Math.max(0, Math.min(width - edge * 2, 1240, Math.max(980, Math.round(width * 0.78))))
+  var h = Math.max(0, Math.min(height - bottom - edge * 2, 780, Math.max(640, Math.round(height * 0.72))))
+  return {
+    width: w, height: h, bottom: bottom, wide: w >= 880 && h >= 510,
+    top: Math.max(edge, Math.min(Math.round((height - h) / 2), height - bottom - edge - h)),
+  }
+}
+
+// 只替换面板内两个读窗口尺寸的上游模块，不影响宿主 window 或播放器。
+function mpStudioViewport() {
+  var view = new EventTarget()
+  var wide = new EventTarget()
+  view.matchMedia = function (query) {
+    return query === '(min-width: 1024px)' ? wide : window.matchMedia(query)
+  }
+  Object.defineProperty(view, 'devicePixelRatio', { get: function () { return window.devicePixelRatio } })
+  view.resize = function (width, height, split) {
+    if (view.innerWidth !== width || view.innerHeight !== height) {
+      view.innerWidth = width
+      view.innerHeight = height
+      view.dispatchEvent(new Event('resize'))
+    }
+    if (wide.matches !== split) {
+      wide.matches = split
+      wide.dispatchEvent(new Event('change'))
+    }
+  }
+  return view
+}
+
+function useStudioWindow(root, playerPage, close) {
+  var viewport = React.useMemo(mpStudioViewport, [])
+  React.useLayoutEffect(function () {
+    var node = root.current
+    var panel = node.closest('.mpv3-root')
+    var bar = playerPage && panel && panel.querySelector('.mp-np.is-open .mp-console')
+    var dock = bar && bar.querySelector('.mp-console-dock')
+    function layout() {
+      var width = node.clientWidth
+      var height = node.clientHeight
+      var transport = bar ? bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) : 0
+      var box = mpStudioBounds(width, height, transport)
+      node.style.setProperty('--studio-width', box.width + 'px')
+      node.style.setProperty('--studio-height', box.height + 'px')
+      node.style.setProperty('--studio-top', box.top + 'px')
+      node.style.setProperty('--studio-bottom', box.bottom + 'px')
+      node.dataset.split = String(box.wide)
+      viewport.resize(width, height, box.wide)
+    }
+    layout()
+    var observer = new ResizeObserver(layout)
+    observer.observe(node)
+    if (bar) observer.observe(bar)
+    if (dock) dock.addEventListener('click', close)
+    return function () {
+      observer.disconnect()
+      if (dock) dock.removeEventListener('click', close)
+    }
+  }, [viewport, playerPage, close])
+  return viewport
+}
+
 function FoliaStudioDialog(props) {
   var root = useRef(null)
   var daylight = usePrefs().lyricColorMode === 'light'
   var loaded = useState(null)
   var attempt = useState(0)
   var portal = require('react-dom').createPortal
+  var playerPage = !!(props.layer.props && props.layer.props.player)
   var close = React.useCallback(function () { removeLayer('lyricStudio') }, [])
+  var viewport = useStudioWindow(root, playerPage, close)
   useEffect(function () {
     var previous = document.activeElement
     root.current.focus()
@@ -299,7 +367,7 @@ function FoliaStudioDialog(props) {
       if (!results[0] || !foliaVisualLoaded()) throw new Error('Folia Studio unavailable')
       if (results[0].setFrameScheduler) results[0].setFrameScheduler({ request: mpRequestVisualFrame, cancel: mpCancelVisualFrame })
       var host = {
-        readImage: mpStudioReadImage, validateImage: mpValidateImage,
+        viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
         language: LANG, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
         toast: showToast, translate: t, thumbnail: mpLyricStyleThumb,
         cover: function (id) { return foliaAbsoluteUrl(API + 'assets/lyric-style-thumbs/placeholder_cover' + (id === 2 ? '-2' : '') + '.jpg') },
@@ -329,16 +397,19 @@ function FoliaStudioDialog(props) {
   var session = loaded[0]
   var content = session && session.api
     ? h(React.Fragment, null,
-        h('style', null, '@scope (.mp-folia-studio){' + session.api.css + '}'),
+        h('style', null, session.api.windowCss + '@scope (.mp-folia-studio){' + session.api.css + '}'),
         h(MpStudioContent, { api: session.api, host: session.host, section: props.layer.props && props.layer.props.section, close: close }))
     : h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, height: '100%' } },
         session ? h('button', { onClick: function () { delete MP_CHUNK_STATE.studio; loaded[1](null); attempt[1](attempt[0] + 1) } }, t('studio.retry')) : t('studio.loading'),
         h('button', { onClick: close }, t('studio.back')))
-  return portal(h('div', {
-    ref: root, tabIndex: -1, className: 'mp-folia-studio mp-folia-visualizer', 'aria-label': t('studio.title'),
-    style: { position: 'fixed', inset: 0, zIndex: 2147483600, color: 'var(--text-primary)', '--text-primary': daylight ? '#18181b' : '#fafafa',
+  var windowNode = h('div', {
+    ref: root, tabIndex: -1, className: 'mp-folia-studio mp-folia-visualizer' + (playerPage ? ' is-player' : ''), 'aria-label': t('studio.title'),
+    style: { position: 'absolute', inset: 0, zIndex: 'var(--mp-z-dialog,85)', color: 'var(--text-primary)', '--text-primary': daylight ? '#18181b' : '#fafafa',
       colorScheme: daylight ? 'light' : 'dark', fontFamily: 'system-ui, sans-serif', outline: 'none' },
     onClick: function (event) { event.stopPropagation() },
     onPointerDown: function (event) { event.stopPropagation() },
-  }, content), document.fullscreenElement || document.body)
+  }, h('div', { className: 'mp-studio-view' }, content))
+  // 只有播放器本身已进入浏览器全屏时需要挂在该节点内，否则随 OverlayRoot 留在音乐窗口。
+  var full = document.fullscreenElement
+  return full && full.classList.contains('mp-np') ? portal(windowNode, full) : windowNode
 }

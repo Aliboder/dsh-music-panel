@@ -92,3 +92,14 @@ test('心象仅重置面板上的渲染和笔画，群唱校验已上传的表�
   state().handleSetCappellaTuning({ emojiPackSource: 'custom' })
   assert.equal(state().cappellaTuning.emojiPackSource, 'custom')
 })
+
+test('面板以音乐工作区为边界，优先留出底部控制，宽高不足时切单列', () => {
+  const { sandbox: { mpStudioBounds: bounds } } = studio()
+  for (const [w, h, dock, split] of [[1370,960,153,true], [1020,960,153,true], [650,960,153,false],
+    [1200,620,152,false], [375,674,0,false], [320,400,0,false]]) {
+    const box = bounds(w, h, dock)
+    assert.ok(box.width < w && box.width > 0 && box.top > 0 && box.height > 0)
+    assert.ok(box.top + box.height < h - dock)
+    assert.equal(box.wide, split)
+  }
+})

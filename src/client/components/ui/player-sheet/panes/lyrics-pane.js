@@ -429,7 +429,7 @@ function createLyricsPane(deps) {
     return h(
       'div',
       { key: 'lyric-style' },
-      mpNavRow(t('studio.open'), '', 'note', function () { pushLayer('lyricStudio') }),
+      mpNavRow(t('studio.open'), '', 'note', function () { pushLayer('lyricStudio', { player: true }) }),
       mpNavRow(
         t('sheet.currentStyle'),
         mpStyleLabelOf(prefs.lyricStyle),

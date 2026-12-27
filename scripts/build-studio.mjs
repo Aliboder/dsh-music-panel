@@ -78,6 +78,10 @@ const result = await build({
   plugins: [{
     name: 'folia-studio',
     setup(ctx) {
+      // 两处使用 window 读取布局的原版模块共享音乐工作区尺寸。
+      ctx.onLoad({ filter: /[\\/](?:LyricPreviewContext\.tsx|useMediaQuery\.ts)$/ }, args => ({
+        contents: 'const window = studioHost.viewport;\n' + read(args.path), loader: 'tsx',
+      }))
       ctx.onLoad({ filter: /[\\/]visualizer[\\/](?:registry\.tsx|tuningRegistry\.ts)$/ },
         args => ({ contents: eagerEntries(args.path), loader: 'tsx' }))
       ctx.onResolve({ filter: /^\.\/pictureImages$/ }, args => {

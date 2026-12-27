@@ -158,7 +158,7 @@ function OverlayRoot() {
     if (layer.kind === 'settings') {
       return h(SettingsSheet, {
         key: 'settings',
-        open: true,
+        open: !layers.some(function (item) { return item.kind === 'lyricStudio' }),
         initialTab: layer.props && layer.props.tab,
         onClose: function () {
           removeLayer('settings')
