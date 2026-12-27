@@ -121,15 +121,6 @@ function PlayerSheetInner(props) {
   var lookPickerPair = useState('')
   var lookPicker = lookPickerPair[0]
   var setLookPicker = lookPickerPair[1]
-  // Collapsible cards on the sheet pages (style parameters start folded).
-  var sheetFoldPair = useState({})
-  var sheetFolds = sheetFoldPair[0]
-  var setSheetFolds = sheetFoldPair[1]
-
-  var machiViewScenePair = useState('auto')
-  var machiViewScene = machiViewScenePair[0]
-  var setMachiViewScene = machiViewScenePair[1]
-
   var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
   var rootRef = useRef(null)
   var surfaceRef = useRef(null)
@@ -509,11 +500,9 @@ function PlayerSheetInner(props) {
       track: track, snap: snap, ui: ui, online: online, localThemeState: localThemeState,
       isOnlineTrack: isOnlineTrack, isNavidromeTrack: isNavidromeTrack,
       title: title, cover: cover, album: album, queueListRef: queueListRef,
-      sheetFolds: sheetFolds, setSheetFolds: setSheetFolds,
-      machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene,
       lookPicker: lookPicker, setLookPicker: setLookPicker,
     })
-  }, [index, showPage, props, prefs, snap, ui, online, localThemeState, sheetFolds, machiViewScene, lookPicker])
+  }, [index, showPage, props, prefs, snap, ui, online, localThemeState, lookPicker])
 
   var [leaving, setLeaving] = useState(null)
   function selectTab(next) {

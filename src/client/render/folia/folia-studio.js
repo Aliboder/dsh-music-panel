@@ -15,7 +15,16 @@ function mpStudioSettings(api, prefs, mode, changeMode) {
     randomVisualizerModes: mpStyleRandomPool(prefs.lyricStyleRandomPool),
     handleSetVisualizerMode: changeMode,
     handleToggleRandomVisualizerModePerSong: function (enabled) { changeMode(enabled ? MP_RANDOM_STYLE_ID : mode) },
-    handleSetRandomVisualizerModes: function (ids) { savePrefs({ lyricStyleRandomPool: mpStyleRandomPool(ids) }) },
+    handleSetRandomVisualizerModes: function (ids) {
+      // PictureChecks 总按目录顺序返回；勾选变动时保留已排序的项目，新项目追加到末尾。
+      var previous = state.randomVisualizerModes
+      var next = mpStyleRandomPool(ids)
+      if (previous.length !== next.length) {
+        next = previous.filter(function (id) { return next.includes(id) })
+          .concat(next.filter(function (id) { return !previous.includes(id) }))
+      }
+      savePrefs({ lyricStyleRandomPool: next })
+    },
     handleSetSmartBeat: function (patch) {
       var result = {}
       if (patch.mode) {
@@ -38,7 +47,7 @@ function mpStudioSettings(api, prefs, mode, changeMode) {
   api.getStoredVisualizerTunings().forEach(function (def) {
     var key = def.settingsKey
     var storage = def.storage
-    // 三项在 DSH 旧偏好中与上游同义异名。播放页快捷调节仍读写旧键。
+    // 三项在 DSH 旧偏好中与上游同义异名。舞台渲染和原有偏好仍使用旧键。
     var aliases = { tempera: 'temperaColorMode', hanabi: 'hanabiColorMode', claddagh: 'translationFontScale' }
     var legacy = aliases[def.mode]
     var field = def.mode === 'claddagh' ? 'translationScale' : 'colorMode'
@@ -242,7 +251,9 @@ function MpStudioContent(props) {
   host.settings = settings
   host.playback = playback
   var background = React.useMemo(function () {
-    return foliaBackgroundConfig(prefs.bgMode, prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
+    var config = foliaBackgroundConfig(prefs.bgMode, prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
+    // 舞台用 transparent 关闭背景。设置面板还需要真实选项 ID，以免误选默认的隐现。
+    return config && config.transparent ? Object.assign({}, config, { mode: 'none' }) : config
   }, [prefs])
   var actions = React.useMemo(function () { return mpStudioBackgroundActions(settings) }, [settings])
   var bindings = {
@@ -370,7 +381,8 @@ function FoliaStudioDialog(props) {
       var host = {
         controls: { Button, Switch, KitInput, KitSegmented, KitSegmentedTabs, KitSelect, Tooltip: hostComponent('Tooltip') },
         viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
-        language: LANG, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
+        resetPool: function () { savePrefs({ lyricStyleRandomPool: null }) },
+        language: LANG, clock: fmtClock, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
         toast: showToast, translate: t, thumbnail: mpLyricStyleThumb,
         cover: function (id) { return foliaAbsoluteUrl(API + 'assets/lyric-style-thumbs/placeholder_cover' + (id === 2 ? '-2' : '') + '.jpg') },
         portal: function (child, target, key) { return portal(child, target === document.body ? root.current : target, key) },

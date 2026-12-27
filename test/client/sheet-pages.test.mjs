@@ -28,7 +28,6 @@ const lyrics = paneSource('cardLyricsPane')
 const audio = paneSource('cardAudioPane')
 const look = paneSource('cardLookPane')
 const queue = paneSource('cardQueuePane')
-const tuning = paneSource('lyricTuningBlocks')
 
 test('five tabs, one subject each', () => {
   assert.match(
@@ -90,7 +89,7 @@ test('歌词显示 has named controls, not glyph-only buttons', () => {
   assert.match(style, /prefs\.subtitleFontScale/, 'it reads Folia’s subtitle font scale, not the lyric size')
   assert.match(style, /patchDisplay\(\{ subtitleFontScale: Math\.min\(140, Math\.max\(85, next\)\) \/ 100 \}\)/, 'it writes the 0.85–1.4 multiplier')
   assert.match(style, /prefs\.lyricsFontScale/, 'shared lyric font scale is editable')
-  assert.doesNotMatch(style, /TuningBlock\(\)/, 'Folia tunings live in the look page now')
+  assert.doesNotMatch(style, /TuningBlock\(\)/, 'Folia tunings live in the studio')
   assert.doesNotMatch(style, /mpSmallButton\('≡'/, 'the wired ≡ glyph is gone')
   assert.doesNotMatch(style, /mpSmallButton\('≋'/, 'the wired ≋ glyph is gone')
 })
@@ -111,24 +110,10 @@ test('style option labels are translated', () => {
   assert.doesNotMatch(sheet, /text: '[A-Za-z]/, 'no hardcoded English option text')
 })
 
-test('a tuning range row gives its track the whole column', () => {
-  const theme = themeCss()
-  const at = theme.indexOf('.mp-tuning-grid .mp-set-row.mp-tuning-range{')
-  assert.ok(at >= 0, 'the range row rule exists')
-  const rule = theme.slice(at, theme.indexOf('}', at) + 1)
-  assert.match(rule, /flex-direction:column/, 'the label sits above the slider; the track then owns the column width')
-  assert.match(
-    theme,
-    /\.mp-tuning-grid \.mp-set-row \.mp-set-control\{max-width:none\}/,
-    'the sheet card 68% cap must not squeeze the grid controls',
-  )
-  assert.match(theme, /\.mp-tuning-slider \.mp-tuning-range-input\{width:100%/, 'the track fills the control')
-})
-
-test('外观 page exposes the selected style tuning', () => {
-  for (const name of ['classic', 'tilt', 'partita', 'fume', 'claddagh', 'hanabi', 'cadenza', 'sonnet', 'monet', 'machi', 'lumiere', 'pendolo', 'diorama', 'tempera', 'nebbia', 'metaphor', 'tune']) {
-    assert.match(tuning, new RegExp(name + 'TuningBlock\\(\\)'), name + ' tuning is routed from the look page')
-  }
+test('统一面板的滑杆占满设置区，町景控制条继续使用原来的滑杆', () => {
+  const studio = readFileSync(join(root, 'src/folia-build/studio.css'), 'utf8')
+  assert.ok(studio.includes('.st-slider-stacked .mp-range { width: 100% }'))
+  assert.ok(themeCss().includes('.mp-tuning-slider .mp-tuning-range-input{width:100%'))
 })
 
 test('音频 page: quality, volume, fade, gain and the effects window', () => {
@@ -147,15 +132,12 @@ test('音频 page: quality, volume, fade, gain and the effects window', () => {
 })
 
 test('外观 page: background and theme, and nothing that makes sound', () => {
-  for (const key of ['sheet.background', 'sheet.theme', 'sheet.backgroundSection']) {
+  for (const key of ['sheet.background', 'sheet.theme', 'sheet.themeSource', 'sheet.genFromCover', 'studio.open']) {
     assert.ok(look.includes("t('" + key + "')"), key + ' is on the look page')
   }
   assert.doesNotMatch(look, /sheet\.volume/, 'the volume row is on the audio page, not here')
-  assert.match(look, /sheet\.lyricStyleParams/, 'the style tuning moved into the look page')
-  assert.match(look, /lyricTuningBlocks\(\)/, 'the look page routes the selected style tuning')
-  assert.match(look, /TuningGrid/, 'the look page renders our own tuning controls')
-  assert.doesNotMatch(look, /renderStyleSettingsPanel|FoliaPanelBoundary|FoliaStyleSettingsPanel/, 'the look page does not mount a Folia settings panel')
-  assert.doesNotMatch(look, /t\('sheet\.lyricStyle'\)/, 'the style selector stayed on the lyrics page')
+  assert.doesNotMatch(look, /StageBackgroundControls|lyricTuningBlocks|styleRenderQualityBlock|TuningGrid|randomStyleBlock|LookChoiceGrid/)
+  assert.doesNotMatch(sheet, /function (?:StageBackgroundControls|lyricTuningBlocks|styleRenderQualityBlock|randomStyleBlock)/)
   assert.doesNotMatch(look, /sheet\.smartFade|sheet\.effects/, 'sound controls left the look page')
   assert.doesNotMatch(look, /player\.setLoop/, 'the play mode left the look page')
 })
@@ -194,10 +176,10 @@ test('lyrics, audio and look pages use grouped cards', () => {
   for (const key of ['audio-quality', 'audio-playback', 'audio-ui', 'audio-effects']) {
     assert.ok(audio.includes("mpCard('" + key + "'"), key + ' card')
   }
-  for (const key of ['look-background', 'look-theme', 'look-tuning']) {
+  for (const key of ['look-studio', 'look-theme']) {
     assert.ok(look.includes("'" + key + "'"), key + ' card')
   }
-  assert.ok(look.includes('collapsible: true'), 'the style tuning card starts folded')
+  assert.doesNotMatch(look, /collapsible: true/, '外观不再构造额外的参数折叠卡片')
 })
 
 console.log('sheet-pages.test.mjs ok')

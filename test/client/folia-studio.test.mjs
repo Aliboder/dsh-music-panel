@@ -103,3 +103,32 @@ test('面板以音乐工作区为边界，优先留出底部控制，宽高不�
     assert.equal(box.wide, split)
   }
 })
+
+test('统一面板复用旧的隐现背景，不改其他图层，恢复默认只重置当前背景', () => {
+  const { sandbox, state } = studio()
+  const before = { ditheringSpeed: 0.1, ditheringAudioSpeed: 1.2, ditheringSize: 2.5, ditheringOpacity: 0.55,
+    meshSpeed: 0.3, meshAudioSpeed: 2, meshDistortion: 0.8, meshSwirl: 0.1 }
+  sandbox.savePrefs({ latentBackgroundTuning: before, latentColorSource: 'cover-only', latentDisplayMode: 'mesh' })
+  const original = state()
+  for (const [key, value] of Object.entries(before)) assert.equal(original.latentBackgroundTuning[key], value)
+  original.handleSetLatentBackgroundTuning({ ditheringSpeed: 0.7 })
+  const updated = state()
+  assert.equal(updated.latentBackgroundTuning.ditheringSpeed, 0.7)
+  assert.equal(updated.latentBackgroundTuning.meshSpeed, 0.3)
+  assert.equal(updated.latentBackgroundTuning.colorSource, 'cover-only')
+  assert.equal(updated.latentBackgroundTuning.displayMode, 'mesh')
+  updated.handleResetLatentBackgroundTuning()
+  assert.equal(state().latentBackgroundTuning.ditheringSpeed, 0.1)
+  assert.deepEqual(state().sonnetTuning, original.sonnetTuning)
+})
+
+test('排序后再增减勾选，保留用户的展示顺序', () => {
+  const { state } = studio()
+  state().handleSetRandomVisualizerModes(['tune', 'sonnet', 'classic'])
+  state().handleSetRandomVisualizerModes(['classic', 'sonnet', 'tune'])
+  assert.deepEqual([...state().randomVisualizerModes], ['classic', 'sonnet', 'tune'])
+  state().handleSetRandomVisualizerModes(['tune', 'classic'])
+  assert.deepEqual([...state().randomVisualizerModes], ['classic', 'tune'])
+  state().handleSetRandomVisualizerModes(['tune', 'sonnet', 'classic'])
+  assert.deepEqual([...state().randomVisualizerModes], ['classic', 'tune', 'sonnet'])
+})

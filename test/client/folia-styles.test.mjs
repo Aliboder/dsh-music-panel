@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -122,8 +122,11 @@ test('20 个样式的上游参数、偏好归一化、舞台入口与独立画�
   const normalize = new Function('PREF_DEFAULTS', read('stores/prefs/tuning-normalize.js') +
     '\nreturn normalizeTuningPrefs')(structuredClone(prefs))
   const quality = new Function(read('render/render-quality.js') + '\nreturn MP_QUALITY_STYLES')()
-  const controls = ['tuning.js', 'panes/lyrics-pane.js', 'panes/look-pane.js']
-    .map(f => read('components/ui/player-sheet/' + f)).join('\n')
+  const panels = join(ROOT, 'folia/src/components/visualizer')
+  const controls = readdirSync(panels, { recursive: true })
+    .filter(file => /(?:settings.*|entry)[.]tsx$/i.test(file))
+    .map(file => readFileSync(join(panels, file), 'utf8'))
+    .concat(readFileSync(join(ROOT, 'src/folia-build/studio-entry.tsx'), 'utf8')).join('\n')
   const stage = read('render/folia/folia-stage.js')
   const all = styles.FOLIA_TUNING_DEFAULTS
   const modes = Object.keys(styles.FOLIA_STYLE_ENTRIES)
@@ -142,7 +145,7 @@ test('20 个样式的上游参数、偏好归一化、舞台入口与独立画�
       if (!(key in target)) missing.push('prefs ' + id + '.' + key)
       // 心象的原版面板也不暴露宽度和旧光束参数。上游读入时固定关闭光束。
       if (id === 'cadenza' && ['widthRatio', 'beamIntensity'].includes(key)) continue
-      if (!controls.includes(key)) missing.push('panel ' + id + '.' + key)
+      if (!controls.includes(option)) missing.push('panel ' + id + '.' + key)
     }
     if (!stage.includes('prefs.' + id + 'Tuning')) missing.push('stage ' + id)
   }

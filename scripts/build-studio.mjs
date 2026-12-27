@@ -65,6 +65,9 @@ function messages(locale) {
   strings['options.smartBeatDesc_on'] = locale === 'zh-CN'
     ? '优先使用本机已有的节拍分析。没有分析结果时，使用实时频谱跟拍。每款样式的动感效果可以单独开关和调节。'
     : 'Use existing beat analysis when available, or follow the live spectrum. Tune each effect in the style settings.'
+  strings['options.randomPoolDesc'] = locale === 'zh-CN'
+    ? '每首歌按选中的样式均分时长。拖动下方样式或用方向键调整顺序。'
+    : 'Selected styles get equal time within each song. Drag the styles below or use the arrow keys to reorder them.'
   return strings
 }
 
@@ -78,6 +81,14 @@ const result = await build({
   plugins: [{
     name: 'folia-studio',
     setup(ctx) {
+      ctx.onResolve({ filter: /^\.\.\/random\/RandomPoolGroup$/ }, () => ({
+        path: join(root, 'src/folia-adapters/components/visualizer/random/RandomPoolGroup.tsx'),
+      }))
+      ctx.onResolve({ filter: /\/registry$/ }, args => {
+        if (args.importer.startsWith(components) && join(args.resolveDir, args.path) === join(visualizer, 'backgrounds/registry')) {
+          return { path: join(root, 'src/folia-adapters/components/visualizer/backgrounds/registry.tsx') }
+        }
+      })
       // 保持 Folia 的窗口、布局、设置行、预览和状态。控件按原路径接 DSH。
       const kit = join(components, 'modal/settings/kit')
       const kitAdapters = join(root, 'src/folia-adapters/components/modal/settings/kit')

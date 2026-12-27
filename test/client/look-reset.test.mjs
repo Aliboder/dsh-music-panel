@@ -1,18 +1,8 @@
-/**
- * 外观 → 样式参数 的重置：当前歌词样式的调参对象回到出厂默认，并给出提示。
- * Folia 的 tuning 默认就在各样式的 DEFAULT_*_TUNING 里；这里是插件 PREF_DEFAULTS 的同一份。
- */
+// 播放页「外观」只负责导航。用真实卡片构造函数验证入口和显示值。
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { loadFragments } from './helpers/fragment.mjs'
 import { prefsSrc } from './helpers/prefs-src.mjs'
-import { i18nText } from './helpers/i18n-dict.mjs'
-import { playerSheetSrc } from './helpers/player-sheet-src.mjs'
-
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-const read = (path) => readFileSync(join(root, path), 'utf8')
 
 test('prefs exposes a deep-copied factory default', () => {
   const prefs = prefsSrc()
@@ -21,32 +11,43 @@ test('prefs exposes a deep-copied factory default', () => {
   assert.match(prefs, /return JSON\.parse\(JSON\.stringify\(value\)\)/, 'the default is copied, never shared')
 })
 
-test('every lyric style has a tuning preference to reset', () => {
-  const sheet = playerSheetSrc()
-  const block = sheet.slice(sheet.indexOf('var STYLE_TUNING_PREF = {'), sheet.indexOf('function resetStyleParams()'))
-  for (const style of [
-    'classic', 'tilt', 'partita', 'fume', 'claddagh', 'hanabi', 'cadenza', 'sonnet',
-    'monet', 'machi', 'lumiere', 'pendolo', 'diorama', 'tempera', 'nebbia', 'metaphor', 'tune', 'cappella',
-  ]) {
-    assert.ok(block.includes(style + ':'), style + ' has a tuning key')
-  }
-  assert.match(sheet, /var key = STYLE_TUNING_PREF\[style\]/)
-  assert.match(sheet, /var defaults = prefDefaultOf\(key\)/)
-  assert.match(sheet, /setPrefs\(Object.assign\(\{ \[key\]: defaults \}, mpStyleQualityPatch\(deps.prefs, style, null\)\)\)/,
-    'the reset restores defaults and removes only the current quality override')
-  assert.match(sheet, /showToast\(t\('sheet\.styleParamsReset'\)\)/)
+test('外观显示当前样式与背景，两个入口打开对应页签，不改偏好', () => {
+  const layers = []
+  const links = []
+  const { createLookPane } = loadFragments(['src/client/components/ui/player-sheet/panes/look-pane.js'], {
+    h: (type, props, ...children) => ({ type, props, children }),
+    IconButton: 'settings', t: key => key, MP_BG_MODES: [], MP_THEME_SOURCES: ['cover'],
+    mpStyleLabelOf: id => id, mpLookLabel: (_, id) => id,
+    pushLayer: (name, data) => layers.push([name, data.player, data.section]),
+  })
+  const prefs = Object.freeze({ bgMode: 'latent', lyricStyle: 'random', themeSource: 'cover' })
+  const pane = createLookPane({
+    prefs, props: {}, localThemeState: {}, mpNavRow: (label, value, glyph, go) => links.push({ label, value, go }),
+    mpPanelRow: label => label, cardButton: label => label, mpCard: id => id, segmented: () => null,
+  })
+  assert.deepEqual(pane.cardLookPane().children, ['look-studio', 'look-theme'])
+  assert.deepEqual(links.map(link => [link.label, link.value]), [['studio.open', 'random'], ['sheet.background', 'latent']])
+  assert.equal(layers.length, 0)
+  links.forEach(link => link.go())
+  assert.deepEqual(layers, [['lyricStudio', true, 'visualizer'], ['lyricStudio', true, 'background']])
 })
 
-test('the section header carries the reset button', () => {
-  const sheet = playerSheetSrc()
-  assert.match(sheet, /function mpSection\(title, children, action\)/)
-  assert.match(sheet, /action === undefined \|\| action === null \? null : action/)
-  assert.match(sheet, /t\('sheet\.resetStyleParams'\), resetStyleParams/, 'the look tab renders it')
-  assert.match(sheet, /cardButton\(t\('sheet\.resetStyleParams'\)/, 'it is the shared button, not a new control')
-  const strings = i18nText()
-  for (const key of ['sheet.resetStyleParams', 'sheet.styleParamsReset']) {
-    assert.equal(strings.split("'" + key + "':").length, 3, key + ' has a zh and an en string')
+test('町景保留直接打开取景条的动作，切换其他样式后隐藏', () => {
+  const calls = []
+  const { createLookPane } = loadFragments(['src/client/components/ui/player-sheet/panes/look-pane.js'], {
+    h: () => null, IconButton: 'settings', t: key => key, MP_BG_MODES: [], MP_THEME_SOURCES: [],
+    mpStyleLabelOf: id => id, mpLookLabel: (_, id) => id,
+    FOLIA_STYLES: { openMachiCameraBar: () => calls.push('camera') },
+  })
+  for (const activeStyleId of ['classic', 'machi']) {
+    const pane = createLookPane({
+      prefs: {}, props: { activeStyleId }, integrated: true, localThemeState: {},
+      onClose: () => calls.push('close'), mpNavRow: (label, value, glyph, go) => {
+        if (label === 'settings.machiOpenBar') go()
+      },
+      mpPanelRow: () => null, cardButton: () => null, mpCard: () => null, segmented: () => null,
+    })
+    pane.cardLookPane()
   }
+  assert.deepEqual(calls, ['close', 'camera'])
 })
-
-console.log('look-reset.test.mjs ok')

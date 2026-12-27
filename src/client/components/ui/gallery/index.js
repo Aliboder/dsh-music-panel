@@ -5,7 +5,7 @@
 function GalleryLyricDisplay() {
   var [prefs, update] = useState(PREF_DEFAULTS)
   useFoliaStylePending('backgrounds')
-  var pane = createLyricsPane(Object.assign({}, createSheetTuning({ prefs: prefs }), {
+  var pane = createLyricsPane(Object.assign({}, createSheetTuning(), {
     prefs: prefs,
     onDisplayChange: function (patch) { update(function (prev) { return Object.assign({}, prev, patch) }) },
   }))

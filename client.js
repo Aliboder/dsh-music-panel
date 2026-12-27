@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "0c86638a4e42"
+    var CLIENT_BUILD = "54943495e6eb"
 
     // ── src/client/app/runtime.js
     /**
@@ -23868,7 +23868,16 @@ window.__ModuleLoader__.load({
         randomVisualizerModes: mpStyleRandomPool(prefs.lyricStyleRandomPool),
         handleSetVisualizerMode: changeMode,
         handleToggleRandomVisualizerModePerSong: function (enabled) { changeMode(enabled ? MP_RANDOM_STYLE_ID : mode) },
-        handleSetRandomVisualizerModes: function (ids) { savePrefs({ lyricStyleRandomPool: mpStyleRandomPool(ids) }) },
+        handleSetRandomVisualizerModes: function (ids) {
+          // PictureChecks 总按目录顺序返回；勾选变动时保留已排序的项目，新项目追加到末尾。
+          var previous = state.randomVisualizerModes
+          var next = mpStyleRandomPool(ids)
+          if (previous.length !== next.length) {
+            next = previous.filter(function (id) { return next.includes(id) })
+              .concat(next.filter(function (id) { return !previous.includes(id) }))
+          }
+          savePrefs({ lyricStyleRandomPool: next })
+        },
         handleSetSmartBeat: function (patch) {
           var result = {}
           if (patch.mode) {
@@ -23891,7 +23900,7 @@ window.__ModuleLoader__.load({
       api.getStoredVisualizerTunings().forEach(function (def) {
         var key = def.settingsKey
         var storage = def.storage
-        // 三项在 DSH 旧偏好中与上游同义异名。播放页快捷调节仍读写旧键。
+        // 三项在 DSH 旧偏好中与上游同义异名。舞台渲染和原有偏好仍使用旧键。
         var aliases = { tempera: 'temperaColorMode', hanabi: 'hanabiColorMode', claddagh: 'translationFontScale' }
         var legacy = aliases[def.mode]
         var field = def.mode === 'claddagh' ? 'translationScale' : 'colorMode'
@@ -24095,7 +24104,9 @@ window.__ModuleLoader__.load({
       host.settings = settings
       host.playback = playback
       var background = React.useMemo(function () {
-        return foliaBackgroundConfig(prefs.bgMode, prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
+        var config = foliaBackgroundConfig(prefs.bgMode, prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
+        // 舞台用 transparent 关闭背景。设置面板还需要真实选项 ID，以免误选默认的隐现。
+        return config && config.transparent ? Object.assign({}, config, { mode: 'none' }) : config
       }, [prefs])
       var actions = React.useMemo(function () { return mpStudioBackgroundActions(settings) }, [settings])
       var bindings = {
@@ -24223,7 +24234,8 @@ window.__ModuleLoader__.load({
           var host = {
             controls: { Button, Switch, KitInput, KitSegmented, KitSegmentedTabs, KitSelect, Tooltip: hostComponent('Tooltip') },
             viewport: viewport, readImage: mpStudioReadImage, validateImage: mpValidateImage,
-            language: LANG, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
+            resetPool: function () { savePrefs({ lyricStyleRandomPool: null }) },
+            language: LANG, clock: fmtClock, entry: mpStudioEntry, Renderer: FOLIA_BG.VisualizerRenderer,
             toast: showToast, translate: t, thumbnail: mpLyricStyleThumb,
             cover: function (id) { return foliaAbsoluteUrl(API + 'assets/lyric-style-thumbs/placeholder_cover' + (id === 2 ? '-2' : '') + '.jpg') },
             portal: function (child, target, key) { return portal(child, target === document.body ? root.current : target, key) },
@@ -44340,20 +44352,6 @@ window.__ModuleLoader__.load({
       '.mp-console-root{position:fixed;inset:0;z-index:var(--mp-z-page,70);pointer-events:none}',
       '.mp-console-catcher{position:absolute;inset:0;background:transparent;pointer-events:none}',
       '.mp-console-catcher.is-on{pointer-events:auto}',
-      '.mp-random-style-pool{display:flex;flex-direction:column;gap:0;padding:2px 4px 4px}',
-      '.mp-random-style-hint{margin:0 0 6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary)}',
-      '.mp-random-style-total{margin:0 0 8px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}',
-      '.mp-random-style-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:2px 0 4px}',
-      '.mp-random-style-card{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0;min-height:48px;padding:5px 7px;border:.5px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2);box-sizing:border-box}',
-      '.mp-random-style-card.is-on{border-color:var(--dsw-alias-state-business-primary)}',
-      '.mp-random-style-thumb{flex:none;display:grid;place-items:center;width:48px;aspect-ratio:3 / 2;overflow:hidden;border-radius:8px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-secondary)}',
-      '.mp-random-style-thumb img{width:100%;height:100%;object-fit:cover;display:block}',
-      '.mp-random-style-meta{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}',
-      '.mp-random-style-card .mp-check{min-width:0;overflow:hidden}',
-      '.mp-random-style-card .mp-check span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-      '.mp-random-style-time{flex:none;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary);white-space:nowrap}',
-      '.mp-random-style-actions{display:flex;flex-direction:column;gap:0;flex:none;margin-left:auto}',
-      '.mp-random-style-actions .mp-random-style-move{width:20px;height:20px;border-radius:8px}',
       '.mpv3-card-fallback{display:grid;place-items:center}',
       '.mpv3-selection-hint{flex:none;font-size:11px;line-height:18px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;margin:0 4px}',
       '.mpv3-podcast-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}',
@@ -44375,7 +44373,6 @@ window.__ModuleLoader__.load({
       '.mp-console-panel-pad{box-sizing:border-box;display:flex;flex-direction:column;flex:none;padding:12px;overflow-y:auto;overscroll-behavior:contain}',
       '.mp-console-transport{flex:none}',
       '.mp-console .mp-set-label{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
-      '.mp-console .mp-tuning-grid .mp-set-row .mp-set-label{font-size:calc(13px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-set-desc{font-size:calc(12px * var(--mp-panel-scale,1));line-height:calc(18px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-set-val{font-size:calc(12px * var(--mp-panel-scale,1))}',
       '.mp-console .mp-card-tabs [role="tab"]{font-size:calc(13px * var(--mp-panel-scale,1))}',
@@ -45031,9 +45028,6 @@ window.__ModuleLoader__.load({
       '.mp-sheet-card .mp-set-control{flex:0 0 auto;min-width:0;max-width:68%;flex-wrap:nowrap}',
       '.mp-sheet-card .mp-set-control > *{min-width:0}',
       '.mp-sheet-card .mp-set-card-body > div > .mp-set-row:last-child{border-bottom:0}',
-      '.mp-sheet-card-toggle{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}',
-      '.mp-sheet-card-summary{margin-left:auto;min-width:0;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-sheet-card-chev{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
       '.mp-root-row.is-hidden .mp-root-path{color:var(--dsw-alias-label-tertiary,#8a8a93)}',
       '.mp-root-icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;color:var(--dsw-alias-state-business-primary,#7AAAFF);background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.07))}',
       '.mp-root-main{min-width:0;flex:1}',
@@ -45081,30 +45075,10 @@ window.__ModuleLoader__.load({
       '.mp-sheet-body h2{margin:0 0 4px;font-size:14px;line-height:20px;font-weight:650}',
       '.mpv3-row-title,.mpv3-row-title-text,.mpv3-row-sub,.mpv3-row-album,.mpv3-queue-name,.mpv3-queue-artist,.mp-srow-title,.mp-srow-sub,.mp-queue-name,.mp-queue-artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
     '.mp-set-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-height:44px;padding:11px 0;border-bottom:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07))}',
-      '.mp-tuning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:0;align-items:start;grid-auto-rows:min-content}',
-      '.mp-tuning-grid>div,.mp-tuning-grid>div>div:not(.mp-set-label){display:contents}',
-      '.mp-tuning-grid .mp-set-row{grid-column:1/-1;order:2;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,44%);align-items:center;gap:10px;min-height:36px;padding:4px 0}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-range{grid-column:span 1;order:1;display:flex;flex-direction:column;align-items:stretch;gap:2px}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-toggle{grid-column:span 1;order:3}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-segmented{grid-column:1/-1;order:2}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide{display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-text{flex:0 0 auto;min-width:0}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-control{width:100%;min-width:0;margin-left:0;justify-content:flex-start;flex-wrap:nowrap}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-segmented-wide .mp-set-control > *{width:100%;min-width:0;max-width:100%}',
       '.mp-tune-characters{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(76px,22%)),1fr));gap:6px}',
       '.mp-tune-characters>button{height:auto;min-width:0;padding:6px 2px}',
       '.mp-tune-character{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}',
       '.mp-tune-character canvas{width:64px;height:40px;image-rendering:pixelated}',
-      '.mp-tuning-grid .mp-set-row.mp-tune-keywords{grid-template-columns:minmax(0,1fr) auto}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-control{width:100%;min-width:0;flex-wrap:nowrap}',
-      // 滑杆要有能拖的长度：两列网格里控制列最小 96px，再被卡片级的 max-width:68% 一压，
-      // 扣掉数值的 32px 后轨道只剩 ~50px（比 16px 的手柄长不了多少）。网格自己决定宽度。
-      '.mp-tuning-grid .mp-set-row .mp-set-control{max-width:none}',
-      '.mp-tuning-grid .mp-set-row.mp-tuning-range .mp-set-text{flex:0 0 auto;min-width:0}',
-      '.mp-tuning-grid .mp-set-label{grid-column:1/-1;order:0;padding:8px 0 0 !important;white-space:nowrap;overflow:visible}',
-      '.mp-tuning-grid .mp-set-text{min-width:0;overflow:visible}',
-      '.mp-tuning-grid .mp-set-row .mp-set-label{font-size:13px;white-space:nowrap;overflow:visible;text-overflow:clip}',
       '.mp-tuning-label{display:block;max-width:100%;overflow:hidden;white-space:nowrap;pointer-events:none}',
       '.mp-tuning-label-inner{display:inline-block;white-space:nowrap;will-change:transform}',
       '.mp-tuning-label.is-overflow .mp-tuning-label-inner{animation:mp-tuning-marquee 3.2s ease-in-out infinite alternate}',
@@ -48154,7 +48128,7 @@ window.__ModuleLoader__.load({
     function GalleryLyricDisplay() {
       var [prefs, update] = useState(PREF_DEFAULTS)
       useFoliaStylePending('backgrounds')
-      var pane = createLyricsPane(Object.assign({}, createSheetTuning({ prefs: prefs }), {
+      var pane = createLyricsPane(Object.assign({}, createSheetTuning(), {
         prefs: prefs,
         onDisplayChange: function (patch) { update(function (prev) { return Object.assign({}, prev, patch) }) },
       }))
@@ -67917,7 +67891,7 @@ window.__ModuleLoader__.load({
 
     // ── src/client/components/ui/player-sheet/tuning.js
     /**
-     * 歌词样式的调参控件：标签、滑杆与网格。
+     * 播放卡共用控件及町景取景条复用的滑杆。
      */
 
     /** Tuning labels: never truncate silently; scroll the text back and forth only when it cannot fit. */
@@ -67948,7 +67922,7 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * The appearance page's tuning slider.
+     * Shared wheel-aware slider for the player controls and Machi camera.
      *
      * Same native range + wheel contract as the bottom bar's volume (primitives.js
      * `useWheelStep`): a notch is 5% of the range, snapped to `step`, and `preventDefault` keeps
@@ -68017,10 +67991,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function TuningGrid(props) {
-      return h('div', { className: 'mp-tuning-grid' }, props.children)
-    }
-
     function TuneCharacterPicker(props) {
       var ready = useFoliaStylesReady()
       return h('div', { className: 'mp-tune-characters', role: 'group', 'aria-label': t('settings.tuneCharacter') },
@@ -68038,12 +68008,8 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /**
-     * 播放器卡片的调参面板：卡片/分区/行封装与每种歌词样式的调参控件。
-     *
-     * 从 PlayerSheetInner 提出；prefs 与折叠状态经 deps 传入（每次渲染重建，闭包不跨渲染）。
-     */
-    function createSheetTuning(deps) {
+    /** 播放卡的导航、设置行和音频与歌词共用的控件。 */
+    function createSheetTuning() {
       function mpNavRow(label, value, glyph, onOpen) {
         return h(
           'button',
@@ -68092,101 +68058,13 @@ window.__ModuleLoader__.load({
         return h(Button, { variant: 'ghost', size: 'sm', onClick: onClick, title: title }, label)
       }
 
-      /** One sheet card: title row, optional action, and a body of DSH rows. */
-      function mpCard(key, title, glyph, children, options) {
-        var opts = options || {}
-        var open = opts.collapsible !== true || deps.sheetFolds[key] === true
-        var action = opts.action || null
-        var head = opts.collapsible === true
-          ? h(
-              'div',
-              { className: 'mp-set-card-head mp-sheet-card-head' },
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'mp-sheet-card-toggle',
-                  'aria-expanded': open ? 'true' : 'false',
-                  onClick: function () {
-                    var next = Object.assign({}, deps.sheetFolds)
-                    next[key] = !open
-                    deps.setSheetFolds(next)
-                  },
-                },
-                h('div', { className: 'mp-set-card-title' }, icon(glyph, 13), title),
-                opts.summary ? h('span', { className: 'mp-sheet-card-summary' }, opts.summary) : null,
-                h('span', { className: 'mp-sheet-card-chev', 'aria-hidden': 'true' }, icon(open ? 'chevronDown' : 'chevronRight', 14)),
-              ),
-              action,
-            )
-          : h(
-              'div',
-              { className: 'mp-set-card-head mp-sheet-card-head' },
-              h('div', { className: 'mp-set-card-title' }, icon(glyph, 13), title),
-              action,
-            )
-        return h(
-          'section',
-          { key: 'sheet-card-' + key, className: 'mp-set-card mp-sheet-card' },
-          head,
-          open ? h('div', { className: 'mp-set-card-body' }, children) : null,
-        )
-      }
-
-      function mpSection(title, children, action) {
-        return h(
-          'div',
-          { key: 'section-' + String(title), style: { marginBottom: '2px' } },
-          h(
-            'div',
-            {
-              className: 'mp-set-label',
-              style: {
-                padding: '12px 0 2px',
-                opacity: '.9',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '8px',
-              },
-            },
-            h('span', null, title),
-            action === undefined || action === null ? null : action,
+      function mpCard(key, title, glyph, children) {
+        return h('section', { key: 'sheet-card-' + key, className: 'mp-set-card mp-sheet-card' },
+          h('div', { className: 'mp-set-card-head mp-sheet-card-head' },
+            h('div', { className: 'mp-set-card-title' }, icon(glyph, 13), title),
           ),
-          children,
+          h('div', { className: 'mp-set-card-body' }, children),
         )
-      }
-
-      var STYLE_TUNING_PREF = {
-        tune: 'tuneTuning',
-        miro: 'miroTuning',
-        classic: 'classicTuning',
-        tilt: 'tiltTuning',
-        partita: 'partitaTuning',
-        fume: 'fumeTuning',
-        claddagh: 'claddaghTuning',
-        hanabi: 'hanabiTuning',
-        cadenza: 'cadenzaTuning',
-        sonnet: 'sonnetTuning',
-        monet: 'monetTuning',
-        machi: 'machiTuning',
-        lumiere: 'lumiereTuning',
-        pendolo: 'pendoloTuning',
-        diorama: 'dioramaTuning',
-        tempera: 'temperaTuning',
-        nebbia: 'nebbiaTuning',
-        metaphor: 'metaphorTuning',
-        cappella: 'cappellaTuning',
-      }
-
-      function resetStyleParams() {
-        var style = mpStyleIdOf(deps.prefs.lyricStyle)
-        var key = STYLE_TUNING_PREF[style]
-        if (key === undefined || typeof prefDefaultOf !== 'function') return
-        var defaults = prefDefaultOf(key)
-        if (defaults === undefined) return
-        setPrefs(Object.assign({ [key]: defaults }, mpStyleQualityPatch(deps.prefs, style, null)))
-        if (typeof showToast === 'function') showToast(t('sheet.styleParamsReset'))
       }
 
       function segmented(options, value, onChange) {
@@ -68203,833 +68081,7 @@ window.__ModuleLoader__.load({
         )
       }
 
-      function miroTuningBlock() {
-        var tuning = deps.prefs.miroTuning || PREF_DEFAULTS.miroTuning
-        function update(key, value) {
-          var next = Object.assign({}, tuning, { [key]: value })
-          if (key === 'snowNight' && value) next.transparent = false
-          if (key === 'transparent' && value) next.snowNight = false
-          setPrefs({ miroTuning: next })
-        }
-        function option(key, label, hint) {
-          return mpPanelRow(label, h(Switch, {
-            label: label, value: tuning[key], onChange: function (value) { update(key, value) },
-          }), hint)
-        }
-        return mpSection(t('settings.miroTuning'), h('div', null,
-          option('snowNight', t('settings.miroSnowNight')),
-          option('swapTranslation', t('settings.miroSwap'), t('settings.miroSwapHint')),
-          option('transparent', t('settings.miroTransparent')),
-          option('keywordColors', t('sheet.lyricWordColors')),
-          !tuning.snowNight && mpPanelRow(t('settings.miroThemeMix'), mpScaleStepper(Math.round(tuning.themeColorMix * 100), 5, function (percent) {
-            update('themeColorMix', Math.max(0, Math.min(100, percent)) / 100)
-          })),
-        ))
-      }
-
-      function tuneTuningBlock() {
-        var tuning = deps.prefs.tuneTuning || PREF_DEFAULTS.tuneTuning
-        function update(patch) {
-          setPrefs({ tuneTuning: Object.assign({}, tuning, patch) })
-        }
-        return mpSection(t('settings.tuneTuning'), h('div', null,
-          mpPanelRow(t('settings.tuneScene'), h(KitSegmented, {
-            label: t('settings.tuneScene'), value: tuning.scene,
-            options: MP_TUNE_SCENES.map(function (value) { return { value: value, label: t('settings.tuneScene_' + value) } }),
-            onChange: function (scene) { update({ scene: scene }) },
-          }), t('settings.tuneSceneHint')),
-          h(SetRow, { label: t('settings.tuneCharacter'), className: 'mp-tuning-segmented-wide' },
-            h(TuneCharacterPicker, { value: tuning.character, onChange: function (character) { update({ character: character }) } }),
-          ),
-          h(SetRow, { label: t('settings.tuneKeywordColors'), desc: t('settings.tuneKeywordColorsHint'), className: 'mp-tune-keywords' },
-            h(Switch, { value: tuning.keywordColors, label: t('settings.tuneKeywordColors'), onChange: function (keywordColors) { update({ keywordColors: keywordColors }) } }),
-          ),
-        ))
-      }
-
-      function handwritingRow(key) {
-        var current = deps.prefs[key] || PREF_DEFAULTS[key]
-        return mpPanelRow(t('settings.handwriting'), h(Switch, {
-          value: current.handwriting === true, label: t('settings.handwriting'),
-          onChange: function (value) { setPrefs({ [key]: Object.assign({}, current, { handwriting: value }) }) },
-        }), t('settings.handwritingHint'))
-      }
-      function classicTuningBlock() {
-        var tuning = Object.assign({ enableWordRotation: true, breathingFloatMultiplier: 1, useLegacyLayout: false, wordSpacing: 0.7, avoidOverlap: false }, deps.prefs.classicTuning || {})
-        function range(key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(key === 'breathingFloatMultiplier' ? 'settings.classicBreathing' : 'settings.classicWordSpacing'),
-            onChange: function (event) {
-              var next = Object.assign({}, tuning)
-              next[key] = Number(event.target.value)
-              setPrefs({ classicTuning: next })
-            },
-          })
-        }
-        var adaptive = tuning.useLegacyLayout !== true
-        return mpSection(t('settings.classicTuning'), h('div', null,
-          handwritingRow('classicTuning'),
-          mpPanelRow(t('settings.classicWordRotation'), h(Switch, {
-            value: tuning.enableWordRotation !== false,
-            label: t('settings.classicWordRotation'),
-            onChange: function (value) { setPrefs({ classicTuning: Object.assign({}, tuning, { enableWordRotation: value }) }) },
-          })),
-          mpPanelRow(t('settings.classicLegacyLayout'), segmented([
-            { value: 'adaptive', label: t('settings.classicLegacyOff') },
-            { value: 'legacy', label: t('settings.classicLegacyOn') },
-          ], adaptive ? 'adaptive' : 'legacy', function (value) {
-            setPrefs({ classicTuning: Object.assign({}, tuning, { useLegacyLayout: value === 'legacy' }) })
-          })),
-          mpPanelRow(t('settings.classicBreathing'), range('breathingFloatMultiplier', 0, 2, 0.05)),
-          adaptive ? mpPanelRow(t('settings.classicWordSpacing'), range('wordSpacing', 0, 2, 0.05)) : null,
-          adaptive ? mpPanelRow(t('settings.partitaAvoidOverlap'), h(Switch, {
-            value: tuning.avoidOverlap === true,
-            label: t('settings.partitaAvoidOverlap'),
-            onChange: function (value) { setPrefs({ classicTuning: Object.assign({}, tuning, { avoidOverlap: value }) }) },
-          })) : null,
-        ))
-      }
-      /** Folia tilt's tuning: two probabilities plus its colour scheme. */
-      function tiltTuningBlock() {
-        var tuning = deps.prefs.tiltTuning || {}
-        function probability(key, label) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = 0
-          return h('input', {
-            type: 'range', className: 'mp-range', min: '0', max: '1', step: '0.05',
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) {
-              setPrefs({ tiltTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) })
-            },
-          })
-        }
-        return mpSection(
-          t('settings.tiltTuning'),
-          h('div', null,
-            mpPanelRow(t('settings.tiltSplit'), probability('splitProbability', 'settings.tiltSplit')),
-            mpPanelRow(t('settings.tiltStyle'), probability('tiltStyleProbability', 'settings.tiltStyle')),
-            mpPanelRow(t('settings.tiltColorScheme'), segmented(
-              [
-                { value: 'default', label: t('settings.tiltColorDefault') },
-                { value: 'swap', label: t('settings.tiltColorSwap') },
-                { value: 'accentAll', label: t('settings.tiltColorAccent') },
-                { value: 'primaryAll', label: t('settings.tiltColorPrimary') },
-              ],
-              ['default', 'swap', 'accentAll', 'primaryAll'].indexOf(tuning.colorScheme) >= 0 ? tuning.colorScheme : 'default',
-              function (value) { setPrefs({ tiltTuning: Object.assign({}, tuning, { colorScheme: value }) }) },
-            )),
-          ),
-        )
-      }
-      /** Folia partita tuning: guide lines, semantic layout, stagger range and overlap. */
-      function partitaTuningBlock() {
-        var tuning = deps.prefs.partitaTuning || {}
-        function stagger(key, label) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = 0
-          return h('input', {
-            type: 'range', className: 'mp-range', min: '0', max: '180', step: '5',
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) {
-              setPrefs({ partitaTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) })
-            },
-          })
-        }
-        return mpSection(
-          t('settings.partitaTuning'),
-          h('div', null,
-            handwritingRow('partitaTuning'),
-            mpPanelRow(t('settings.partitaGuides'), h(Switch, { value: tuning.showGuideLines !== false, label: t('settings.partitaGuides'), onChange: function (value) { setPrefs({ partitaTuning: Object.assign({}, tuning, { showGuideLines: value }) }) } })),
-            mpPanelRow(t('settings.partitaSemantic'), h(Switch, { value: tuning.useSemanticLayout !== false, label: t('settings.partitaSemantic'), onChange: function (value) { setPrefs({ partitaTuning: Object.assign({}, tuning, { useSemanticLayout: value }) }) } })),
-            mpPanelRow(t('settings.partitaStaggerMin'), stagger('staggerMin', 'settings.partitaStaggerMin')),
-            mpPanelRow(t('settings.partitaStaggerMax'), stagger('staggerMax', 'settings.partitaStaggerMax')),
-            mpPanelRow(t('settings.partitaAvoidOverlap'), h(Switch, { value: tuning.avoidOverlap === true, label: t('settings.partitaAvoidOverlap'), onChange: function (value) { setPrefs({ partitaTuning: Object.assign({}, tuning, { avoidOverlap: value }) }) } })),
-          ),
-        )
-      }
-      /** Folia fume tuning: print, geometry, camera and glow. */
-      function fumeTuningBlock() {
-        var tuning = deps.prefs.fumeTuning || {}
-        function numberRow(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setPrefs({ fumeTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-          }))
-        }
-        function switchRow(label, key, fallback) {
-          var on = key === 'hidePrintSymbols' ? tuning[key] === true : tuning[key] !== false
-          return mpPanelRow(t(label), h(Switch, { value: on, label: t(label), onChange: function (value) { setPrefs({ fumeTuning: Object.assign({}, tuning, { [key]: value }) }) } }))
-        }
-        return mpSection(
-          t('settings.fumeTuning'),
-          h('div', null,
-            handwritingRow('fumeTuning'),
-            switchRow('settings.fumePrint', 'hidePrintSymbols', false),
-            switchRow('settings.fumeGeo', 'disableGeometricBackground', true),
-            numberRow('settings.fumeBgOpacity', 'backgroundObjectOpacity', 0, 1, 0.05),
-            numberRow('settings.fumeHold', 'textHoldRatio', 0, 1, 0.05),
-            mpPanelRow(t('settings.fumeCameraMode'), segmented([{ value: 'stepped', label: t('settings.optStepped') }, { value: 'smooth', label: t('settings.optSmooth') }], tuning.cameraTrackingMode === 'stepped' ? 'stepped' : 'smooth', function (value) { setPrefs({ fumeTuning: Object.assign({}, tuning, { cameraTrackingMode: value }) }) })),
-            numberRow('settings.fumeCameraSpeed', 'cameraSpeed', 0.55, 1.85, 0.05),
-            numberRow('settings.fumeGlow', 'glowIntensity', 0, 1.8, 0.05),
-            numberRow('settings.fumeHeroScale', 'heroScale', 0.82, 1.32, 0.02),
-          ),
-        )
-      }
-      /** Folia claddagh tuning: ring geometry, text spacing and the translation row. */
-      function claddaghTuningBlock() {
-        var tuning = deps.prefs.claddaghTuning || {}
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setPrefs({ claddaghTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-          }))
-        }
-        function sw(label, key, fallback) {
-          var value = key === 'showTranslation' ? tuning[key] === true : tuning[key] !== false
-          return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ claddaghTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
-        }
-        return mpSection(t('settings.claddaghTuning'), h('div', null,
-          num('settings.claddaghFocus', 'focusScaleRatio', 0, 1.5, 0.05),
-          num('settings.claddaghRadius', 'radiusScale', 0.5, 1.5, 0.05),
-          num('settings.claddaghTilt', 'ellipseTiltDeg', 0, 60, 1),
-          sw('settings.claddaghAxis', 'showAxisLine', true),
-          num('settings.claddaghSpacing', 'letterSpacingOffset', -5, 20, 1),
-          num('settings.claddaghPositionX', 'positionX', -40, 40, 1),
-          num('settings.claddaghPositionY', 'positionY', -40, 40, 1),
-          sw('settings.claddaghTranslation', 'showTranslation', false),
-          num('settings.claddaghTranslationScale', 'translationFontScale', 0.5, 2, 0.05),
-          num('settings.claddaghTranslationSpacing', 'translationLetterSpacingOffset', -5, 20, 1),
-        ))
-      }
-      /** Folia hanabi tuning: amounts, switches and colour mode. */
-      function hanabiTuningBlock() {
-        var tuning = deps.prefs.hanabiTuning || {}
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setPrefs({ hanabiTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-          }))
-        }
-        function sw(label, key, fallback) {
-          var value = fallback ? tuning[key] !== false : tuning[key] === true
-          return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ hanabiTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
-        }
-        return mpSection(t('settings.hanabiTuning'), h('div', null,
-          mpPanelRow(t('settings.hanabiColorMode'), segmented([{ value: 'theme', label: t('settings.optTheme') }, { value: 'vivid', label: t('settings.optVivid') }, { value: 'mixed', label: t('settings.optMixed') }], ['theme', 'vivid', 'mixed'].indexOf(tuning.hanabiColorMode) >= 0 ? tuning.hanabiColorMode : 'mixed', function (value) { setPrefs({ hanabiTuning: Object.assign({}, tuning, { hanabiColorMode: value }) }) })),
-          num('settings.hanabiSpark', 'sparkAmount', 0, 2, 0.05),
-          num('settings.hanabiOrnament', 'ornamentAmount', 0, 2, 0.05),
-          num('settings.hanabiTextMotion', 'textMotion', 0, 2, 0.05),
-          num('settings.hanabiBlockOpacity', 'blockOpacity', 0, 1, 0.05),
-          num('settings.hanabiRise', 'riseSpeed', 0, 2, 0.05),
-          num('settings.hanabiSpin', 'spin', 0, 2, 0.05),
-          num('settings.hanabiAmbient', 'ambient', 0, 2, 0.05),
-          num('settings.hanabiGlow', 'glow', 0, 2, 0.05),
-          num('settings.hanabiBloom', 'bloom', 0, 2, 0.05),
-          num('settings.hanabiChorusBloom', 'chorusBloom', 0, 2, 0.05),
-          sw('settings.hanabiLaunches', 'launches', true),
-          sw('settings.hanabiOverlay', 'overlayFrame', true),
-          sw('settings.hanabiTextOnly', 'textOnly', false),
-          num('settings.hanabiSky', 'sky', 0, 1, 0.05),
-          num('settings.hanabiCollage', 'collage', 0, 2, 0.05),
-          mpPanelRow(t('settings.hanabiRenderQuality'), segmented([
-            { value: 'full', label: t('settings.hanabiFull') },
-            { value: 'balanced', label: t('settings.optBalanced') },
-            { value: 'low', label: t('settings.optLow') },
-          ], tuning.renderQuality === 'balanced' || tuning.renderQuality === 'low' ? tuning.renderQuality : 'full', function (value) { setPrefs({ hanabiTuning: Object.assign({}, tuning, { renderQuality: value }) }) })),
-        ))
-      }
-      /** Folia's Cadenza panel has only its render-quality group; the generic render section covers it. */
-      function cadenzaTuningBlock() {
-        return mpSection(t('settings.cadenzaTuning'), handwritingRow('cadenzaTuning'))
-      }
-      /** Folia sonnet tuning: camera, typography, scene switches and post-process. */
-      function sonnetTuningBlock() {
-        var tuning = deps.prefs.sonnetTuning || {}
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setPrefs({ sonnetTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-          }))
-        }
-        function sw(label, key) {
-          return mpPanelRow(t(label), h(Switch, { value: tuning[key] === true, label: t(label), onChange: function (next) { setPrefs({ sonnetTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
-        }
-        return mpSection(t('settings.sonnetTuning'), h('div', null,
-          num('settings.sonnetCamera', 'cameraIntensity', 0, 2, 0.05),
-          num('settings.sonnetTypography', 'typographyMotion', 0, 2, 0.05),
-          num('settings.sonnetMgDensity', 'mgDensity', 0, 2, 0.05),
-          sw('settings.sonnetOnlyText', 'showOnlyText'),
-          sw('settings.sonnetGuide', 'showGuide'),
-          sw('settings.sonnetBgMg', 'showBackgroundMg'),
-          sw('settings.sonnetFixedGeo', 'showFixedGeo'),
-          sw('settings.sonnetGiantText', 'showGiantDecorativeText'),
-          sw('settings.sonnetDecor', 'showBackgroundDecor'),
-          sw('settings.sonnetTransitions', 'enableTransitions'),
-          mpPanelRow(t('settings.sonnetFrame'), segmented([{ value: 'none', label: t('settings.optNone') }, { value: 'frame', label: t('settings.optFrame') }, { value: 'full', label: t('settings.optFull') }], ['none', 'frame', 'full'].indexOf(tuning.outerFrameMode) >= 0 ? tuning.outerFrameMode : 'full', function (value) { setPrefs({ sonnetTuning: Object.assign({}, tuning, { outerFrameMode: value }) }) })),
-          num('settings.sonnetTexture', 'textureResolution', 0.5, 4, 0.1),
-          sw('settings.sonnetPost', 'postProcessEnabled'),
-          num('settings.sonnetGrain', 'postProcessGrain', 0, 1, 0.01),
-          num('settings.sonnetContrast', 'postProcessContrast', 0, 1, 0.01),
-          num('settings.sonnetRgb', 'postProcessRgbShift', 0, 1, 0.01),
-          num('settings.sonnetHalftone', 'postProcessHalftone', 0, 1, 0.01),
-          num('settings.sonnetVignette', 'postProcessVignette', 0, 2, 0.01),
-          num('settings.sonnetLens', 'postProcessLensDistortion', 0, 2, 0.01),
-          num('settings.sonnetDispersion', 'postProcessLensDispersion', 0, 1, 0.01),
-        ))
-      }
-      /** Folia monet tuning: description, audio strip, portrait and mirror. */
-      function monetTuningBlock() {
-        var tuning = Object.assign({ customDescription: '', descriptionVisibility: 'auto', portraitHangerVisibility: 'auto' }, deps.prefs.monetTuning || {})
-        function setTuning(patch) { setPrefs({ monetTuning: Object.assign({}, tuning, patch) }) }
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setTuning({ [key]: Number(event.target.value) }) },
-          }))
-        }
-        function sw(label, key) {
-          return mpPanelRow(t(label), h(Switch, { value: tuning[key] === true, label: t(label), onChange: function (next) { setTuning({ [key]: next }) } }))
-        }
-        function visibility(key, label) {
-          return mpPanelRow(t(label), segmented([
-            { value: 'auto', label: t('settings.monetVisibilityAuto') },
-            { value: 'always', label: t('settings.monetVisibilityAlways') },
-            { value: 'hidden', label: t('settings.monetVisibilityHidden') },
-          ], tuning[key] === 'always' || tuning[key] === 'hidden' ? tuning[key] : 'auto', function (value) { setTuning({ [key]: value }) }))
-        }
-        function editPortrait(remove) {
-          function patch(prefs) {
-            return { monetTuning: Object.assign({}, prefs.monetTuning, { portraitSource: remove ? 'cover' : 'custom' }) }
-          }
-          if (remove) void mpChangeImages('monetPortraitImage', [], patch)
-          else mpPickImages('monetPortraitImage', patch)
-        }
-        return mpSection(t('settings.monetTuning'), h('div', null,
-          num('settings.monetFontScale', 'fontScale', 0.7, 1.5, 0.05),
-          sw('settings.monetMirror', 'mirrorLayout'),
-          sw('settings.monetKeyword', 'keywordColoringEnabled'),
-          sw('settings.monetShowDescription', 'showDescription'),
-          visibility('descriptionVisibility', 'settings.monetDescription'),
-          mpPanelRow(t('settings.monetCustomDescription'), h(KitInput, {
-            type: 'text',
-            value: String(tuning.customDescription || ''),
-            placeholder: t('settings.monetCustomDescriptionPlaceholder'),
-            label: t('settings.monetCustomDescription'),
-            onChange: function (value) { setTuning({ customDescription: String(value).slice(0, 80) }) },
-          })),
-          mpPanelRow(t('settings.monetAudio'), h(Switch, { value: tuning.showAudioVisualization === true, label: t('settings.monetAudio'), onChange: function (value) { setTuning({ showAudioVisualization: value }) } })),
-          mpPanelRow(t('settings.monetAudioStyle'), segmented([{ value: 'bar', label: t('settings.optBar') }, { value: 'line', label: t('settings.optLine') }], tuning.audioStyle === 'line' ? 'line' : 'bar', function (value) { setTuning({ audioStyle: value }) })),
-          mpPanelRow(t('settings.monetPortrait'), segmented([
-            { value: 'cover', label: t('settings.optCover') },
-            { value: 'custom', label: t('settings.monetPortraitCustom') },
-            { value: 'none', label: t('settings.optNone') },
-          ], tuning.portraitSource === 'custom' || tuning.portraitSource === 'none' ? tuning.portraitSource : 'cover', function (value) { setTuning({ portraitSource: value }) })),
-          mpPanelRow(t('settings.monetUploadPortrait'), h('div', { style: { display: 'flex', gap: '6px' } },
-            cardButton(t('settings.monetUploadPortrait'), function () { editPortrait(false) }),
-            deps.prefs.monetPortraitImage ? cardButton(t('settings.monetClearPortrait'), function () { editPortrait(true) }) : null,
-          )),
-          mpPanelRow(t('settings.monetPortraitStyle'), segmented([{ value: 'square', label: t('settings.optSquare') }, { value: 'rectangular', label: t('settings.optRect') }], tuning.portraitStyle === 'rectangular' ? 'rectangular' : 'square', function (value) { setTuning({ portraitStyle: value }) })),
-          num('settings.monetPortraitOffset', 'portraitOffsetX', -150, 0, 1),
-          sw('settings.monetPortraitDragHanger', 'showPortraitDragHanger'),
-          visibility('portraitHangerVisibility', 'settings.monetHanger'),
-        ))
-      }
-      /** Folia machi tuning: scene, view, lens and quality. */
-      function machiTuningBlock() {
-        var defaults = {
-          scene: 'auto', timeOfDay: 'auto', weather: 'auto', camera: 'default',
-          views: { konbini: {}, station: {}, kowloon: {} },
-          motion: false, motionSpeed: 1, aperture: 8, dof: 1, dofRange: 1, tiltShift: 0.3,
-          focus: 'center', focusOffset: 0, simulatedBeat: true,
-          quality: { renderScale: 'global', antialias: 'global', shadows: 'high', reflections: 'high', glow: true, adaptive: true },
-        }
-        var tuning = Object.assign({}, defaults, deps.prefs.machiTuning || {})
-        var views = Object.assign({}, defaults.views, tuning.views || {})
-        var quality = Object.assign({}, defaults.quality, tuning.quality || {})
-        var viewScene = deps.machiViewScene === 'auto' ? (tuning.scene === 'auto' ? 'konbini' : tuning.scene) : deps.machiViewScene
-        var view = Object.assign({ azimuth: 0, elevation: 0, zoom: 1, panX: 0, panZ: 0 }, views[viewScene] || {})
-        function setTuning(patch) { setPrefs({ machiTuning: Object.assign({}, tuning, patch) }) }
-        function setView(key, value) {
-          var next = Object.assign({}, views)
-          next[viewScene] = Object.assign({}, view, { [key]: value })
-          setTuning({ views: next, camera: 'custom' })
-        }
-        function setQuality(patch) { setTuning({ quality: Object.assign({}, quality, patch) }) }
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = defaults[key]
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setTuning({ [key]: Number(event.target.value) }) },
-          }))
-        }
-        function viewNum(label, key, min, max, step) {
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(Number(view[key]) || 0), 'aria-label': t(label),
-            onChange: function (event) { setView(key, Number(event.target.value)) },
-          }))
-        }
-        function choice(label, key, options) {
-          var current = options.some(function (item) { return item.value === tuning[key] }) ? tuning[key] : options[0].value
-          return mpPanelRow(t(label), segmented(options, current, function (value) { setTuning({ [key]: value }) }))
-        }
-        function qualityChoice(label, key, options) {
-          var current = options.some(function (item) { return String(item.value) === String(quality[key]) }) ? quality[key] : options[0].value
-          return mpPanelRow(t(label), segmented(options, current, function (value) {
-            setQuality({ [key]: key === 'renderScale' && value !== 'global' ? Number(value) : value })
-          }))
-        }
-        return mpSection(t('settings.machiTuning'), h('div', null,
-          deps.integrated && FOLIA_STYLES && FOLIA_STYLES.openMachiCameraBar
-            ? mpPanelRow(t('options.machiCameraBar'), h(Button, {
-                onClick: function () {
-                  deps.onClose()
-                  FOLIA_STYLES.openMachiCameraBar()
-                },
-              }, t('settings.machiOpenBar')))
-            : null,
-          choice('settings.machiScene', 'scene', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'konbini', label: t('settings.machiSceneKonbini') }, { value: 'station', label: t('settings.machiSceneStation') }, { value: 'kowloon', label: t('settings.machiSceneKowloon') }]),
-          choice('settings.machiTime', 'timeOfDay', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'day', label: t('settings.optDay') }, { value: 'dusk', label: t('settings.optDusk') }, { value: 'night', label: t('settings.optNight') }]),
-          choice('settings.machiWeather', 'weather', [{ value: 'auto', label: t('settings.optAuto') }, { value: 'clear', label: t('settings.optClear') }, { value: 'rain', label: t('settings.optRain') }, { value: 'snow', label: t('settings.optSnow') }, { value: 'fog', label: t('settings.machiWeatherFog') }]),
-          choice('settings.machiCamera', 'camera', [{ value: 'default', label: t('settings.optDefault') }, { value: 'custom', label: t('settings.optCustom') }]),
-          mpPanelRow(t('settings.deps.machiViewScene'), segmented([{ value: 'auto', label: t('settings.optAuto') }, { value: 'konbini', label: t('settings.machiSceneKonbini') }, { value: 'station', label: t('settings.machiSceneStation') }, { value: 'kowloon', label: t('settings.machiSceneKowloon') }], deps.machiViewScene, deps.setMachiViewScene)),
-          viewNum('settings.machiViewAzimuth', 'azimuth', -75, 75, 1),
-          viewNum('settings.machiViewElevation', 'elevation', -12, 40, 1),
-          viewNum('settings.machiViewZoom', 'zoom', 0.5, 2.8, 0.05),
-          viewNum('settings.machiViewPanX', 'panX', -5, 5, 0.1),
-          viewNum('settings.machiViewPanZ', 'panZ', -5, 5, 0.1),
-          mpPanelRow(t('settings.machiViewReset'), cardButton(t('settings.machiViewReset'), function () {
-            var next = Object.assign({}, views)
-            next[viewScene] = { azimuth: 0, elevation: 0, zoom: 1, panX: 0, panZ: 0 }
-            setTuning({ views: next, camera: 'default' })
-          })),
-          mpPanelRow(t('settings.machiMotion'), h(Switch, { value: tuning.motion === true, label: t('settings.machiMotion'), onChange: function (value) { setTuning({ motion: value }) } })),
-          num('settings.machiMotionSpeed', 'motionSpeed', 0.25, 3, 0.05),
-          num('settings.machiAperture', 'aperture', 1.4, 16, 0.1),
-          num('settings.machiDof', 'dof', 0, 2, 0.05),
-          num('settings.machiDofRange', 'dofRange', 0.3, 3, 0.05),
-          num('settings.machiTilt', 'tiltShift', 0, 1, 0.01),
-          choice('settings.machiFocus', 'focus', [{ value: 'center', label: t('settings.optCenter') }, { value: 'lyrics', label: t('settings.optLyrics') }, { value: 'manual', label: t('settings.optManual') }]),
-          num('settings.machiFocusOffset', 'focusOffset', -10, 10, 0.1),
-          mpPanelRow(t('settings.machiBeat'), h(Switch, { value: tuning.simulatedBeat !== false, label: t('settings.machiBeat'), onChange: function (value) { setTuning({ simulatedBeat: value }) } })),
-          mpPanelRow(t('settings.machiQuality'), segmented([
-            { value: 'high', label: t('settings.machiQualityHigh') },
-            { value: 'balanced', label: t('settings.machiQualityBalanced') },
-            { value: 'low', label: t('settings.machiQualityLow') },
-          ], quality.preset || 'high', function (value) {
-            var presets = {
-              high: { renderScale: 'global', antialias: 'global', shadows: 'high', reflections: 'high', glow: true },
-              balanced: { renderScale: 'global', antialias: 'fxaa', shadows: 'low', reflections: 'low', glow: true },
-              low: { renderScale: 0.75, antialias: 'off', shadows: 'off', reflections: 'off', glow: false },
-            }
-            setQuality(Object.assign({}, presets[value] || presets.high, { preset: value }))
-          })),
-          qualityChoice('settings.machiRenderScale', 'renderScale', [{ value: 'global', label: t('settings.followGlobal') }, { value: 1, label: '1×' }, { value: 0.75, label: '0.75×' }, { value: 0.5, label: '0.5×' }]),
-          qualityChoice('settings.machiAntialias', 'antialias', [{ value: 'global', label: t('settings.followGlobal') }, { value: 'off', label: t('settings.optOff') }, { value: 'fxaa', label: t('settings.machiAntialiasFxaa') }, { value: 'smaa', label: t('settings.machiAntialiasSmaa') }, { value: 'ssaa', label: t('settings.machiAntialiasSsaa') }]),
-          qualityChoice('settings.machiShadows', 'shadows', [{ value: 'high', label: t('settings.levelHigh') }, { value: 'low', label: t('settings.levelLow') }, { value: 'off', label: t('settings.optOff') }]),
-          qualityChoice('settings.machiReflections', 'reflections', [{ value: 'high', label: t('settings.levelHigh') }, { value: 'low', label: t('settings.levelLow') }, { value: 'off', label: t('settings.optOff') }]),
-          mpPanelRow(t('settings.machiGlow'), h(Switch, { value: quality.glow !== false, label: t('settings.machiGlow'), onChange: function (value) { setQuality({ glow: value }) } })),
-          mpPanelRow(t('settings.machiAdaptive'), h(Switch, { value: quality.adaptive !== false, label: t('settings.machiAdaptive'), onChange: function (value) { setQuality({ adaptive: value }) } })),
-        ))
-      }
-
-      /** Folia lumiere tuning: light field, effects and switches. */
-      function lumiereTuningBlock() {
-        var tuning = deps.prefs.lumiereTuning || {}
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setPrefs({ lumiereTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-          }))
-        }
-        function sw(label, key) {
-          return mpPanelRow(t(label), h(Switch, { value: tuning[key] === true, label: t(label), onChange: function (next) { setPrefs({ lumiereTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
-        }
-        return mpSection(t('settings.lumiereTuning'), h('div', null,
-          num('settings.lumiereLight', 'lightIntensity', 0.3, 2, 0.05),
-          num('settings.lumiereAudio', 'audioResponse', 0, 2, 0.05),
-          num('settings.lumiereFog', 'fogDensity', 0, 2, 0.05),
-          num('settings.lumiereDark', 'darkField', 0, 1, 0.01),
-          num('settings.lumiereMote', 'moteAmount', 0, 2, 0.05),
-          num('settings.lumiereBloom', 'bloom', 0, 2, 0.05),
-          num('settings.lumiereTextBloom', 'textBloom', 0, 2, 0.05),
-          num('settings.lumiereUnlit', 'unlitOpacity', 0.05, 0.6, 0.01),
-          num('settings.lumiereNeighbors', 'windowNeighbors', 1, 2, 1),
-          num('settings.lumiereDecay', 'decay', 0, 2, 0.05),
-          num('settings.lumiereEcho', 'echo', 0, 2, 0.05),
-          num('settings.lumiereFogOctaves', 'fogOctaves', 1, 8, 1),
-          sw('settings.lumiereLineArt', 'lineArt'),
-          sw('settings.lumiereBokeh', 'frontBokeh'),
-          sw('settings.lumiereTrails', 'trails'),
-          sw('settings.lumiereHideTrails', 'hideTrails'),
-          sw('settings.lumiereSeamless', 'seamlessTransitions'),
-          sw('settings.lumiereFrame', 'overlayFrame'),
-          sw('settings.lumiereTextOnly', 'textOnly'),
-          sw('settings.lumiereKeyword', 'keywordColors'),
-          sw('settings.lumiereIcons', 'themeIcons'),
-          num('settings.lumiereMix', 'themeColorMix', 0, 1, 0.01),
-          mpPanelRow(t('settings.lumiereTuning'), segmented([{ value: 'full', label: t('settings.lumiereFull') }, { value: 'balanced', label: t('settings.optBalanced') }, { value: 'low', label: t('settings.optLow') }], ['full', 'balanced', 'low'].indexOf(tuning.renderQuality) >= 0 ? tuning.renderQuality : 'full', function (value) { setPrefs({ lumiereTuning: Object.assign({}, tuning, { renderQuality: value }) }) })),
-        ))
-      }
-      /** Folia pendolo tuning: geometry, camera, decor and presets. */
-      function pendoloTuningBlock() {
-        var defaults = (typeof FOLIA_STYLES !== 'undefined' && FOLIA_STYLES && FOLIA_STYLES.DEFAULT_PENDOLO_TUNING) || {
-          arcRadius: 0.42, arcAngleDeg: 100, wheelCenterX: 0, wheelCenterY: 0.5, tickSnappiness: 2,
-          activeScale: 1.25, showGearDecor: 'subtle', showCenterGradient: true, showCoverOnWatchFace: false,
-          enableLineGlow: false, mirrorLayout: false, tiltDeg: 0, tiltAxisDeg: 0, parallaxDepth: 1,
-          hubView: false, hubViewHeight: 1.4, hubViewBack: 1.2,
-        }
-        var tuning = Object.assign({}, defaults, deps.prefs.pendoloTuning || {})
-        function setTuning(patch) { setPrefs({ pendoloTuning: Object.assign({}, tuning, patch) }) }
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = defaults[key]
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setTuning({ [key]: Number(event.target.value) }) },
-          }))
-        }
-        function sw(label, key) {
-          return mpPanelRow(t(label), h(Switch, {
-            value: tuning[key] === true,
-            label: t(label),
-            onChange: function (next) { setTuning({ [key]: next }) },
-          }))
-        }
-        var presets = {
-          default: {},
-          p1: { arcRadius: 0.5, wheelCenterX: 0.3, tickSnappiness: 1.8, tiltDeg: 40, tiltAxisDeg: -10, parallaxDepth: 2 },
-          p2: { arcRadius: 0.5, wheelCenterX: 0.3, tiltDeg: -53, tiltAxisDeg: 66, parallaxDepth: 1.65 },
-          p3: { hubView: true, hubViewHeight: 1.4, hubViewBack: 1.2, parallaxDepth: 1 },
-        }
-        var presetActions = h('div', { style: { display: 'flex', gap: '4px' } },
-          cardButton(t('settings.pendoloPresetDefault'), function () { setTuning(Object.assign({}, defaults, { mirrorLayout: tuning.mirrorLayout })) }),
-          cardButton(t('settings.pendoloPreset1'), function () { setTuning(Object.assign({}, defaults, { mirrorLayout: tuning.mirrorLayout }, presets.p1)) }),
-          cardButton(t('settings.pendoloPreset2'), function () { setTuning(Object.assign({}, defaults, { mirrorLayout: tuning.mirrorLayout }, presets.p2)) }),
-          cardButton(t('settings.pendoloPreset3'), function () { setTuning(Object.assign({}, defaults, { mirrorLayout: tuning.mirrorLayout }, presets.p3)) }),
-        )
-        return mpSection(t('settings.pendoloTuning'), h('div', null,
-          mpPanelRow(t(tuning.mirrorLayout ? 'settings.pendoloMirror' : 'settings.pendoloMirror'), h(Switch, { value: tuning.mirrorLayout === true, label: t('settings.pendoloMirror'), onChange: function (value) { setTuning({ mirrorLayout: value }) } })),
-          num(tuning.mirrorLayout ? 'settings.pendoloCenterXMirrored' : 'settings.pendoloCenterX', 'wheelCenterX', -0.2, 0.4, 0.01),
-          num('settings.pendoloArcRadius', 'arcRadius', 0.25, 0.8, 0.01),
-          num('settings.pendoloArcAngle', 'arcAngleDeg', 40, 160, 5),
-          mpPanelRow(t('settings.pendoloHubView'), h(Switch, { value: tuning.hubView === true, label: t('settings.pendoloHubView'), onChange: function (value) { setTuning({ hubView: value }) } })),
-          tuning.hubView === true
-            ? h('div', null,
-                num('settings.pendoloHubHeight', 'hubViewHeight', 0.4, 3, 0.05),
-                num('settings.pendoloHubBack', 'hubViewBack', 0.2, 3, 0.05),
-              )
-            : h('div', null,
-                num('settings.pendoloTilt', 'tiltDeg', -70, 70, 1),
-                num('settings.pendoloTiltAxis', 'tiltAxisDeg', -90, 90, 1),
-              ),
-          num('settings.pendoloParallax', 'parallaxDepth', 0, 2, 0.05),
-          num('settings.pendoloSnappiness', 'tickSnappiness', 0.5, 2, 0.1),
-          num('settings.pendoloActiveScale', 'activeScale', 1, 1.6, 0.05),
-          mpPanelRow(t('settings.pendoloGearDecor'), segmented([
-            { value: 'none', label: t('settings.decorNone') },
-            { value: 'subtle', label: t('settings.decorSubtle') },
-            { value: 'full', label: t('settings.decorFull') },
-          ], tuning.showGearDecor, function (value) { setTuning({ showGearDecor: value }) })),
-          sw('settings.pendoloCenterGradient', 'showCenterGradient'),
-          sw('settings.pendoloCoverOnFace', 'showCoverOnWatchFace'),
-          sw('settings.pendoloLineGlow', 'enableLineGlow'),
-        ), presetActions)
-      }
-      /** Folia diorama tuning: camera, particles and follow-singing effects. */
-      function dioramaTuningBlock() {
-        var tuning = deps.prefs.dioramaTuning || {}
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setPrefs({ dioramaTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-          }))
-        }
-        function sw(label, key, fallback) {
-          var value = fallback ? tuning[key] !== false : tuning[key] === true
-          return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ dioramaTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
-        }
-        var geometry = Object.assign({ enabled: true, mode: 'clouds', strands: true, blobs: true, ribbons: true, rings: true }, tuning.geometryVisibility || {})
-        function setGeometry(patch) { setPrefs({ dioramaTuning: Object.assign({}, tuning, { geometryVisibility: Object.assign({}, geometry, patch) }) }) }
-        function geometrySwitch(label, key) {
-          return mpPanelRow(t(label), h(Switch, { value: geometry[key] !== false, label: t(label), onChange: function (next) { setGeometry({ [key]: next }) } }))
-        }
-        return mpSection(t('settings.dioramaTuning'), h('div', null,
-          mpPanelRow(t('settings.dioramaGeometry'), h(Switch, { value: geometry.enabled !== false, label: t('settings.dioramaGeometry'), onChange: function (value) { setGeometry({ enabled: value }) } })),
-          mpPanelRow(t('settings.dioramaGeometryMode'), segmented([{ value: 'clouds', label: t('settings.dioramaGeometryClouds') }, { value: 'corridor', label: t('settings.dioramaGeometryCorridor') }], geometry.mode === 'corridor' ? 'corridor' : 'clouds', function (value) { setGeometry({ mode: value }) })),
-          geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryStrands', 'strands') : null,
-          geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryBlobs', 'blobs') : null,
-          geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryRibbons', 'ribbons') : null,
-          geometry.mode !== 'corridor' ? geometrySwitch('settings.dioramaGeometryRings', 'rings') : null,
-          num('settings.dioramaCamera', 'cameraSpeed', 0.55, 1.85, 0.05),
-          num('settings.dioramaMotion', 'motionAmount', 0.4, 1.6, 0.05),
-          num('settings.dioramaAudio', 'audioReactivity', 0, 1.5, 0.05),
-          num('settings.dioramaDensity', 'particleDensity', 96, 1536, 24),
-          num('settings.dioramaScale', 'particleScale', 0.5, 2, 0.05),
-          sw('settings.dioramaParticleGlow', 'particleGlowEnabled', true),
-          num('settings.dioramaParticleGlowIntensity', 'particleGlowIntensity', 0, 1.5, 0.05),
-          sw('settings.dioramaParticles', 'showParticles', true),
-          num('settings.dioramaBgCircumference', 'backgroundParticleCircumference', 4, 64, 1),
-          num('settings.dioramaBgRadial', 'backgroundParticleRadial', 1, 8, 1),
-          sw('settings.dioramaGlow', 'glowEnabled', true),
-          num('settings.dioramaGlowIntensity', 'glowIntensity', 0.1, 1.5, 0.05),
-          sw('settings.dioramaSoul', 'soulEnabled', true),
-          num('settings.dioramaSoulIntensity', 'soulIntensity', 0.1, 1.5, 0.05),
-          sw('settings.dioramaSoulActive', 'soulActiveEnabled', false),
-          sw('settings.dioramaGradient', 'gradientEnabled', false),
-          num('settings.dioramaGradientIntensity', 'gradientIntensity', 0.1, 1.5, 0.05),
-          sw('settings.dioramaKeyword', 'keywordColoringEnabled', true),
-        ))
-      }
-      /** Folia tempera tuning: camera, colour mode and print passes. */
-      function temperaTuningBlock() {
-        var tuning = deps.prefs.temperaTuning || {}
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setPrefs({ temperaTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-          }))
-        }
-        function sw(label, key, fallback) {
-          var value = fallback ? tuning[key] !== false : tuning[key] === true
-          return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ temperaTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
-        }
-        function setTuning(patch) { setPrefs({ temperaTuning: Object.assign({}, tuning, patch) }) }
-        function editLayers(remove) {
-          function patch(prefs, added) {
-            var current = prefs.temperaTuning
-            var placements = remove ? [] : (current.layerImages || []).concat(added.map(function (image) {
-              return { id: image.id, name: image.name, align: 'free', verticalAlign: 'bottom', scale: 0.7, opacity: 1 }
-            }))
-            return { temperaTuning: Object.assign({}, current, { layerImages: placements }) }
-          }
-          if (remove) void mpChangeImages('temperaLayerImageAssets', [], patch)
-          else mpPickImages('temperaLayerImageAssets', patch)
-        }
-        return mpSection(t('settings.temperaTuning'), h('div', null,
-          mpPanelRow(t('settings.temperaImagePool'), h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-            h('span', { style: { fontSize: '12px', opacity: '.65' } }, String((tuning.layerImages || []).length) + ' / 16'),
-            cardButton(t('settings.temperaAddImage'), function () { editLayers(false) }),
-            (tuning.layerImages || []).length > 0 ? cardButton(t('settings.temperaClearImages'), function () { editLayers(true) }) : null,
-          )),
-          num('settings.temperaImageFrequency', 'layerImageFrequency', 0, 1, 0.05),
-          mpPanelRow(t('settings.temperaImageDepth'), segmented([{ value: 'back', label: t('settings.temperaImageBack') }, { value: 'front', label: t('settings.temperaImageFront') }], tuning.layerImageDepth === 'front' ? 'front' : 'back', function (value) { setTuning({ layerImageDepth: value }) })),
-          (tuning.layerImages || []).map(function (image) {
-            function update(patch) {
-              setTuning({ layerImages: (tuning.layerImages || []).map(function (item) { return item.id === image.id ? Object.assign({}, item, patch) : item }) })
-            }
-            return h('div', { key: image.id, style: { borderTop: '.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08))', paddingTop: '4px' } },
-              h('div', { className: 'mp-set-label', style: { paddingTop: '8px' } }, image.name || image.id),
-              mpPanelRow(t('settings.temperaImageAlign'), segmented([
-                { value: 'left', label: t('settings.temperaAlignLeft') },
-                { value: 'center', label: t('settings.temperaAlignCenter') },
-                { value: 'right', label: t('settings.temperaAlignRight') },
-                { value: 'free', label: t('settings.temperaAlignFree') },
-              ], image.align || 'free', function (value) { update({ align: value }) })),
-              mpPanelRow(t('settings.temperaImageVertical'), segmented([
-                { value: 'top', label: t('settings.temperaVerticalTop') },
-                { value: 'center', label: t('settings.temperaVerticalCenter') },
-                { value: 'bottom', label: t('settings.temperaVerticalBottom') },
-                { value: 'free', label: t('settings.temperaAlignFree') },
-              ], image.verticalAlign || 'free', function (value) { update({ verticalAlign: value }) })),
-              mpPanelRow(t('settings.temperaImageScale'), h('input', {
-                type: 'range', className: 'mp-range', min: '0.2', max: '2', step: '0.05', value: String(Number(image.scale) || 0.7), 'aria-label': t('settings.temperaImageScale'),
-                onChange: function (event) { update({ scale: Number(event.target.value) }) },
-              })),
-              mpPanelRow(t('settings.temperaImageOpacity'), h('input', {
-                type: 'range', className: 'mp-range', min: '0', max: '1', step: '0.01', value: String(Number(image.opacity) === 0 ? 0 : Number(image.opacity) || 1), 'aria-label': t('settings.temperaImageOpacity'),
-                onChange: function (event) { update({ opacity: Number(event.target.value) }) },
-              })),
-            )
-          }),
-          num('settings.temperaCamera', 'cameraIntensity', 0, 2, 0.05),
-          num('settings.temperaGlyphMotion', 'glyphMotion', 0, 2, 0.05),
-          sw('settings.temperaWholeLine', 'wholeLineLyrics', false),
-          num('settings.temperaStretch', 'glyphSettleStretch', 0, 1, 0.01),
-          num('settings.temperaDof', 'depthOfField', 0, 2, 0.05),
-          num('settings.temperaDepthPan', 'depthPan', 0, 2, 0.05),
-          num('settings.temperaGlyphDepth', 'glyphDepth', 0, 2, 0.05),
-          mpPanelRow(t('settings.temperaColorMode'), segmented([{ value: 'duo', label: t('settings.optDuo') }, { value: 'mono', label: t('settings.optMono') }, { value: 'gradient', label: t('settings.optGradient') }], tuning.temperaColorMode === 'mono' || tuning.temperaColorMode === 'gradient' ? tuning.temperaColorMode : 'duo', function (value) { setPrefs({ temperaTuning: Object.assign({}, tuning, { temperaColorMode: value }) }) })),
-          sw('settings.temperaBlocks', 'showBlocks', true),
-          sw('settings.temperaDecor', 'showDecor', true),
-          sw('settings.temperaCorners', 'showCornerMarks', true),
-          sw('settings.temperaInversion', 'textInversion', true),
-          sw('settings.temperaTransitions', 'enableTransitions', true),
-          num('settings.temperaTexture', 'textureResolution', 0.5, 4, 0.1),
-          sw('settings.temperaPost', 'postProcessEnabled', true),
-          sw('settings.temperaCompression', 'postProcessTextureCompression', false),
-          num('settings.temperaGrain', 'postProcessGrain', 0, 1, 0.01),
-          num('settings.temperaContrast', 'postProcessContrast', 0, 1, 0.01),
-          num('settings.temperaRgb', 'postProcessRgbShift', 0, 1, 0.01),
-          num('settings.temperaVignette', 'postProcessVignette', 0, 2, 0.01),
-          num('settings.temperaLens', 'postProcessLensDistortion', 0, 2, 0.01),
-        ))
-      }
-      /** Folia metaphor tuning: camera cutting, the ink and the inversions. */
-      function metaphorTuningBlock() {
-        var tuning = deps.prefs.metaphorTuning || {}
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setPrefs({ metaphorTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-          }))
-        }
-        function sw(label, key, fallback) {
-          var value = fallback ? tuning[key] !== false : tuning[key] === true
-          return mpPanelRow(t(label), h(Switch, { value: value, label: t(label), onChange: function (next) { setPrefs({ metaphorTuning: Object.assign({}, tuning, { [key]: next }) }) } }))
-        }
-        return mpSection(t('settings.metaphorTuning'), h('div', null,
-          num('settings.metaphorCutPace', 'cutPace', 0.4, 2, 0.05),
-          num('settings.metaphorCameraMotion', 'cameraMotion', 0, 2, 0.05),
-          num('settings.metaphorFlow', 'flow', 0, 2, 0.05),
-          num('settings.metaphorBlobs', 'blobs', 0, 2, 0.05),
-          num('settings.metaphorHalftone', 'halftone', 0.5, 2.5, 0.05),
-          num('settings.metaphorGrain', 'grain', 0, 2, 0.05),
-          sw('settings.metaphorNegative', 'negative', true),
-          sw('settings.metaphorFlip', 'flip', false),
-          sw('settings.metaphorKeywordColors', 'keywordColors', false),
-          sw('settings.metaphorTransitions', 'transitions', true),
-        ))
-      }
-      /** Folia nebbia tuning: window/glass and the handwriting core. */
-      function nebbiaTuningBlock() {
-        var tuning = deps.prefs.nebbiaTuning || {}
-        function num(label, key, min, max, step) {
-          var value = Number(tuning[key])
-          if (!isFinite(value)) value = min
-          return mpPanelRow(t(label), h('input', {
-            type: 'range', className: 'mp-range', min: String(min), max: String(max), step: String(step),
-            value: String(value), 'aria-label': t(label),
-            onChange: function (event) { setPrefs({ nebbiaTuning: Object.assign({}, tuning, { [key]: Number(event.target.value) }) }) },
-          }))
-        }
-        function choice(label, key, options) {
-          var current = options.some(function (item) { return item.value === tuning[key] }) ? tuning[key] : options[0].value
-          return mpPanelRow(t(label), segmented(options, current, function (value) { setPrefs({ nebbiaTuning: Object.assign({}, tuning, { [key]: value }) }) }))
-        }
-        function listRow(label, key, options, minOne) {
-          var current = Array.isArray(tuning[key]) ? tuning[key] : []
-          return h('div', { key: key },
-            h('div', { className: 'mp-set-label', style: { paddingTop: '8px' } }, t(label)),
-            options.map(function (item) {
-              var on = current.indexOf(item.value) >= 0
-              return mpPanelRow(item.text, h(Switch, {
-                value: on,
-                label: item.text,
-                onChange: function (next) {
-                  var list = current.filter(function (value) { return value !== item.value })
-                  if (next) list.push(item.value)
-                  if (minOne && list.length === 0) return
-                  setPrefs({ nebbiaTuning: Object.assign({}, tuning, { [key]: list }) })
-                },
-              }))
-            }),
-          )
-        }
-        return mpSection(t('settings.nebbiaTuning'), h('div', null,
-          mpPanelRow(t('settings.nebbiaDirectWrite'), h(Switch, {
-            label: t('settings.nebbiaDirectWrite'), value: tuning.directWrite === true,
-            onChange: function (value) { setPrefs({ nebbiaTuning: Object.assign({}, tuning, { directWrite: value }) }) },
-          }), t('settings.nebbiaDirectWriteHint')),
-          !tuning.directWrite && listRow('settings.nebbiaAppear', 'appear', [{ value: 'write', text: t('settings.nebbiaAppearWrite') }, { value: 'fade', text: t('settings.nebbiaAppearFade') }, { value: 'breath', text: t('settings.nebbiaAppearBreath') }], true),
-          !tuning.directWrite && listRow('settings.nebbiaFade', 'fade', [{ value: 'fog', text: t('settings.nebbiaFadeFog') }, { value: 'fingers', text: t('settings.nebbiaFadeFingers') }], true),
-          listRow('settings.nebbiaLayouts', 'layouts', [{ value: 'ribbon', text: t('settings.nebbiaLayoutRibbon') }, { value: 'lines2', text: t('settings.nebbiaLayoutLines2') }, { value: 'lines3', text: t('settings.nebbiaLayoutLines3') }, { value: 'cross', text: t('settings.nebbiaLayoutCross') }, { value: 'pillar', text: t('settings.nebbiaLayoutPillar') }, { value: 'header', text: t('settings.nebbiaLayoutHeader') }, { value: 'badge', text: t('settings.nebbiaLayoutBadge') }, { value: 'columns', text: t('settings.nebbiaLayoutColumns') }, { value: 'orbit', text: t('settings.nebbiaLayoutOrbit') }], true),
-          listRow('settings.nebbiaScenery', 'scenery', [{ value: 'spot', text: t('settings.nebbiaScenerySpot') }, { value: 'buildings', text: t('settings.nebbiaSceneryBuildings') }, { value: 'lights', text: t('settings.nebbiaSceneryLights') }, { value: 'cars', text: t('settings.nebbiaSceneryCars') }, { value: 'road', text: t('settings.nebbiaSceneryRoad') }], false),
-          choice('settings.nebbiaBehind', 'behind', [{ value: 'night', label: t('settings.nebbiaBehindNight') }, { value: 'snowNight', label: t('settings.nebbiaBehindSnow') }, { value: 'aquarium', label: t('settings.nebbiaBehindAquarium') }, { value: 'backdrop', label: t('settings.nebbiaBehindBackdrop') }]),
-          !tuning.directWrite && choice('settings.nebbiaGlass', 'glass', [{ value: 'rain', label: t('settings.nebbiaGlassRain') }, { value: 'dew', label: t('settings.nebbiaGlassDew') }, { value: 'snow', label: t('settings.nebbiaGlassSnow') }]),
-          !tuning.directWrite && choice('settings.nebbiaRain', 'rain', [{ value: 'slant', label: t('settings.nebbiaRainSlant') }, { value: 'straight', label: t('settings.nebbiaRainStraight') }, { value: 'off', label: t('settings.nebbiaRainOff') }]),
-          mpPanelRow(t('settings.nebbiaCredits'), h(Switch, { value: tuning.credits !== false, label: t('settings.nebbiaCredits'), onChange: function (value) { setPrefs({ nebbiaTuning: Object.assign({}, tuning, { credits: value }) }) } })),
-          num('settings.nebbiaJitter', 'jitter', 0, 1.5, 0.05),
-          num('settings.nebbiaWarp', 'warp', 0, 1.5, 0.05),
-          num('settings.nebbiaMist', 'mist', 0.2, 1, 0.01),
-          num('settings.nebbiaHold', 'hold', 0, 6, 0.1),
-          num('settings.nebbiaRefog', 'refog', 0.5, 12, 0.1),
-          num('settings.nebbiaStroke', 'strokeWidth', 0.04, 0.16, 0.005),
-          num('settings.nebbiaWriteSpeed', 'writeSpeed', 0.4, 2.5, 0.05),
-          num('settings.nebbiaDoodle', 'doodle', 0, 1, 0.05),
-          num('settings.nebbiaBusSpeed', 'busSpeed', 0, 3, 0.05),
-          num('settings.nebbiaNeon', 'neon', 0, 2, 0.05),
-          num('settings.nebbiaSpot', 'spot', 0, 2, 0.05),
-          num('settings.nebbiaSpotX', 'spotX', 0, 1, 0.01),
-          num('settings.nebbiaRainHit', 'rainHit', 0, 3, 0.05),
-          num('settings.nebbiaRainBig', 'rainBig', 0, 2, 0.05),
-          num('settings.nebbiaBump', 'bump', 0, 2.5, 0.05),
-          num('settings.nebbiaJellies', 'jellies', 0, 24, 1),
-          num('settings.nebbiaJellySize', 'jellySize', 0.5, 1.8, 0.05),
-          num('settings.nebbiaBubbles', 'bubbles', 0, 1, 0.01),
-          num('settings.nebbiaDew', 'dew', 0, 1.5, 0.01),
-          num('settings.nebbiaDewSize', 'dewSize', 0.5, 2, 0.05),
-          num('settings.nebbiaDewGlint', 'dewGlint', 0, 2, 0.05),
-          num('settings.nebbiaSnow', 'snow', 0, 3, 0.05),
-          num('settings.nebbiaSnowSize', 'snowSize', 0.5, 2, 0.05),
-          num('settings.nebbiaSnowMelt', 'snowMelt', 0.25, 3, 0.05),
-          num('settings.nebbiaSnowGroundMelt', 'snowGroundMelt', 0.2, 3, 0.05),
-          num('settings.nebbiaSnowGroundLight', 'snowGroundLight', 0, 1, 0.05),
-        ))
-      }
-
-      return {
-        mpNavRow: mpNavRow,
-        mpPanelRow: mpPanelRow,
-        cardButton: cardButton,
-        mpCard: mpCard,
-        mpSection: mpSection,
-        STYLE_TUNING_PREF: STYLE_TUNING_PREF,
-        resetStyleParams: resetStyleParams,
-        segmented: segmented,
-        mpScaleStepper: mpScaleStepper,
-        classicTuningBlock: classicTuningBlock,
-        tiltTuningBlock: tiltTuningBlock,
-        partitaTuningBlock: partitaTuningBlock,
-        fumeTuningBlock: fumeTuningBlock,
-        claddaghTuningBlock: claddaghTuningBlock,
-        hanabiTuningBlock: hanabiTuningBlock,
-        cadenzaTuningBlock: cadenzaTuningBlock,
-        sonnetTuningBlock: sonnetTuningBlock,
-        monetTuningBlock: monetTuningBlock,
-        machiTuningBlock: machiTuningBlock,
-        lumiereTuningBlock: lumiereTuningBlock,
-        pendoloTuningBlock: pendoloTuningBlock,
-        dioramaTuningBlock: dioramaTuningBlock,
-        temperaTuningBlock: temperaTuningBlock,
-        miroTuningBlock: miroTuningBlock,
-        tuneTuningBlock: tuneTuningBlock,
-        metaphorTuningBlock: metaphorTuningBlock,
-        nebbiaTuningBlock: nebbiaTuningBlock,
-      }
+      return { mpNavRow, mpPanelRow, cardButton, mpCard, segmented, mpScaleStepper }
     }
 
     // ── src/client/components/ui/player-sheet/layout.js
@@ -69073,364 +68125,35 @@ window.__ModuleLoader__.load({
     }
 
     // ── src/client/components/ui/player-sheet/panes/look-pane.js
-    // 沿用 Folia 的存储解析、参数范围与分组。设置控件使用 DSH 组件。
-    function StageBackgroundControls(props) {
-      var prefs = props.prefs
-      var patch = props.patch
-      var mode = mpLookId(MP_BG_MODES, prefs.bgMode)
-      var input = React.useState('')
-      var note = React.useState('')
-      var color = React.useState(null)
-      var pending = useFoliaStylePending('backgrounds')
-      if (pending || !FOLIA_BG || mode === 'none') return null
-      var config = foliaBackgroundConfig(mode, prefs.bgUrl, false, prefs.latentDisplayMode, prefs.latentColorSource, prefs)
-      function label(key) { return t('sheet.bg_' + key) }
-      function row(key, child, hint) {
-        return h(SetRow, { key: key, label: label(key), desc: hint }, child)
-      }
-      function button(key, click, disabled) {
-        return h(Button, { variant: 'ghost', size: 'sm', onClick: click, disabled: !!disabled }, label(key))
-      }
-      function select(key, value, options, update) {
-        return row(key, h(KitSelect, { label: label(key), value: value, options: options, onChange: update }))
-      }
-      if (mode === 'url') {
-        var saved = config.url.items
-        var current = config.url.selectedId
-        function save(items, id) {
-          patch({ bgUrls: items, bgUrlSelectedId: id, bgUrl: '' })
-        }
-        return h(React.Fragment, null,
-          saved.length > 0 && select('select', current, saved.map(function (item) {
-            return { value: item.id, label: item.note }
-          }), function (id) { save(saved, id) }),
-          saved.length > 0 && button('remove', function () {
-            var left = saved.filter(function (item) { return item.id !== current })
-            save(left, left.length ? left[0].id : null)
-          }),
-          h(KitInput, { type: 'url', value: input[0], placeholder: 'https://…', label: t('sheet.foliaBgUrl'), onChange: input[1] }),
-          h(KitInput, { value: note[0], placeholder: label('note'), label: label('note'), onChange: note[1] }),
-          button('add', function () {
-            var item = FOLIA_BG.sanitizeUrlBackgroundItem({ id: 'web-' + Date.now(), url: input[0], note: note[0] })
-            if (!item) return showToast(label('invalid'))
-            var existing = saved.find(function (entry) { return entry.url === item.url })
-            if (existing) item.id = existing.id
-            save(saved.filter(function (entry) { return entry.id !== item.id }).concat(item), item.id)
-            input[1]('')
-            note[1]('')
-          }, !input[0].trim()))
-      }
-      var key = mode + 'BackgroundTuning'
-      var tuning = mode === 'common' ? config.common : config[mode].tuning
-      function set(name, value) {
-        patch({ [key]: Object.assign({}, prefs[key], { [name]: value }) })
-      }
-      function choice(name, options) {
-        return select(name, tuning[name], options.map(function (value) {
-          return { value: value, label: name === 'ditheringType' ? value : label(value) }
-        }), function (value) { set(name, value) })
-      }
-      function toggle(name) {
-        return row(name, h(Switch, { label: label(name), value: tuning[name], onChange: function (value) { set(name, value) } }))
-      }
-      function range(name, min, max, step) {
-        var control = { props: {
-          min: min ?? 0, max: max ?? 1, step: step || 0.01, value: tuning[name],
-          onChange: function (event) { set(name, Number(event.target.value)) },
-        } }
-        return h(SetRow, { key: name, className: 'mp-tuning-range', label: h(TuningLabel, { text: label(name) }) },
-          h(TuningRange, { control: control, value: tuning[name] }))
-      }
-      var parts = []
-      if (mode === 'common') parts.push(toggle('useCoverColorBg'), range('opacity'), toggle('disableGeometricBackground'), toggle('disableVignette'))
-      if (mode === 'sora') parts.push(toggle('blank'))
-      if (mode === 'monet' || mode === 'nomand') {
-        var sourceKey = mode === 'monet' ? 'backgroundSource' : 'imageSource'
-        if (config.customImage) parts.push(choice(sourceKey, ['cover-derived', 'uploaded-global']))
-        parts.push(row('upload', h(React.Fragment, null,
-          button('upload', function () {
-            mpPickImages('monetBackgroundImage', function (prev) {
-              return { [key]: Object.assign({}, prev[key], { [sourceKey]: 'uploaded-global' }) }
-            })
-          }),
-          config.customImage && button('remove', function () {
-            void mpChangeImages('monetBackgroundImage', [], function (prev) {
-              return {
-                monetBackgroundTuning: Object.assign({}, prev.monetBackgroundTuning, { backgroundSource: 'cover-derived' }),
-                nomandBackgroundTuning: Object.assign({}, prev.nomandBackgroundTuning, { imageSource: 'cover-derived' }),
-              }
-            })
-          })), config.customImage ? config.customImage.name + ' · ' + label('shared') : label('shared')))
-      }
-      if (mode === 'monet') {
-        parts.push(choice('backgroundLayout', ['full-overlay', 'half-pane-gradient']))
-        if (tuning.backgroundLayout === 'half-pane-gradient') parts.push(range('backgroundHalfPaneOffsetX', -40, 40, 1))
-        parts.push(range('backgroundBlurPx', 0, 60, 1), range('backgroundOverlayOpacity'), range('backgroundGrayscale'),
-          range('backgroundSaturation', 0, 2), range('backgroundWash'), choice('backgroundWashColorMode', ['theme', 'custom']))
-        if (tuning.backgroundWashColorMode === 'custom') parts.push(row('backgroundWashCustomColor', h(React.Fragment, null,
-          h(KitInput, { value: color[0] ?? tuning.backgroundWashCustomColor, label: label('backgroundWashCustomColor'), onChange: color[1] }),
-          button('apply', function () { set('backgroundWashCustomColor', color[0]); color[1](null) }, !/^#?[0-9a-f]{6}$/i.test(color[0] || '')))))
-        parts.push(toggle('backgroundDriftEnabled'))
-        if (tuning.backgroundDriftEnabled) parts.push(range('backgroundDriftStrength'))
-        parts.push(toggle('backgroundStreaksEnabled'))
-      }
-      if (mode === 'nomand') {
-        parts.push(choice('effect', ['dithering', 'fluted-glass', 'paper-texture', 'halftone-dots', 'lens-distortion']))
-        if (tuning.effect === 'dithering') parts.push(choice('ditheringType', ['2x2', '4x4', '8x8']),
-          range('size', 0.5, 20, 0.5), range('colorSteps', 1, 7, 1), toggle('originalColors'), toggle('inverted'))
-        if (tuning.effect === 'fluted-glass') parts.push(range('flutedGlassSize', 0.1), range('flutedGlassDistortion'), range('flutedGlassBlur'))
-        if (tuning.effect === 'paper-texture') parts.push(range('paperTextureContrast'), range('paperTextureRoughness'), range('paperTextureFiber'))
-        if (tuning.effect === 'halftone-dots') parts.push(range('halftoneDotsSize', 0.1), range('halftoneDotsRadius', 0.1, 2),
-          range('halftoneDotsContrast'), toggle('halftoneDotsOriginalColors'), toggle('halftoneDotsInverted'))
-        if (tuning.effect === 'lens-distortion') parts.push(range('lensDistortionSpread'), range('lensDistortionBulge', -1), range('lensDistortionDispersion'))
-      }
-      if (mode === 'latent') {
-        parts.push(toggle('dynamicOnlyInPlayer'), toggle('enhancedBeatResponse'))
-        if (tuning.displayMode !== 'mesh') parts.push(range('ditheringSpeed', 0, 2), range('ditheringAudioSpeed', 0, 2),
-          range('ditheringSize', 0.5, 8), range('ditheringOpacity'))
-        if (tuning.displayMode !== 'dithering') parts.push(range('meshSpeed', 0, 2), range('meshAudioSpeed', 0, 2), range('meshDistortion', 0, 2), range('meshSwirl'))
-      }
-      if (mode === 'latent' || mode === 'nomand') {
-        parts.push(toggle('overlayEnabled'))
-        if (tuning.overlayEnabled) parts.push(range('overlayOpacity'))
-      }
-      return h(React.Fragment, null, parts, button('reset', function () {
-        color[1](null)
-        patch(mode === 'latent' ? { latentBackgroundTuning: {}, latentDisplayMode: 'both', latentColorSource: 'cover-theme', bgCoverOnly: false } : { [key]: {} })
-      }))
-    }
-
-    /**
-     * 播放卡「外观」页签：渲染质量、随机风格与样式参数。
-     *
-     * 它只读外观偏好与当前封面/标题，
-     * 不碰播放状态；样式参数由 lookPicker 的打开状态驱动。
-     */
-
-    /** @param {object} deps 见下方解构 */
+    // 播放卡只保留通往统一工作室的入口和插件自己的封面主题工具。
     function createLookPane(deps) {
       var props = deps.props
-      var track = deps.track
       var prefs = deps.prefs
-      var snap = deps.snap
       var localThemeState = deps.localThemeState
-      var lookPicker = deps.lookPicker
-      var setLookPicker = deps.setLookPicker
-      var cover = deps.cover
-      var title = deps.title
       var mpNavRow = deps.mpNavRow
       var mpPanelRow = deps.mpPanelRow
       var cardButton = deps.cardButton
       var mpCard = deps.mpCard
-      var STYLE_TUNING_PREF = deps.STYLE_TUNING_PREF
-      var resetStyleParams = deps.resetStyleParams
       var segmented = deps.segmented
-      var lyricTuningBlocks = deps.lyricTuningBlocks
 
-      function styleRenderQualityBlock() {
-        var style = mpStyleIdOf(prefs.lyricStyle)
-        var key = STYLE_TUNING_PREF[style]
-        if (key === undefined) return null
-        if (['classic', 'tilt', 'partita', 'claddagh', 'cappella'].indexOf(style) >= 0) return null
-        var tuning = prefs[key] || {}
-        var machi = style === 'machi'
-        var current = machi ? (tuning.quality || {}) : mpStyleOverride(prefs, style)
-        var rawScale = String(machi ? (current.renderScale || 'global') : (current.scale || 'global'))
-        var scale = ['global', '0.5', '0.75', '1', '1.5', '2'].indexOf(rawScale) >= 0 ? rawScale : 'global'
-        var rawAntialias = String(current.antialias || 'global')
-        var antialias = ['global', 'on', 'off'].indexOf(rawAntialias) >= 0 ? rawAntialias : 'global'
-        function set(patch) {
-          if (machi) {
-            setPrefs({ machiTuning: Object.assign({}, tuning, { quality: Object.assign({}, tuning.quality || {}, patch) }) })
-            return
-          }
-          setPrefs(mpStyleQualityPatch(prefs, style, patch))
-        }
-        return mpCard('look-render', t('settings.renderQuality'), 'settings', h('div', null,
-          mpPanelRow(t('settings.renderScale'), h(KitSelect, {
-            value: scale,
-            label: t('settings.renderScale'),
-            options: [
-              { value: 'global', label: t('settings.followGlobalShort') },
-              { value: '0.5', label: '0.5×' },
-              { value: '0.75', label: '0.75×' },
-              { value: '1', label: '1×' },
-              { value: '1.5', label: '1.5×' },
-              { value: '2', label: '2×' },
-            ],
-            onChange: function (value) { set({ [machi ? 'renderScale' : 'scale']: value === 'global' ? 'global' : Number(value) }) },
-          })),
-          mpPanelRow(t('settings.antialiasMode'), segmented([
-            { value: 'global', label: t('settings.followGlobalShort') },
-            { value: 'on', label: t('settings.antialiasOn') },
-            { value: 'off', label: t('settings.antialiasOff') },
-          ], String(antialias), function (value) { set({ antialias: value }) })),
-        ))
-      }
-
-      /**
-       * Random lyric style is its own editor, not a concrete style's tuning block. It lists
-       * every real style (including 静止), keeps at least one selected, and shows the equal
-       * slice each selected style will own for the current song.
-       */
-      function randomStyleBlock() {
-        var catalog = mpStyleCatalog()
-        var byId = {}
-        catalog.forEach(function (style) { byId[style.id] = style })
-        var selected = mpStyleRandomPool(prefs.lyricStyleRandomPool)
-        var selectedSet = {}
-        selected.forEach(function (id) { selectedSet[id] = true })
-        var durationSec = Number(snap.duration) || (track ? Number(track.durationSec) : 0) || 0
-        var slice = durationSec > 0 ? durationSec / selected.length : 0
-        function save(next) {
-          var known = {}
-          catalog.forEach(function (style) { known[style.id] = true })
-          var ordered = []
-          next.forEach(function (id) {
-            if (known[id] === true && ordered.indexOf(id) < 0) ordered.push(id)
-          })
-          setPrefs({ lyricStyleRandomPool: ordered })
-        }
-        function toggle(id, checked) {
-          if (checked === true) {
-            if (selectedSet[id] === true) return
-            save(selected.concat([id]))
-            return
-          }
-          if (selected.length <= 1) {
-            if (typeof showToast === 'function') showToast(t('sheet.randomStyleLast'))
-            return
-          }
-          save(selected.filter(function (item) { return item !== id }))
-        }
-        function move(id, delta) {
-          var at = selected.indexOf(id)
-          var to = at + delta
-          if (at < 0 || to < 0 || to >= selected.length) return
-          var next = selected.slice()
-          var held = next[at]
-          next[at] = next[to]
-          next[to] = held
-          save(next)
-        }
-        function reset() {
-          setPrefs({ lyricStyleRandomPool: null })
-          if (typeof showToast === 'function') showToast(t('sheet.randomStyleResetDone'))
-        }
-        var orderedStyles = selected.map(function (id) { return byId[id] }).filter(Boolean)
-        var restStyles = catalog.filter(function (style) { return selectedSet[style.id] !== true })
-        return mpCard('look-random', t('sheet.randomStyleRange'), 'shuffle',
-          h('div', { className: 'mp-random-style-pool' },
-            h('p', { className: 'mp-random-style-hint' }, t('sheet.randomStyleHint')),
-            h('p', { className: 'mp-random-style-total' },
-              durationSec > 0 ? t('sheet.randomStyleEvery', { time: fmtClock(slice) }) : t('sheet.randomStyleNoDuration'),
-            ),
-            h('div', { className: 'mp-random-style-grid' }, orderedStyles.concat(restStyles).map(function (style) {
-              var on = selectedSet[style.id] === true
-              var thumb = typeof mpLyricStyleThumb === 'function' ? mpLyricStyleThumb(style.id) : ''
-              return h('div', {
-                key: style.id,
-                className: 'mp-random-style-card' + (on ? ' is-on' : ''),
-              },
-                h('span', { className: 'mp-random-style-thumb' },
-                  thumb !== '' ? h('img', { src: thumb, alt: '', loading: 'lazy', decoding: 'async' }) : icon(style.glyph || 'note', 16),
-                ),
-                h('span', { className: 'mp-random-style-meta' },
-                  h(KitCheckbox, {
-                    checked: on,
-                    disabled: on && selected.length <= 1,
-                    label: t(style.labelKey),
-                    title: on && selected.length <= 1 ? t('sheet.randomStyleLast') : undefined,
-                    onChange: function (next) { toggle(style.id, next) },
-                  }),
-                  h('span', { className: 'mp-random-style-time' },
-                    on ? (durationSec > 0 ? fmtClock(slice) : t('sheet.randomStyleFallback')) : t('sheet.randomStyleOff'),
-                  ),
-                ),
-                on ? h('span', { className: 'mp-random-style-actions' },
-                  h(IconButton, {
-                    icon: 'up',
-                    size: 12,
-                    className: 'mp-random-style-move',
-                    title: t('sheet.randomStyleMoveUp'),
-                    disabled: selected.indexOf(style.id) <= 0,
-                    onClick: function () { move(style.id, -1) },
-                  }),
-                  h(IconButton, {
-                    icon: 'down',
-                    size: 12,
-                    className: 'mp-random-style-move',
-                    title: t('sheet.randomStyleMoveDown'),
-                    disabled: selected.indexOf(style.id) >= selected.length - 1,
-                    onClick: function () { move(style.id, 1) },
-                  }),
-                ) : null,
-              )
-            })),
-          ),
-          { action: h(Button, { variant: 'ghost', size: 'sm', onClick: reset }, t('sheet.randomStyleReset')) },
-        )
-      }
-
-      // 外观 tab — the stage's look: background and theme. Sound (including volume) lives on the
-      // audio page, so this page only paints.
       function cardLookPane() {
-        var tuningBlocks = lyricTuningBlocks()
-        var renderBlock = styleRenderQualityBlock()
         return h(
           'div',
           { key: 'look-pane', className: 'mp-sheet-cards' },
-          mpCard('look-background', t('sheet.backgroundSection'), 'disc',
-            h(
-              'div',
-              null,
-              mpNavRow(t('studio.open'), '', 'note', function () { pushLayer('lyricStudio', { player: true, section: 'background' }) }),
-              // Folia's rows: a glyph, the name, the current value and a chevron that opens
-              // the same place the old 「打开」 button did.
-              mpNavRow(
-                t('sheet.background'),
-                mpLookLabel(MP_BG_MODES, prefs.bgMode),
-                'disc',
-                function () {
-                  setLookPicker(lookPicker === 'bgMode' ? '' : 'bgMode')
-                },
-              ),
-              lookPicker === 'bgMode'
-                ? h(
-                    'div',
-                    { style: { padding: '2px 4px 10px 44px' } },
-                    h(LookChoiceGrid, {
-                      kind: 'bgMode',
-                      value: mpLookId(MP_BG_MODES, prefs.bgMode),
-                      cover: cover,
-                      onPick: function (next) {
-                        setPrefs({ bgMode: next })
-                      },
-                    }),
-                  )
+          mpCard('look-studio', t('sheet.lyricStyle'), 'note',
+            h('div', null,
+              mpNavRow(t('studio.open'), mpStyleLabelOf(prefs.lyricStyle), 'note', function () {
+                pushLayer('lyricStudio', { player: true, section: 'visualizer' })
+              }),
+              mpNavRow(t('sheet.background'), mpLookLabel(MP_BG_MODES, prefs.bgMode), 'disc', function () {
+                pushLayer('lyricStudio', { player: true, section: 'background' })
+              }),
+              deps.integrated && props.activeStyleId === 'machi' && FOLIA_STYLES && FOLIA_STYLES.openMachiCameraBar
+                ? mpNavRow(t('settings.machiOpenBar'), '', 'eye', function () {
+                    deps.onClose()
+                    FOLIA_STYLES.openMachiCameraBar()
+                  })
                 : null,
-              mpLookId(MP_BG_MODES, prefs.bgMode) === 'latent' && h(
-                'div',
-                {
-                  key: 'bg-quick',
-                  style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '4px', padding: '2px 4px' },
-                },
-                segmented(
-                  [
-                    { value: 'dithering', label: t('sheet.latentDithering') },
-                    { value: 'mesh', label: t('sheet.latentMesh') },
-                    { value: 'both', label: t('sheet.latentBoth') },
-                  ],
-                  prefs.latentDisplayMode === 'dithering' || prefs.latentDisplayMode === 'mesh' ? prefs.latentDisplayMode : 'both',
-                  function (next) {
-                    setPrefs({ latentDisplayMode: next, bgMode: 'latent' })
-                  },
-                ),
-                cardButton(t('sheet.bgCoverOnly'), function () {
-                  setPrefs({ bgCoverOnly: prefs.bgCoverOnly !== true, latentColorSource: prefs.bgCoverOnly === true ? 'cover-theme' : 'cover-only' })
-                }),
-              ),
-              h(StageBackgroundControls, { key: prefs.bgMode, prefs: prefs, patch: setPrefs }),
             ),
           ),
           mpCard('look-theme', t('sheet.theme'), 'disc',
@@ -69453,9 +68176,9 @@ window.__ModuleLoader__.load({
                       setPrefs({ themeSource: next })
                     },
                   ),
-                  cardButton('\u25a4', function () {
+                  h(IconButton, { icon: 'settings', title: t('sheet.theme'), onClick: function () {
                     if (typeof props.onAction === 'function') props.onAction('settings')
-                  }),
+                  } }),
                 ),
               ),
               mpPanelRow(
@@ -69499,29 +68222,10 @@ window.__ModuleLoader__.load({
               ),
             ),
           ),
-          prefs.lyricStyle === 'random' ? randomStyleBlock() : null,
-          tuningBlocks.length > 0
-            ? mpCard(
-                'look-tuning',
-                t('sheet.lyricStyleParams'),
-                'equalizer',
-                h(TuningGrid, null, tuningBlocks),
-                {
-                  collapsible: true,
-                  summary: mpStyleLabelOf(prefs.lyricStyle),
-                  action: cardButton(t('sheet.resetStyleParams'), resetStyleParams, t('sheet.resetStyleParams')),
-                },
-              )
-            : null,
-          renderBlock,
         )
       }
 
-      return {
-        cardLookPane: cardLookPane,
-        styleRenderQualityBlock: styleRenderQualityBlock,
-        randomStyleBlock: randomStyleBlock,
-      }
+      return { cardLookPane: cardLookPane }
     }
 
     // ── src/client/components/ui/player-sheet/panes/lyrics-pane.js
@@ -69563,15 +68267,7 @@ window.__ModuleLoader__.load({
         }))
     }
 
-    /**
-     * 播放卡「歌词」页签与它的调参块。
-     *
-     * 歌词页签要判断在线/Navidrome 曲目
-     * （决定能不能换源），并把 14 个样式调参块按当前样式挑一个挂上去——那些调参块
-     * 由 tuning.js 提供，这里只用不造。
-     */
-
-    /** @param {object} deps 见下方解构 */
+    /** 播放卡的歌词来源、同步工具、样式入口与显示选项。 */
     function createLyricsPane(deps) {
       var props = deps.props
       var track = deps.track
@@ -69588,26 +68284,8 @@ window.__ModuleLoader__.load({
       var mpPanelRow = deps.mpPanelRow
       var cardButton = deps.cardButton
       var mpCard = deps.mpCard
-      var mpSection = deps.mpSection
       var segmented = deps.segmented
       var mpScaleStepper = deps.mpScaleStepper
-      var classicTuningBlock = deps.classicTuningBlock
-      var tiltTuningBlock = deps.tiltTuningBlock
-      var partitaTuningBlock = deps.partitaTuningBlock
-      var fumeTuningBlock = deps.fumeTuningBlock
-      var claddaghTuningBlock = deps.claddaghTuningBlock
-      var hanabiTuningBlock = deps.hanabiTuningBlock
-      var cadenzaTuningBlock = deps.cadenzaTuningBlock
-      var sonnetTuningBlock = deps.sonnetTuningBlock
-      var monetTuningBlock = deps.monetTuningBlock
-      var machiTuningBlock = deps.machiTuningBlock
-      var lumiereTuningBlock = deps.lumiereTuningBlock
-      var pendoloTuningBlock = deps.pendoloTuningBlock
-      var dioramaTuningBlock = deps.dioramaTuningBlock
-      var temperaTuningBlock = deps.temperaTuningBlock
-      var tuneTuningBlock = deps.tuneTuningBlock
-      var metaphorTuningBlock = deps.metaphorTuningBlock
-      var nebbiaTuningBlock = deps.nebbiaTuningBlock
 
       function lyricSourceControl() {
         var info = props.lyricSources || null
@@ -69788,114 +68466,6 @@ window.__ModuleLoader__.load({
           mpCard('lyrics-style', t('sheet.lyricStyle'), 'note', lyricStyleBlock()),
           mpCard('lyrics-display', t('sheet.lyricDisplay'), 'note', lyricDisplayBlock()),
         )
-      }
-      /** Which preference object a style's tuning rows write (`lyricTuningBlocks` above). */
-
-      /** 样式参数的重置：当前歌词样式的调参对象回到出厂默认（Folia 的 tuning defaults）。 */
-
-      /** Cappella's Folia tuning plus the listener's own avatar/emoji images. */
-      function cappellaTuningBlock() {
-        var tuning = Object.assign({ showEmoMessages: true, emojiPackSource: 'builtin', avatarSource: 'cover' }, prefs.cappellaTuning || {})
-        var avatars = Array.isArray(prefs.cappellaCustomAvatarImages) ? prefs.cappellaCustomAvatarImages : []
-        var emoji = Array.isArray(prefs.cappellaCustomEmojiImages) ? prefs.cappellaCustomEmojiImages : []
-        function setTuning(patch) {
-          setPrefs({ cappellaTuning: Object.assign({}, tuning, patch) })
-        }
-        function editPack(key, remove) {
-          var avatar = key === 'cappellaCustomAvatarImages'
-          function patch(prefs) {
-            var selection = avatar ? { avatarSource: remove ? 'cover' : 'custom' } : { emojiPackSource: remove ? 'builtin' : 'custom' }
-            return { cappellaTuning: Object.assign({}, prefs.cappellaTuning, selection) }
-          }
-          if (remove) void mpChangeImages(key, [], patch)
-          else mpPickImages(key, patch)
-        }
-        function assetCount(count) {
-          return t('settings.cappellaAssetCount', { count: String(count) })
-        }
-        return mpSection(
-          t('settings.cappellaTuning'),
-          h('div', null,
-            mpPanelRow(
-              t('settings.cappellaAvatarSource'),
-              segmented(
-                [
-                  { value: 'cover', label: t('settings.cappellaAvatarCover') },
-                  { value: 'builtin', label: t('settings.cappellaAvatarBuiltin') },
-                  { value: 'color', label: t('settings.cappellaAvatarColor') },
-                  { value: 'custom', label: t('settings.cappellaAvatarCustom') },
-                ],
-                tuning.avatarSource,
-                function (next) { setTuning({ avatarSource: next }) },
-              ),
-            ),
-            mpPanelRow(
-              t('settings.cappellaShowEmo'),
-              h(Switch, {
-                value: tuning.showEmoMessages !== false,
-                label: t('settings.cappellaShowEmo'),
-                onChange: function (next) { setTuning({ showEmoMessages: next }) },
-              }),
-            ),
-            mpPanelRow(
-              t('settings.cappellaEmojiPack'),
-              segmented(
-                [
-                  { value: 'builtin', label: t('settings.cappellaEmojiBuiltin') },
-                  { value: 'custom', label: t('settings.cappellaEmojiCustom') },
-                ],
-                tuning.emojiPackSource,
-                function (next) { setTuning({ emojiPackSource: next }) },
-              ),
-            ),
-            mpPanelRow(
-              t('settings.cappellaAvatarImages'),
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-                h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(avatars.length)),
-                cardButton(t('settings.cappellaUpload'), function () { editPack('cappellaCustomAvatarImages', false) }),
-                avatars.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
-                  editPack('cappellaCustomAvatarImages', true)
-                }) : null,
-              ),
-            ),
-            mpPanelRow(
-              t('settings.cappellaEmojiImages'),
-              h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-                h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(emoji.length)),
-                cardButton(t('settings.cappellaUpload'), function () { editPack('cappellaCustomEmojiImages', false) }),
-                emoji.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
-                  editPack('cappellaCustomEmojiImages', true)
-                }) : null,
-              ),
-            ),
-          ),
-        )
-      }
-
-      /** The selected style's Folia tuning, rendered in the 外观 tab. */
-      function lyricTuningBlocks() {
-        var style = mpStyleIdOf(prefs.lyricStyle)
-        var blocks = []
-        if (style === 'classic') blocks.push(classicTuningBlock())
-        if (style === 'tilt') blocks.push(tiltTuningBlock())
-        if (style === 'partita') blocks.push(partitaTuningBlock())
-        if (style === 'fume') blocks.push(fumeTuningBlock())
-        if (style === 'claddagh') blocks.push(claddaghTuningBlock())
-        if (style === 'hanabi') blocks.push(hanabiTuningBlock())
-        if (style === 'sonnet') blocks.push(sonnetTuningBlock())
-        if (style === 'monet') blocks.push(monetTuningBlock())
-        if (style === 'machi') blocks.push(machiTuningBlock())
-        if (style === 'lumiere') blocks.push(lumiereTuningBlock())
-        if (style === 'pendolo') blocks.push(pendoloTuningBlock())
-        if (style === 'diorama') blocks.push(dioramaTuningBlock())
-        if (style === 'tempera') blocks.push(temperaTuningBlock())
-        if (style === 'nebbia') blocks.push(nebbiaTuningBlock())
-        if (style === 'miro') blocks.push(deps.miroTuningBlock())
-        if (style === 'tune') blocks.push(tuneTuningBlock())
-        if (style === 'metaphor') blocks.push(metaphorTuningBlock())
-        if (style === 'cadenza') blocks.push(cadenzaTuningBlock())
-        if (style === 'cappella') blocks.push(cappellaTuningBlock())
-        return blocks
       }
 
       /**
@@ -70083,8 +68653,6 @@ window.__ModuleLoader__.load({
         cardLyricsPane: cardLyricsPane,
         lyricSourceControl: lyricSourceControl,
         gainHint: gainHint,
-        cappellaTuningBlock: cappellaTuningBlock,
-        lyricTuningBlocks: lyricTuningBlocks,
         gainBlock: gainBlock,
         lyricSegRow: lyricSegRow,
         lyricStyleBlock: lyricStyleBlock,
@@ -70364,17 +68932,14 @@ window.__ModuleLoader__.load({
     }
 
     // ── src/client/components/ui/player-sheet/panes.js
-    /**
-     * 对齐 Folia UnifiedPanel 的当前页条件渲染。歌词模块还为音频和外观提供
-     * 增益与样式调参函数，仅创建函数，不提前构建这些页的控件。
-     */
+    /** 按 Folia UnifiedPanel 只组装当前页。音频页复用歌词模块的增益控件。 */
     function renderSheetPage(deps) {
       if (deps.index === 2) return createQueuePane(deps)()
-      var controls = Object.assign({}, deps, createSheetTuning(deps))
+      var controls = Object.assign({}, deps, createSheetTuning())
+      if (deps.index === 4) return createLookPane(controls).cardLookPane()
       var lyrics = createLyricsPane(controls)
       if (deps.index === 1) return lyrics.cardLyricsPane()
       if (deps.index === 3) return createAudioPane(Object.assign(controls, { gainBlock: lyrics.gainBlock })).tab()
-      if (deps.index === 4) return createLookPane(Object.assign(controls, { lyricTuningBlocks: lyrics.lyricTuningBlocks })).cardLookPane()
       return null
     }
 
@@ -70502,15 +69067,6 @@ window.__ModuleLoader__.load({
       var lookPickerPair = useState('')
       var lookPicker = lookPickerPair[0]
       var setLookPicker = lookPickerPair[1]
-      // Collapsible cards on the sheet pages (style parameters start folded).
-      var sheetFoldPair = useState({})
-      var sheetFolds = sheetFoldPair[0]
-      var setSheetFolds = sheetFoldPair[1]
-
-      var machiViewScenePair = useState('auto')
-      var machiViewScene = machiViewScenePair[0]
-      var setMachiViewScene = machiViewScenePair[1]
-
       var cardBottom = props.bar ? 32 : props.anchor && props.anchor.bottom >= 0 ? props.anchor.bottom : MP_BOTTOM_GAP
       var rootRef = useRef(null)
       var surfaceRef = useRef(null)
@@ -70890,11 +69446,9 @@ window.__ModuleLoader__.load({
           track: track, snap: snap, ui: ui, online: online, localThemeState: localThemeState,
           isOnlineTrack: isOnlineTrack, isNavidromeTrack: isNavidromeTrack,
           title: title, cover: cover, album: album, queueListRef: queueListRef,
-          sheetFolds: sheetFolds, setSheetFolds: setSheetFolds,
-          machiViewScene: machiViewScene, setMachiViewScene: setMachiViewScene,
           lookPicker: lookPicker, setLookPicker: setLookPicker,
         })
-      }, [index, showPage, props, prefs, snap, ui, online, localThemeState, sheetFolds, machiViewScene, lookPicker])
+      }, [index, showPage, props, prefs, snap, ui, online, localThemeState, lookPicker])
 
       var [leaving, setLeaving] = useState(null)
       function selectTab(next) {

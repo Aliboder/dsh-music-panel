@@ -36,15 +36,7 @@ function StageBeatControls(props) {
     }))
 }
 
-/**
- * 播放卡「歌词」页签与它的调参块。
- *
- * 歌词页签要判断在线/Navidrome 曲目
- * （决定能不能换源），并把 14 个样式调参块按当前样式挑一个挂上去——那些调参块
- * 由 tuning.js 提供，这里只用不造。
- */
-
-/** @param {object} deps 见下方解构 */
+/** 播放卡的歌词来源、同步工具、样式入口与显示选项。 */
 function createLyricsPane(deps) {
   var props = deps.props
   var track = deps.track
@@ -61,26 +53,8 @@ function createLyricsPane(deps) {
   var mpPanelRow = deps.mpPanelRow
   var cardButton = deps.cardButton
   var mpCard = deps.mpCard
-  var mpSection = deps.mpSection
   var segmented = deps.segmented
   var mpScaleStepper = deps.mpScaleStepper
-  var classicTuningBlock = deps.classicTuningBlock
-  var tiltTuningBlock = deps.tiltTuningBlock
-  var partitaTuningBlock = deps.partitaTuningBlock
-  var fumeTuningBlock = deps.fumeTuningBlock
-  var claddaghTuningBlock = deps.claddaghTuningBlock
-  var hanabiTuningBlock = deps.hanabiTuningBlock
-  var cadenzaTuningBlock = deps.cadenzaTuningBlock
-  var sonnetTuningBlock = deps.sonnetTuningBlock
-  var monetTuningBlock = deps.monetTuningBlock
-  var machiTuningBlock = deps.machiTuningBlock
-  var lumiereTuningBlock = deps.lumiereTuningBlock
-  var pendoloTuningBlock = deps.pendoloTuningBlock
-  var dioramaTuningBlock = deps.dioramaTuningBlock
-  var temperaTuningBlock = deps.temperaTuningBlock
-  var tuneTuningBlock = deps.tuneTuningBlock
-  var metaphorTuningBlock = deps.metaphorTuningBlock
-  var nebbiaTuningBlock = deps.nebbiaTuningBlock
 
   function lyricSourceControl() {
     var info = props.lyricSources || null
@@ -261,114 +235,6 @@ function createLyricsPane(deps) {
       mpCard('lyrics-style', t('sheet.lyricStyle'), 'note', lyricStyleBlock()),
       mpCard('lyrics-display', t('sheet.lyricDisplay'), 'note', lyricDisplayBlock()),
     )
-  }
-  /** Which preference object a style's tuning rows write (`lyricTuningBlocks` above). */
-
-  /** 样式参数的重置：当前歌词样式的调参对象回到出厂默认（Folia 的 tuning defaults）。 */
-
-  /** Cappella's Folia tuning plus the listener's own avatar/emoji images. */
-  function cappellaTuningBlock() {
-    var tuning = Object.assign({ showEmoMessages: true, emojiPackSource: 'builtin', avatarSource: 'cover' }, prefs.cappellaTuning || {})
-    var avatars = Array.isArray(prefs.cappellaCustomAvatarImages) ? prefs.cappellaCustomAvatarImages : []
-    var emoji = Array.isArray(prefs.cappellaCustomEmojiImages) ? prefs.cappellaCustomEmojiImages : []
-    function setTuning(patch) {
-      setPrefs({ cappellaTuning: Object.assign({}, tuning, patch) })
-    }
-    function editPack(key, remove) {
-      var avatar = key === 'cappellaCustomAvatarImages'
-      function patch(prefs) {
-        var selection = avatar ? { avatarSource: remove ? 'cover' : 'custom' } : { emojiPackSource: remove ? 'builtin' : 'custom' }
-        return { cappellaTuning: Object.assign({}, prefs.cappellaTuning, selection) }
-      }
-      if (remove) void mpChangeImages(key, [], patch)
-      else mpPickImages(key, patch)
-    }
-    function assetCount(count) {
-      return t('settings.cappellaAssetCount', { count: String(count) })
-    }
-    return mpSection(
-      t('settings.cappellaTuning'),
-      h('div', null,
-        mpPanelRow(
-          t('settings.cappellaAvatarSource'),
-          segmented(
-            [
-              { value: 'cover', label: t('settings.cappellaAvatarCover') },
-              { value: 'builtin', label: t('settings.cappellaAvatarBuiltin') },
-              { value: 'color', label: t('settings.cappellaAvatarColor') },
-              { value: 'custom', label: t('settings.cappellaAvatarCustom') },
-            ],
-            tuning.avatarSource,
-            function (next) { setTuning({ avatarSource: next }) },
-          ),
-        ),
-        mpPanelRow(
-          t('settings.cappellaShowEmo'),
-          h(Switch, {
-            value: tuning.showEmoMessages !== false,
-            label: t('settings.cappellaShowEmo'),
-            onChange: function (next) { setTuning({ showEmoMessages: next }) },
-          }),
-        ),
-        mpPanelRow(
-          t('settings.cappellaEmojiPack'),
-          segmented(
-            [
-              { value: 'builtin', label: t('settings.cappellaEmojiBuiltin') },
-              { value: 'custom', label: t('settings.cappellaEmojiCustom') },
-            ],
-            tuning.emojiPackSource,
-            function (next) { setTuning({ emojiPackSource: next }) },
-          ),
-        ),
-        mpPanelRow(
-          t('settings.cappellaAvatarImages'),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-            h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(avatars.length)),
-            cardButton(t('settings.cappellaUpload'), function () { editPack('cappellaCustomAvatarImages', false) }),
-            avatars.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
-              editPack('cappellaCustomAvatarImages', true)
-            }) : null,
-          ),
-        ),
-        mpPanelRow(
-          t('settings.cappellaEmojiImages'),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-            h('span', { style: { fontSize: '12px', opacity: '.65' } }, assetCount(emoji.length)),
-            cardButton(t('settings.cappellaUpload'), function () { editPack('cappellaCustomEmojiImages', false) }),
-            emoji.length > 0 ? cardButton(t('settings.cappellaClear'), function () {
-              editPack('cappellaCustomEmojiImages', true)
-            }) : null,
-          ),
-        ),
-      ),
-    )
-  }
-
-  /** The selected style's Folia tuning, rendered in the 外观 tab. */
-  function lyricTuningBlocks() {
-    var style = mpStyleIdOf(prefs.lyricStyle)
-    var blocks = []
-    if (style === 'classic') blocks.push(classicTuningBlock())
-    if (style === 'tilt') blocks.push(tiltTuningBlock())
-    if (style === 'partita') blocks.push(partitaTuningBlock())
-    if (style === 'fume') blocks.push(fumeTuningBlock())
-    if (style === 'claddagh') blocks.push(claddaghTuningBlock())
-    if (style === 'hanabi') blocks.push(hanabiTuningBlock())
-    if (style === 'sonnet') blocks.push(sonnetTuningBlock())
-    if (style === 'monet') blocks.push(monetTuningBlock())
-    if (style === 'machi') blocks.push(machiTuningBlock())
-    if (style === 'lumiere') blocks.push(lumiereTuningBlock())
-    if (style === 'pendolo') blocks.push(pendoloTuningBlock())
-    if (style === 'diorama') blocks.push(dioramaTuningBlock())
-    if (style === 'tempera') blocks.push(temperaTuningBlock())
-    if (style === 'nebbia') blocks.push(nebbiaTuningBlock())
-    if (style === 'miro') blocks.push(deps.miroTuningBlock())
-    if (style === 'tune') blocks.push(tuneTuningBlock())
-    if (style === 'metaphor') blocks.push(metaphorTuningBlock())
-    if (style === 'cadenza') blocks.push(cadenzaTuningBlock())
-    if (style === 'cappella') blocks.push(cappellaTuningBlock())
-    return blocks
   }
 
   /**
@@ -556,8 +422,6 @@ function createLyricsPane(deps) {
     cardLyricsPane: cardLyricsPane,
     lyricSourceControl: lyricSourceControl,
     gainHint: gainHint,
-    cappellaTuningBlock: cappellaTuningBlock,
-    lyricTuningBlocks: lyricTuningBlocks,
     gainBlock: gainBlock,
     lyricSegRow: lyricSegRow,
     lyricStyleBlock: lyricStyleBlock,
