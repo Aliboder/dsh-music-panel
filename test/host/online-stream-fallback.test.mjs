@@ -11,10 +11,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply } from '../../index.js'
 import { omni } from '../../src/host/providers/sources/index.js'
+import { sniffAudioMime } from '../../src/host/http/routes/online/stream.js'
 import { registerAdapters } from './adapter-sources.mjs'
 
 registerAdapters()
 import { fakeReq, fakeRes } from '../helpers.mjs'
+
+// ID3v2.3 / v2.4 headers seen in LX Music range responses, including the version byte.
+for (const version of [3, 4]) {
+  assert.equal(sniffAudioMime(Buffer.from([0x49, 0x44, 0x33, version, 0, 0, 0, 0, 0, 35])), 'audio/mpeg')
+}
+assert.equal(sniffAudioMime(Buffer.from('<html>')), null)
 
 const home = await mkdtemp(join(tmpdir(), 'dsh-music-stream-'))
 let handler = null

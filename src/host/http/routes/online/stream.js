@@ -40,7 +40,8 @@ export function sniffAudioMime(chunk) {
   if (tag === 'fLaC') return 'audio/flac'
   if (tag === 'OggS') return 'audio/ogg'
   if (tag === 'RIFF') return 'audio/wav'
-  if (tag === 'ID3') return 'audio/mpeg'
+  // ID3 的第 4 字节是版本号。
+  if (tag.startsWith('ID3')) return 'audio/mpeg'
   if (chunk.length >= 8 && chunk.subarray(4, 8).toString('latin1') === 'ftyp') return 'audio/mp4'
   // MPEG audio frame sync: 11 set bits at the start of an MP3 frame.
   if (chunk[0] === 0xff && (chunk[1] & 0xe0) === 0xe0) return 'audio/mpeg'
