@@ -556,6 +556,17 @@ function ComponentGallery(props) {
         }, h(P3SearchSourceTabs, { source: 'local', hasLocal: true, onChange: function () {},
           providers: { qq: { capabilities: { search: true }, loggedIn: true } } })),
         h(GalleryCase, {
+          title: t('online.groupAccounts'), adapter: 'LoginAccountView', wide: true,
+          code: "h(LoginAccountView, { provider, account, busy, onSync, onLogout })",
+        }, ['netease', 'qq'].map(function (id) {
+          return h('div', { key: id, className: 'mp-login-pro-main', 'data-provider': id, style: { flex: '1 1 230px' } },
+            h(LoginAccountView, {
+              provider: id, account: { nickname: 'Demo' }, busy: id === 'qq',
+              onSync: function () { showToast(t('online.syncAccount')) },
+              onLogout: function () { showToast(t('p3.logout')) },
+            }))
+        })),
+        h(GalleryCase, {
           title: t('batch.createAdd'), adapter: 'PlaylistPickerBody', wide: true,
           code: "h(PlaylistPickerBody, { phase: 'ready', provider, songs, items, busy, onPick, onCreate })",
         }, ['', 'demo'].map(function (busy) {

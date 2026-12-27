@@ -45,6 +45,7 @@ function KitModal(props) {
         open: true,
         onClose: props.onClose,
         headless: true,
+        title: props.title,
         className: cx('mp-kit-modal', 'mp-kit-modal-headless', props.className),
         children: props.children,
       })

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.1"
-    var CLIENT_BUILD = "a498d87f2b93"
+    var CLIENT_BUILD = "6f3cfc2ff2e1"
 
     // ── src/client/app/runtime.js
     /**
@@ -45478,125 +45478,74 @@ window.__ModuleLoader__.load({
 
     var MP_THEME_CSS_DIALOGS = [
       // ── login dialog ────────────────────────────────────────────────────────
-      // One focused card: provider marks on top, one centred step below them, and a
-      // footer carrying the local-only note plus the action. No side rail and no nested
-      // cards — hairlines, type and one accent are what carry the structure.
-      '.mp-login-window{width:min(440px,calc(100vw - 32px))}',
-      '.mp-kit-modal.mp-login-window,.mp-dialog.mp-login-window{width:min(440px,calc(100vw - 32px))}',
-      '.mp-login{display:flex;flex-direction:column;min-height:480px}',
-        '.mp-login-window.is-folia{width:min(820px,calc(100vw - 32px))}',
-        '.mp-kit-modal.mp-login-window.is-folia,.mp-dialog.mp-login-window.is-folia{width:min(820px,calc(100vw - 32px))}',
-        '.mp-login-window.is-folia .mp-login{display:block;min-height:0;padding:0}',
-        '.mp-login-window.is-folia .mp-folia-login-panel{width:100%;height:min(560px,calc(100vh - 190px));min-height:420px;border-radius:0;box-shadow:none}',
-      '.mp-login-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px 24px 10px}',
-      '.mp-login-chip{position:relative;width:40px;height:40px;padding:0;display:grid;place-items:center;border:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.08));border-radius:var(--dsw-radius-md,12px);background:var(--dsw-alias-bg-layer-2,rgba(255,255,255,.04));cursor:pointer;transition:background .12s,border-color .12s}',
-      '@media (hover: hover){.mp-login-chip:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(255,255,255,.07))}}',
-      '.mp-login-chip.is-on{border-color:var(--dsw-alias-state-business-primary,#4176E6);background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#4176E6) 9%,transparent)}',
-      '.mp-login-chip:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4176E6));outline-offset:2px}',
-      '.mp-login-chip-logo{width:24px;height:24px;border-radius:var(--dsw-radius-xs,4px);overflow:hidden}',
-      '.mp-login-chip-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.08))}',
-      '.mp-login-chip-logo .mp-provider-logo{width:100%;height:100%}',
-      '.mp-login-chip-dot{position:absolute;right:3px;bottom:3px;width:6px;height:6px;border-radius:50%;corner-shape:round;background:var(--dsw-alias-state-success-primary,#2f9e44);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1,#1a1a1e)}',
-      '.mp-login-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:2px 24px 14px}',
-      '.mp-login-view{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}',
-      '.mp-login-view-title{font-size:15px;line-height:22px;font-weight:650;color:var(--dsw-alias-label-primary,#f4f4f5)}',
-      '.mp-login-view-sub{max-width:300px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-login-methods{display:flex;justify-content:center;gap:6px}',
-      '.mp-login-methods .mp-pill{height:24px;font-size:12px;line-height:18px}',
-      '.mp-login-qr-shell{padding:7px;border-radius:var(--dsw-radius-md,12px);background:#fff;border:.5px solid var(--dsw-alias-border-l2,rgba(255,255,255,.14))}',
-      '.mp-login-qr-frame{position:relative;width:168px;height:168px;padding:4px;border-radius:var(--dsw-radius-sm,8px);background:#fff;display:grid;place-items:center;overflow:hidden}',
-      '.mp-login-qr-img{width:100%;height:100%;object-fit:contain;display:block}',
-      '.mp-login-qr-loading{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;line-height:16px;color:#8a8a93}',
-      '.mp-login-spinner{width:18px;height:18px;border:2px solid rgba(0,0,0,.12);border-top-color:var(--dsw-alias-state-business-primary,#4176E6);border-radius:50%;animation:mp-login-spin .8s linear infinite}',
-      '.mp-login-corner{position:absolute;width:14px;height:14px;border-color:var(--dsw-alias-state-business-primary,#4176E6);border-style:solid;pointer-events:none}',
-      '.mp-login-corner.tl{left:5px;top:5px;border-width:2px 0 0 2px;border-radius:var(--dsw-radius-xs,4px) 0 0 0}',
-      '.mp-login-corner.tr{right:5px;top:5px;border-width:2px 2px 0 0;border-radius:0 var(--dsw-radius-xs,4px) 0 0}',
-      '.mp-login-corner.bl{left:5px;bottom:5px;border-width:0 0 2px 2px;border-radius:0 0 0 var(--dsw-radius-xs,4px)}',
-      '.mp-login-corner.br{right:5px;bottom:5px;border-width:0 2px 2px 0;border-radius:0 0 var(--dsw-radius-xs,4px) 0}',
-      '.mp-login-qr-frame.is-scanned{box-shadow:inset 0 0 0 2px var(--dsw-alias-state-business-primary,#4176E6)}',
-      '.mp-login-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#a1a1aa)}',
-      '.mp-login-dot{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-business-primary,#4176E6);flex:none;animation:mp-login-pulse 1.6s ease-in-out infinite}',
-      '.mp-login-state.is-scanned{color:var(--dsw-alias-state-business-primary,#4176E6)}',
-      '.mp-login-state.is-success{color:var(--dsw-alias-state-success-primary,#2f9e44)}',
-      '.mp-login-state.is-error{color:var(--dsw-alias-state-error-primary,#e5484d)}',
-      '.mp-login-state.is-error .mp-login-dot,.mp-login-state.is-scanned .mp-login-dot{animation:none}',
-      '.mp-login-hint{max-width:300px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-login-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:.5px solid var(--dsw-alias-border-l1,rgba(255,255,255,.07))}',
-      '.mp-login-secure{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:11px;line-height:16px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
-      '.mp-login-foot-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}',
-        '.mp-login-window.is-pro{width:min(800px,calc(100vw - 32px))}',
-        '.mp-login-window.is-pro .mp-kit-body,.mp-login-window.is-pro .mp-kit-content{padding:0}',
-        '.mp-login-window.is-pro .mp-kit-content{overflow:hidden}',
-        '.mp-login-window.is-pro .mp-d-body{padding:0;overflow:hidden}',
-        '.mp-login-pro{display:flex;min-height:460px;height:min(560px,calc(100vh - 160px));background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);overflow:hidden}',
-        '.mp-login-pro-rail{width:244px;flex:none;display:flex;flex-direction:column;gap:14px;padding:20px 12px 14px;background:var(--dsw-alias-bg-layer-2);border-right:.5px solid var(--dsw-alias-border-l1)}',
-        '.mp-login-pro-brand{display:flex;align-items:center;gap:10px;padding:2px 8px 4px}',
-        '.mp-login-pro-brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--dsw-alias-bg-layer-3);flex:none}',
-        '.mp-login-pro-brand strong{display:block;font-size:13px;line-height:18px;font-weight:650}',
-        '.mp-login-pro-brand small{display:block;margin-top:1px;font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary)}',
-        '.mp-login-pro-list{display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0}',
-        '.mp-login-pro-item{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:48px;padding:0 9px;border:0;border-radius:12px;background:transparent;color:inherit;text-align:left;cursor:pointer;transition:background .14s ease}',
-        '@media (hover:hover){.mp-login-pro-item:hover{background:var(--dsw-alias-interactive-bg-hover)}}',
-        '.mp-login-pro-item.is-on{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,transparent)}',
-        '.mp-login-pro-item.is-on::before{content:\"\";position:absolute;left:0;top:11px;bottom:11px;width:2px;border-radius:2px;background:var(--dsw-alias-brand-primary)}',
-        '.mp-login-pro-item-logo{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:8px;overflow:hidden;background:var(--dsw-alias-bg-layer-3)}',
-        '.mp-login-pro-item-logo .mp-provider-logo{width:100%;height:100%;object-fit:cover;display:block}',
-        '.mp-login-pro-item-copy{display:flex;flex-direction:column;min-width:0;flex:1}',
-        '.mp-login-pro-item-copy strong{font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-        '.mp-login-pro-item-copy small{font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-        '.mp-login-pro-item-dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--dsw-alias-state-success-primary);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-2)}',
-        '.mp-login-pro-secure{margin-top:auto;display:flex;align-items:center;gap:6px;padding:8px;font-size:11px;line-height:15px;color:var(--dsw-alias-label-tertiary)}',
-        '.mp-login-pro-secure-dot{width:5px;height:5px;border-radius:50%;background:var(--dsw-alias-state-success-primary);flex:none}',
-        '.mp-login-pro-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:22px 26px 20px;background:var(--dsw-alias-bg-layer-1)}',
-        '.mp-login-pro-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:.5px solid var(--dsw-alias-border-l1)}',
-        '.mp-login-pro-head-logo{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;overflow:hidden;background:var(--dsw-alias-bg-layer-3)}',
-        '.mp-login-pro-head-logo .mp-provider-logo{width:100%;height:100%;object-fit:cover}',
-        '.mp-login-pro-head-copy{flex:1;min-width:0}',
-        '.mp-login-pro-head-copy h2{margin:0;font-size:17px;line-height:24px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-        '.mp-login-pro-head-copy p{margin:2px 0 0;font-size:12px;line-height:17px;color:var(--dsw-alias-label-tertiary)}',
-        '.mp-login-pro-badge{height:22px;display:inline-flex;align-items:center;padding:0 8px;border-radius:8px;font-size:11px;font-weight:600;background:var(--dsw-alias-bg-layer-3);color:var(--dsw-alias-label-secondary)}',
-        '.mp-login-pro-badge.is-on{color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 12%,transparent)}',
-        '.mp-login-pro-scan{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-top:14px;min-height:0}',
-        '.mp-login-pro-qr{position:relative;width:216px;height:216px;flex:none;display:grid;place-items:center;padding:10px;border-radius:16px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14),0 10px 30px rgba(0,0,0,.12);overflow:hidden}',
-        '.mp-login-pro-qr.is-scanned{box-shadow:0 0 0 2px var(--dsw-alias-brand-primary),0 10px 30px rgba(0,0,0,.12)}',
-        '.mp-login-pro-qr img{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px}',
-        '.mp-login-pro-qr-loading{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dsw-alias-label-tertiary);font-size:11px}',
-        '.mp-login-pro-qr-corner{position:absolute;width:12px;height:12px;border-color:var(--dsw-alias-brand-primary);border-style:solid;pointer-events:none;opacity:.8}',
-        '.mp-login-pro-qr-corner.tl{left:7px;top:7px;border-width:2px 0 0 2px;border-radius:4px 0 0 0}',
-        '.mp-login-pro-qr-corner.tr{right:7px;top:7px;border-width:2px 2px 0 0;border-radius:0 3px 0 0}',
-        '.mp-login-pro-qr-corner.bl{left:7px;bottom:7px;border-width:0 0 2px 2px;border-radius:0 0 0 3px}',
-        '.mp-login-pro-qr-corner.br{right:7px;bottom:7px;border-width:0 2px 2px 0;border-radius:0 0 3px 0}',
-        '.mp-login-pro-status{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:12px;line-height:16px}',
-        '.mp-login-pro-status i{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-brand-primary);flex:none}',
-        '.mp-login-pro-status.is-scanned{color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent)}',
-        '.mp-login-pro-status.is-error{color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 10%,transparent)}',
-        '.mp-login-pro-status.is-error i{background:var(--dsw-alias-state-error-primary)}',
-        '.mp-login-pro-note{max-width:320px;margin:0;text-align:center;font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary)}',
-        '.mp-login-pro-error{max-width:340px;padding:7px 10px;border-radius:8px;font-size:12px;line-height:17px;color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 10%,transparent);text-align:center}',
-        '.mp-login-pro-actions{display:flex;align-items:center;gap:8px;margin-top:2px}',
-        '.mp-login-pro-account{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center}',
-        '.mp-login-pro-avatar{position:relative;width:72px;height:72px;border-radius:50%;overflow:hidden;background:var(--dsw-alias-bg-layer-3);display:grid;place-items:center}',
-        '.mp-login-pro-avatar img{width:100%;height:100%;object-fit:cover}',
-        '.mp-login-pro-avatar .mp-provider-logo{width:52px;height:52px;border-radius:12px}',
-        '.mp-login-pro-avatar-dot{position:absolute;right:3px;bottom:3px;width:12px;height:12px;border-radius:50%;background:var(--dsw-alias-state-success-primary);box-shadow:0 0 0 3px var(--dsw-alias-bg-layer-1)}',
-        '.mp-login-pro-account h3{margin:4px 0 0;font-size:16px;line-height:22px;font-weight:650}',
-        '.mp-login-pro-account p{margin:0;font-size:12px;line-height:17px;color:var(--dsw-alias-label-tertiary)}',
-        '.mp-login-pro-account-actions{display:flex;gap:8px;margin-top:12px}',
-      '.mp-login-signout{color:var(--dsw-alias-state-error-primary,#e5484d)}',
-      '@media (hover: hover){.mp-login-signout:hover:not(:disabled){background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e5484d) 8%,transparent);color:var(--dsw-alias-state-error-primary,#e5484d)}}',
-      '.mp-login-account{display:flex;align-items:center;gap:12px;padding:2px 0 6px}',
-      '.mp-login-account-text{min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}',
-      '.mp-login-account-name{display:flex;align-items:center;gap:8px;font-size:15px;line-height:22px;font-weight:650;color:var(--dsw-alias-label-primary,#f4f4f5)}',
-      '.mp-login-account .mp-login-view-sub{max-width:none}',
-      '.mp-login-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:var(--dsw-alias-bg-layer-3,rgba(255,255,255,.08))}',
-      '.mp-login-avatar.is-fallback{display:grid;place-items:center;font-size:18px;font-weight:650;color:var(--dsw-alias-label-secondary,#a1a1aa)}',
-      '.mp-login-fields{display:flex;flex-direction:column;gap:8px;width:100%}',
-      '.mp-login-fields .mp-kit-input-wrap{width:100%}',
-      '@media (max-height:660px){.mp-login{min-height:0}}',
-      '@media (max-width:480px){.mp-login-chips{padding:14px 16px 10px;gap:6px}.mp-login-body{padding:4px 16px 14px}.mp-login-foot{padding:10px 16px}.mp-login-qr-shell{padding:6px}.mp-login-qr-frame{width:180px;height:180px}}',
-      '@keyframes mp-login-pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}',
-      '@keyframes mp-login-spin{to{transform:rotate(360deg)}}',
-      '@media (prefers-reduced-motion:reduce){.mp-login-dot,.mp-login-spinner{animation:none}}',
+      '.mp-kit-modal.mp-kit-modal-headless.mp-login-window{width:min(724px,100%);height:min(452px,100%);max-height:100%;background:var(--dsw-alias-bg-layer-2);box-shadow:var(--dsw-elevation-prominent)}',
+      '.mp-login-pro{position:relative;display:grid;grid-template:"rail main" minmax(0,1fr) "secure main" auto / 214px minmax(0,1fr);width:100%;height:100%;min-height:0;overflow:hidden;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}',
+      '.mp-overlay>.mp-login-pro{width:min(724px,calc(100% - 32px));height:min(452px,calc(100% - 32px));border-radius:var(--dsw-radius-panel);box-shadow:var(--dsw-elevation-prominent)}',
+      '.mp-login-pro-rail{grid-area:rail;min-height:0;display:flex;flex-direction:column;padding:0 12px}',
+      '.mp-login-pro-brand{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;padding:20px 8px 16px}',
+      '.mp-login-pro-brand h2{margin:0;font-size:16px;font-weight:600;line-height:24px}',
+      '.mp-login-pro-brand span{font-size:12px;line-height:18px;color:var(--dsw-alias-label-tertiary);font-variant-numeric:tabular-nums}',
+      '.mp-login-pro-list{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:auto;overscroll-behavior:contain}',
+      '.mp-login-pro-list .mp-login-pro-item{flex:none;display:flex;align-items:center;justify-content:flex-start;text-align:start;gap:11px;padding:0 10px;height:56px;width:100%;outline-offset:-2px}',
+      '.mp-login-pro-list .mp-login-pro-item[aria-pressed="true"]{background:color-mix(in srgb,var(--dsw-alias-state-business-primary) 13%,transparent)}',
+      '.mp-login-pro .mp-provider-logo{display:block;flex:none;object-fit:cover;width:30px;height:30px;border-radius:var(--dsw-radius-sm)}',
+      '.mp-login-pro-item-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:1px}',
+      '.mp-login-pro-item-copy strong,.mp-login-pro-item-copy small,.mp-login-pro-head strong,.mp-login-pro-account h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.mp-login-pro-item-copy strong{font-size:14px;font-weight:500;line-height:20px}',
+      '.mp-login-pro-item-copy small{font-size:12px;font-weight:400;line-height:17px;color:var(--dsw-alias-label-tertiary)}',
+      '.mp-login-pro-secure{grid-area:secure;display:flex;align-items:center;gap:6px;padding:16px 18px 18px;color:var(--dsw-alias-label-tertiary);font-size:11px;line-height:16px}',
+      '.mp-login-pro-secure svg{flex:none}',
+      '.mp-login-pro-main{grid-area:main;--mp-account-accent:var(--dsw-alias-state-business-primary);display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--dsw-alias-bg-layer-1);border-inline-start:.5px solid var(--dsw-alias-border-l1)}',
+      '.mp-login-pro-main[data-provider="netease"]{--mp-account-accent:var(--dsw-static-red-500)}',
+      '.mp-login-pro-main:is([data-provider="qq"],[data-provider="bodian"],[data-provider="qishui"]){--mp-account-accent:var(--dsw-static-green-500)}',
+      '.mp-login-pro-head{flex:none;display:flex;align-items:center;gap:9px;padding:16px 16px 12px 22px}',
+      '.mp-login-pro-head .mp-provider-logo{width:24px;height:24px}',
+      '.mp-login-pro-head strong{flex:1;min-width:0;font-size:15px;line-height:22px;font-weight:600}',
+      '.mp-login-pro-account,.mp-login-pro-scan{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:safe center;overflow:auto;overscroll-behavior:contain;padding:10px 0 40px;text-align:center}',
+      '.mp-login-pro-account>*,.mp-login-pro-scan>*{flex:none}',
+      '.mp-login-pro-art{position:relative;display:grid;place-items:center;width:100%;height:144px;color:var(--mp-account-accent,var(--dsw-alias-state-business-primary));background:radial-gradient(ellipse 45% 50% at 50% 50%,color-mix(in srgb,currentColor 15%,transparent),transparent)}',
+      '.mp-login-pro-art svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:.8;opacity:.38;mask-image:linear-gradient(to right,transparent,currentColor 26%,currentColor 74%,transparent)}',
+      '.mp-login-pro-avatar{position:relative;display:grid;place-items:center;width:96px;height:96px;border-radius:50%;corner-shape:round;background:var(--dsw-alias-bg-layer-2);box-shadow:0 0 0 4px var(--dsw-alias-bg-layer-1),0 0 0 5px color-mix(in srgb,currentColor 22%,transparent),var(--dsw-shadow-lv3)}',
+      '.mp-login-pro-avatar img:not(.mp-provider-logo){width:100%;height:100%;object-fit:cover;border-radius:inherit;corner-shape:round}',
+      '.mp-login-pro-avatar .mp-provider-logo{width:54px;height:54px;border-radius:var(--dsw-radius-lg)}',
+      '.mp-login-pro-account h3{max-width:calc(100% - 40px);margin:0 0 9px;font-size:22px;line-height:30px;font-weight:600}',
+      '.mp-login-pro-actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px}',
+      '.mp-login-pro-scan{gap:12px;padding:8px 18px 26px}',
+      '.mp-login-pro-qr{box-sizing:border-box;display:grid;place-items:center;width:min(202px,100%,46dvh);aspect-ratio:1;border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-tertiary)}',
+      '.mp-login-pro-qr img{display:block;width:100%;height:100%;padding:10px;box-sizing:border-box;object-fit:contain;border-radius:inherit;background:var(--dsw-static-neutral-00)}',
+      '.mp-login-pro-qr.is-scanned{box-shadow:0 0 0 2px var(--dsw-alias-state-success-primary)}',
+      '.mp-login-pro-status{font-size:15px;line-height:22px;font-weight:500;max-width:100%;overflow-wrap:anywhere}',
+      '.mp-login-pro-status.is-error{font-size:13px;color:var(--dsw-alias-state-error-primary)}',
+      '.mp-login-pro-scan p{margin:-6px 0 6px;font-size:13px;line-height:19px;color:var(--dsw-alias-label-secondary)}',
+      '@media (max-width:660px){',
+      '.mp-login-pro{grid-template:"rail" auto "main" minmax(0,1fr) "secure" auto / minmax(0,1fr)}',
+      '.mp-login-pro-brand{justify-content:flex-start;gap:10px;padding:14px 32px 10px 6px}',
+      '.mp-login-pro-list{flex-direction:row;gap:4px;padding-bottom:10px}',
+      '.mp-login-pro-list .mp-login-pro-item{position:relative;flex:1 0 48px;width:auto;height:48px;justify-content:center;padding:0}',
+      '.mp-login-pro-list .mp-login-pro-item>:last-child{position:absolute;top:4px;right:4px}',
+      '.mp-login-pro-item-copy{display:none}',
+      '.mp-login-pro-main{border-inline-start:0;border-top:.5px solid var(--dsw-alias-border-l1)}',
+      '.mp-login-pro-head{padding:10px 16px 0;gap:7px}',
+      '.mp-login-pro-head strong{text-align:center;font-size:13px}',
+      '.mp-login-pro-head .mp-provider-logo{display:none}',
+      '.mp-login-pro-head .mp-iconbtn{position:absolute;top:10px;right:12px}',
+      '.mp-login-pro-secure{justify-content:center;padding:8px 12px;background:var(--dsw-alias-bg-layer-1)}',
+      '.mp-login-pro-account,.mp-login-pro-scan{padding-block:6px 10px}',
+      '.mp-login-pro-art{height:112px}',
+      '.mp-login-pro-avatar{width:78px;height:78px}',
+      '.mp-login-pro-actions{margin-top:16px}',
+      '.mp-login-pro-scan{gap:6px;padding-block:4px 6px}',
+      '.mp-login-pro-qr{width:min(152px,100%,42dvh)}',
+      '.mp-login-pro-scan p{margin:0;font-size:12px}',
+      '}',
+      '@media (max-height:445px){',
+      '.mp-login-pro-brand{padding-block:10px}',
+      '.mp-login-pro-secure{display:none}',
+      '.mp-login-pro-account,.mp-login-pro-scan{padding-block:6px 12px}',
+      '.mp-login-pro-art{height:98px}',
+      '.mp-login-pro-avatar{width:72px;height:72px}',
+      '.mp-login-pro-actions{margin-top:14px}',
+      '}',
       '.mp-qr{width:190px;height:190px;margin:4px auto;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}',
       '.mp-qr img{width:100%;height:100%;object-fit:contain}',
       '.mp-qr-hint{text-align:center;font-size:12px;color:var(--dsw-alias-label-tertiary,#8a8a93)}',
@@ -46629,6 +46578,7 @@ window.__ModuleLoader__.load({
             open: true,
             onClose: props.onClose,
             headless: true,
+            title: props.title,
             className: cx('mp-kit-modal', 'mp-kit-modal-headless', props.className),
             children: props.children,
           })
@@ -48931,6 +48881,17 @@ window.__ModuleLoader__.load({
                 code: "h(P3SearchSourceTabs, { source, providers, hasLocal, onChange })",
             }, h(P3SearchSourceTabs, { source: 'local', hasLocal: true, onChange: function () {},
               providers: { qq: { capabilities: { search: true }, loggedIn: true } } })),
+            h(GalleryCase, {
+              title: t('online.groupAccounts'), adapter: 'LoginAccountView', wide: true,
+              code: "h(LoginAccountView, { provider, account, busy, onSync, onLogout })",
+            }, ['netease', 'qq'].map(function (id) {
+              return h('div', { key: id, className: 'mp-login-pro-main', 'data-provider': id, style: { flex: '1 1 230px' } },
+                h(LoginAccountView, {
+                  provider: id, account: { nickname: 'Demo' }, busy: id === 'qq',
+                  onSync: function () { showToast(t('online.syncAccount')) },
+                  onLogout: function () { showToast(t('p3.logout')) },
+                }))
+            })),
             h(GalleryCase, {
               title: t('batch.createAdd'), adapter: 'PlaylistPickerBody', wide: true,
               code: "h(PlaylistPickerBody, { phase: 'ready', provider, songs, items, busy, onPick, onCreate })",
@@ -58461,6 +58422,7 @@ window.__ModuleLoader__.load({
       var errorPair = useState('')
       var error = errorPair[0]
       var setError = errorPair[1]
+      var [syncing, setSyncing] = useState({})
       var servicePair = useState(null)
       var service = servicePair[0]
       var setService = servicePair[1]
@@ -58676,30 +58638,33 @@ window.__ModuleLoader__.load({
                 : status === 'failed'
                   ? t('online.statusfailed')
                   : t('online.statuswaiting')
-      /** One provider mark in the switcher row; a dot marks accounts already signed in. */
-      function syncAccount() {
-        void postJson(API + 'online/account-sync', { provider: provider })
-          .then(function () {
-            return loadProviders(provider)
-          })
-          .then(function () {
-            refreshAccountLikedList(provider)
-            showToast(t('online.loginSuccess'))
-          })
-          .catch(function (error) {
-            showToast(errorText(error))
-          })
+
+      async function syncAccount() {
+        if (!signedIn || syncing[provider]) return
+        var session = onlineAccountSession(provider)
+        setSyncing(function (previous) { return { ...previous, [provider]: true } })
+        try {
+          await postJson(API + 'online/account-sync', { provider: provider })
+          await loadProviders(provider)
+          if (!onlineSessionCurrent(session)) return
+          refreshAccountLikedList(provider)
+          showToast(t('online.syncDone'))
+        } catch (syncError) {
+          showToast(errorText(syncError))
+        } finally {
+          setSyncing(function (previous) { return { ...previous, [provider]: false } })
+        }
       }
-      // Folia's provider-specific notes: Qishui's code is a Douyin authorization (scan it in
-      // the Douyin app), and Bodian/Kugou name their own app. Everything else is generic.
-      var loginTitleText =
-        provider === 'qishui'
-          ? t('online.loginTitleQishui')
-          : provider === 'bodian'
-            ? t('online.loginTitleBodian')
-            : provider === 'kugou' || provider === 'kugouLite'
-              ? t('online.loginTitleKugou')
-              : t('online.loginTitle', { provider: providerLabel })
+
+      function confirmLogout() {
+        pushLayer('confirm', {
+          title: t('p3.sourceLogoutTitle', { source: providerLabel }),
+          text: t('p3.sourceLogoutHint'), warning: true, confirmLabel: t('p3.logout'),
+          onConfirm: function () { void logoutProvider(provider) },
+        })
+      }
+
+      // 汽水使用抖音授权，不能只用当前平台名拼接扫码提示。
       var loginNoteText =
         provider === 'qishui'
           ? t('online.loginNoteQishui')
@@ -58709,91 +58674,100 @@ window.__ModuleLoader__.load({
               ? t('online.loginNoteKugou')
               : t('online.qrDesc', { provider: providerLabel })
 
-      function loginProviderState(id) {
-        var info = (onlineState.providers || {})[id] || {}
-        if (info.loggedIn === true) return info.nickname ? t('online.loggedInAs', { name: info.nickname }) : t('online.loggedIn')
-        return t('online.loggedOut')
-      }
       function loginProviderItem(id) {
-        var info = (onlineState.providers || {})[id] || {}
+        var info = onlineState.providers[id] || {}
         var active = id === provider
-        return h(
-          'button',
-          {
-            key: 'provider-' + id,
-            type: 'button',
-            role: 'option',
-            'aria-selected': active,
-            className: cx('mp-login-pro-item', active && 'is-on', info.loggedIn === true && 'is-signed'),
-            onClick: function () { selectProvider(id) },
-          },
-          h('span', { className: 'mp-login-pro-item-logo' }, providerLogo(id, 30)),
+        var state = info.loggedIn ? t('online.loggedIn') : t('online.loggedOut')
+        var name = sourceLabelOf(id)
+        return h(Button, {
+          key: id, variant: 'ghost', size: 'md', className: 'mp-login-pro-item',
+          'aria-pressed': active, 'aria-label': [name, state, info.loggedIn && info.nickname].filter(Boolean).join(' · '),
+          onClick: function () { selectProvider(id) },
+        },
+          providerLogo(id, 30),
           h('span', { className: 'mp-login-pro-item-copy' },
-            h('strong', null, sourceLabelOf(id)),
-            h('small', null, info.loggedIn === true ? loginProviderState(id) : t('online.loggedOut')),
+            h('strong', null, name),
+            h('small', null, (info.loggedIn && info.nickname) || state),
           ),
-          info.loggedIn === true ? h('i', { className: 'mp-login-pro-item-dot', 'aria-hidden': 'true' }) : null,
+          h(KitStateDot, { state: info.loggedIn ? 'done' : 'idle' }),
         )
       }
-      var qrSrc = qr ? (qr.imageDataUrl || (qr.url ? API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url) : '')) : ''
-      var signedUser = providerInfo || {}
-      var accountSrc = signedUser.avatarUrl ? API + 'online/cover?url=' + encodeURIComponent(signedUser.avatarUrl) : ''
-      var foliaBody = signedIn
-        ? h('div', { className: 'mp-login-pro-account' },
-            h('div', { className: 'mp-login-pro-avatar' },
-              accountSrc ? h('img', { src: accountSrc, alt: '' }) : providerLogo(provider, 56),
-              h('i', { className: 'mp-login-pro-avatar-dot', 'aria-hidden': 'true' }),
-            ),
-            h('h3', null, signedUser.nickname || providerLabel),
-            h('p', null, t('online.loggedInAs', { name: signedUser.nickname || providerLabel })),
-            h('div', { className: 'mp-login-pro-account-actions' },
-              h(Button, { variant: 'primary', icon: 'refresh', onClick: syncAccount }, t('online.syncAccount')),
-              h(Button, { variant: 'ghost', onClick: function () { void logoutProvider(provider) } }, t('online.logout')),
-            ),
-          )
-        : h('div', { className: 'mp-login-pro-scan' },
-            h('div', { className: cx('mp-login-pro-qr', status === 'scanned' && 'is-scanned') },
-              qrSrc
-                ? h('img', { src: qrSrc, alt: '', onError: function (event) { var img = event.currentTarget; if (img && img.getAttribute('data-direct') !== '1' && qr && qr.url) { img.setAttribute('data-direct', '1'); img.src = qr.url } } })
-                : h('div', { className: 'mp-login-pro-qr-loading' }, h('span', { className: 'mp-login-spinner' }), h('span', null, t('online.qrLoading'))),
-              h('span', { className: 'mp-login-pro-qr-corner tl' }), h('span', { className: 'mp-login-pro-qr-corner tr' }),
-              h('span', { className: 'mp-login-pro-qr-corner bl' }), h('span', { className: 'mp-login-pro-qr-corner br' }),
-            ),
-            h('div', { className: cx('mp-login-pro-status', status === 'scanned' && 'is-scanned', failed && 'is-error') },
-              h('i', { 'aria-hidden': 'true' }), h('span', null, statusLabel),
-            ),
-            h('p', { className: 'mp-login-pro-note' }, loginNoteText),
-            error !== '' ? h('div', { className: 'mp-login-pro-error', role: 'alert' }, error) : null,
-            h('div', { className: 'mp-login-pro-actions' },
-              h(Button, { variant: 'primary', icon: 'refresh', onClick: function () { retry(run.mode) } }, t('online.qrRefresh')),
-              h(Button, { variant: 'ghost', onClick: close }, t('online.close')),
-            ),
-          )
-      return h(
-        KitModal,
-        { title: '', className: 'mp-login-window is-pro', onClose: close },
+
+      function navigateProviders(event) {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+        var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+        if (!step && event.key !== 'Home' && event.key !== 'End') return
+        var list = event.currentTarget.querySelectorAll('button')
+        var index = Array.prototype.indexOf.call(list, event.target)
+        if (index < 0) return
+        event.preventDefault()
+        var next = event.key === 'Home' ? 0 : event.key === 'End' ? list.length - 1 : (index + step + list.length) % list.length
+        list[next].focus()
+        selectProvider(providers[next])
+      }
+
+      var qrSrc = qr?.imageDataUrl || (qr?.url ? API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url) : '')
+      var connected = providers.filter(function (id) { return onlineState.providers[id]?.loggedIn }).length
+      var Shield = hostComponent('IconShieldOutlineRegular')
+      var title = t('online.groupAccounts')
+      return h(KitModal, { headless: true, className: 'mp-login-window', title: title, onClose: close },
         h('div', { className: 'mp-login-pro' },
           h('aside', { className: 'mp-login-pro-rail' },
             h('div', { className: 'mp-login-pro-brand' },
-              h('span', { className: 'mp-login-pro-brand-mark' }, providerLogo(provider, 24)),
-              h('span', null, h('strong', null, t('online.loginWindowTitle')), h('small', null, t('online.loginBrandNote'))),
-            ),
-            h('div', { className: 'mp-login-pro-list', role: 'listbox', 'aria-label': t('online.loginAccounts') }, providers.map(loginProviderItem)),
-            h('div', { className: 'mp-login-pro-secure' }, h('span', { className: 'mp-login-pro-secure-dot', 'aria-hidden': 'true' }), t('online.loginSecureNote')),
+              h('h2', null, title),
+              h('span', null, t('online.loggedCount', { n: connected, total: providers.length }))),
+            h('div', { className: 'mp-login-pro-list', role: 'group', 'aria-label': t('online.platforms'), onKeyDown: navigateProviders },
+              providers.map(loginProviderItem)),
           ),
-          h('section', { className: 'mp-login-pro-main' },
+          h('div', { className: 'mp-login-pro-secure' },
+            Shield ? h(Shield, { size: 15, 'aria-hidden': true }) : null, t('online.loginSecureNote')),
+          h('section', { className: 'mp-login-pro-main', 'data-provider': provider, 'aria-label': providerLabel },
             h('header', { className: 'mp-login-pro-head' },
-              h('span', { className: 'mp-login-pro-head-logo' }, providerLogo(provider, 42)),
-              h('div', { className: 'mp-login-pro-head-copy' },
-                h('h2', null, signedIn ? (signedUser.nickname || providerLabel) : loginTitleText),
-                h('p', null, signedIn ? t('online.loginAccountSub') : t('online.loginScanSub', { provider: providerLabel })),
-              ),
-              signedIn ? h('span', { className: 'mp-login-pro-badge is-on' }, t('online.loggedIn')) : null,
+              providerLogo(provider, 24), h('strong', null, providerLabel),
+              h(IconButton, { icon: 'x', title: t('v2.close'), size: 18, onClick: close })),
+            signedIn ? h(LoginAccountView, {
+              key: provider, provider: provider, account: providerInfo, busy: !!syncing[provider],
+              onSync: syncAccount, onLogout: confirmLogout,
+            }) : h('div', { className: 'mp-login-pro-scan' },
+              h('div', { className: cx('mp-login-pro-qr', status === 'scanned' && 'is-scanned') },
+                failed ? icon('warning', 36) : qrSrc
+                  ? h('img', { key: qr.key, src: qrSrc, alt: t('online.scanLogin'),
+                      onError: function () { setError(t('online.statusfailed')) } })
+                  : h(Spinner)),
+              h('div', { role: 'status', className: cx('mp-login-pro-status', failed && 'is-error') },
+                failed ? statusLabel : !qrSrc ? t('online.qrLoading') : statusLabel),
+              !failed ? h('p', null, loginNoteText) : null,
+              h(Button, { variant: failed ? 'primary' : 'outline', size: 'md', icon: 'refresh',
+                onClick: function () { retry(run.mode) } }, t('online.qrRefresh')),
             ),
-            foliaBody,
           ),
         ),
       )
+    }
+
+    // 只展示账号。组件测试页也能传入样例数据，不会启动登录轮询。
+    function LoginAccountView(props) {
+      var account = props.account
+      var avatar = account.avatarUrl ? API + 'online/cover?url=' + encodeURIComponent(account.avatarUrl) : ''
+      var [broken, setBroken] = useState('')
+      var name = account.nickname || sourceLabelOf(props.provider)
+      return h('div', { className: 'mp-login-pro-account' },
+        h('div', { className: 'mp-login-pro-art', 'aria-hidden': true },
+          h('svg', { viewBox: '0 0 500 120', preserveAspectRatio: 'none', fill: 'none', stroke: 'currentColor' },
+            Array.from({ length: 13 }, function (_, i) {
+              return h('path', { key: i, d: 'M0 ' + (63 - i) + ' C90 ' + (4 + i * 8) + ' 114 ' + (146 - i * 8) +
+                ' 187 60 S304 ' + (28 + i * 5) + ' 356 60 S443 ' + (108 - i * 8) + ' 500 ' + (54 + i) })
+            })),
+          h('div', { className: 'mp-login-pro-avatar' },
+            avatar && avatar !== broken
+              ? h('img', { src: avatar, alt: '', onError: function () { setBroken(avatar) } })
+              : providerLogo(props.provider, 54))),
+        h('h3', { title: name }, name),
+        h(KitTag, { tone: 'success' }, t('online.loggedIn')),
+        h('div', { className: 'mp-login-pro-actions', 'aria-busy': props.busy },
+          h(Button, { variant: 'primary', size: 'md', icon: 'refresh', onClick: props.onSync, disabled: props.busy },
+            props.busy ? t('online.syncing') : t('online.syncAccount')),
+          h(Button, { variant: 'outline', size: 'md', icon: 'logout', onClick: props.onLogout, disabled: props.busy }, t('p3.logout'))))
     }
 
     // ── src/client/components/ui/dialogs/tag-editor.js

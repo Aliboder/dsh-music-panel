@@ -19,6 +19,7 @@ function LoginDialog(props) {
   var errorPair = useState('')
   var error = errorPair[0]
   var setError = errorPair[1]
+  var [syncing, setSyncing] = useState({})
   var servicePair = useState(null)
   var service = servicePair[0]
   var setService = servicePair[1]
@@ -234,30 +235,33 @@ function LoginDialog(props) {
             : status === 'failed'
               ? t('online.statusfailed')
               : t('online.statuswaiting')
-  /** One provider mark in the switcher row; a dot marks accounts already signed in. */
-  function syncAccount() {
-    void postJson(API + 'online/account-sync', { provider: provider })
-      .then(function () {
-        return loadProviders(provider)
-      })
-      .then(function () {
-        refreshAccountLikedList(provider)
-        showToast(t('online.loginSuccess'))
-      })
-      .catch(function (error) {
-        showToast(errorText(error))
-      })
+
+  async function syncAccount() {
+    if (!signedIn || syncing[provider]) return
+    var session = onlineAccountSession(provider)
+    setSyncing(function (previous) { return { ...previous, [provider]: true } })
+    try {
+      await postJson(API + 'online/account-sync', { provider: provider })
+      await loadProviders(provider)
+      if (!onlineSessionCurrent(session)) return
+      refreshAccountLikedList(provider)
+      showToast(t('online.syncDone'))
+    } catch (syncError) {
+      showToast(errorText(syncError))
+    } finally {
+      setSyncing(function (previous) { return { ...previous, [provider]: false } })
+    }
   }
-  // Folia's provider-specific notes: Qishui's code is a Douyin authorization (scan it in
-  // the Douyin app), and Bodian/Kugou name their own app. Everything else is generic.
-  var loginTitleText =
-    provider === 'qishui'
-      ? t('online.loginTitleQishui')
-      : provider === 'bodian'
-        ? t('online.loginTitleBodian')
-        : provider === 'kugou' || provider === 'kugouLite'
-          ? t('online.loginTitleKugou')
-          : t('online.loginTitle', { provider: providerLabel })
+
+  function confirmLogout() {
+    pushLayer('confirm', {
+      title: t('p3.sourceLogoutTitle', { source: providerLabel }),
+      text: t('p3.sourceLogoutHint'), warning: true, confirmLabel: t('p3.logout'),
+      onConfirm: function () { void logoutProvider(provider) },
+    })
+  }
+
+  // 汽水使用抖音授权，不能只用当前平台名拼接扫码提示。
   var loginNoteText =
     provider === 'qishui'
       ? t('online.loginNoteQishui')
@@ -267,89 +271,98 @@ function LoginDialog(props) {
           ? t('online.loginNoteKugou')
           : t('online.qrDesc', { provider: providerLabel })
 
-  function loginProviderState(id) {
-    var info = (onlineState.providers || {})[id] || {}
-    if (info.loggedIn === true) return info.nickname ? t('online.loggedInAs', { name: info.nickname }) : t('online.loggedIn')
-    return t('online.loggedOut')
-  }
   function loginProviderItem(id) {
-    var info = (onlineState.providers || {})[id] || {}
+    var info = onlineState.providers[id] || {}
     var active = id === provider
-    return h(
-      'button',
-      {
-        key: 'provider-' + id,
-        type: 'button',
-        role: 'option',
-        'aria-selected': active,
-        className: cx('mp-login-pro-item', active && 'is-on', info.loggedIn === true && 'is-signed'),
-        onClick: function () { selectProvider(id) },
-      },
-      h('span', { className: 'mp-login-pro-item-logo' }, providerLogo(id, 30)),
+    var state = info.loggedIn ? t('online.loggedIn') : t('online.loggedOut')
+    var name = sourceLabelOf(id)
+    return h(Button, {
+      key: id, variant: 'ghost', size: 'md', className: 'mp-login-pro-item',
+      'aria-pressed': active, 'aria-label': [name, state, info.loggedIn && info.nickname].filter(Boolean).join(' · '),
+      onClick: function () { selectProvider(id) },
+    },
+      providerLogo(id, 30),
       h('span', { className: 'mp-login-pro-item-copy' },
-        h('strong', null, sourceLabelOf(id)),
-        h('small', null, info.loggedIn === true ? loginProviderState(id) : t('online.loggedOut')),
+        h('strong', null, name),
+        h('small', null, (info.loggedIn && info.nickname) || state),
       ),
-      info.loggedIn === true ? h('i', { className: 'mp-login-pro-item-dot', 'aria-hidden': 'true' }) : null,
+      h(KitStateDot, { state: info.loggedIn ? 'done' : 'idle' }),
     )
   }
-  var qrSrc = qr ? (qr.imageDataUrl || (qr.url ? API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url) : '')) : ''
-  var signedUser = providerInfo || {}
-  var accountSrc = signedUser.avatarUrl ? API + 'online/cover?url=' + encodeURIComponent(signedUser.avatarUrl) : ''
-  var foliaBody = signedIn
-    ? h('div', { className: 'mp-login-pro-account' },
-        h('div', { className: 'mp-login-pro-avatar' },
-          accountSrc ? h('img', { src: accountSrc, alt: '' }) : providerLogo(provider, 56),
-          h('i', { className: 'mp-login-pro-avatar-dot', 'aria-hidden': 'true' }),
-        ),
-        h('h3', null, signedUser.nickname || providerLabel),
-        h('p', null, t('online.loggedInAs', { name: signedUser.nickname || providerLabel })),
-        h('div', { className: 'mp-login-pro-account-actions' },
-          h(Button, { variant: 'primary', icon: 'refresh', onClick: syncAccount }, t('online.syncAccount')),
-          h(Button, { variant: 'ghost', onClick: function () { void logoutProvider(provider) } }, t('online.logout')),
-        ),
-      )
-    : h('div', { className: 'mp-login-pro-scan' },
-        h('div', { className: cx('mp-login-pro-qr', status === 'scanned' && 'is-scanned') },
-          qrSrc
-            ? h('img', { src: qrSrc, alt: '', onError: function (event) { var img = event.currentTarget; if (img && img.getAttribute('data-direct') !== '1' && qr && qr.url) { img.setAttribute('data-direct', '1'); img.src = qr.url } } })
-            : h('div', { className: 'mp-login-pro-qr-loading' }, h('span', { className: 'mp-login-spinner' }), h('span', null, t('online.qrLoading'))),
-          h('span', { className: 'mp-login-pro-qr-corner tl' }), h('span', { className: 'mp-login-pro-qr-corner tr' }),
-          h('span', { className: 'mp-login-pro-qr-corner bl' }), h('span', { className: 'mp-login-pro-qr-corner br' }),
-        ),
-        h('div', { className: cx('mp-login-pro-status', status === 'scanned' && 'is-scanned', failed && 'is-error') },
-          h('i', { 'aria-hidden': 'true' }), h('span', null, statusLabel),
-        ),
-        h('p', { className: 'mp-login-pro-note' }, loginNoteText),
-        error !== '' ? h('div', { className: 'mp-login-pro-error', role: 'alert' }, error) : null,
-        h('div', { className: 'mp-login-pro-actions' },
-          h(Button, { variant: 'primary', icon: 'refresh', onClick: function () { retry(run.mode) } }, t('online.qrRefresh')),
-          h(Button, { variant: 'ghost', onClick: close }, t('online.close')),
-        ),
-      )
-  return h(
-    KitModal,
-    { title: '', className: 'mp-login-window is-pro', onClose: close },
+
+  function navigateProviders(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+    if (!step && event.key !== 'Home' && event.key !== 'End') return
+    var list = event.currentTarget.querySelectorAll('button')
+    var index = Array.prototype.indexOf.call(list, event.target)
+    if (index < 0) return
+    event.preventDefault()
+    var next = event.key === 'Home' ? 0 : event.key === 'End' ? list.length - 1 : (index + step + list.length) % list.length
+    list[next].focus()
+    selectProvider(providers[next])
+  }
+
+  var qrSrc = qr?.imageDataUrl || (qr?.url ? API + 'online/cover?provider=' + encodeURIComponent(provider) + '&url=' + encodeURIComponent(qr.url) : '')
+  var connected = providers.filter(function (id) { return onlineState.providers[id]?.loggedIn }).length
+  var Shield = hostComponent('IconShieldOutlineRegular')
+  var title = t('online.groupAccounts')
+  return h(KitModal, { headless: true, className: 'mp-login-window', title: title, onClose: close },
     h('div', { className: 'mp-login-pro' },
       h('aside', { className: 'mp-login-pro-rail' },
         h('div', { className: 'mp-login-pro-brand' },
-          h('span', { className: 'mp-login-pro-brand-mark' }, providerLogo(provider, 24)),
-          h('span', null, h('strong', null, t('online.loginWindowTitle')), h('small', null, t('online.loginBrandNote'))),
-        ),
-        h('div', { className: 'mp-login-pro-list', role: 'listbox', 'aria-label': t('online.loginAccounts') }, providers.map(loginProviderItem)),
-        h('div', { className: 'mp-login-pro-secure' }, h('span', { className: 'mp-login-pro-secure-dot', 'aria-hidden': 'true' }), t('online.loginSecureNote')),
+          h('h2', null, title),
+          h('span', null, t('online.loggedCount', { n: connected, total: providers.length }))),
+        h('div', { className: 'mp-login-pro-list', role: 'group', 'aria-label': t('online.platforms'), onKeyDown: navigateProviders },
+          providers.map(loginProviderItem)),
       ),
-      h('section', { className: 'mp-login-pro-main' },
+      h('div', { className: 'mp-login-pro-secure' },
+        Shield ? h(Shield, { size: 15, 'aria-hidden': true }) : null, t('online.loginSecureNote')),
+      h('section', { className: 'mp-login-pro-main', 'data-provider': provider, 'aria-label': providerLabel },
         h('header', { className: 'mp-login-pro-head' },
-          h('span', { className: 'mp-login-pro-head-logo' }, providerLogo(provider, 42)),
-          h('div', { className: 'mp-login-pro-head-copy' },
-            h('h2', null, signedIn ? (signedUser.nickname || providerLabel) : loginTitleText),
-            h('p', null, signedIn ? t('online.loginAccountSub') : t('online.loginScanSub', { provider: providerLabel })),
-          ),
-          signedIn ? h('span', { className: 'mp-login-pro-badge is-on' }, t('online.loggedIn')) : null,
+          providerLogo(provider, 24), h('strong', null, providerLabel),
+          h(IconButton, { icon: 'x', title: t('v2.close'), size: 18, onClick: close })),
+        signedIn ? h(LoginAccountView, {
+          key: provider, provider: provider, account: providerInfo, busy: !!syncing[provider],
+          onSync: syncAccount, onLogout: confirmLogout,
+        }) : h('div', { className: 'mp-login-pro-scan' },
+          h('div', { className: cx('mp-login-pro-qr', status === 'scanned' && 'is-scanned') },
+            failed ? icon('warning', 36) : qrSrc
+              ? h('img', { key: qr.key, src: qrSrc, alt: t('online.scanLogin'),
+                  onError: function () { setError(t('online.statusfailed')) } })
+              : h(Spinner)),
+          h('div', { role: 'status', className: cx('mp-login-pro-status', failed && 'is-error') },
+            failed ? statusLabel : !qrSrc ? t('online.qrLoading') : statusLabel),
+          !failed ? h('p', null, loginNoteText) : null,
+          h(Button, { variant: failed ? 'primary' : 'outline', size: 'md', icon: 'refresh',
+            onClick: function () { retry(run.mode) } }, t('online.qrRefresh')),
         ),
-        foliaBody,
       ),
     ),
   )
+}
+
+// 只展示账号。组件测试页也能传入样例数据，不会启动登录轮询。
+function LoginAccountView(props) {
+  var account = props.account
+  var avatar = account.avatarUrl ? API + 'online/cover?url=' + encodeURIComponent(account.avatarUrl) : ''
+  var [broken, setBroken] = useState('')
+  var name = account.nickname || sourceLabelOf(props.provider)
+  return h('div', { className: 'mp-login-pro-account' },
+    h('div', { className: 'mp-login-pro-art', 'aria-hidden': true },
+      h('svg', { viewBox: '0 0 500 120', preserveAspectRatio: 'none', fill: 'none', stroke: 'currentColor' },
+        Array.from({ length: 13 }, function (_, i) {
+          return h('path', { key: i, d: 'M0 ' + (63 - i) + ' C90 ' + (4 + i * 8) + ' 114 ' + (146 - i * 8) +
+            ' 187 60 S304 ' + (28 + i * 5) + ' 356 60 S443 ' + (108 - i * 8) + ' 500 ' + (54 + i) })
+        })),
+      h('div', { className: 'mp-login-pro-avatar' },
+        avatar && avatar !== broken
+          ? h('img', { src: avatar, alt: '', onError: function () { setBroken(avatar) } })
+          : providerLogo(props.provider, 54))),
+    h('h3', { title: name }, name),
+    h(KitTag, { tone: 'success' }, t('online.loggedIn')),
+    h('div', { className: 'mp-login-pro-actions', 'aria-busy': props.busy },
+      h(Button, { variant: 'primary', size: 'md', icon: 'refresh', onClick: props.onSync, disabled: props.busy },
+        props.busy ? t('online.syncing') : t('online.syncAccount')),
+      h(Button, { variant: 'outline', size: 'md', icon: 'logout', onClick: props.onLogout, disabled: props.busy }, t('p3.logout'))))
 }

@@ -99,12 +99,16 @@ for (const tab of tabs) {
   assert.equal(active?.props.key, tab.props.key)
   const cases = []
   const pickerStates = []
+  const accountStates = []
   walk(page, node => {
     if (node.props?.['data-adapter']) cases.push(node.props['data-adapter'])
     if (node.props?.className === 'mp-pick-list') pickerStates.push(node.props['aria-busy'])
+    if (node.props?.className === 'mp-login-pro-actions') accountStates.push(node.props['aria-busy'])
   })
   assert.ok(cases.length, `${section} renders live cases`)
   if (section === 'states') {
+    assert.ok(cases.includes('LoginAccountView'))
+    assert.deepEqual(accountStates, [false, true], 'the account actions render both ready and syncing states')
     assert.ok(cases.includes('PlaylistPickerBody'))
     assert.deepEqual(pickerStates, [false, true], 'the online picker renders both ready and saving states')
   }
