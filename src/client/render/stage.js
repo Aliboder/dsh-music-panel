@@ -4,6 +4,11 @@
  * `classic` text renderer, which is what the panel drew before the refactor.
  */
 
+// 面板打开和关闭各提交一次。调参期间保留已暂停的舞台，避免在背后为每次试选再建一份画布。
+var PlayerLyricStage = typeof React !== 'undefined' && React && typeof React.memo === 'function'
+  ? React.memo(LyricStage, function (before, after) { return before.studioOpen && after.studioOpen })
+  : LyricStage
+
 function LyricStage(props) {
   var picked = mpStyleFromPrefs(props.stylePref)
   // Pages resolve `random` before they render, so the class on the stage matches

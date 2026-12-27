@@ -249,9 +249,13 @@ export async function checkStudio(page) {
       frame.querySelector('aside').getBoundingClientRect().top >= frame.querySelector('section').getBoundingClientRect().bottom - 1
   }))
   await click(studio.locator('section'), '绘光')
+  await studio.locator('section [data-visualizer-style=lumiere] canvas').first().waitFor({ state: 'attached' })
+  assert.equal(await page.locator('.mp-np [data-visualizer-style=classic]').count(), 1)
+  assert.equal(await page.locator('.mp-np [data-visualizer-style=lumiere]').count(), 0)
   await page.keyboard.press('Escape')
   await studio.waitFor({ state: 'detached' })
   await lyricEntry.getByText('绘光', { exact: true }).waitFor()
+  await page.locator('.mp-np [data-visualizer-style=lumiere] canvas').first().waitFor({ state: 'attached' })
   await page.waitForFunction(() => Array.from(document.querySelectorAll('.mp-np [data-paper-shader]'))
     .some(el => el.paperShaderMount?.currentSpeed > 0))
   await page.evaluate(() => { document.getElementById('stage').style.left = '320px' })

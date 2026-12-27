@@ -132,3 +132,34 @@ test('排序后再增减勾选，保留用户的展示顺序', () => {
   state().handleSetRandomVisualizerModes(['tune', 'sonnet', 'classic'])
   assert.deepEqual([...state().randomVisualizerModes], ['classic', 'tune', 'sonnet'])
 })
+
+test('实时预览由舞台帧调度器推进，按播放时钟追帧并在退出时取消', () => {
+  const pending = new Map()
+  let id = 0
+  let currentTime = 1
+  const { mpStudioFollow } = loadFragments(['src/client/render/folia/folia-studio.js'], {
+    mpRequestVisualFrame(callback) { pending.set(++id, callback); return id },
+    mpCancelVisualFrame(handle) { pending.delete(handle) },
+    player: { getPlaybackTime: () => ({ currentTime, clipStartMs: 500 }) },
+    foliaAudioIsPlaying: () => true, foliaAudioBands: () => null,
+    lyricClock: time => time - 0.1, foliaLineIndex: (_, time) => Math.floor(time),
+  })
+  const received = []
+  const host = { playback: { lyrics: { lines: [] }, currentLineIndex: -1 } }
+  const stop = mpStudioFollow(host, () => received.push(host.playback.currentLineIndex), {
+    currentTime: MPFramer.motionValue(0), lyricCurrentTime: MPFramer.motionValue(0),
+  })
+  function advance(time) {
+    assert.equal(pending.size, 1)
+    currentTime = time
+    const tick = pending.get(id)
+    pending.delete(id)
+    tick()
+  }
+  advance(1)
+  advance(1.2)
+  advance(17.55)
+  assert.deepEqual(received, [1, 17])
+  stop()
+  assert.equal(pending.size, 0)
+})

@@ -249,11 +249,11 @@ function mpStudioFollow(host, notify, signals) {
       current.currentLineIndex = index
       notify()
     }
-    if (active) frame = window.requestAnimationFrame(tick)
+    if (active) frame = mpRequestVisualFrame(tick)
   }
   // 先让 Folia 挂好 MotionValue 的监听，再写第一帧。暂停的歌也能定位到当前时间。
-  frame = window.requestAnimationFrame(tick)
-  return function () { active = false; window.cancelAnimationFrame(frame) }
+  frame = mpRequestVisualFrame(tick)
+  return function () { active = false; mpCancelVisualFrame(frame) }
 }
 
 function MpStudioContent(props) {

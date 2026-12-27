@@ -105,6 +105,8 @@ function FoliaStyleStage(props) {
   }
 
   useEffect(function () {
+    // 对齐 Folia 的 backgroundLyricHold。停止视觉时钟和频段采样，恢复时 tick 直读播放位置。
+    if (props.studioOpen) return
     var stopped = false
     var frame = 0
     // The player owns the active deck. A DOM query returns the first `audio` element,
@@ -164,7 +166,7 @@ function FoliaStyleStage(props) {
       stopped = true
       if (frame) mpCancelVisualFrame(frame)
     }
-  }, [props.external, props.seed])
+  }, [props.external, props.seed, props.studioOpen])
 
   var lines = useMemo(function () {
     return foliaStyleLines(props.lines, props.title, props.artist)

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "9bc532b4b730"
+    var CLIENT_BUILD = "df4d268a9a08"
 
     // ── src/client/app/runtime.js
     /**
@@ -21915,6 +21915,11 @@ window.__ModuleLoader__.load({
      * `classic` text renderer, which is what the panel drew before the refactor.
      */
 
+    // 面板打开和关闭各提交一次。调参期间保留已暂停的舞台，避免在背后为每次试选再建一份画布。
+    var PlayerLyricStage = typeof React !== 'undefined' && React && typeof React.memo === 'function'
+      ? React.memo(LyricStage, function (before, after) { return before.studioOpen && after.studioOpen })
+      : LyricStage
+
     function LyricStage(props) {
       var picked = mpStyleFromPrefs(props.stylePref)
       // Pages resolve `random` before they render, so the class on the stage matches
@@ -23458,6 +23463,8 @@ window.__ModuleLoader__.load({
       }
 
       useEffect(function () {
+        // 对齐 Folia 的 backgroundLyricHold。停止视觉时钟和频段采样，恢复时 tick 直读播放位置。
+        if (props.studioOpen) return
         var stopped = false
         var frame = 0
         // The player owns the active deck. A DOM query returns the first `audio` element,
@@ -23517,7 +23524,7 @@ window.__ModuleLoader__.load({
           stopped = true
           if (frame) mpCancelVisualFrame(frame)
         }
-      }, [props.external, props.seed])
+      }, [props.external, props.seed, props.studioOpen])
 
       var lines = useMemo(function () {
         return foliaStyleLines(props.lines, props.title, props.artist)
@@ -24098,11 +24105,11 @@ window.__ModuleLoader__.load({
           current.currentLineIndex = index
           notify()
         }
-        if (active) frame = window.requestAnimationFrame(tick)
+        if (active) frame = mpRequestVisualFrame(tick)
       }
       // 先让 Folia 挂好 MotionValue 的监听，再写第一帧。暂停的歌也能定位到当前时间。
-      frame = window.requestAnimationFrame(tick)
-      return function () { active = false; window.cancelAnimationFrame(frame) }
+      frame = mpRequestVisualFrame(tick)
+      return function () { active = false; mpCancelVisualFrame(frame) }
     }
 
     function MpStudioContent(props) {
@@ -52664,11 +52671,11 @@ window.__ModuleLoader__.load({
         return function () { clearTimeout(timer) }
       }, [presentation.mounted, presentation.visible, waveActive])
       // 进场时背景和歌词同时挂载、各自按需加载。退场时也一起保留到面板滑出。
-      // 工作室拥有独立预览，背后仍保留当前歌曲和歌词时钟。
+      // 面板独立预览，背后的舞台暂停在打开时的画面，关闭时一次应用最新歌曲和设置。
       var studioOpen = useStore(overlayStore).layers.some(function (layer) { return layer.kind === 'lyricStudio' })
       var lyricStyleId = visuals.styleId
       var lyricStage = presentation.mounted
-        ? h(LyricStage, Object.assign({}, visuals.stage, {
+        ? h(PlayerLyricStage, Object.assign({}, visuals.stage, {
             studioOpen: studioOpen,
             setBackgroundReady: presentation.setBackgroundReady, chromeVisible: chromeVisible, panelOpen: sheetOpen || settingsOpen, setFrameReady: presentation.setStyleReady,
           }))
