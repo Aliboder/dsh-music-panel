@@ -7,9 +7,10 @@ function createLookPane(deps) {
   var mpPanelRow = deps.mpPanelRow
   var cardButton = deps.cardButton
   var mpCard = deps.mpCard
-  var segmented = deps.segmented
 
   function cardLookPane() {
+    var source = MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default'
+    var localName = source === 'cover' && localThemeState.theme && localThemeState.theme.name
     return h(
       'div',
       { key: 'look-pane', className: 'mp-sheet-cards' },
@@ -38,38 +39,24 @@ function createLookPane(deps) {
             h(
               'div',
               { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-              segmented(
-                [
+              h(KitSelect, {
+                label: t('sheet.themeSource'),
+                value: source,
+                options: [
                   { value: 'default', label: t('sheet.sourceDefault') },
                   { value: 'cover', label: t('sheet.sourceAI') },
                   { value: 'custom', label: t('sheet.sourceCustom') },
                 ],
-                MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default',
-                function (next) {
-                  setPrefs({ themeSource: next })
-                },
-              ),
+                onChange: function (value) { setPrefs({ themeSource: String(value) }) },
+              }),
               h(IconButton, { icon: 'settings', title: t('sheet.theme'), onClick: function () {
                 if (typeof props.onAction === 'function') props.onAction('settings')
               } }),
             ),
           ),
-          mpPanelRow(
-            t('sheet.themeName'),
-            h(
-              'span',
-              { style: { fontSize: '12px', opacity: '.75' } },
-              (prefs.themeSource === 'custom'
-                ? t('sheet.sourceCustom')
-                : prefs.themeSource === 'cover'
-                  ? t('sheet.sourceAI')
-                  : t('sheet.sourceDefault')) +
-                ' · ' +
-                (prefs.themeSource === 'cover' && localThemeState.theme
-                  ? localThemeState.theme.name
-                  : t('sheet.themeBuiltin')),
-            ),
-          ),
+          localName
+            ? mpPanelRow(t('sheet.themeName'), h('span', { className: 'mp-set-val', title: localName }, localName))
+            : null,
           // Local theme: cover palette + lyric mood, generated on this machine. No model,
           // no network; the button is a fresh variation, the page auto-fills on song change.
           mpPanelRow(

@@ -297,7 +297,6 @@ var MP_I18N_ZH_SHEET = {
     'sheet.qualityHigh': '高',
     'sheet.sceneKonbini': '便利店',
     'sheet.sourceAI': '本地主题',
-    'sheet.themeBuiltin': 'Built-in',
     'sheet.swapTheme': '交换',
     'sheet.bgCoverOnly': '仅封面取色',
     'sheet.latentDithering': '像素',

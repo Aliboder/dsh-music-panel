@@ -297,7 +297,6 @@ var MP_I18N_EN_SHEET = {
     'sheet.qualityHigh': 'High',
     'sheet.sceneKonbini': 'Konbini',
     'sheet.sourceAI': 'Local',
-    'sheet.themeBuiltin': 'Built-in',
     'sheet.swapTheme': 'Swap',
     'sheet.bgCoverOnly': 'Cover colour only',
     'sheet.latentDithering': 'Pixel',

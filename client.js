@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.54.0"
-    var CLIENT_BUILD = "54943495e6eb"
+    var CLIENT_BUILD = "2f44e0a26f23"
 
     // ── src/client/app/runtime.js
     /**
@@ -3987,7 +3987,6 @@ window.__ModuleLoader__.load({
         'sheet.qualityHigh': '高',
         'sheet.sceneKonbini': '便利店',
         'sheet.sourceAI': '本地主题',
-        'sheet.themeBuiltin': 'Built-in',
         'sheet.swapTheme': '交换',
         'sheet.bgCoverOnly': '仅封面取色',
         'sheet.latentDithering': '像素',
@@ -6751,7 +6750,6 @@ window.__ModuleLoader__.load({
         'sheet.qualityHigh': 'High',
         'sheet.sceneKonbini': 'Konbini',
         'sheet.sourceAI': 'Local',
-        'sheet.themeBuiltin': 'Built-in',
         'sheet.swapTheme': 'Swap',
         'sheet.bgCoverOnly': 'Cover colour only',
         'sheet.latentDithering': 'Pixel',
@@ -68134,9 +68132,10 @@ window.__ModuleLoader__.load({
       var mpPanelRow = deps.mpPanelRow
       var cardButton = deps.cardButton
       var mpCard = deps.mpCard
-      var segmented = deps.segmented
 
       function cardLookPane() {
+        var source = MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default'
+        var localName = source === 'cover' && localThemeState.theme && localThemeState.theme.name
         return h(
           'div',
           { key: 'look-pane', className: 'mp-sheet-cards' },
@@ -68165,38 +68164,24 @@ window.__ModuleLoader__.load({
                 h(
                   'div',
                   { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-                  segmented(
-                    [
+                  h(KitSelect, {
+                    label: t('sheet.themeSource'),
+                    value: source,
+                    options: [
                       { value: 'default', label: t('sheet.sourceDefault') },
                       { value: 'cover', label: t('sheet.sourceAI') },
                       { value: 'custom', label: t('sheet.sourceCustom') },
                     ],
-                    MP_THEME_SOURCES.indexOf(prefs.themeSource) >= 0 ? prefs.themeSource : 'default',
-                    function (next) {
-                      setPrefs({ themeSource: next })
-                    },
-                  ),
+                    onChange: function (value) { setPrefs({ themeSource: String(value) }) },
+                  }),
                   h(IconButton, { icon: 'settings', title: t('sheet.theme'), onClick: function () {
                     if (typeof props.onAction === 'function') props.onAction('settings')
                   } }),
                 ),
               ),
-              mpPanelRow(
-                t('sheet.themeName'),
-                h(
-                  'span',
-                  { style: { fontSize: '12px', opacity: '.75' } },
-                  (prefs.themeSource === 'custom'
-                    ? t('sheet.sourceCustom')
-                    : prefs.themeSource === 'cover'
-                      ? t('sheet.sourceAI')
-                      : t('sheet.sourceDefault')) +
-                    ' · ' +
-                    (prefs.themeSource === 'cover' && localThemeState.theme
-                      ? localThemeState.theme.name
-                      : t('sheet.themeBuiltin')),
-                ),
-              ),
+              localName
+                ? mpPanelRow(t('sheet.themeName'), h('span', { className: 'mp-set-val', title: localName }, localName))
+                : null,
               // Local theme: cover palette + lyric mood, generated on this machine. No model,
               // no network; the button is a fresh variation, the page auto-fills on song change.
               mpPanelRow(

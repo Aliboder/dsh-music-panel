@@ -16,14 +16,14 @@ test('外观显示当前样式与背景，两个入口打开对应页签，不�
   const links = []
   const { createLookPane } = loadFragments(['src/client/components/ui/player-sheet/panes/look-pane.js'], {
     h: (type, props, ...children) => ({ type, props, children }),
-    IconButton: 'settings', t: key => key, MP_BG_MODES: [], MP_THEME_SOURCES: ['cover'],
+    IconButton: 'settings', KitSelect: 'select', t: key => key, MP_BG_MODES: [], MP_THEME_SOURCES: ['cover'],
     mpStyleLabelOf: id => id, mpLookLabel: (_, id) => id,
     pushLayer: (name, data) => layers.push([name, data.player, data.section]),
   })
   const prefs = Object.freeze({ bgMode: 'latent', lyricStyle: 'random', themeSource: 'cover' })
   const pane = createLookPane({
     prefs, props: {}, localThemeState: {}, mpNavRow: (label, value, glyph, go) => links.push({ label, value, go }),
-    mpPanelRow: label => label, cardButton: label => label, mpCard: id => id, segmented: () => null,
+    mpPanelRow: label => label, cardButton: label => label, mpCard: id => id,
   })
   assert.deepEqual(pane.cardLookPane().children, ['look-studio', 'look-theme'])
   assert.deepEqual(links.map(link => [link.label, link.value]), [['studio.open', 'random'], ['sheet.background', 'latent']])
@@ -35,7 +35,7 @@ test('外观显示当前样式与背景，两个入口打开对应页签，不�
 test('町景保留直接打开取景条的动作，切换其他样式后隐藏', () => {
   const calls = []
   const { createLookPane } = loadFragments(['src/client/components/ui/player-sheet/panes/look-pane.js'], {
-    h: () => null, IconButton: 'settings', t: key => key, MP_BG_MODES: [], MP_THEME_SOURCES: [],
+    h: () => null, IconButton: 'settings', KitSelect: 'select', t: key => key, MP_BG_MODES: [], MP_THEME_SOURCES: [],
     mpStyleLabelOf: id => id, mpLookLabel: (_, id) => id,
     FOLIA_STYLES: { openMachiCameraBar: () => calls.push('camera') },
   })
@@ -45,7 +45,7 @@ test('町景保留直接打开取景条的动作，切换其他样式后隐藏',
       onClose: () => calls.push('close'), mpNavRow: (label, value, glyph, go) => {
         if (label === 'settings.machiOpenBar') go()
       },
-      mpPanelRow: () => null, cardButton: () => null, mpCard: () => null, segmented: () => null,
+      mpPanelRow: () => null, cardButton: () => null, mpCard: () => null,
     })
     pane.cardLookPane()
   }
