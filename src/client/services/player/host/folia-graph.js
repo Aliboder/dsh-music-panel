@@ -174,6 +174,7 @@ function createFoliaGraph(options) {
   }
 
   function destroyGraph() {
+    if (graph !== null) graph.effectChain.dispose()
     if (context !== null) {
       try {
         context.close()

@@ -238,7 +238,11 @@ assert.equal(engine.getWave().length, 1024, 'the analyser buffer is exposed at F
 assert.equal(engine.setOutputDevice('dev-1'), true, 'setSinkId is applied')
 assert.equal(context.sinkId, 'dev-1')
 
+engine.setEq({ ...eq, effects: { punch: 0.5 } })
+const compressor = context.nodes.find(node => node.kind === 'compressor')
+assert.ok(compressor.connections.length, 'enabling an effect connects the chain')
 engine.dispose()
+assert.equal(compressor.connections.length, 0, 'the engine releases the active chain on disposal')
 assert.equal(primary.volume, 1)
 assert.equal(secondary.parentNode, null)
 console.log('folia-graph.test.mjs ok')

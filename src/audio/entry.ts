@@ -1,8 +1,6 @@
 // Boundary entry for the Folia audio subsystem.
 //
-// Everything below this file is Folia's own source under `A_other/upstream`.
-// This file only re-exports the parts the DSH plugin wires into its player;
-// it must not grow its own DSP.
+// Re-export Folia's own DSP and the DSH adapters used by the player.
 
 import { buildPlaybackGraph } from '../../A_other/upstream/folia-major-main/src/services/playbackGraph'
 import {
@@ -11,7 +9,7 @@ import {
   MOD_EQUALIZER_GLIDE_SECONDS,
   planAudioEqualizerApply,
 } from '../../A_other/upstream/folia-major-main/src/services/audioEqualizerGraph'
-import { createAudioEffectChain } from '../../A_other/upstream/folia-major-main/src/services/audioEffects/effectChain'
+import { createAudioEffectChain } from '../folia-adapters/services/audioEffects/effectChain'
 import {
   connectAutomixDeck,
   connectStemBus,

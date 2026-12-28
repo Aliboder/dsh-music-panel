@@ -14,7 +14,12 @@ import vm from 'node:vm'
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..')
 const BUNDLE = join(ROOT, 'src/client/audio/engine.bundle.js')
 
-const sandbox = { console }
+const timers = new Set()
+const sandbox = {
+  console,
+  setTimeout(task) { timers.add(task); return task },
+  clearTimeout(task) { timers.delete(task) },
+}
 vm.runInNewContext(readFileSync(BUNDLE, 'utf8'), sandbox, { filename: BUNDLE })
 const audio = sandbox.__mpAudioBundle()
 assert.ok(audio !== null && typeof audio.buildPlaybackGraph === 'function', 'audio bundle loads')
@@ -186,12 +191,39 @@ assert.ok(graph.fadeNode.connections.includes(graph.gainNode), 'transport fade f
 assert.ok(graph.gainNode.connections.includes(analyser), 'volume feeds the analyser')
 assert.ok(analyser.connections.includes(context.destination), 'analyser is the last node')
 
-// The effect chain is present even when neutral, and its punch compressor is
-// bypassed (ratio 1). There is no extra limiter in the graph.
-const compressor = context.nodes.find((item) => item.kind === 'compressor')
-assert.ok(compressor, 'effects chain owns its compressor')
-assert.equal(compressor.ratio.value, 1)
-assert.equal(typeof graph.effectChain.apply, 'function')
+// #51: even at ratio 1 a Chromium compressor changes the samples. Follow the
+// audible route from the last EQ band through to the transport fade.
+const eqOut = equalizerNodesRef.current.at(-1).connections[0]
+const direct = eqOut.connections.find(node => node.connections.includes(graph.fadeNode))
+const compressors = () => context.nodes.filter(node => node.kind === 'compressor')
+const punch = { ...settings.effects, punch: 0.5 }
+assert.equal(direct?.gain.value, 1, 'disabled effects go straight to the fade')
+graph.effectChain.apply(punch, false)
+graph.effectChain.apply(settings.effects, true)
+assert.equal(compressors().length, 0, 'saved disabled effects and flat settings stay dry')
+graph.effectChain.apply(punch, true)
+const [compressor] = compressors()
+assert.ok(compressor.ratio.value > 1, 'active effects still use Folia')
+assert.equal(direct.gain.value, 0)
+graph.effectChain.apply(punch, false)
+assert.equal(direct.gain.value, 1)
+assert.equal(timers.size, 1, 'release waits for the fade')
+graph.effectChain.apply({ ...settings.effects, width: 0.5 }, true)
+assert.equal(timers.size, 0, 'switching back cancels release')
+assert.equal(compressors().length, 1, 'a quick switch reuses the chain')
+assert.equal(direct.gain.value, 0, 'non-neutral effects work even without punch')
+graph.effectChain.apply(settings.effects, true)
+assert.equal(direct.gain.value, 1)
+for (const task of timers) task()
+timers.clear()
+assert.equal(compressor.connections.length, 0, 'the inactive chain is disconnected')
+assert.deepEqual(eqOut.connections, [direct])
+graph.effectChain.apply(punch, true)
+assert.equal(compressors().length, 2, 'effects can be enabled again after release')
+graph.effectChain.apply(punch, false)
+graph.effectChain.dispose()
+assert.equal(timers.size, 0)
+assert.equal(eqOut.connections.length, 0)
 // The equalizer is a shared chain after the mix point, not per deck.
 const mix = context.nodes.find((item) => item.kind === 'gain')
 assert.ok(mix, 'the graph built a mix gain')
