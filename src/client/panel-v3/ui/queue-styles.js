@@ -1,5 +1,12 @@
 /* 主面板与播放页、输入框共用队列。弹层外框按可用空间收缩，只有列表滚动。 */
 P3_CSS += `
+/* DSH 已为弹窗预留标题栏和四周边距。窗口较矮或底部操作换行时，正文让出空间。 */
+.mp-kit-modal.mp-queue-manager { max-height: 100%; }
+.mp-queue-manager .mp-kit-content {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .mpv3-queue {
   container: music-queue / inline-size;
   position: absolute;

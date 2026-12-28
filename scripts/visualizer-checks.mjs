@@ -651,16 +651,28 @@ async function checkComposerQueueSearch(page) {
   const popover = page.locator('.mp-composer-queue-pop')
   const search = popover.locator('.mpv3-queue-head [aria-haspopup="dialog"]')
   const list = popover.locator('.mpv3-queue-list')
-  await page.waitForFunction(()=>document.querySelector('.mp-composer-queue-pop')?.matches(':popover-open'))
+  // 等待 ResizeObserver 完成首次定位，再模拟用户滚到其他歌曲。
+  await page.waitForFunction(()=>document.querySelector('.mp-composer-queue-pop:popover-open .mpv3-queue-list')?.scrollTop>0)
   await list.evaluate(el=>el.scrollTop=1751)
   await search.click()
-  const dialog = page.locator('.mp-kit-modal, .mp-dialog')
+  const dialog = page.locator('.mp-queue-manager')
   const input = dialog.locator('input:not([type=checkbox])').first()
   await input.click({timeout:3000})
   assert.equal(await popover.isVisible(),false,'search must be above the native queue popover')
+  for (const [width,height] of [[320,568],[640,480],[513,781]]) {
+    await page.setViewportSize({width,height})
+    assert.ok(await dialog.evaluate(el=>{
+      const frame = el.getBoundingClientRect()
+      const content = el.querySelector('.mp-kit-content, .mp-d-body')
+      const footer = el.lastElementChild.getBoundingClientRect()
+      return frame.width > innerWidth / 2 && frame.top >= 0 && frame.bottom <= innerHeight &&
+        content.getBoundingClientRect().bottom <= footer.top && footer.bottom <= frame.bottom &&
+        (content.scrollHeight <= content.clientHeight || getComputedStyle(content).overflowY === 'auto')
+    }), 'search and actions fit the host at '+width+'×'+height)
+  }
   await input.fill('904')
   await dialog.getByText('将队列存为本地歌单').click()
-  await dialog.getByPlaceholder('歌单名称').waitFor()
+  await page.getByPlaceholder('歌单名称').waitFor()
   assert.equal(await popover.isVisible(),false)
   await page.keyboard.press('Escape')
   await dialog.getByText('将队列存为本地歌单').waitFor()

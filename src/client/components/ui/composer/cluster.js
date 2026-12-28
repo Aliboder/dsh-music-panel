@@ -53,6 +53,10 @@ function ComposerCluster() {
     setView(open ? 'closed' : 'queue')
   }
 
+  // 宿主 Modal 自带 Portal。降级弹窗也要脱离输入框的定位和裁剪区域。
+  var manager = managing ? h(QueueManager, { snap: snap, onClose: function () { setView('queue') } }) : null
+  if (manager && !hostComponent('Modal')) manager = require('react-dom').createPortal(manager, document.body)
+
   return h(
     'div',
     { className: 'mp-composer-cluster' },
@@ -115,7 +119,6 @@ function ComposerCluster() {
           }),
         )
       : null,
-    // 与浮窗同级，未提供 Portal 的宿主也不会把弹窗一起隐藏。
-    managing ? h(QueueManager, { snap: snap, onClose: function () { setView('queue') } }) : null,
+    manager,
   )
 }

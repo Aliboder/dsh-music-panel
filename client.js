@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.1"
-    var CLIENT_BUILD = "f97ba8e6ad22"
+    var CLIENT_BUILD = "52fbfd7b5812"
 
     // ── src/client/app/runtime.js
     /**
@@ -48117,6 +48117,13 @@ window.__ModuleLoader__.load({
     // ── src/client/panel-v3/ui/queue-styles.js
     /* 主面板与播放页、输入框共用队列。弹层外框按可用空间收缩，只有列表滚动。 */
     P3_CSS += `
+    /* DSH 已为弹窗预留标题栏和四周边距。窗口较矮或底部操作换行时，正文让出空间。 */
+    .mp-kit-modal.mp-queue-manager { max-height: 100%; }
+    .mp-queue-manager .mp-kit-content {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
     .mpv3-queue {
       container: music-queue / inline-size;
       position: absolute;
@@ -67818,7 +67825,7 @@ window.__ModuleLoader__.load({
       }
       var bar = { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }
       if (saving) return h(SaveQueueDialog, { queue: saving, onClose: function () { setSaving(null) } })
-      return h(KitModal, { title: t('batch.open'), onClose: props.onClose,
+      return h(KitModal, { title: t('batch.open'), className: 'mp-queue-manager', onClose: props.onClose,
         footer: h('div', { style: bar },
           h('span', { role: 'status' }, t('batch.selected', { n: ids.length })),
           ['next', 'end', 'remove'].map(function (action) {
@@ -67827,8 +67834,8 @@ window.__ModuleLoader__.load({
               action === 'next' ? t('batch.next') : action === 'end' ? t('batch.end') : t('batch.remove'))
           })) },
         h('div', { style: { display: 'grid', gap: '10px', minWidth: 0 } },
-        h(KitInput, { value: query, icon: 'search', placeholder: t('batch.find'),
-          inputProps: { 'data-modal-autofocus': true },
+          h(KitInput, { value: query, icon: 'search', placeholder: t('batch.find'),
+            inputProps: hostComponent('Modal') ? { 'data-modal-autofocus': true } : { autoFocus: true },
             onChange: function (value) { setQuery(value); setPage(0) } }),
           h('div', { style: bar },
             h(KitCheckbox, { checked: all, disabled: !eligible.length, label: t('batch.all') + ' (' + eligible.length + ')',
@@ -72659,6 +72666,10 @@ window.__ModuleLoader__.load({
         setView(open ? 'closed' : 'queue')
       }
 
+      // 宿主 Modal 自带 Portal。降级弹窗也要脱离输入框的定位和裁剪区域。
+      var manager = managing ? h(QueueManager, { snap: snap, onClose: function () { setView('queue') } }) : null
+      if (manager && !hostComponent('Modal')) manager = require('react-dom').createPortal(manager, document.body)
+
       return h(
         'div',
         { className: 'mp-composer-cluster' },
@@ -72721,8 +72732,7 @@ window.__ModuleLoader__.load({
               }),
             )
           : null,
-        // 与浮窗同级，未提供 Portal 的宿主也不会把弹窗一起隐藏。
-        managing ? h(QueueManager, { snap: snap, onClose: function () { setView('queue') } }) : null,
+        manager,
       )
     }
 

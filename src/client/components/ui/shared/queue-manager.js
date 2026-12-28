@@ -94,7 +94,7 @@ function QueueManager(props) {
   }
   var bar = { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }
   if (saving) return h(SaveQueueDialog, { queue: saving, onClose: function () { setSaving(null) } })
-  return h(KitModal, { title: t('batch.open'), onClose: props.onClose,
+  return h(KitModal, { title: t('batch.open'), className: 'mp-queue-manager', onClose: props.onClose,
     footer: h('div', { style: bar },
       h('span', { role: 'status' }, t('batch.selected', { n: ids.length })),
       ['next', 'end', 'remove'].map(function (action) {
@@ -103,8 +103,8 @@ function QueueManager(props) {
           action === 'next' ? t('batch.next') : action === 'end' ? t('batch.end') : t('batch.remove'))
       })) },
     h('div', { style: { display: 'grid', gap: '10px', minWidth: 0 } },
-    h(KitInput, { value: query, icon: 'search', placeholder: t('batch.find'),
-      inputProps: { 'data-modal-autofocus': true },
+      h(KitInput, { value: query, icon: 'search', placeholder: t('batch.find'),
+        inputProps: hostComponent('Modal') ? { 'data-modal-autofocus': true } : { autoFocus: true },
         onChange: function (value) { setQuery(value); setPage(0) } }),
       h('div', { style: bar },
         h(KitCheckbox, { checked: all, disabled: !eligible.length, label: t('batch.all') + ' (' + eligible.length + ')',
