@@ -5,7 +5,7 @@
 **在 DeepSeek Harness 里，把本地歌曲、在线歌单和自建音乐库放进同一个播放队列。**
 
 [![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=237d77)](https://www.npmjs.com/package/dsh-music-panel)
-[![Release](https://img.shields.io/badge/release-0.55.2-5269c7)](https://github.com/Aliboder/dsh-music-panel/releases/latest)
+[![Release](https://img.shields.io/badge/release-0.55.3-5269c7)](https://github.com/Aliboder/dsh-music-panel/releases/latest)
 [![CI](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--only-526070)](https://github.com/Aliboder/dsh-music-panel/blob/main/LICENSE)
 
@@ -44,7 +44,7 @@ pnpm add dsh-music-panel
 
 </details>
 
-> **[0.55.2 更新](https://github.com/Aliboder/dsh-music-panel/releases/tag/v0.55.2)**　修复本地歌曲添加到歌单时报错、聊天区播放队列挡住搜索框的问题。小窗口里也能搜索和批量整理队列，返回时保留浏览位置。在线账号面板同步改版，扫码进度和登录状态更清楚。更新后请完全退出并重启 DSH。
+> **[0.55.3 更新](https://github.com/Aliboder/dsh-music-panel/releases/tag/v0.55.3)**　修复关闭音效后播放纯音仍可能听到滋声的问题。更新后请完全退出并重启 DSH，原有均衡器设置会保留。
 
 ## 歌词舞台
 
