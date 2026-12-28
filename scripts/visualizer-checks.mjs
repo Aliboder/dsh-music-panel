@@ -633,10 +633,45 @@ async function checkQueuePanel(page) {
     await queue.getByRole('alertdialog').getByRole('button').last().click()
     assert.deepEqual(await page.evaluate(()=>queueCalls),[['next',904],['remove',904],['move',906],['play',905],['play',0],['clear'],['close']])
     console.log('播放队列长列表定位、隐藏后显示、拖动、快捷操作和清空确认通过')
+    await checkComposerQueueSearch(page)
   } finally {
     await page.evaluate(()=>restoreQueue())
     await page.setViewportSize(viewport)
   }
+}
+
+// 聊天输入框的队列使用浏览器顶层，普通弹窗仅检查 DOM 是否存在无法发现遮挡。
+async function checkComposerQueueSearch(page) {
+  await page.setViewportSize({width:513, height:781})
+  await page.evaluate(() => {
+    controlRoot.render(React.createElement('div', {style:{position:'fixed',right:64,bottom:132}},
+      React.createElement(musicSlots.get('music-composer-cluster'))))
+  })
+  await page.locator('.mp-cbtn').click()
+  const popover = page.locator('.mp-composer-queue-pop')
+  const search = popover.locator('.mpv3-queue-head [aria-haspopup="dialog"]')
+  const list = popover.locator('.mpv3-queue-list')
+  await page.waitForFunction(()=>document.querySelector('.mp-composer-queue-pop')?.matches(':popover-open'))
+  await list.evaluate(el=>el.scrollTop=1751)
+  await search.click()
+  const dialog = page.locator('.mp-kit-modal, .mp-dialog')
+  const input = dialog.locator('input:not([type=checkbox])').first()
+  await input.click({timeout:3000})
+  assert.equal(await popover.isVisible(),false,'search must be above the native queue popover')
+  await input.fill('904')
+  await dialog.getByText('将队列存为本地歌单').click()
+  await dialog.getByPlaceholder('歌单名称').waitFor()
+  assert.equal(await popover.isVisible(),false)
+  await page.keyboard.press('Escape')
+  await dialog.getByText('将队列存为本地歌单').waitFor()
+  assert.equal(await input.inputValue(),'904')
+  await page.keyboard.press('Escape')
+  await popover.waitFor()
+  assert.equal(await list.evaluate(el=>el.scrollTop),1751)
+  assert.equal(await search.evaluate(el=>el===document.activeElement),true)
+  await page.keyboard.press('Escape')
+  await popover.waitFor({state:'detached'})
+  console.log('小窗口输入框队列搜索、另存歌单、逐层返回及滚动和焦点恢复通过')
 }
 
 // 真实播放页、合成时间和封面。帧间隔只用来比较同机条件，不设不同 GPU 通用的帧率门槛。

@@ -152,11 +152,11 @@ function QueuePanel(props) {
 
   // 关闭队列时收起二次确认，下次打开从干净状态开始。
   useEffect(function () {
-    if (!props.open) setClearArmed(false)
-  }, [props.open])
+    if (!props.open || props.suspended) setClearArmed(false)
+  }, [props.open, props.suspended])
 
   useEffect(function () {
-    if (!props.open) return undefined
+    if (!props.open || props.suspended) return undefined
     function onDown(event) {
       var target = event.target
       if (!target || typeof target.closest !== 'function') return
@@ -175,7 +175,7 @@ function QueuePanel(props) {
     }
     document.addEventListener('pointerdown', onDown, true)
     return function () { document.removeEventListener('pointerdown', onDown, true) }
-  }, [props.open, props.onClose, props.hasPlayerBar])
+  }, [props.open, props.suspended, props.onClose, props.hasPlayerBar])
 
   if (!props.open) return null
 
@@ -251,7 +251,7 @@ function QueuePanel(props) {
   },
     h('div', { className: 'mpv3-queue-head' },
       h(QueueHeading, { snap: snap }),
-      h(QueueManagerButton, { snap: snap }),
+      h(QueueManagerButton, { snap: snap, onOpen: props.onManage }),
       snap.queue.length > 0 ? h(IconButton, {
         icon: 'trash',
         size: 17,

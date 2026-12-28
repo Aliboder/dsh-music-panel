@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.1"
-    var CLIENT_BUILD = "6f3cfc2ff2e1"
+    var CLIENT_BUILD = "f97ba8e6ad22"
 
     // ── src/client/app/runtime.js
     /**
@@ -67726,7 +67726,7 @@ window.__ModuleLoader__.load({
       var [open, setOpen] = useState(false)
       return h(React.Fragment, null,
         h(IconButton, { icon: 'search', title: t('batch.open'), size: 17, disabled: !props.snap.queue.length,
-          onClick: function () { setOpen(true) } }),
+          haspopup: 'dialog', onClick: props.onOpen || function () { setOpen(true) } }),
         open ? h(QueueManager, { snap: props.snap, onClose: function () { setOpen(false) } }) : null)
     }
 
@@ -67827,7 +67827,8 @@ window.__ModuleLoader__.load({
               action === 'next' ? t('batch.next') : action === 'end' ? t('batch.end') : t('batch.remove'))
           })) },
         h('div', { style: { display: 'grid', gap: '10px', minWidth: 0 } },
-          h(KitInput, { value: query, icon: 'search', placeholder: t('batch.find'),
+        h(KitInput, { value: query, icon: 'search', placeholder: t('batch.find'),
+          inputProps: { 'data-modal-autofocus': true },
             onChange: function (value) { setQuery(value); setPage(0) } }),
           h('div', { style: bar },
             h(KitCheckbox, { checked: all, disabled: !eligible.length, label: t('batch.all') + ' (' + eligible.length + ')',
@@ -68012,11 +68013,11 @@ window.__ModuleLoader__.load({
 
       // 关闭队列时收起二次确认，下次打开从干净状态开始。
       useEffect(function () {
-        if (!props.open) setClearArmed(false)
-      }, [props.open])
+        if (!props.open || props.suspended) setClearArmed(false)
+      }, [props.open, props.suspended])
 
       useEffect(function () {
-        if (!props.open) return undefined
+        if (!props.open || props.suspended) return undefined
         function onDown(event) {
           var target = event.target
           if (!target || typeof target.closest !== 'function') return
@@ -68035,7 +68036,7 @@ window.__ModuleLoader__.load({
         }
         document.addEventListener('pointerdown', onDown, true)
         return function () { document.removeEventListener('pointerdown', onDown, true) }
-      }, [props.open, props.onClose, props.hasPlayerBar])
+      }, [props.open, props.suspended, props.onClose, props.hasPlayerBar])
 
       if (!props.open) return null
 
@@ -68111,7 +68112,7 @@ window.__ModuleLoader__.load({
       },
         h('div', { className: 'mpv3-queue-head' },
           h(QueueHeading, { snap: snap }),
-          h(QueueManagerButton, { snap: snap }),
+          h(QueueManagerButton, { snap: snap, onOpen: props.onManage }),
           snap.queue.length > 0 ? h(IconButton, {
             icon: 'trash',
             size: 17,
@@ -72580,21 +72581,21 @@ window.__ModuleLoader__.load({
      */
     function ComposerQueuePopover(props) {
       var ref = useRef(null)
-      useEffect(function () {
+      // 浏览器顶层始终高于 DSH 的 body 弹窗。搜索期间退出顶层，保留列表和滚动位置。
+      useLayoutEffect(function () {
         var node = ref.current
-        if (node === null || typeof node.showPopover !== 'function') return
-        if (typeof node.matches === 'function' && node.matches(':popover-open')) return
-        try {
-          node.showPopover()
-        } catch (error) {
-          // Already open, or refused: the fixed coordinates still place it.
+        if (props.suspended || !node || typeof node.showPopover !== 'function') return
+        if (!node.matches(':popover-open')) node.showPopover()
+        return function () {
+          if (node.matches(':popover-open')) node.hidePopover()
         }
-      }, [])
+      }, [props.suspended])
       return h(
         'div',
         {
           ref: ref,
           popover: 'manual',
+          hidden: props.suspended,
           className: 'mp-composer-queue-pop',
           style: composerQueueStyle(props.rect),
         },
@@ -72619,9 +72620,10 @@ window.__ModuleLoader__.load({
       var anchorPair = useState(null)
       var anchor = anchorPair[0]
       var setAnchor = anchorPair[1]
-      var openPair = useState(false)
-      var open = openPair[0]
-      var setOpen = openPair[1]
+      var [view, setView] = useState('closed')
+      var open = view !== 'closed'
+      var managing = view === 'manage'
+      var searchTrigger = useRef(null)
       var track = snap.queue[snap.index] || null
       var coverUrl = track !== null && typeof trackCoverSrc === 'function' ? String(trackCoverSrc(track) || '') : ''
       var coverAccent = useComposerLyricAccent(coverUrl, prefs.composerLyricColor === 'follow')
@@ -72630,24 +72632,31 @@ window.__ModuleLoader__.load({
       var ringPosition = ringDuration > 0 ? Math.max(0, Math.min(Number(time.currentTime) || 0, ringDuration)) : 0
       var ringProgress = ringDuration > 0 ? ringPosition / ringDuration : 0
       var ringLength = 2 * Math.PI * 9
+      useLayoutEffect(function () {
+        if (view === 'queue' && searchTrigger.current) {
+          searchTrigger.current.focus({ preventScroll: true })
+          searchTrigger.current = null
+        }
+      }, [view])
       useEffect(function () {
-        if (!open) return undefined
+        // 搜索和另存歌单由各自的 Modal 处理 Escape，每次只退一层。
+        if (view !== 'queue') return undefined
         function onKey(event) {
-          if (event.key !== 'Escape') return
+          if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
           event.stopPropagation()
-          setOpen(false)
+          setView('closed')
         }
         document.addEventListener('keydown', onKey, true)
         return function () {
           document.removeEventListener('keydown', onKey, true)
         }
-      }, [open])
+      }, [view])
       if (prefs.composerListButton === false || track === null) return null
 
       function toggle(event) {
         var el = event && event.currentTarget
         if (el && typeof el.getBoundingClientRect === 'function') setAnchor(el.getBoundingClientRect())
-        setOpen(!open)
+        setView(open ? 'closed' : 'queue')
       }
 
       return h(
@@ -72687,26 +72696,33 @@ window.__ModuleLoader__.load({
         open
           ? h(
               ComposerQueuePopover,
-              { rect: anchor },
+              { rect: anchor, suspended: managing },
               h(QueuePanel, {
                 open: true,
+                suspended: managing,
+                onManage: function (event) {
+                  searchTrigger.current = event.currentTarget
+                  setView('manage')
+                },
                 // 这个队列是从输入框弹出来的：底部的「词」开关管输入框上方的歌词条。
                 lyricToggle: true,
                 style: { position: 'static', right: 'auto', bottom: 'auto', width: '100%', maxHeight: 'inherit' },
                 onClose: function () {
-                  setOpen(false)
+                  setView('closed')
                 },
                 onLocate: function () {
                   // The one action that does move: reveal the plugin panel and locate the
                   // current track in its source playlist. Opening the queue again would
                   // strand the user on the chat page.
-                  setOpen(false)
+                  setView('closed')
                   p3OpenPanel()
                   p3LocateCurrent(snap)
                 },
               }),
             )
           : null,
+        // 与浮窗同级，未提供 Portal 的宿主也不会把弹窗一起隐藏。
+        managing ? h(QueueManager, { snap: snap, onClose: function () { setView('queue') } }) : null,
       )
     }
 

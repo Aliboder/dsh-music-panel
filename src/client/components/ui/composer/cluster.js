@@ -14,9 +14,10 @@ function ComposerCluster() {
   var anchorPair = useState(null)
   var anchor = anchorPair[0]
   var setAnchor = anchorPair[1]
-  var openPair = useState(false)
-  var open = openPair[0]
-  var setOpen = openPair[1]
+  var [view, setView] = useState('closed')
+  var open = view !== 'closed'
+  var managing = view === 'manage'
+  var searchTrigger = useRef(null)
   var track = snap.queue[snap.index] || null
   var coverUrl = track !== null && typeof trackCoverSrc === 'function' ? String(trackCoverSrc(track) || '') : ''
   var coverAccent = useComposerLyricAccent(coverUrl, prefs.composerLyricColor === 'follow')
@@ -25,24 +26,31 @@ function ComposerCluster() {
   var ringPosition = ringDuration > 0 ? Math.max(0, Math.min(Number(time.currentTime) || 0, ringDuration)) : 0
   var ringProgress = ringDuration > 0 ? ringPosition / ringDuration : 0
   var ringLength = 2 * Math.PI * 9
+  useLayoutEffect(function () {
+    if (view === 'queue' && searchTrigger.current) {
+      searchTrigger.current.focus({ preventScroll: true })
+      searchTrigger.current = null
+    }
+  }, [view])
   useEffect(function () {
-    if (!open) return undefined
+    // 搜索和另存歌单由各自的 Modal 处理 Escape，每次只退一层。
+    if (view !== 'queue') return undefined
     function onKey(event) {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing || event.keyCode === 229) return
       event.stopPropagation()
-      setOpen(false)
+      setView('closed')
     }
     document.addEventListener('keydown', onKey, true)
     return function () {
       document.removeEventListener('keydown', onKey, true)
     }
-  }, [open])
+  }, [view])
   if (prefs.composerListButton === false || track === null) return null
 
   function toggle(event) {
     var el = event && event.currentTarget
     if (el && typeof el.getBoundingClientRect === 'function') setAnchor(el.getBoundingClientRect())
-    setOpen(!open)
+    setView(open ? 'closed' : 'queue')
   }
 
   return h(
@@ -82,25 +90,32 @@ function ComposerCluster() {
     open
       ? h(
           ComposerQueuePopover,
-          { rect: anchor },
+          { rect: anchor, suspended: managing },
           h(QueuePanel, {
             open: true,
+            suspended: managing,
+            onManage: function (event) {
+              searchTrigger.current = event.currentTarget
+              setView('manage')
+            },
             // 这个队列是从输入框弹出来的：底部的「词」开关管输入框上方的歌词条。
             lyricToggle: true,
             style: { position: 'static', right: 'auto', bottom: 'auto', width: '100%', maxHeight: 'inherit' },
             onClose: function () {
-              setOpen(false)
+              setView('closed')
             },
             onLocate: function () {
               // The one action that does move: reveal the plugin panel and locate the
               // current track in its source playlist. Opening the queue again would
               // strand the user on the chat page.
-              setOpen(false)
+              setView('closed')
               p3OpenPanel()
               p3LocateCurrent(snap)
             },
           }),
         )
       : null,
+    // 与浮窗同级，未提供 Portal 的宿主也不会把弹窗一起隐藏。
+    managing ? h(QueueManager, { snap: snap, onClose: function () { setView('queue') } }) : null,
   )
 }

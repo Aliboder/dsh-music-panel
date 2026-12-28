@@ -29,21 +29,21 @@ function composerQueueStyle(rect) {
  */
 function ComposerQueuePopover(props) {
   var ref = useRef(null)
-  useEffect(function () {
+  // 浏览器顶层始终高于 DSH 的 body 弹窗。搜索期间退出顶层，保留列表和滚动位置。
+  useLayoutEffect(function () {
     var node = ref.current
-    if (node === null || typeof node.showPopover !== 'function') return
-    if (typeof node.matches === 'function' && node.matches(':popover-open')) return
-    try {
-      node.showPopover()
-    } catch (error) {
-      // Already open, or refused: the fixed coordinates still place it.
+    if (props.suspended || !node || typeof node.showPopover !== 'function') return
+    if (!node.matches(':popover-open')) node.showPopover()
+    return function () {
+      if (node.matches(':popover-open')) node.hidePopover()
     }
-  }, [])
+  }, [props.suspended])
   return h(
     'div',
     {
       ref: ref,
       popover: 'manual',
+      hidden: props.suspended,
       className: 'mp-composer-queue-pop',
       style: composerQueueStyle(props.rect),
     },

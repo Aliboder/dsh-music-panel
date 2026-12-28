@@ -2,7 +2,7 @@ function QueueManagerButton(props) {
   var [open, setOpen] = useState(false)
   return h(React.Fragment, null,
     h(IconButton, { icon: 'search', title: t('batch.open'), size: 17, disabled: !props.snap.queue.length,
-      onClick: function () { setOpen(true) } }),
+      haspopup: 'dialog', onClick: props.onOpen || function () { setOpen(true) } }),
     open ? h(QueueManager, { snap: props.snap, onClose: function () { setOpen(false) } }) : null)
 }
 
@@ -103,7 +103,8 @@ function QueueManager(props) {
           action === 'next' ? t('batch.next') : action === 'end' ? t('batch.end') : t('batch.remove'))
       })) },
     h('div', { style: { display: 'grid', gap: '10px', minWidth: 0 } },
-      h(KitInput, { value: query, icon: 'search', placeholder: t('batch.find'),
+    h(KitInput, { value: query, icon: 'search', placeholder: t('batch.find'),
+      inputProps: { 'data-modal-autofocus': true },
         onChange: function (value) { setQuery(value); setPage(0) } }),
       h('div', { style: bar },
         h(KitCheckbox, { checked: all, disabled: !eligible.length, label: t('batch.all') + ' (' + eligible.length + ')',
