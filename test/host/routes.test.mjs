@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { dirname } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
+import { createLibrary } from '../../src/host/services/media/library.js'
+import { createPlaylists } from '../../src/host/stores/playlists.js'
 import { createStats } from '../../src/host/stores/stats.js'
 import { createRoutes, onlineSongId, parseRange, resolveTrack } from '../../src/host/http/routes.js'
 import { fakeReq, fakeRes, tempWav } from '../helpers.mjs'
@@ -53,6 +55,34 @@ const hifiSession = {
   error() { return null },
 }
 const handle = createRoutes({ settings, library, hifi, hifiInstaller, hifiSession })
+
+// Exercise the real dispatcher. Calling the playlist handler directly would
+// miss dependencies dropped between createRoutes and the individual route.
+{
+  const local = createLibrary({ getSettings: settings.read })
+  const playlists = createPlaylists({ dir: root })
+  const route = createRoutes({ settings, library: local, playlists })
+  async function write(method, id, body, expected = 200) {
+    const response = fakeRes()
+    const url = '/music/playlists' + (id ? '/' + id : '')
+    await route(fakeReq(url, method, { 'content-type': 'application/json' }, JSON.stringify(body)), response)
+    assert.equal(response.status, expected, JSON.stringify(response.json()))
+    return response.json().playlist
+  }
+  const empty = await write('POST', '', { name: 'Existing' })
+  const added = await write('PATCH', empty.id, { add: [file], expectedUpdatedAt: empty.updatedAt })
+  assert.deepEqual(added.trackPaths, [file])
+  const mixed = await write('POST', '', {
+    name: 'Mixed', trackPaths: [file, 'online:qq:42'], onlineEntries: [{ provider: 'qq', id: '42' }],
+  })
+  assert.deepEqual(mixed.trackPaths, [file, 'online:qq:42'])
+  await write('POST', '', { name: 'Outside', trackPaths: [outside] }, 409)
+  await write('PATCH', empty.id, { add: [outside] }, 409)
+  const reopened = await createPlaylists({ dir: root }).list()
+  assert.equal(reopened.length, 2)
+  assert.deepEqual(reopened.find(row => row.id === empty.id).trackPaths, [file])
+  assert.deepEqual(reopened.find(row => row.id === mixed.id).trackPaths, mixed.trackPaths)
+}
 
 // config
 let res = fakeRes()

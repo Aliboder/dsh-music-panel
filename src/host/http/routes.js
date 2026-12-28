@@ -467,7 +467,7 @@ export function createRoutes({
       if (await handleDataRoutes({ nowPlaying, localLyricMatcher, settings, library, resolveTrack, playlists, stats, playback, favorites, mediaCache, resetData, sourceModules, lyricState, cacheDirOf, LYRIC_EXPORT_EXT, lyricExportName, lyricRecords, lyricPriorityOf, lyricFormatOrderOf, trash, online, lyricMatch }, req, res, { pathname, method, params })) return
       if (await handleOnlineSearchRoutes({ searchOnline }, req, res, { pathname, method })) return
 
-      if (await handlePlaylistsRoutes({ settings, resolveTrack, playlists, stats, playback, online }, req, res, { pathname, method, params })) return
+      if (await handlePlaylistsRoutes({ settings, library, resolveTrack, playlists, stats, playback, online }, req, res, { pathname, method, params })) return
 
       return fail(res, 404, 'NO_ROUTE', `未知接口：${method} ${pathname}`)
     } catch (error) {
