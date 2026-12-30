@@ -200,6 +200,13 @@ async function checkAccountSettings(page) {
   assert.equal(await address.inputValue(), 'test-server', '查找设置不能清空服务器草稿')
   assert.deepEqual((await inspect(page)).overflow, [])
   await page.evaluate(() => window.restoreAccountTest())
+  // 波点处于核验中，下一轮状态刷新才会读回原来的模拟账号。
+  // 等这轮刷新完成，避免在后续歌单选择器重试时恰好切换身份。
+  await page.waitForFunction(() => {
+    const online = panel.onlineStore.get()
+    return online.providersPhase === 'ready' && online.providers.netease?.loggedIn === true &&
+      online.providers.bodian?.status !== 'unknown'
+  }, null, { timeout: 5000 })
 }
 
 async function checkSettingsSearch(page, width) {

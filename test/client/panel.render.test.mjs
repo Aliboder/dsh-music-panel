@@ -153,6 +153,22 @@ function textOf(tree) {
 const internals = api.__internals
 assert.ok(internals, 'internals are exposed for tests')
 
+// Node 支持 Web Locks 时，插件要等异步授权后才能点歌。不能跳过真实的选举。
+if (!internals.player.isLeader()) {
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      unsubscribe()
+      reject(new Error('面板测试未能取得播放权'))
+    }, 3000)
+    const unsubscribe = internals.player.subscribe(() => {
+      if (!internals.player.isLeader()) return
+      clearTimeout(timer)
+      unsubscribe()
+      resolve()
+    })
+  })
+}
+
 const TRACKS = [
   { path: 'D:/Music/a.mp3', name: 'a.mp3', title: 'Alpha', artist: 'Artist A', album: 'Album One', folder: 'Pop', durationSec: 200, hasCover: false, size: 1000, mtime: 1, plays: 3 },
   { path: 'D:/Music/b.mp3', name: 'b.mp3', title: 'Beta', artist: 'Artist B', album: 'Album Two', folder: 'Rock', durationSec: 180, hasCover: false, size: 2000, mtime: 2, plays: 1 },
@@ -1095,4 +1111,5 @@ const settingsSource = settingsSrc()
   }
 }
 
+for (const dispose of registrations.reverse()) if (typeof dispose === 'function') dispose()
 console.log('panel.render.test.mjs ok')
