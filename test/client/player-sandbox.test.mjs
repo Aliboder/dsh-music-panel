@@ -588,6 +588,50 @@ test('随机音乐进入播客按节目顺序播放，退出后还原原来的�
   player.setPlayMode('sequence')
 })
 
+test('节目自然结束会清除断点，即使标称时长不准、结束后又收到暂停事件', async t => {
+  const key = 'music.podcastPositions'
+  const previous = window.localStorage.getItem(key)
+  t.after(() => {
+    player.clear()
+    if (previous === null) window.localStorage.removeItem(key)
+    else window.localStorage.setItem(key, previous)
+  })
+  const other = { id: 'another', at: 18 }
+  window.localStorage.setItem(key, JSON.stringify([other]))
+  const episode = { ...track('talk'), kind: 'podcast', podcastProgramId: 'p1', durationSec: 3600 }
+  player.attachAudio(new FakeAudio())
+  player.setPlayMode('sequence')
+  player.playPodcastList([episode], 0)
+  await settle()
+  const audio = player.getActiveAudio()
+  audio.readyState = 4
+  audio.paused = false
+  audio.dispatch('playing')
+  audio.currentTime = 3472
+  audio.dispatch('timeupdate')
+  audio.paused = true
+  audio.dispatch('pause')
+  const positions = () => JSON.parse(window.localStorage.getItem(key))
+  assert.deepEqual(positions(), [{ id: 'p1', at: 3472 }, other])
+  audio.dispatch('ended')
+  assert.deepEqual(positions(), [other])
+  audio.dispatch('pause')
+  assert.equal(savedStates.at(-1).positionSec, 0)
+  assert.deepEqual(positions(), [other])
+  audio.currentTime = 0
+  audio.paused = false
+  audio.dispatch('playing')
+  audio.currentTime = 64
+  audio.dispatch('timeupdate')
+  audio.paused = true
+  audio.dispatch('pause')
+  assert.deepEqual(positions(), [{ id: 'p1', at: 64 }, other])
+  player.seek(0)
+  player.exitPodcast()
+  await settle()
+  assert.deepEqual(positions(), [other])
+})
+
 test('下架候选只在确认后播放，换歌后旧弹窗失效', async () => {
   const { onlineStore, overlayStore } = plugin.__internals
   onlineStore.set({ providers: { qq: { enabled: true, loggedIn: true, accountId: 'test' } }, providersPhase: 'ready' })

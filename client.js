@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "77b0bf6a06db"
+    var CLIENT_BUILD = "f75b476569f4"
 
     // ── src/client/app/runtime.js
     /**
@@ -34105,16 +34105,25 @@ window.__ModuleLoader__.load({
           var row = list.find(function (entry) { return entry && entry.id === id })
           return row && Number.isFinite(row.at) && row.at > 0 ? row.at : 0
         }
-        if (!(seconds > 0)) return
+        // null 表示明确清除，装载期间被动收到的 0 不得抹掉续听位置。
+        if (seconds !== null && !(Number.isFinite(seconds) && seconds > 0)) return
         list = list.filter(function (entry) { return entry && entry.id !== id })
-        if (!item.durationSec || seconds < item.durationSec - 3) list.unshift({ id: id, at: seconds })
+        if (seconds !== null && (!item.durationSec || seconds < item.durationSec - 3)) list.unshift({ id: id, at: seconds })
         storageSet(key, list.slice(0, 200))
+      }
+
+      function positionOf(item, state) {
+        if (item && item.kind === 'podcast' && deps.getSession) {
+          var session = deps.getSession()
+          if (session.path === item.path && (session.episodeEnded || session.preview)) return 0
+        }
+        return state.currentTime
       }
 
       function flushSessionPosition() {
         var current = deps.currentItem()
         if (current && current.kind === 'podcast' && current.path === deps.sessionPath()) {
-          episodePosition(current, deps.getState().currentTime)
+          episodePosition(current, positionOf(current, deps.getState()))
           return
         }
         if (deps.sessionPath() === '' || deps.sessionPath().indexOf('online:') === 0 || readPrefs().rememberPerTrack !== true) return
@@ -34230,6 +34239,7 @@ window.__ModuleLoader__.load({
         var item = deps.currentItem()
         if (!item && explicit !== true) return
         var state = deps.getState()
+        var seconds = positionOf(item, state)
         var ticket = ++writeId
         var same = committed && committed.queue === state.queue && committed.base === state.baseQueue &&
           committed.mode === state.playMode && committed.loop === state.loop && committed.length === state.queue.length
@@ -34254,8 +34264,8 @@ window.__ModuleLoader__.load({
         data.writer = writer
         data.serial = ticket
         data.durationSec = state.duration > 0 ? state.duration : item && item.durationSec || 0
-        data.positionSec = state.currentTime
-        if (item && item.kind === 'podcast') episodePosition(item, state.currentTime)
+        data.positionSec = seconds
+        if (item && item.kind === 'podcast') episodePosition(item, seconds)
         var snapshot = { queue: state.queue, base: state.baseQueue, index: state.index, length: state.queue.length,
           item: item, mode: state.playMode, loop: state.loop }
         return postJson(API + 'state', data).then(function (result) {
@@ -34436,6 +34446,7 @@ window.__ModuleLoader__.load({
         restoreMusic: deps.restoreMusic,
         resetSession: stats.resetSession,
         sessionPath: function () { return stats.get().path },
+        getSession: stats.get,
       })
 
       // Folia prefetchService 的窗口按实际播放表取，随机模式不重新洗牌。
@@ -35966,6 +35977,7 @@ window.__ModuleLoader__.load({
 
       function onPlaying(event) {
         if (!isActiveEvent(event)) return
+        if (sessionApi.get().episodeEnded) sessionApi.resetSession(currentItem())
         errorStreak = 0
         retryAt = null
         scheduleNearby()
@@ -35990,17 +36002,27 @@ window.__ModuleLoader__.load({
       }
 
       function onEnded(event) {
+        if (!isActiveEvent(event)) return
         // The song was heard whole: keep its reading for the next play. Only 智能平衡 measures.
         if (balancing()) commitBalanceReading(currentItem(), audio === null ? 0 : audio.duration)
-        if (!isActiveEvent(event)) return
         // Folia's cache rule: the song was heard whole, so the Host may keep it.
         sessionApi.reportPlayed(currentItem())
         sessionApi.reportProviderPlayback()
         sessionApi.flushListening(true)
-        sessionApi.flushSessionPosition()
+        var item = currentItem()
+        if (item && item.kind === 'podcast' && !sessionApi.get().preview) {
+          // 实际结束优先于标称时长。后到的暂停、切歌和关闭事件也不能再写回旧时间。
+          sessionApi.get().episodeEnded = true
+          sessionApi.episodePosition(item, null)
+          sessionApi.savePlaybackState()
+        } else {
+          sessionApi.flushSessionPosition()
+        }
         if (pendingSelection || state.queue.length === 0) return
         if (state.loop === 'one') {
           sessionApi.resetSession(currentItem())
+          state = playbackState.merge({ currentTime: 0 })
+          emitTime()
           if (mpHifiActive()) {
             mpHifiSeek(0)
             mpHifiPlay()
@@ -38914,6 +38936,11 @@ window.__ModuleLoader__.load({
         },
         seek: function (seconds) {
           cancelSelection()
+          var item = currentItem()
+          if (item && item.kind === 'podcast' && !isPreviewSession() && Number.isFinite(seconds)) {
+            if (sessionApi.get().episodeEnded) sessionApi.resetSession(item)
+            if (seconds <= 0) sessionApi.episodePosition(item, null)
+          }
           // 短距离手动跳转也不应计入收听时间。
           sessionApi.get().lastTime = NaN
           if (typeof mpAction === 'function') mpAction('seek', { seconds: Math.round(Number(seconds) || 0) })
@@ -38931,7 +38958,6 @@ window.__ModuleLoader__.load({
           // A seek during a fade would desync the two decks; drop the fade first.
           abortCrossfade()
           var el = audio
-          var item = currentItem()
           // Media duration is unavailable or still growing until metadata/data lands.
           // With MediaSource el.duration is only what has been appended so far, so
           // clamping a 90%-of-track seek to the current appended prefix would land at

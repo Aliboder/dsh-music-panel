@@ -22,16 +22,25 @@ function createPlaybackPersistence(deps) {
       var row = list.find(function (entry) { return entry && entry.id === id })
       return row && Number.isFinite(row.at) && row.at > 0 ? row.at : 0
     }
-    if (!(seconds > 0)) return
+    // null 表示明确清除，装载期间被动收到的 0 不得抹掉续听位置。
+    if (seconds !== null && !(Number.isFinite(seconds) && seconds > 0)) return
     list = list.filter(function (entry) { return entry && entry.id !== id })
-    if (!item.durationSec || seconds < item.durationSec - 3) list.unshift({ id: id, at: seconds })
+    if (seconds !== null && (!item.durationSec || seconds < item.durationSec - 3)) list.unshift({ id: id, at: seconds })
     storageSet(key, list.slice(0, 200))
+  }
+
+  function positionOf(item, state) {
+    if (item && item.kind === 'podcast' && deps.getSession) {
+      var session = deps.getSession()
+      if (session.path === item.path && (session.episodeEnded || session.preview)) return 0
+    }
+    return state.currentTime
   }
 
   function flushSessionPosition() {
     var current = deps.currentItem()
     if (current && current.kind === 'podcast' && current.path === deps.sessionPath()) {
-      episodePosition(current, deps.getState().currentTime)
+      episodePosition(current, positionOf(current, deps.getState()))
       return
     }
     if (deps.sessionPath() === '' || deps.sessionPath().indexOf('online:') === 0 || readPrefs().rememberPerTrack !== true) return
@@ -147,6 +156,7 @@ function createPlaybackPersistence(deps) {
     var item = deps.currentItem()
     if (!item && explicit !== true) return
     var state = deps.getState()
+    var seconds = positionOf(item, state)
     var ticket = ++writeId
     var same = committed && committed.queue === state.queue && committed.base === state.baseQueue &&
       committed.mode === state.playMode && committed.loop === state.loop && committed.length === state.queue.length
@@ -171,8 +181,8 @@ function createPlaybackPersistence(deps) {
     data.writer = writer
     data.serial = ticket
     data.durationSec = state.duration > 0 ? state.duration : item && item.durationSec || 0
-    data.positionSec = state.currentTime
-    if (item && item.kind === 'podcast') episodePosition(item, state.currentTime)
+    data.positionSec = seconds
+    if (item && item.kind === 'podcast') episodePosition(item, seconds)
     var snapshot = { queue: state.queue, base: state.baseQueue, index: state.index, length: state.queue.length,
       item: item, mode: state.playMode, loop: state.loop }
     return postJson(API + 'state', data).then(function (result) {

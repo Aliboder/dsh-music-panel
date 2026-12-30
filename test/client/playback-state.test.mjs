@@ -171,6 +171,31 @@ test('节目按节目 ID 分别续听，听完删除断点，清理覆盖播放�
   assert.equal([...saved.keys()][0],'music.podcastPositions')
 })
 
+test('装载时的零位置和试听片段不会覆盖完整节目的断点', async () => {
+  const saved = new Map()
+  const sent = []
+  const { createPlaybackPersistence } = loadFragment('src/client/services/player/session/persist.js', {
+    storageGet: (k, d) => saved.get(k) || d, storageSet: (k, v) => saved.set(k, v),
+    API: '', postJson: async (_, body) => { sent.push(body); return { revision: 'r' } },
+  })
+  const item = { path: 'online:netease:podcast:20', kind: 'podcast', podcastProgramId: '20', durationSec: 600 }
+  const state = { queue: [item], index: 0, currentTime: 0, podcastMode: true }
+  const session = { path: item.path, preview: false }
+  const api = createPlaybackPersistence({
+    getSession: () => session, sessionPath: () => item.path, currentItem: () => item,
+    getState: () => state, isLeader: () => true,
+  })
+  api.episodePosition(item, 356)
+  api.flushSessionPosition()
+  assert.equal(api.episodePosition(item), 356)
+  session.preview = true
+  state.currentTime = 30
+  api.flushSessionPosition()
+  await api.savePlaybackState()
+  assert.equal(api.episodePosition(item), 356)
+  assert.equal(sent.at(-1).positionSec, 0)
+})
+
 test('长队列分批保存，清空后取消仍在处理的旧快照', async () => {
   const sent = []
   let turns = 0

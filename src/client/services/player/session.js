@@ -29,6 +29,7 @@ function createPlayerSession(deps) {
     restoreMusic: deps.restoreMusic,
     resetSession: stats.resetSession,
     sessionPath: function () { return stats.get().path },
+    getSession: stats.get,
   })
 
   // Folia prefetchService 的窗口按实际播放表取，随机模式不重新洗牌。

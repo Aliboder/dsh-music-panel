@@ -629,6 +629,7 @@ var mseFallbackToken = -1
 
   function onPlaying(event) {
     if (!isActiveEvent(event)) return
+    if (sessionApi.get().episodeEnded) sessionApi.resetSession(currentItem())
     errorStreak = 0
     retryAt = null
     scheduleNearby()
@@ -653,17 +654,27 @@ var mseFallbackToken = -1
   }
 
   function onEnded(event) {
+    if (!isActiveEvent(event)) return
     // The song was heard whole: keep its reading for the next play. Only 智能平衡 measures.
     if (balancing()) commitBalanceReading(currentItem(), audio === null ? 0 : audio.duration)
-    if (!isActiveEvent(event)) return
     // Folia's cache rule: the song was heard whole, so the Host may keep it.
     sessionApi.reportPlayed(currentItem())
     sessionApi.reportProviderPlayback()
     sessionApi.flushListening(true)
-    sessionApi.flushSessionPosition()
+    var item = currentItem()
+    if (item && item.kind === 'podcast' && !sessionApi.get().preview) {
+      // 实际结束优先于标称时长。后到的暂停、切歌和关闭事件也不能再写回旧时间。
+      sessionApi.get().episodeEnded = true
+      sessionApi.episodePosition(item, null)
+      sessionApi.savePlaybackState()
+    } else {
+      sessionApi.flushSessionPosition()
+    }
     if (pendingSelection || state.queue.length === 0) return
     if (state.loop === 'one') {
       sessionApi.resetSession(currentItem())
+      state = playbackState.merge({ currentTime: 0 })
+      emitTime()
       if (mpHifiActive()) {
         mpHifiSeek(0)
         mpHifiPlay()
@@ -3577,6 +3588,11 @@ var mseFallbackToken = -1
     },
     seek: function (seconds) {
       cancelSelection()
+      var item = currentItem()
+      if (item && item.kind === 'podcast' && !isPreviewSession() && Number.isFinite(seconds)) {
+        if (sessionApi.get().episodeEnded) sessionApi.resetSession(item)
+        if (seconds <= 0) sessionApi.episodePosition(item, null)
+      }
       // 短距离手动跳转也不应计入收听时间。
       sessionApi.get().lastTime = NaN
       if (typeof mpAction === 'function') mpAction('seek', { seconds: Math.round(Number(seconds) || 0) })
@@ -3594,7 +3610,6 @@ var mseFallbackToken = -1
       // A seek during a fade would desync the two decks; drop the fade first.
       abortCrossfade()
       var el = audio
-      var item = currentItem()
       // Media duration is unavailable or still growing until metadata/data lands.
       // With MediaSource el.duration is only what has been appended so far, so
       // clamping a 90%-of-track seek to the current appended prefix would land at
