@@ -23,7 +23,7 @@ import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
-import { AUDIO_QUALITY_LEVELS } from '../../../providers/sources/quality.js'
+import { AUDIO_QUALITY_LEVELS, servedAudioQuality } from '../../../providers/sources/quality.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
@@ -146,9 +146,10 @@ export async function handleSearchRoutes(ctx, req, res, route) {
       }
       const config = await settings.read()
       const requestedQuality = (params.get('quality') || '').trim()
-      const quality = AUDIO_QUALITY_LEVELS.includes(requestedQuality)
+      const preferred = AUDIO_QUALITY_LEVELS.includes(requestedQuality)
         ? requestedQuality
         : config.onlineQuality || 'standard'
+      const quality = omni.qualityFor(provider, preferred)
       try {
         const stream = await resolveStreamInfo(provider, id, quality, params.get('renew') === '1')
         return ok(res, 200, {
@@ -156,7 +157,7 @@ export async function handleSearchRoutes(ctx, req, res, route) {
           preview: stream !== null && stream.preview === true,
           // Folia 的 omni 记着试听片段在整首歌里的起点；客户端把它加进歌词时钟。
           clipStartMs: stream !== null && Number(stream.clipStartMs) > 0 ? Math.round(stream.clipStartMs) : 0,
-          quality: stream !== null && typeof stream.quality === 'string' ? stream.quality : quality,
+          quality: servedAudioQuality(stream, quality),
         })
       } catch (error) {
         const failure = onlineFailureOf(provider, error)

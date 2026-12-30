@@ -56,14 +56,6 @@ test('未注册的音源原样返回偏好（错误留给 dispatch 报）', () =
   assert.equal(omni.qualityFor('nope', 'hires'), 'hires')
 })
 
-test('取流、预检与写入缓存三处都用同一个夹取后的档位', async () => {
-  const { readFileSync } = await import('node:fs')
-  const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8')
-  assert.match(read('src/host/http/routes/online/streaming.js'), /const quality = omni\.qualityFor\(provider, preferred\)/)
-  assert.match(read('src/host/http/routes/online.js'), /const level = omni\.qualityFor\(provider, quality\)/)
-  assert.match(read('src/host/http/routes/online/cache.js'), /const quality = omni\.qualityFor\(provider, preferred\)/)
-})
-
 test('失效地址只降到音源实际提供的下一档，最低档不重复请求', () => {
   assert.equal(nextLowerOnlineQuality('lossless'), 'high')
   assert.equal(nextLowerOnlineQuality('lossless', ['ultra', 'high', 'lossless']), 'ultra')
@@ -118,7 +110,8 @@ test('三个 HTTP 入口按音源声明处理 ultra，不支持时退到 high', 
       qualityLevels: ['standard', 'high', ...(expected === 'ultra' ? ['ultra'] : []), 'lossless'],
       async stream(id, ctx, quality) {
         requests.push([id, quality])
-        return { url: 'https://fixture.invalid/' + id, quality }
+        // 预检和播放都可能只收到 URL，回退档位必须与实际请求一致。
+        return { url: 'https://fixture.invalid/' + id, quality: expected === 'ultra' ? '' : undefined }
       },
     })
     t.after(() => registry.unregister(provider))
@@ -130,6 +123,8 @@ test('三个 HTTP 入口按音源声明处理 ultra，不支持时退到 high', 
       await routes(fakeReq(url.pathname + url.search, method, {}, method === 'POST' ? JSON.stringify(params) : ''), res,
         { url, pathname: '/online/' + id, method, params: url.searchParams })
       assert.equal(res.status, 200, res.body)
+      if (id === 'stream-info') assert.equal(res.json().quality, expected)
+      if (id === 'stream') assert.equal(res.headers['x-music-quality'], expected)
     }
     assert.deepEqual(requests, ['stream-info', 'stream', 'played'].map(id => [id, expected]))
   }

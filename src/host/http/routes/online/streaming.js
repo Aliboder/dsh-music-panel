@@ -8,7 +8,7 @@ import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
-import { AUDIO_QUALITY_LEVELS } from '../../../providers/sources/quality.js'
+import { AUDIO_QUALITY_LEVELS, servedAudioQuality } from '../../../providers/sources/quality.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
@@ -237,7 +237,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         // What this answer actually is: the quality really served (a lowered tier the provider
         // reported, not the one requested), so the player can trust the answer itself —
         // Folia learns the same from the URL it was handed. Custom headers are relayed by the shell.
-        const servedQuality = typeof stream.quality === 'string' && stream.quality !== '' ? stream.quality : quality
+        const servedQuality = servedAudioQuality(stream, quality)
         headers['x-music-quality'] = servedQuality
         Object.assign(headers, replayGainHeaders(stream.replayGain))
         // The desktop shell hands our responses to the renderer without the connection-level

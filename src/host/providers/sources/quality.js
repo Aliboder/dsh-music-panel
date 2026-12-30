@@ -8,6 +8,11 @@
 export const AUDIO_QUALITY_LEVELS = ['standard', 'high', 'ultra', 'lossless', 'hires']
 export const UNLISTED_AUDIO_QUALITY_LEVELS = ['standard', 'high', 'lossless', 'hires']
 
+/** 预检与播放共用。平台没有报出实际档位时，沿用本次真正发给平台的档位。 */
+export function servedAudioQuality(stream, requested) {
+  return typeof stream?.quality === 'string' && stream.quality !== '' ? stream.quality : requested
+}
+
 /** 该音源区分哪些档，从低到高；没列出或列出的都不是已知档位时按「未列出」四档。 */
 export function audioQualityLevelsOf(listed) {
   const own = Array.isArray(listed) ? listed : null
