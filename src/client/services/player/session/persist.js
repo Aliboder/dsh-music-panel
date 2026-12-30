@@ -277,8 +277,11 @@ function createPlaybackPersistence(deps) {
         duration: item && record.durationSec > 0 ? record.durationSec : 0 }
     }
     var restored = unpack(saved)
+    var music = restored.podcastMode && Array.isArray(saved.music?.queue) ? unpack(saved.music) : null
+    var fallback = !restored.queue.length && music !== null
+    if (fallback) restored = music
     if (!restored.queue.length) return false
-    if (deps.restoreMusic) deps.restoreMusic(restored.podcastMode && saved.music ? unpack(saved.music) : null)
+    if (deps.restoreMusic) deps.restoreMusic(fallback ? null : music)
     var selected = restored.queue[restored.index]
     if (selected && typeof mpCanPlayTrack === 'function' && !mpCanPlayTrack(selected)) selected.resumeWaiting = true
     deps.patch(restored)
@@ -286,7 +289,7 @@ function createPlaybackPersistence(deps) {
     deps.setPendingResume(restored.currentTime || null, selected?.path)
     if (restored.index < 0 || selected.resumeWaiting) return true
     deps.resetSession(restored.queue[restored.index])
-    deps.load(restored.index, readPrefs().autoResume === true)
+    deps.load(restored.index, !fallback && readPrefs().autoResume === true)
     return true
   }
 

@@ -221,6 +221,7 @@ test('退到焦点丢失时 pause 不会抛错，且状态回到未播放', () =
 
 console.log('player-sandbox.test.mjs ok')
 test('保存的队列能被恢复（save → state → restore 往返）', async () => {
+  player.attachAudio(new FakeAudio())
   const list = [track('one'), track('two'), track('three')]
   player.setQueue(list)
   player.setPlayMode('sequence')
@@ -573,19 +574,94 @@ test('退出节目来源恢复原音乐队列，播客期间不混入热门歌',
 })
 
 test('随机音乐进入播客按节目顺序播放，退出后还原原来的模式', async () => {
+  player.attachAudio(new FakeAudio())
   player.playList([track('left'), track('right')], 1)
   player.setPlayMode('random')
   await settle()
+  player.getActiveAudio().readyState = 4
+  player.seek(47)
   player.playPodcastList([track('intro'), track('talk'), track('end')], 1)
   await settle()
   assert.equal(player.getSnapshot().index, 1)
   assert.equal(player.getSnapshot().playMode, 'sequence')
+  const before = savedStates.length
   player.exitPodcast()
+  assert.equal(savedStates.length, before + 1)
+  assert.equal(savedStates.at(-1).podcastMode, false)
+  assert.equal(savedStates.at(-1).positionSec, 47)
+  assert.equal(savedStates.at(-1).queue[savedStates.at(-1).index].title, 'right')
   await settle()
   const snap = player.getSnapshot()
   assert.equal(snap.playMode, 'random')
   assert.equal(snap.queue[snap.index].title, 'right')
   player.setPlayMode('sequence')
+})
+
+test('旧播客快照没有原音乐，退出时停止节目并清空节目列表', async t => {
+  // 每个窗口只创建一个引擎，启动恢复只尝试一次。
+  const previous = globalThis.window
+  globalThis.window = { ...previous, __dshMusicPlayer: null, localStorage: { ...previous.localStorage, store: new Map() } }
+  const restored = definition.factory(() => React).__internals.player
+  restored.attachAudio(new FakeAudio())
+  t.after(() => { restored.clear(); restored.attachAudio(null); jsonRoutes.clear(); globalThis.window = previous })
+  const item = track('legacy')
+  jsonRoutes.set('state', { ok: true, state: { format: 2, index: 0, queue: [item], podcastMode: true } })
+  jsonRoutes.set('library', { ok: true, tracks: [item] })
+  restored.tryRestore()
+  await settle()
+  assert.equal(restored.getSnapshot().podcastMode, true)
+  restored.setLeader(true)
+  restored.exitPodcast()
+  assert.equal(restored.getSnapshot().podcastMode, false)
+  assert.equal(restored.getSnapshot().playing, false)
+  assert.equal(restored.getSnapshot().index, -1)
+  assert.deepEqual(restored.getSnapshot().queue, [])
+  assert.deepEqual(savedStates.at(-1).queue, [])
+})
+
+test('播客前只入队没选歌，退出时直接保存原队列且不自动选歌', async () => {
+  player.clear()
+  player.attachAudio(new FakeAudio())
+  player.enqueue(track('queued'))
+  player.playPodcastList([track('talk')], 0)
+  await settle()
+  const before = savedStates.length
+  player.exitPodcast()
+  const snap = player.getSnapshot()
+  assert.equal(snap.podcastMode, false)
+  assert.equal(snap.index, -1)
+  assert.equal(snap.playing, false)
+  assert.deepEqual(snap.queue.map(row => row.title), ['queued'])
+  assert.equal(savedStates.length, before + 1)
+  assert.equal(savedStates.at(-1).index, -1)
+})
+
+test('退出播客时原音乐暂不可用，保留队列、选择与进度并停止节目，恢复后可手动续播', async () => {
+  player.attachAudio(new FakeAudio())
+  const current = track('waiting')
+  player.playList([track('previous'), current], 1)
+  await settle()
+  player.getActiveAudio().readyState = 4
+  player.seek(38)
+  player.playPodcastList([track('talk')], 0)
+  await settle()
+  current.unavailable = true
+  player.exitPodcast()
+  await settle()
+  const snap = player.getSnapshot()
+  assert.equal(snap.podcastMode, false)
+  assert.equal(snap.playing, false)
+  assert.equal(snap.index, 1)
+  assert.equal(snap.queue[1].title, 'waiting')
+  assert.equal(snap.currentTime, 38)
+  assert.equal(savedStates.at(-1).positionSec, 38)
+  assert.equal(savedStates.at(-1).podcastMode, false)
+  current.unavailable = false
+  player.play()
+  await settle()
+  assert.equal(player.getSnapshot().currentTime, 38)
+  assert.equal(player.getSnapshot().queue[1].resumeWaiting, undefined)
+  player.clear()
 })
 
 test('节目自然结束会清除断点，即使标称时长不准、结束后又收到暂停事件', async t => {

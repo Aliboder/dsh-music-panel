@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "f75b476569f4"
+    var CLIENT_BUILD = "d45c169de265"
 
     // ── src/client/app/runtime.js
     /**
@@ -34360,8 +34360,11 @@ window.__ModuleLoader__.load({
             duration: item && record.durationSec > 0 ? record.durationSec : 0 }
         }
         var restored = unpack(saved)
+        var music = restored.podcastMode && Array.isArray(saved.music?.queue) ? unpack(saved.music) : null
+        var fallback = !restored.queue.length && music !== null
+        if (fallback) restored = music
         if (!restored.queue.length) return false
-        if (deps.restoreMusic) deps.restoreMusic(restored.podcastMode && saved.music ? unpack(saved.music) : null)
+        if (deps.restoreMusic) deps.restoreMusic(fallback ? null : music)
         var selected = restored.queue[restored.index]
         if (selected && typeof mpCanPlayTrack === 'function' && !mpCanPlayTrack(selected)) selected.resumeWaiting = true
         deps.patch(restored)
@@ -34369,7 +34372,7 @@ window.__ModuleLoader__.load({
         deps.setPendingResume(restored.currentTime || null, selected?.path)
         if (restored.index < 0 || selected.resumeWaiting) return true
         deps.resetSession(restored.queue[restored.index])
-        deps.load(restored.index, readPrefs().autoResume === true)
+        deps.load(restored.index, !fallback && readPrefs().autoResume === true)
         return true
       }
 
@@ -37504,8 +37507,9 @@ window.__ModuleLoader__.load({
         }
         state = playbackState.merge({
           index: at,
-          currentTime: 0,
-          duration: 0,
+          // 退出播客时原音乐还要重新装载。此时立即关闭窗口也应保存切入前的进度。
+          currentTime: replacement?.currentTime || 0,
+          duration: replacement?.duration || 0,
           buffered: 0,
           // The panel reads this song's own figures, whether this is its first play or its tenth.
           gainTags: gainRecordFor(item),
@@ -38635,24 +38639,36 @@ window.__ModuleLoader__.load({
         },
         /** Leave podcast playback and restore the music queue the listener had before it. */
         exitPodcast: function () {
+          if (!state.podcastMode) {
+            if (pendingSelection?.replacement?.podcastMode) cancelSelection()
+            return
+          }
           var saved = savedPodcastPlayback
           savedPodcastPlayback = null
           if (saved === null) {
-            state = playbackState.merge({ podcastMode: false })
-            emit()
+            // 旧版快照可能只有节目，没有原音乐。退出时不能把节目留在音乐队列中。
+            api.clearQueue()
             return
           }
-          sessionApi.flushSessionPosition()
-          if (saved.index < 0 || !saved.queue[saved.index]) {
-            api.clearQueue()
-            state = playbackState.merge(saved)
-            sessionApi.savePlaybackState(true)
+          var selected = saved.queue[saved.index]
+          if (!selected || !mpCanPlayTrack(selected)) {
+            sessionApi.reportProviderPlayback()
+            sessionApi.flushListening(true)
+            sessionApi.flushSessionPosition()
+            api.clear()
+            if (selected) {
+              selected.resumeWaiting = true
+              pendingResumeSeconds = saved.currentTime || null
+              pendingResumePath = selected.path
+            }
+            state = playbackState.merge(Object.assign({}, saved, { podcastMode: false }))
+            emit()
           } else {
             pendingResumeSeconds = saved.currentTime || null
-            pendingResumePath = saved.queue[saved.index].path
+            pendingResumePath = selected.path
             commitLoad(saved.index, saved.playing === true, Object.assign({}, saved, { podcastMode: false }))
           }
-          emit()
+          sessionApi.savePlaybackState(true)
         },
         enqueueNext: function (track) { return addToMusicQueue([track], 'next') },
         canAppendMusic: function () { return !state.podcastMode && radioSession === null },
@@ -38696,7 +38712,6 @@ window.__ModuleLoader__.load({
           if (next.queue.length === state.queue.length && !state.podcastMode) return
           if (!keep(currentItem()) && state.podcastMode && savedPodcastPlayback) {
             api.exitPodcast()
-            sessionApi.savePlaybackState(true)
             return
           }
           if (!keep(currentItem())) {

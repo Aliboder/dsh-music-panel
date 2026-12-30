@@ -2156,8 +2156,9 @@ var mseFallbackToken = -1
     }
     state = playbackState.merge({
       index: at,
-      currentTime: 0,
-      duration: 0,
+      // 退出播客时原音乐还要重新装载。此时立即关闭窗口也应保存切入前的进度。
+      currentTime: replacement?.currentTime || 0,
+      duration: replacement?.duration || 0,
       buffered: 0,
       // The panel reads this song's own figures, whether this is its first play or its tenth.
       gainTags: gainRecordFor(item),
@@ -3287,24 +3288,36 @@ var mseFallbackToken = -1
     },
     /** Leave podcast playback and restore the music queue the listener had before it. */
     exitPodcast: function () {
+      if (!state.podcastMode) {
+        if (pendingSelection?.replacement?.podcastMode) cancelSelection()
+        return
+      }
       var saved = savedPodcastPlayback
       savedPodcastPlayback = null
       if (saved === null) {
-        state = playbackState.merge({ podcastMode: false })
-        emit()
+        // 旧版快照可能只有节目，没有原音乐。退出时不能把节目留在音乐队列中。
+        api.clearQueue()
         return
       }
-      sessionApi.flushSessionPosition()
-      if (saved.index < 0 || !saved.queue[saved.index]) {
-        api.clearQueue()
-        state = playbackState.merge(saved)
-        sessionApi.savePlaybackState(true)
+      var selected = saved.queue[saved.index]
+      if (!selected || !mpCanPlayTrack(selected)) {
+        sessionApi.reportProviderPlayback()
+        sessionApi.flushListening(true)
+        sessionApi.flushSessionPosition()
+        api.clear()
+        if (selected) {
+          selected.resumeWaiting = true
+          pendingResumeSeconds = saved.currentTime || null
+          pendingResumePath = selected.path
+        }
+        state = playbackState.merge(Object.assign({}, saved, { podcastMode: false }))
+        emit()
       } else {
         pendingResumeSeconds = saved.currentTime || null
-        pendingResumePath = saved.queue[saved.index].path
+        pendingResumePath = selected.path
         commitLoad(saved.index, saved.playing === true, Object.assign({}, saved, { podcastMode: false }))
       }
-      emit()
+      sessionApi.savePlaybackState(true)
     },
     enqueueNext: function (track) { return addToMusicQueue([track], 'next') },
     canAppendMusic: function () { return !state.podcastMode && radioSession === null },
@@ -3348,7 +3361,6 @@ var mseFallbackToken = -1
       if (next.queue.length === state.queue.length && !state.podcastMode) return
       if (!keep(currentItem()) && state.podcastMode && savedPodcastPlayback) {
         api.exitPodcast()
-        sessionApi.savePlaybackState(true)
         return
       }
       if (!keep(currentItem())) {

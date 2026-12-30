@@ -647,6 +647,26 @@ test('节目准备期间音乐继续前进，连续换节目后退出恢复到�
   assert.equal(audio.paused, false)
 })
 
+test('退出播客会取消准备中的下一期，迟到的响应不能重新切入节目', async t => {
+  const gate = Promise.withResolvers()
+  const { audio, requests } = podcastServer(t, 512, (n, reply) => n === 2 ? gate.promise.then(reply) : reply())
+  player.playList([{ title: 'music', path: '/music.mp3', durationSec: 120 }], 0)
+  await settle()
+  player.playPodcastList([episode('first')], 0)
+  await settle()
+  audio.readyState = 4
+  audio.paused = false
+  player.playPodcastList([episode('delayed')], 0)
+  await settle()
+  assert.equal(player.getSnapshot().queue[0].title, 'first')
+  player.exitPodcast()
+  gate.resolve()
+  await settle()
+  assert.equal(player.getSnapshot().queue[0].title, 'music')
+  assert.equal(player.getSnapshot().podcastMode, false)
+  assert.equal(requests[1].signal.aborted, true)
+})
+
 test('新队列准备时暂停会丢弃这次切换', async t => {
   let finish
   const { audio } = podcastServer(t, 512, (n, reply) =>

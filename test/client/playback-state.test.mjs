@@ -94,7 +94,7 @@ test('一万首队列只保存一份歌曲并在确认版本后仅发进度，�
   assert.equal(sent[3].queue.length, 10000)
 })
 
-function harness() {
+function harness(overrides = {}) {
   const sent = []
   let saved
   const state = { queue: [], baseQueue: [], index: -1, playMode: 'sequence', duration: 0, currentTime: 0 }
@@ -103,12 +103,14 @@ function harness() {
     onlineStreamUrl: () => 'mock', storedPlayMode: s => s.playMode || 'sequence',
     readPrefs: () => ({resumeOnStart:true,autoResume:true}), LOOP_OF_MODE: {},
     getJson: async url => url === 'state' ? {state: saved} : {tracks:[{path:'a'}]},
-    postJson: async (_url, body) => {sent.push(body); return {revision:'r'}}
+    postJson: async (_url, body) => {sent.push(body); return {revision:'r'}},
+    ...overrides,
   })
   const api = createPlaybackPersistence({ getState: () => state,
     currentItem: () => state.queue[state.index] || null, isLeader: () => true,
     patch: p => Object.assign(state,p), getMedia:()=>({syncMediaSession(){}}),resetSession(){},
-    setPendingResume: n => {state.pending=n}, load: i => {state.loaded=i} })
+    restoreMusic: music => { state.music = music },
+    setPendingResume: n => {state.pending=n}, load: (i, play) => {state.loaded=i;state.autoplay=play} })
   return {sent,state,api,read:s=>{saved=s;api.tryRestore()}}
 }
 test('原歌曲缺失时保留剩余曲目，不转移进度或自动播放', () => {
@@ -118,6 +120,19 @@ test('原歌曲缺失时保留剩余曲目，不转移进度或自动播放', ()
   assert.equal(state.currentTime,0)
   assert.equal(state.loaded,undefined)
   assert.ok(!state.pending)
+})
+test('启动时所有节目都已不可恢复，回到原音乐队列并保持暂停', () => {
+  const { state, api } = harness({ mpCanPlayTrack: item => item.kind !== 'podcast' })
+  const record = { format: 2, podcastMode: true, index: 0, positionSec: 12, queue: [{
+    path: 'online:netease:podcast:12', kind: 'podcast', onlineProvider: 'netease', onlineId: '22',
+  }], music: { queue: ['a', 'b'], index: 1, positionSec: 51, durationSec: 200 } }
+  assert.equal(api.restorePlayback(record, [{ path: 'a' }, { path: 'b' }]), true)
+  assert.equal(state.podcastMode, false)
+  assert.equal(state.music, null)
+  assert.equal(state.queue[state.index].path, 'b')
+  assert.equal(state.pending, 51)
+  assert.equal(state.loaded, 1)
+  assert.equal(state.autoplay, false)
 })
 test('队列清空写回空快照，启动期间换队列使旧的读取失效', async () => {
   const {state,api,read,sent}=harness()
