@@ -4,9 +4,22 @@
 
 import { mkdir, readdir, readFile, rename, rm, stat, unlink, utimes, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { writeJsonAtomic } from '../json-store.js'
+import { withJsonLock, writeJsonAtomic } from '../json-store.js'
 import { MIN_CACHEABLE_AUDIO_BYTES, VERSION, META_VERSION, KNOWN_EXTS, safeId, extOf, typeOfExt, finite, replayGainOf } from './util.js'
 import { assertCacheFolder, checkCacheFolder, CUSTOM_CACHE_FOLDER, prepareCacheFolder } from './directory.js'
+
+// Folia electron/localCoverAssets.cjs 的独立临时名和 finally 清理。
+// 先写齐再替换，失败时仍保留上一份可读的文件。
+async function replaceBytes(file, bytes) {
+  const nonce = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`
+  const temporaryDataPath = `${file}.${nonce}.tmp`
+  try {
+    await writeFile(temporaryDataPath, bytes)
+    await rename(temporaryDataPath, file)
+  } finally {
+    await rm(temporaryDataPath, { force: true }).catch(() => {})
+  }
+}
 
 export function createMediaCache(options) {
   const cache = {
@@ -26,6 +39,29 @@ function cacheAt(root, custom) {
   const coverRoot = join(root, 'cover')
   const versionFile = join(root, 'version.json')
   let preparing = null
+  const active = new Set()
+  let maintenance = Promise.resolve()
+
+  // 同一首歌的文件和元数据按调用顺序读写，不同歌曲仍可并行。
+  function byEntry(task) {
+    return (...args) => {
+      const [provider, id] = typeof args[0] === 'object' && args[0] ? [args[0].provider, args[0].id] : args
+      const key = audioBase(provider, id) || root
+      const ready = maintenance
+      const job = withJsonLock(process.platform === 'win32' ? key.toLowerCase() : key, () => ready.then(() => task(...args)))
+      active.add(job)
+      const done = () => active.delete(job)
+      job.then(done, done)
+      return job
+    }
+  }
+
+  // 淘汰和清空只等已经提交的文件操作，不等网络请求。之后的操作等维护完成。
+  function exclusive(task) {
+    const job = Promise.allSettled([maintenance, ...active]).then(() => task())
+    maintenance = job.catch(() => {})
+    return job
+  }
 
   function ensure() {
     if (preparing === null) preparing = prepare().catch(error => { preparing = null; throw error })
@@ -139,10 +175,7 @@ function cacheAt(root, custom) {
     const dir = join(audioRoot, safeId(entry.provider))
     await mkdir(dir, { recursive: true })
     const file = base + '.' + ext
-    const temp = file + '.' + process.pid + '.' + Date.now() + '.tmp'
-    await writeFile(temp, buffer)
-    await rm(file, { force: true }).catch(() => {})
-    await rename(temp, file)
+    await replaceBytes(file, buffer)
     for (const other of KNOWN_EXTS) {
       if (other !== ext) await unlink(base + '.' + other).catch(() => {})
     }
@@ -351,10 +384,7 @@ function cacheAt(root, custom) {
     const dir = join(coverRoot, safeId(entry.provider))
     await mkdir(dir, { recursive: true })
     const file = base + '.' + ext
-    const temp = file + '.' + process.pid + '.' + Date.now() + '.tmp'
-    await writeFile(temp, buffer)
-    await rm(file, { force: true }).catch(() => {})
-    await rename(temp, file)
+    await replaceBytes(file, buffer)
     for (const other of ['jpg', 'jpeg', 'png', 'webp', 'gif']) {
       if (other !== ext) await unlink(base + '.' + other).catch(() => {})
     }
@@ -438,22 +468,28 @@ function cacheAt(root, custom) {
 
   return {
     ensure,
-    custom,
+    // 分类清空还会删除默认缓存目录和版本记录。自选目录只清理插件专属子目录。
+    whileClearing: removeFiles => exclusive(async () => {
+      if (custom) await clear('all')
+      const result = await removeFiles()
+      preparing = null
+      return result
+    }),
     /** The cache root on disk, for the settings page's 缓存目录 row. */
     dir() {
       return root
     },
-    lookup,
-    touch,
-    store,
-    remove,
+    lookup: byEntry(lookup),
+    touch: byEntry(touch),
+    store: byEntry(store),
+    remove: byEntry(remove),
     entries,
-    prune,
-    coverFile,
-    writeCover,
-    hasCover,
+    prune: limit => exclusive(() => prune(limit)),
+    coverFile: byEntry(coverFile),
+    writeCover: byEntry(writeCover),
+    hasCover: byEntry(hasCover),
     stats,
-    clear,
+    clear: category => exclusive(() => clear(category)),
     root,
   }
 }

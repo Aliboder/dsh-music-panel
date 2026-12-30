@@ -48,16 +48,13 @@ export function categoriesCovered() {
 export async function clearOneCategory(options) {
   const { dir, roots, category, stores } = options
   if (!CLEARABLE_CATEGORIES.includes(category)) return { ok: false, reason: 'BAD_CATEGORY' }
+  const key = STORE_OF_CATEGORY[category]
+  const store = key == null ? null : stores?.[key]
   const remove = () => clearDataCategory(dir, category, Array.isArray(roots) ? roots : [], options.confirmTrash)
-  const cleared = category === 'library' && stores?.library?.whileClearing
-    ? await stores.library.whileClearing(remove) : await remove()
+  const cleared = store?.whileClearing ? await store.whileClearing(remove) : await remove()
   // Every store memoizes its file; clearing the files must also drop the memory copy,
   // or the next write puts the whole old payload back (and a restart reads the .bak).
   if (category === 'cache' || category === 'library') clearCoverCache()
-  const key = STORE_OF_CATEGORY[category]
-  const store = key === null || key === undefined ? null : stores?.[key]
-  // 自选的缓存父目录位于插件数据目录之外，目录本身及其他文件均归用户所有。
-  if (category === 'cache' && store?.custom) await store.clear('all')
   if (store !== null && store !== undefined && typeof store.invalidate === 'function') store.invalidate()
   return { ok: true, cleared, category }
 }

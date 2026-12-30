@@ -203,6 +203,25 @@ await mkdir(metaDir, { recursive: true })
 await writeFile(join(metaDir, 'stale.json'), JSON.stringify({ v: 99, id: 'stale' }))
 assert.equal(await cache.lookup(PROVIDER, 'stale'), null)
 
+// 同一首歌的两次下载可能同时完成，文件与元数据必须来自最后一次写入。
+{
+  const local = createMediaCache({ dir: join(dataDir, 'parallel-cache') })
+  await local.ensure()
+  const entries = Array.from({ length: 8 }, (_, index) => ({
+    provider: PROVIDER, id: 'same-track', mime: 'audio/mpeg', quality: index % 2 ? 'high' : 'standard',
+    buffer: Buffer.alloc(MIN_CACHEABLE_AUDIO_BYTES + index, index),
+  }))
+  await Promise.all(entries.map(item => local.store(item)))
+  const latest = await local.lookup(PROVIDER, 'same-track')
+  assert.equal(latest.quality, 'high')
+  assert.deepEqual(await readFile(latest.file), entries.at(-1).buffer)
+  await Promise.all(entries.map(item => local.writeCover({ ...item, mime: 'image/jpeg' })))
+  const cover = await local.coverFile(PROVIDER, 'same-track')
+  assert.deepEqual(await readFile(cover.file), entries.at(-1).buffer)
+  await Promise.all([local.store(entries[0]), local.clear('all')])
+  assert.equal((await local.stats()).files, 0)
+}
+
 // 自选路径是用户的目录。即便文件名和旧缓存完全相同，插件也无权接管这些文件。
 {
   const chosen = await mkdtemp(join(tmpdir(), 'dsh-music-custom-parent-'))
