@@ -71,7 +71,7 @@ assert.match(playerSource, /credentials: 'include'/, 'the artwork fetch carries 
 assert.match(playerSource, /toDataURL\('image\/jpeg'/, 'SMTC receives a JPEG data URL, not the proxy URL')
 assert.match(playerSource, /DELAY_MS = 1500/, 'artwork waits for the audio start')
 assert.match(playerSource, /publishedKey/, 'metadata has a single stable track key')
-assert.match(playerSource, /deps\.getState\(\)\.queue\.length === 0 && publishedKey !== ''/, 'a transient missing item does not clear the SMTC card')
+// 临时缺少当前行、主动卸载与清空时的卡片行为在 media-session.test.mjs 中执行真实代码验证。
 assert.match(playerSource, /function writeMetadata[\s\S]{0,400}setPositionState\(position\)[\s\S]{0,300}new MediaMetadata/, 'position state is valid before metadata is replaced')
 assert.match(playerSource, /isFinite\(audio\.duration\)/, 'the element duration is the fallback while the state has no duration')
 assert.match(playerSource, /publishedKey !== keyOf\(item\)[\s\S]{0,120}syncMediaSession\(\)/, 'the time update republishes until the card is written')

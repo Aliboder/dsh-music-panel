@@ -7,6 +7,7 @@
  * 而不是一直停在空卡片上。
  */
 import assert from 'node:assert/strict'
+import { loadFragment } from './helpers/fragment.mjs'
 
 const mediaSession = {
   metadata: null,
@@ -18,6 +19,28 @@ const mediaSession = {
 }
 Object.defineProperty(navigator, 'mediaSession', { value: mediaSession, configurable: true })
 globalThis.MediaMetadata = function MediaMetadata(init) { Object.assign(this, init) }
+
+// 切换过程中的短暂无当前行和主动卸载音频，队列都可以非空。
+{
+  const { createMediaSession } = loadFragment('src/client/services/player/host/media-session.js', {
+    navigator, MediaMetadata, clamp: (value, lo, hi) => Math.min(hi, Math.max(lo, value)),
+    createMediaArtwork: () => ({ srcOf: () => '', read: () => ({ list: [] }), cancel() {} }),
+  })
+  const queue = [{ path: 'online:qq:1', title: '过渡前' }]
+  let current = queue[0]
+  const bridge = createMediaSession({
+    getState: () => ({ queue, duration: 123, currentTime: 15 }),
+    currentItem: () => current,
+  })
+  bridge.syncMediaSession()
+  assert.equal(mediaSession.metadata.title, '过渡前')
+  current = null
+  bridge.syncMediaSession()
+  assert.equal(mediaSession.metadata.title, '过渡前', '切歌时短暂没有当前行不能撤卡')
+  bridge.syncMediaSession(true)
+  assert.equal(mediaSession.metadata, null)
+  mediaSession.positions.length = 0
+}
 
 function createAudioElement() {
   const listeners = new Map()
