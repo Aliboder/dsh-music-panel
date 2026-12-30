@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { mountLibrary } from './browse-checks.mjs'
 
 // 通过真实设置页进入，使用发布分包。只用本地合成歌词与时钟，不请求音乐服务。
@@ -189,13 +190,23 @@ export async function checkStudio(page) {
       await dialog.locator('img[src^="blob:"]').first().waitFor({ state: 'attached' })
       const frequency = dialog.locator('input.mp-range.mp-tempera-range').first()
       assert.ok(await frequency.evaluate(node => parseFloat(node.style.getPropertyValue('--mp-fill')) === node.valueAsNumber * 100))
+      // 用分包内的 fflate 导出草稿，再从同一个 zip 追加。两份图片应有独立的引用。
+      const [archive] = await Promise.all([
+        page.waitForEvent('download'),
+        click(dialog, '导出备份'),
+      ])
+      await dialog.locator('input[accept*=".zip"]').setInputFiles({
+        name: archive.suggestedFilename(), mimeType: 'application/zip', buffer: await readFile(await archive.path()),
+      })
+      await dialog.locator('img[src^="blob:"]').nth(1).waitFor({ state: 'attached' })
       await page.keyboard.press('Escape')
-      await page.waitForFunction(() => panel.prefsStore.get().temperaLayerImageAssets?.length === 1)
+      await page.waitForFunction(() => panel.prefsStore.get().temperaLayerImageAssets?.length === 2)
       await side.locator('img[src^="blob:"]').first().waitFor({ state: 'attached' })
       assert.ok(await page.evaluate(async () => {
         const saved = JSON.parse(localStorage.getItem('music.prefs.v2'))
-        const image = saved.temperaLayerImageAssets[0]
-        if (!image.assetKey || image.url || image.id !== saved.temperaTuning.layerImages[0].id) return false
+        const images = saved.temperaLayerImageAssets
+        if (new Set(images.map(item => item.id)).size !== 2 ||
+            images.some((image, i) => !image.assetKey || image.url || image.id !== saved.temperaTuning.layerImages[i].id)) return false
         await panel.mpClearImages(false)
         return panel.prefsStore.get().temperaLayerImageAssets.length === 0
       }))

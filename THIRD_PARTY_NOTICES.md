@@ -95,9 +95,37 @@ Folia 的在线层架构。
 | 包 | 版本 | 许可 | 用途 |
 |---|---|---|---|
 | `@neteasecloudmusicapienhanced/api` | 4.41.1 | MIT | 网易云：搜索、取链、歌词、扫码登录、歌单、专辑 |
-| `@yakult-green-tea/qq-music-api` | 3.3.6 | MIT | QQ 音乐：搜索、取链、歌词、扫码登录 |
+| `@yakult-green-tea/qq-music-api` | 3.3.9 | MIT | QQ 音乐：搜索、取链、歌词、扫码登录 |
 | `qishui-music-api` | 0.2.2 | MIT | 汽水音乐：Host 侧已注册为在线平台，提供扫码登录、搜索、播放地址、歌词、歌单与喜欢 |
 | `kugoumusicapi` | 1.6.0（vendored in `src/host/vendor/kugoumusicapi/`） | MIT，全文见该目录 `LICENSE` | 酷狗：Host 侧的全部平台请求（扫码登录、搜索、取链、歌词、歌单、云盘、排行、写入），由移植的 Folia 音源模块调用；版本与上游 `sources/kugou/package.json` 一致 |
+
+## fflate
+
+The lyrics studio bundles [fflate](https://github.com/101arrowz/fflate) 0.8.4 for importing and exporting the Tempera image pool. The Host also uses it to unpack the optional HiFi runtime.
+
+```text
+MIT License
+
+Copyright (c) 2026 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## OpenCC.js and WanaKana
 
