@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fakeReq, fakeRes } from '../helpers.mjs'
 import { handleDataRoutes } from '../../src/host/http/routes/data.js'
+import { createMediaCache, MIN_CACHEABLE_AUDIO_BYTES } from '../../src/host/stores/media-cache.js'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -18,6 +19,32 @@ test('plugin-data 允许单独清的每个类别都被映射表解释过（防�
   assert.deepEqual(categoriesCovered(), [], '新增类别必须在 STORE_OF_CATEGORY 里登记（没有 store 就写 null）')
   for (const category of CLEARABLE_CATEGORIES) {
     assert.ok(category in STORE_OF_CATEGORY, category + ' 没登记')
+  }
+})
+
+test('分类与全部清理覆盖自定义目录下的插件缓存，保留用户文件', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-clear-'))
+  const parent = await mkdtemp(join(tmpdir(), 'dsh-custom-cache-'))
+  const mediaCache = createMediaCache({ dir: join(dir, 'cache') })
+  mediaCache.setDir(parent)
+  await writeFile(join(parent, 'personal.txt'), 'keep')
+  try {
+    for (const category of ['cache', 'all']) {
+      const item = { provider: 'qq', id: 'fixture', buffer: Buffer.alloc(MIN_CACHEABLE_AUDIO_BYTES, 1) }
+      await mediaCache.store(item)
+      await mediaCache.writeCover(item)
+      assert.equal((await mediaCache.stats()).files, 2)
+      if (category === 'cache') {
+        await clearOneCategory({ dir, category, stores: { mediaCache } })
+      } else {
+        await clearAllPluginData({ dir, resetData: () => mediaCache.clear('all') })
+      }
+      assert.equal((await mediaCache.stats()).files, 0)
+      assert.equal(await readFile(join(parent, 'personal.txt'), 'utf8'), 'keep')
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+    await rm(parent, { recursive: true, force: true })
   }
 })
 

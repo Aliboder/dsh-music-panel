@@ -3,39 +3,40 @@
  */
 
 import { mkdir, readdir, readFile, rename, rm, stat, unlink, utimes, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { writeJsonAtomic } from '../json-store.js'
 import { MIN_CACHEABLE_AUDIO_BYTES, VERSION, META_VERSION, KNOWN_EXTS, safeId, extOf, typeOfExt, finite, replayGainOf } from './util.js'
+import { assertCacheFolder, checkCacheFolder, CUSTOM_CACHE_FOLDER, prepareCacheFolder } from './directory.js'
+
 export function createMediaCache(options) {
-  // options.dir is the cache root itself: the default <data>/cache, or the folder the
-  // listener picked in 存储与备份 → 缓存目录.
-  let root = options.dir
-  let audioRoot = join(root, 'audio')
-  let coverRoot = join(root, 'cover')
-  let versionFile = join(root, 'version.json')
+  const cache = {
+    setDir(dir) {
+      const custom = typeof dir === 'string' && dir.trim() !== '' && resolve(dir) !== resolve(options.dir)
+      const root = custom ? join(dir, CUSTOM_CACHE_FOLDER) : options.dir
+      // 每次切换都使用独立的路径闭包。旧的异步迁移、写入和清理不能落到新目录。
+      if (cache.root !== root) Object.assign(cache, cacheAt(root, custom))
+    },
+  }
+  cache.setDir(options.dir)
+  return cache
+}
+
+function cacheAt(root, custom) {
+  const audioRoot = join(root, 'audio')
+  const coverRoot = join(root, 'cover')
+  const versionFile = join(root, 'version.json')
   let preparing = null
 
-  /**
-   * Point the store at another directory (the listener's 缓存目录 setting). Nothing is
-   * moved: the old directory keeps its files, and the store starts from the new one.
-   */
-  function setDir(dir) {
-    const base = typeof dir === 'string' && dir.trim() !== '' ? dir : options.dir
-    root = base
-    audioRoot = join(root, 'audio')
-    coverRoot = join(root, 'cover')
-    versionFile = join(root, 'version.json')
-    preparing = null
-  }
-
   function ensure() {
-    if (preparing === null) preparing = prepare()
+    if (preparing === null) preparing = prepare().catch(error => { preparing = null; throw error })
     return preparing
   }
 
   async function prepare() {
+    if (custom) await prepareCacheFolder(root)
     await mkdir(audioRoot, { recursive: true })
     await mkdir(coverRoot, { recursive: true })
+    if (custom) return true
     let version = 0
     try {
       const saved = JSON.parse(await readFile(versionFile, 'utf8'))
@@ -76,6 +77,7 @@ export function createMediaCache(options) {
   /** One song's cached audio, or null. The file must still match its record. */
   async function lookup(provider, id) {
     await ensure()
+    if (custom) await assertCacheFolder(root, safeId(provider))
     const base = audioBase(provider, id)
     if (base === null) return null
     const meta = await readMetaFile(base + '.json')
@@ -108,6 +110,7 @@ export function createMediaCache(options) {
 
   /** Keep an entry alive without changing what it holds: used by the LRU. */
   async function touch(provider, id) {
+    if (custom && !await checkCacheFolder(root, safeId(provider)).catch(() => false)) return false
     const base = audioBase(provider, id)
     if (base === null) return false
     const metaFile = base + '.json'
@@ -127,6 +130,7 @@ export function createMediaCache(options) {
    */
   async function store(entry) {
     await ensure()
+    if (custom) await assertCacheFolder(root, safeId(entry.provider))
     const base = audioBase(entry.provider, entry.id)
     if (base === null) return null
     const buffer = entry.buffer
@@ -161,6 +165,7 @@ export function createMediaCache(options) {
   }
 
   async function remove(provider, id) {
+    if (custom) await assertCacheFolder(root, safeId(provider))
     const base = audioBase(provider, id)
     let removed = 0
     if (base !== null) {
@@ -182,6 +187,7 @@ export function createMediaCache(options) {
   /** Every audio entry under the store, newest meta first (for stats and pruning). */
   async function entries() {
     await ensure()
+    if (custom) await assertCacheFolder(root)
     const list = []
     let providers
     try {
@@ -318,6 +324,7 @@ export function createMediaCache(options) {
 
   async function coverFile(provider, id) {
     await ensure()
+    if (custom) await assertCacheFolder(root, safeId(provider))
     const base = coverBase(provider, id)
     if (base === null) return null
     const meta = await readMetaFile(base + '.json')
@@ -335,6 +342,7 @@ export function createMediaCache(options) {
 
   async function writeCover(entry) {
     await ensure()
+    if (custom) await assertCacheFolder(root, safeId(entry.provider))
     const base = coverBase(entry.provider, entry.id)
     if (base === null) return null
     const buffer = entry.buffer
@@ -403,6 +411,8 @@ export function createMediaCache(options) {
    * they are that play's assets, as in Folia's media category.
    */
   async function clear(category) {
+    // 即便之前已经初始化过，也须重新确认目录归属，避免用户移动或替换目录后误删。
+    if (custom && !await checkCacheFolder(root)) return 0
     const which = category === 'cover' ? 'cover' : category === 'audio' ? 'audio' : 'all'
     let removed = 0
     if (which !== 'cover') {
@@ -428,7 +438,7 @@ export function createMediaCache(options) {
 
   return {
     ensure,
-    setDir,
+    custom,
     /** The cache root on disk, for the settings page's 缓存目录 row. */
     dir() {
       return root

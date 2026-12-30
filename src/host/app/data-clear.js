@@ -56,6 +56,8 @@ export async function clearOneCategory(options) {
   if (category === 'cache' || category === 'library') clearCoverCache()
   const key = STORE_OF_CATEGORY[category]
   const store = key === null || key === undefined ? null : stores?.[key]
+  // 自选的缓存父目录位于插件数据目录之外，目录本身及其他文件均归用户所有。
+  if (category === 'cache' && store?.custom) await store.clear('all')
   if (store !== null && store !== undefined && typeof store.invalidate === 'function') store.invalidate()
   return { ok: true, cleared, category }
 }

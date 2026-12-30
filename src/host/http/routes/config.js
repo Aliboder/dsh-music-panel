@@ -6,12 +6,13 @@
 import { access, constants, mkdir, readdir, stat, unlink, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { fail, readJson, sendJson } from '../http.js'
+import { checkCacheFolder, CUSTOM_CACHE_FOLDER } from '../../stores/media-cache/directory.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
 
 // 导入预览沿用实际配置归一化，绝不创建目录、写配置或重启监视器。
-async function previewImport(settings, input, validateRoots) {
+async function previewImport(settings, input, validateRoots, defaultCacheDir) {
   const current = await settings.read()
   const patch = { ...input }
   const skipped = []
@@ -31,6 +32,9 @@ async function previewImport(settings, input, validateRoots) {
     try {
       if (!isAbsolute(patch.cacheDir) || !(await stat(patch.cacheDir)).isDirectory()) throw new Error()
       await access(patch.cacheDir, constants.W_OK)
+      if (resolve(patch.cacheDir) !== resolve(defaultCacheDir)) {
+        await checkCacheFolder(join(patch.cacheDir, CUSTOM_CACHE_FOLDER))
+      }
     } catch {
       skipped.push(patch.cacheDir)
       delete patch.cacheDir
@@ -125,7 +129,7 @@ export async function handleConfigRoutes(ctx, req, res, route) {
         return err(res, 400, 'BAD_JSON', '请求体不是合法 JSON')
       }
       if (body?.previewImport && typeof body.previewImport === 'object') {
-        const preview = await previewImport(settings, body.previewImport, validateRoots)
+        const preview = await previewImport(settings, body.previewImport, validateRoots, defaultCacheDir)
         return ok(res, 200, { ok: true, preview })
       }
       const expected = body?.importExpected
@@ -176,10 +180,14 @@ export async function handleConfigRoutes(ctx, req, res, route) {
         try {
           if (expected && patch.cacheDir) await access(cacheTarget, constants.W_OK)
           else await mkdir(cacheTarget, { recursive: true })
+          if (resolve(cacheTarget) !== resolve(defaultCacheDir)) {
+            await checkCacheFolder(join(cacheTarget, CUSTOM_CACHE_FOLDER))
+          }
           const probe = join(cacheTarget, '.write-test-' + process.pid + '-' + Date.now())
-          await writeFile(probe, '')
+          await writeFile(probe, '', { flag: 'wx' })
           await unlink(probe)
-        } catch {
+        } catch (error) {
+          if (error.code === 'CACHE_DIR_CONFLICT') return err(res, 400, 'BAD_CACHE_DIR', error.message)
           return err(res, 400, 'BAD_CACHE_DIR', '缓存目录不可写')
         }
       }

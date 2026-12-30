@@ -111,6 +111,17 @@ test('config 返回并保存缓存目录与目录监视开关', async () => {
     )
     assert.equal(res.status, 400)
     assert.equal(res.json().error.code, 'BAD_CACHE_DIR')
+    const occupied = join(dir, 'occupied')
+    const personal = join(occupied, 'dsh-music-panel-cache', 'personal.txt')
+    await mkdir(join(occupied, 'dsh-music-panel-cache'), { recursive: true })
+    await writeFile(personal, 'keep')
+    res = fakeRes()
+    await handle(fakeReq('/music/config', 'POST', { 'content-type': 'application/json' },
+      JSON.stringify({ cacheDir: occupied })), res)
+    assert.equal(res.status, 400)
+    assert.equal(res.json().error.code, 'BAD_CACHE_DIR')
+    assert.equal(config().cacheDir, join(dir, 'custom-cache'))
+    assert.equal(await readFile(personal, 'utf8'), 'keep')
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

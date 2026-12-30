@@ -4,7 +4,7 @@
  */
 
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, readdir, rename, symlink, writeFile } from 'node:fs/promises'
 import { PassThrough } from 'node:stream'
 import { handleCoversRoutes } from '../../src/host/http/routes/online/covers.js'
 import { tmpdir } from 'node:os'
@@ -202,6 +202,55 @@ const metaDir = join(dataDir, 'cache', 'audio', PROVIDER)
 await mkdir(metaDir, { recursive: true })
 await writeFile(join(metaDir, 'stale.json'), JSON.stringify({ v: 99, id: 'stale' }))
 assert.equal(await cache.lookup(PROVIDER, 'stale'), null)
+
+// 自选路径是用户的目录。即便文件名和旧缓存完全相同，插件也无权接管这些文件。
+{
+  const chosen = await mkdtemp(join(tmpdir(), 'dsh-music-custom-parent-'))
+  const local = createMediaCache({ dir: join(dataDir, 'private-cache') })
+  for (const folder of ['online', 'audio', 'cover']) {
+    await mkdir(join(chosen, folder, PROVIDER), { recursive: true })
+    await writeFile(join(chosen, folder, PROVIDER, ID + (folder === 'cover' ? '.jpg' : '.mp3')), 'personal')
+  }
+  await writeFile(join(chosen, 'version.json'), '{"notes":"personal"}')
+  local.setDir(chosen)
+  await local.ensure()
+  assert.equal(await readFile(join(chosen, 'online', PROVIDER, ID + '.mp3'), 'utf8'), 'personal')
+  assert.equal(await readFile(join(chosen, 'version.json'), 'utf8'), '{"notes":"personal"}')
+  await local.store({ provider: PROVIDER, id: ID, mime: 'audio/mpeg', buffer: audioBytes(MIN_CACHEABLE_AUDIO_BYTES) })
+  await local.writeCover({ provider: PROVIDER, id: ID, mime: 'image/jpeg', buffer: audioBytes(2048) })
+  assert.ok(await local.lookup(PROVIDER, ID))
+  assert.ok(await local.hasCover(PROVIDER, ID))
+  assert.equal((await local.stats()).files, 2)
+  await local.clear('audio')
+  assert.equal(await local.lookup(PROVIDER, ID), null)
+  assert.ok(await local.hasCover(PROVIDER, ID))
+  await local.clear('all')
+  assert.equal((await local.stats()).files, 0)
+  assert.equal(await readFile(join(chosen, 'audio', PROVIDER, ID + '.mp3'), 'utf8'), 'personal')
+  assert.equal(await readFile(join(chosen, 'cover', PROVIDER, ID + '.jpg'), 'utf8'), 'personal')
+  const folder = local.dir()
+  assert.equal(folder, join(chosen, 'dsh-music-panel-cache'))
+  await rename(folder, join(chosen, 'previous'))
+  await mkdir(join(folder, 'audio'), { recursive: true })
+  await writeFile(join(folder, 'audio', 'personal.txt'), 'untouched')
+  await assert.rejects(local.clear('all'), { code: 'CACHE_DIR_CONFLICT' })
+  await assert.rejects(local.store({ provider: PROVIDER, id: ID, buffer: audioBytes(MIN_CACHEABLE_AUDIO_BYTES) }),
+    { code: 'CACHE_DIR_CONFLICT' })
+  assert.equal(await readFile(join(folder, 'audio', 'personal.txt'), 'utf8'), 'untouched')
+}
+
+{
+  const chosen = await mkdtemp(join(tmpdir(), 'dsh-cache-link-'))
+  const outside = join(chosen, 'unrelated')
+  await mkdir(outside)
+  await writeFile(join(outside, 'original.txt'), 'keep')
+  await symlink(outside, join(chosen, 'dsh-music-panel-cache'), process.platform === 'win32' ? 'junction' : 'dir')
+  const local = createMediaCache({ dir: join(dataDir, 'cache') })
+  local.setDir(chosen)
+  await assert.rejects(local.ensure(), { code: 'CACHE_DIR_CONFLICT' })
+  await assert.rejects(local.clear('all'), { code: 'CACHE_DIR_CONFLICT' })
+  assert.deepEqual(await readdir(outside), ['original.txt'])
+}
 
 console.log('media-cache.test.mjs ok')
 
