@@ -123,6 +123,7 @@ export async function checkSwitches(page, errors) {
 /** 用编译后的页面检查备份入口和批量入队，全程只用本地模拟数据。 */
 export async function checkPanelControls(page) {
   await checkNativePlayback(page)
+  await checkPlaybackFade(page)
   await checkQueueAudioInfo(page)
   await checkHifiVolume(page)
   await page.evaluate(() => {
@@ -224,6 +225,43 @@ async function checkNativePlayback(page) {
     await page.unroute(stream)
   }
   console.log('缺少 Web Audio 时，原生音频装载、计时、静音、压低音量、暂停与跳转通过')
+}
+
+async function checkPlaybackFade(page) {
+  const stream = '**/music/stream?*'
+  await page.route(stream, route => route.fulfill({ contentType: 'audio/wav', body: wavBuffer(6, 16000) }))
+  const initial = await page.evaluate(() => {
+    const player = panel.player
+    const initial = { muted: player.getSnapshot().muted, fade: panel.prefsStore.get().playbackFade }
+    player.attachAudio(document.createElement('audio'))
+    player.setPlaybackFade(true)
+    player.setMuted(true)
+    player.playList([{ path: '/test/fade.wav', title: '淡出测试', durationSec: 6 }], 0)
+    return initial
+  })
+  try {
+    await page.waitForFunction(() => panel.player.getActiveAudio()?.currentTime > 0.05, null, { timeout: 4000 })
+    const before = await page.evaluate(() => {
+      const player = panel.player
+      if (!player.getWave()) throw Error('测试需要 Web Audio')
+      const at = player.getActiveAudio().currentTime
+      player.toggle()
+      player.toggle()
+      return at
+    })
+    await page.waitForFunction(at => panel.player.getActiveAudio().currentTime > at + 0.8, before, { timeout: 4000 })
+    await page.evaluate(() => panel.player.pause())
+    await page.waitForFunction(() => panel.player.getActiveAudio().paused, null, { timeout: 2000 })
+  } finally {
+    await page.evaluate(initial => {
+      panel.player.clear()
+      panel.player.attachAudio(null)
+      panel.player.setMuted(initial.muted)
+      panel.player.setPlaybackFade(initial.fade === true)
+    }, initial)
+    await page.unroute(stream)
+  }
+  console.log('Web Audio 暂停淡出时再次切换可撤销暂停，单按暂停正常生效')
 }
 
 async function checkHifiVolume(page) {

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "f53b6c030189"
+    var CLIENT_BUILD = "6e70b521e1be"
 
     // ── src/client/app/runtime.js
     /**
@@ -31858,7 +31858,8 @@ window.__ModuleLoader__.load({
         }
         var withFade = !(playOptions !== null && typeof playOptions === 'object' && playOptions.fade === false)
         var controller = withFade ? fadeController() : null
-        var token = controller === null ? null : controller.prepareFadeIn()
+        // Folia usePlaybackTransportController 只给确实停着的元素准备淡入。
+        var token = controller && (element.paused || element.ended) ? controller.prepareFadeIn() : null
         function failed(error) {
           if (controller !== null) controller.abortFadeIn(token)
           if (!isCurrent()) return false
@@ -32046,6 +32047,8 @@ window.__ModuleLoader__.load({
         seek: seek,
         stop: stop,
         crossfadeTo: crossfadeTo,
+        isFadingOut: function () { return fade !== null && fade.isFadingOut() },
+        cancelPendingPause: function () { return fade !== null && fade.cancelPendingPause() },
         setDeckReplayGain: setDeckReplayGain,
         setDeckTrim: setDeckTrim,
         getBalanceMeter: getBalanceMeter,
@@ -38694,8 +38697,7 @@ window.__ModuleLoader__.load({
         select: function (list, at) {
           if (!list || list.length === 0 || at < 0) return
           if (at === state.index && sameQueue(list, state.queue)) {
-            if (actualPlaying()) api.pause()
-            else api.play()
+            api.toggle()
             return
           }
           if (!sameQueue(list, state.queue)) {
@@ -38879,6 +38881,11 @@ window.__ModuleLoader__.load({
             return
           }
           if (audio === null) return
+          // Folia usePlaybackTransportController：淡出尚未暂停元素，直接撤销待执行的暂停。
+          if (foliaTransport?.isFadingOut() && !audio.paused && foliaTransport.cancelPendingPause()) {
+            syncPlaying()
+            return
+          }
           var context = api.ensureAnalyser()
           if (context !== null && audioContext !== null && audioContext.state === 'suspended') {
             audioContext.resume().catch(function () {
@@ -38943,8 +38950,8 @@ window.__ModuleLoader__.load({
           wakeLockController.syncWakeLock(actualPlaying())
         },
         toggle: function () {
-          // 判据与图标同源：元素实际在放就暂停，否则开始。
-          if (actualPlaying()) api.pause()
+          // 淡出期间元素仍在发声，此时再次按切换键是撤销暂停。
+          if (actualPlaying() && (mpHifiActive() || !foliaTransport?.isFadingOut())) api.pause()
           else api.play()
         },
         next: function () {

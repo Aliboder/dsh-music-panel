@@ -188,7 +188,8 @@ function createAudioElement() {
   return element
 }
 
-const context = createContext()
+// 和浏览器一致，离线解码不依赖任何一副播放音轨的生命周期。
+const decoder = createContext()
 const window = {
   __ModuleLoader__: {
     load(definition) {
@@ -196,11 +197,12 @@ const window = {
     },
   },
   AudioContext: function () {
-    return context
+    return createContext()
   },
   webkitAudioContext: function () {
-    return context
+    return createContext()
   },
+  OfflineAudioContext: function () { return decoder },
   localStorage: {
     getItem: (key) => {
       if (key === 'music.profile.v1') {
@@ -331,6 +333,31 @@ function podcastServer(t, total, respond, cached = false) {
   t.after(() => { player.clear(); player.attachAudio(null) })
   return { audio, requests, blobs }
 }
+
+test('暂停淡出期间再按播放或切换键会撤销暂停，原歌曲不中断也不重新起播', async t => {
+  const { audio } = podcastServer(t, 512)
+  player.setPlaybackFade(true)
+  player.playList([{ title: 'fading', path: '/fading.mp3', durationSec: 120 }], 0)
+  await settle()
+  audio.readyState = 4
+  audio.paused = false
+  audio.dispatch('playing')
+  const start = t.mock.method(audio, 'play')
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const resume of ['toggle', 'play', 'select']) {
+    player.toggle()
+    assert.equal(audio.paused, false, '声音仍在淡出')
+    if (resume === 'select') player.select(player.getSnapshot().queue, 0)
+    else player[resume]()
+    await settle()
+    t.mock.timers.tick(2000)
+    assert.equal(audio.paused, false, resume + ' 应撤销待执行的暂停')
+    assert.equal(start.mock.callCount(), 0, '已经在放时不重复调用 play()')
+  }
+  player.pause()
+  t.mock.timers.tick(2000)
+  assert.equal(audio.paused, true, '未撤销的暂停必须正常执行')
+})
 
 test('没有渐进播放地址时，长播客合并完整内容后从最后一次选择的位置起播', async t => {
   const total = 18 * 1024 * 1024 + 7
@@ -742,10 +769,10 @@ function prepareAutomixTest(t) {
     ? JSON.stringify({ crossfadeEnabled:true, automixEnabled:true, replayGainMode:'off' })
     : original(key))
   // 空白样本只走解码接口，节拍来自画像元数据，不播放外部文件。
-  context.decodeAudioData = async () => ({
+  decoder.decodeAudioData = async () => ({
     sampleRate: 1000, duration: 180, numberOfChannels: 1, getChannelData: () => new Float32Array(180000),
   })
-  t.after(() => { delete context.decodeAudioData })
+  t.after(() => { delete decoder.decodeAudioData })
   const { audio } = podcastServer(t, 512)
   audio.duration = 180
   audio.readyState = 4

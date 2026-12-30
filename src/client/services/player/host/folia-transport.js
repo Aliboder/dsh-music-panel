@@ -195,7 +195,8 @@ function createFoliaTransport(options) {
     }
     var withFade = !(playOptions !== null && typeof playOptions === 'object' && playOptions.fade === false)
     var controller = withFade ? fadeController() : null
-    var token = controller === null ? null : controller.prepareFadeIn()
+    // Folia usePlaybackTransportController 只给确实停着的元素准备淡入。
+    var token = controller && (element.paused || element.ended) ? controller.prepareFadeIn() : null
     function failed(error) {
       if (controller !== null) controller.abortFadeIn(token)
       if (!isCurrent()) return false
@@ -383,6 +384,8 @@ function createFoliaTransport(options) {
     seek: seek,
     stop: stop,
     crossfadeTo: crossfadeTo,
+    isFadingOut: function () { return fade !== null && fade.isFadingOut() },
+    cancelPendingPause: function () { return fade !== null && fade.cancelPendingPause() },
     setDeckReplayGain: setDeckReplayGain,
     setDeckTrim: setDeckTrim,
     getBalanceMeter: getBalanceMeter,

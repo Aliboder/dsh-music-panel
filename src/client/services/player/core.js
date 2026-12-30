@@ -3319,8 +3319,7 @@ var mseFallbackToken = -1
     select: function (list, at) {
       if (!list || list.length === 0 || at < 0) return
       if (at === state.index && sameQueue(list, state.queue)) {
-        if (actualPlaying()) api.pause()
-        else api.play()
+        api.toggle()
         return
       }
       if (!sameQueue(list, state.queue)) {
@@ -3504,6 +3503,11 @@ var mseFallbackToken = -1
         return
       }
       if (audio === null) return
+      // Folia usePlaybackTransportController：淡出尚未暂停元素，直接撤销待执行的暂停。
+      if (foliaTransport?.isFadingOut() && !audio.paused && foliaTransport.cancelPendingPause()) {
+        syncPlaying()
+        return
+      }
       var context = api.ensureAnalyser()
       if (context !== null && audioContext !== null && audioContext.state === 'suspended') {
         audioContext.resume().catch(function () {
@@ -3568,8 +3572,8 @@ var mseFallbackToken = -1
       wakeLockController.syncWakeLock(actualPlaying())
     },
     toggle: function () {
-      // 判据与图标同源：元素实际在放就暂停，否则开始。
-      if (actualPlaying()) api.pause()
+      // 淡出期间元素仍在发声，此时再次按切换键是撤销暂停。
+      if (actualPlaying() && (mpHifiActive() || !foliaTransport?.isFadingOut())) api.pause()
       else api.play()
     },
     next: function () {
