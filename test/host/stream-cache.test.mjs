@@ -6,6 +6,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { once } from 'node:events'
+import { gzipSync } from 'node:zlib'
 import { createStreamUrlCache } from '../../src/host/http/routes/online/stream-cache.js'
 import { sniffFileAudioMime } from '../../src/host/http/routes/online/stream.js'
 import { createCacheWriter } from '../../src/host/services/media/cache-writer.js'
@@ -126,6 +127,31 @@ test('命中的地址在有效期内原样返回', () => {
   assert.equal(cache.get('qq', 'abc', 'high'), stream)
   time.advance(60 * 1000)
   assert.equal(cache.get('qq', 'abc', 'high'), stream, '一分钟还在有效期内')
+})
+
+test('上游响应已被 fetch 解压时不再把压缩长度当成音频长度，也不发出错误的桌面地址', async t => {
+  const decoded = 'fLaC' + '0123456789'.repeat(100)
+  const data = gzipSync(decoded)
+  const upstream = createServer((req, res) => {
+    if (req.headers.range) res.setHeader('content-range', 'bytes 0-' + (data.length - 1) + '/' + data.length)
+    res.writeHead(req.headers.range ? 206 : 200, { 'content-type': 'audio/flac', 'content-encoding': 'gzip', 'content-length': data.length })
+    res.end(data)
+  })
+  upstream.listen(0, '127.0.0.1')
+  await once(upstream, 'listening')
+  t.after(() => new Promise(resolve => upstream.close(resolve)))
+  const source = await cachedRoutes(t, { lookup: async () => null }, async () => ({
+    url: 'http://127.0.0.1:' + upstream.address().port + '/sample',
+  }))
+  const response = await fetch(source, { headers: { 'x-music-seek-after': '0' } })
+  assert.equal(response.status, 200)
+  assert.equal(await response.text(), decoded)
+  for (const header of ['content-length', 'content-encoding', 'x-music-total-bytes', 'x-music-seek-url']) {
+    assert.equal(response.headers.get(header), null, header)
+  }
+  const partial = await fetch(source, { headers: { range: 'bytes=0-' } })
+  assert.equal(partial.status, 502)
+  assert.equal((await partial.json()).error.code, 'INVALID_AUDIO_RANGE')
 })
 
 test('按 provider / id / 音质分别缓存', () => {

@@ -208,6 +208,13 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
             upstreamStatus: Number(upstream.status) || 0,
           })
         }
+        // Folia electron/hifi/sourceBridge.cjs：fetch 已解压，传输长度不能当媒体长度。
+        const encoding = upstream.headers.get('content-encoding')
+        const decoded = encoding && encoding.toLowerCase() !== 'identity'
+        if (decoded && upstream.status === 206) {
+          await upstream.body?.cancel().catch(() => {})
+          return err(res, 502, 'INVALID_AUDIO_RANGE', '压缩分段与音频位置不一致')
+        }
         const seekStart = rangeStartOf(rangeHeader)
         // A container can only be sniffed from a request that starts at byte 0: a later
         // range begins mid-file. HEAD carries no body, so it keeps the header-derived type.
@@ -244,7 +251,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         // content-encoding and transfer-encoding). The player sizes a stream from that length
         // to decide whether a big file may be buffered at all, so publish the real total under
         // a custom name, which is relayed intact.
-        const totalBytes = onlineTotalBytes(upstream.headers)
+        const totalBytes = decoded ? null : onlineTotalBytes(upstream.headers)
         if (totalBytes !== null) headers['x-music-total-bytes'] = String(totalBytes)
         if (req.desktopTrack) {
           const track = req.desktopTrack
@@ -267,7 +274,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         } else if (!hasRange || upstream.status === 206) {
           await offer?.(headers, servedQuality)
         }
-        const totalHeader = upstream.headers.get('content-length')
+        const totalHeader = decoded ? null : upstream.headers.get('content-length')
         const total = Number(totalHeader)
         const ignoredRange = hasRange && upstream.status === 200
         // 桌面首次的定长探测遇到不支持分段的节点时，沿用完整响应顺序读取。
@@ -314,7 +321,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           headers['content-range'] = 'bytes ' + slice.start + '-' + slice.end + '/' + total
         } else {
           if (totalHeader !== null && !req.desktopTrack) headers['content-length'] = totalHeader
-          const contentRange = upstream.headers.get('content-range')
+          const contentRange = decoded ? null : upstream.headers.get('content-range')
           if (contentRange !== null) headers['content-range'] = contentRange
         }
         res.writeHead(slice || upstream.status === 206 ? 206 : 200, headers)
