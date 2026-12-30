@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { once } from 'node:events'
 import { createStreamUrlCache } from '../../src/host/http/routes/online/stream-cache.js'
+import { sniffFileAudioMime } from '../../src/host/http/routes/online/stream.js'
 import { createCacheWriter } from '../../src/host/services/media/cache-writer.js'
 import { createOnlineRoutes } from '../../src/host/http/routes/online.js'
 import { registry } from '../../src/host/providers/sources/index.js'
@@ -22,9 +23,9 @@ function clock() {
   }
 }
 
-async function cachedRoutes(t, mediaCache) {
+async function cachedRoutes(t, mediaCache, stream) {
   const provider = 'local-cache-fixture'
-  registry.register({ id: provider, kind: 'online', displayName: 'Cache fixture' })
+  registry.register({ id: provider, kind: 'online', displayName: 'Cache fixture', stream })
   const routes = createOnlineRoutes({
     settings: { read: async () => ({}) },
     profileState() {}, vipInfoState() {}, vipState() {}, invalidateProviderCaches() {}, mediaCache,
@@ -52,6 +53,7 @@ test('音频缓存与桌面临时地址都返回实际末尾字节，无效分�
   // 模拟平台把 FLAC 标成 MP3，缓存读头也必须按容器字节确定类型。
   const sample = 'fLaCbc0123456789'
   await writeFile(file, sample)
+  assert.equal(await sniffFileAudioMime(file), 'audio/flac')
   const source = await cachedRoutes(t, {
     lookup: async () => ({ file, size: sample.length, mime: 'audio/mpeg', quality: 'standard' }),
     touch: async () => {},
@@ -81,6 +83,39 @@ test('音频缓存与桌面临时地址都返回实际末尾字节，无效分�
       assert.equal(await response.text(), '')
     }
   }
+})
+
+test('缓存查到后文件被清理或替换，音频和封面按未命中处理，Host 仍能处理下一次请求', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-late-read-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const file = join(dir, 'fixture.mp3')
+  const audio = { file, size: 8, mime: 'audio/mpeg', quality: 'standard' }
+  assert.equal(await sniffFileAudioMime(file), null)
+  const cover = { file, size: 8, mime: 'image/jpeg' }
+  let touches = 0
+  const source = await cachedRoutes(t, {
+    lookup: async () => audio, coverFile: async () => cover,
+    touch: async () => { touches++ },
+  }, async () => ({
+    url: 'https://fixture.invalid/test',
+    open: async () => new Response('new-copy', { headers: { 'content-type': 'audio/mpeg', 'content-length': '8' } }),
+  }))
+  const art = source.replace('/stream?', '/cover?') + '&lookup=cache'
+  for (const state of ['missing', 'changed']) {
+    if (state === 'changed') await writeFile(file, 'short')
+    const fallback = await fetch(source)
+    assert.equal(fallback.status, 200)
+    assert.equal(fallback.headers.has('x-music-cache-hit'), false)
+    assert.equal(await fallback.text(), 'new-copy')
+    const noCover = await fetch(art)
+    assert.equal(noCover.status, 404)
+    assert.equal((await noCover.json()).error.code, 'NO_COVER')
+  }
+  assert.equal(touches, 0)
+  await writeFile(file, 'cache-ok')
+  assert.equal(await (await fetch(source)).text(), 'cache-ok')
+  assert.equal(await (await fetch(art)).text(), 'cache-ok')
+  assert.equal(touches, 1)
 })
 
 test('命中的地址在有效期内原样返回', () => {

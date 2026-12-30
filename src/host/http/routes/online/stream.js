@@ -3,6 +3,7 @@
  */
 
 import { open } from 'node:fs/promises'
+import { pipeline } from 'node:stream/promises'
 import { audioQualityLevelsOf, UNLISTED_AUDIO_QUALITY_LEVELS } from '../../../providers/sources/quality.js'
 
 export const ONLINE_UA =
@@ -56,17 +57,48 @@ export function sniffAudioMime(chunk) {
  * NetEase lossless copy carries the same wrong audio/mpeg label. Read the file's first bytes.
  */
 export async function sniffFileAudioMime(file) {
-  if (typeof file !== 'string' || file === '') return null
-  let handle = null
+  if (typeof file === 'string') {
+    let handle
+    try {
+      handle = await open(file, 'r')
+      return await sniffFileAudioMime(handle)
+    } catch {
+      return null
+    } finally {
+      await handle?.close().catch(() => {})
+    }
+  }
+  if (typeof file?.read !== 'function') return null
+  const header = Buffer.alloc(16)
+  const read = await file.read(header, 0, header.length, 0)
+  return sniffAudioMime(header.subarray(0, read.bytesRead))
+}
+
+// 查到缓存到写出响应之间，淘汰、重写或手动清空都可能移走文件。
+// 发头前按同一文件句柄检查长度、嗅探和读取，丢失时仍可走未命中分支。
+export async function sendCachedFile(req, res, entry, headers, { range, prepare } = {}) {
+  let file
   try {
-    handle = await open(file, 'r')
-    const header = Buffer.alloc(16)
-    const read = await handle.read(header, 0, header.length, 0)
-    return sniffAudioMime(header.subarray(0, read.bytesRead))
-  } catch (error) {
-    return null
+    file = await open(entry.file, 'r')
+    const info = await file.stat()
+    if (!info.isFile() || info.size !== entry.size) return false
+    if (prepare && await prepare(file) === false) return false
+    if (res.destroyed || res.writableEnded) return true
+    const start = range?.start ?? 0
+    const end = range?.end ?? entry.size - 1
+    headers['content-length'] = end - start + 1
+    if (range) headers['content-range'] = 'bytes ' + start + '-' + end + '/' + entry.size
+    res.writeHead(range ? 206 : 200, headers)
+    if (req.method === 'HEAD' || end < start) res.end()
+    else await pipeline(file.createReadStream({ start, end }), res)
+    return true
+  } catch {
+    if (!res.headersSent && !res.destroyed && !res.writableEnded) return false
+    // 与 Folia sourceBridge 一致，已经开始传输后只中断当前连接。
+    if (!res.destroyed && !res.writableEnded) res.destroy()
+    return true
   } finally {
-    if (handle !== null) await handle.close().catch(() => {})
+    await file?.close().catch(() => {})
   }
 }
 

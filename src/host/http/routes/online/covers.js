@@ -1,8 +1,6 @@
 /**
  * 在线封面：Subsonic 与各平台封面代理。
  */
-import { createReadStream } from 'node:fs'
-import { open } from 'node:fs/promises'
 import { fail, readJson, sendJson } from '../../http.js'
 import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
@@ -23,7 +21,7 @@ import {
   lrcTime,
 } from '../../../services/lyrics/lyrics-match-runner.js'
 import {
-  ONLINE_QUALITY_LADDER, ONLINE_REFERERS, ONLINE_UA, cdnFailureMessage, nextLowerOnlineQuality, onlineAudioMime, onlineLyricKey, onlineReferer, onlineSongId, peekFirstChunk, rangeStartOf, replayGainHeaders, retriableCdnStatus, sniffAudioMime, sniffFileAudioMime, writeUpstreamBody,
+  ONLINE_QUALITY_LADDER, ONLINE_REFERERS, ONLINE_UA, cdnFailureMessage, nextLowerOnlineQuality, onlineAudioMime, onlineLyricKey, onlineReferer, onlineSongId, peekFirstChunk, rangeStartOf, replayGainHeaders, retriableCdnStatus, sendCachedFile, sniffAudioMime, sniffFileAudioMime, writeUpstreamBody,
 } from './stream.js'
 
 function ok(res, ...args) { sendJson(res, ...args); return true }
@@ -108,14 +106,11 @@ export async function handleCoversRoutes(ctx, req, res, route) {
         if (!cachedCover && ['album', 'artist', 'playlist'].includes(kind) && /^[0-9]+$/.test(id)) {
           cachedCover = await mediaCache.coverFile(provider, await ctx.storageId(provider, kind + '-' + id))
         }
-        if (cachedCover !== null) {
-          res.writeHead(200, {
+        if (cachedCover && request?.cover() !== false) {
+          if (await sendCachedFile(req, res, cachedCover, {
             'content-type': cachedCover.mime,
             'cache-control': 'public, max-age=604800',
-            'content-length': cachedCover.size,
-          })
-          createReadStream(cachedCover.file).pipe(res)
-          return true
+          })) return true
         }
       }
       let target = mediaUrl.trim()

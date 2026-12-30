@@ -12,8 +12,6 @@
  */
 
 import { createHash } from 'node:crypto'
-import { createReadStream } from 'node:fs'
-import { open } from 'node:fs/promises'
 import { fail, readJson, sendJson } from '../http.js'
 import { isAllowedCoverUrl } from '../url-safety.js'
 import { readTrackMeta } from '../../services/media/meta.js'
@@ -49,7 +47,7 @@ import { handleLibraryRoutes } from './online/library.js'
 import { handleCoversRoutes } from './online/covers.js'
 import { handleCacheRoutes } from './online/cache.js'
 import {
-  ONLINE_QUALITY_LADDER, ONLINE_REFERERS, ONLINE_UA, cdnFailureMessage, nextLowerOnlineQuality, onlineAudioMime, onlineLyricKey, onlineReferer, onlineSongId, peekFirstChunk, rangeStartOf, replayGainHeaders, retriableCdnStatus, sniffAudioMime, sniffFileAudioMime, writeUpstreamBody,
+  ONLINE_QUALITY_LADDER, ONLINE_REFERERS, ONLINE_UA, cdnFailureMessage, nextLowerOnlineQuality, onlineAudioMime, onlineLyricKey, onlineReferer, onlineSongId, peekFirstChunk, rangeStartOf, replayGainHeaders, retriableCdnStatus, sendCachedFile, sniffAudioMime, sniffFileAudioMime, writeUpstreamBody,
 } from './online/stream.js'
 
 
@@ -192,11 +190,8 @@ export function createOnlineRoutes(deps) {
       res.end()
       return true
     }
-    void mediaCache.touch(provider, storedId)
-    if (cacheWriter !== null) cacheWriter.noteStream(provider, id, { preview: false })
-    const cachedMime = await sniffFileAudioMime(cached.file)
     const baseHeaders = {
-      'content-type': cachedMime || cached.mime,
+      'content-type': cached.mime,
       'accept-ranges': 'bytes',
       'cache-control': 'no-store',
       'x-music-cache-hit': '1',
@@ -209,30 +204,17 @@ export function createOnlineRoutes(deps) {
     if (typeof cached.quality === 'string' && cached.quality !== '') baseHeaders['x-music-quality'] = cached.quality
     if (options.anyQuality === true) baseHeaders['x-music-cache-fallback'] = '1'
     Object.assign(baseHeaders, replayGainHeaders(cached.replayGain))
-    if (req.desktopTrack) baseHeaders['cache-control'] = 'no-store'
-    await options.offer?.(baseHeaders, cached.quality || quality)
-    if (range) {
-      const { start, end } = range
-      const length = end - start + 1
-      res.writeHead(206, {
-        ...baseHeaders,
-        'content-length': length,
-        'content-range': 'bytes ' + start + '-' + end + '/' + cached.size,
-      })
-      if (req.method === 'HEAD') {
-        res.end()
-        return true
-      }
-      createReadStream(cached.file, { start, end }).pipe(res)
-      return true
-    }
-    res.writeHead(200, { ...baseHeaders, 'content-length': cached.size })
-    if (req.method === 'HEAD') {
-      res.end()
-      return true
-    }
-    createReadStream(cached.file).pipe(res)
-    return true
+    return sendCachedFile(req, res, cached, baseHeaders, {
+      range,
+      async prepare(file) {
+        baseHeaders['content-type'] = await sniffFileAudioMime(file) || cached.mime
+        if (options.request?.audio() === false) return false
+        await options.offer?.(baseHeaders, cached.quality || quality)
+        if (options.request?.audio() === false) return false
+        void mediaCache.touch(provider, storedId).catch(() => {})
+        cacheWriter?.noteStream(provider, id, { preview: false })
+      },
+    })
   }
 
   // 注册表查询（谁是在线源 / 谁支持扫码）与后端状态在 online/service-status.js。
