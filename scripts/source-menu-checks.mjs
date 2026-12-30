@@ -40,7 +40,7 @@ export async function checkSources(page) {
         if (action.action === 'setPlatform') lxRequests.push(action.value)
         return Response.json({ ok: true, enabled: true, platform: action.value })
       }
-      if (path === '/music/online/providers') return Response.json({ ok: true, providers: demoProviders })
+      if (path === '/music/online/providers') return Response.json({ ok: true, providers: await (window.providerReply || demoProviders) })
       return original(url, init)
     }
   })
@@ -130,18 +130,28 @@ export async function checkSources(page) {
   const bounds = await menu.boundingBox()
   assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 400 && bounds.y + bounds.height <= 366, JSON.stringify(bounds))
   if (host) assert.equal(await row('账号管理').locator('.mpv3-source-title').evaluate(el => el.scrollWidth > el.clientWidth), true)
+  // 打开设置会刷新来源。先留住这次响应，避免它在检查占位项前把列表切回 ready。
+  await page.evaluate(() => {
+    window.providerReply = new Promise(resolve => { window.finishProviders = () => resolve(demoProviders) })
+  })
   await row('管理在线来源').click()
-  await page.waitForFunction(() => panel.overlayStore.get().layers.at(-1)?.props?.tab === 'online')
+  await page.waitForFunction(() => panel.overlayStore.get().layers.at(-1)?.props?.tab === 'online' &&
+    panel.onlineStore.get().providersPhase === 'loading')
   await page.evaluate(() => {
     settingsTab(null)
-    panel.onlineStore.set({ providers: {}, providersPhase: 'loading' })
+    panel.onlineStore.set({ providers: {} })
   })
   await page.setViewportSize({ width: 980, height: 650 })
   await open()
+  await row('加载中').nth(6).waitFor()
   await shot('sources-loading')
   assert.equal(await row('加载中').count(), 7)
-  assert.equal(await row('QQ 音乐').isDisabled(), true)
-  await page.evaluate(() => panel.onlineStore.set({ providers: demoProviders, providersPhase: 'ready' }))
+  for (const item of await row('加载中').all()) assert.equal(await item.isDisabled(), true)
+  await page.evaluate(() => window.finishProviders())
+  await page.waitForFunction(() => panel.onlineStore.get().providersPhase === 'ready')
+  await row('加载中').first().waitFor({ state: 'detached' })
+  assert.equal(await row('加载中').count(), 0)
+  assert.equal(await row('QQ 音乐').isDisabled(), false)
   await showAccount()
   await page.getByRole('menuitem', { name: '退出登录' }).click()
   await page.getByRole('button', { name: '退出登录', exact: true }).click()
