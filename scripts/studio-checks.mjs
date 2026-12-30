@@ -138,6 +138,22 @@ export async function checkStudio(page) {
     await click(studio.locator('section'), name)
     await page.waitForTimeout(200)
     await checkSegments(name)
+    if (name === '镜台') {
+      const canvas = studio.locator('section [data-visualizer-style=diorama] canvas').first()
+      const speed = side.locator('input[type=range][min="0.55"][max="1.85"]').first()
+      await canvas.waitFor()
+      const before = Number(await speed.inputValue())
+      await speed.press('ArrowRight')
+      await page.waitForFunction(value => panel.prefsStore.get().dioramaTuning.cameraSpeed > value, before)
+      const adjusted = await speed.inputValue()
+      await page.keyboard.press('Escape')
+      await studio.waitFor({ state: 'detached' })
+      await settingsChoice.getByText('镜台', { exact: true }).waitFor()
+      await open.click()
+      await canvas.waitFor()
+      assert.equal(await speed.inputValue(), adjusted, '重开镜台后恢复镜头速度')
+      assert.equal(await page.locator('.mpv3-style-failure').count(), 0)
+    }
     if (name === '绘光') {
       // 舞台保留播放页的布局坐标，绘制像素按预览尺寸缩减，不能影响播放页偏好。
       await page.waitForFunction(() => {

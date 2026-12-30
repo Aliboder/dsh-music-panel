@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkFoliaRenderers } from '../../scripts/check-folia-renderers.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const entry = readFileSync(join(ROOT, 'client.js'), 'utf8')
@@ -78,4 +79,5 @@ assert.ok(entry.includes('globalThis.MPFramer'), 'client.js must carry the globa
 assert.ok(chunk.includes('MPFramer'), 'the visual chunk must bind to the shared framer')
 assert.ok(!/var\s+MPFramer\s*=/.test(chunk), 'the visual chunk must not declare its own MPFramer')
 
+await checkFoliaRenderers(chunk)
 console.log('client-chunks.test.mjs ok')

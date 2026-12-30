@@ -4,6 +4,7 @@ import { checkSheetStress, checkPanelControls, checkStageImages, checkColdStarts
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { resolve } from 'node:path'
 import { buildSync } from 'esbuild'
 import { chromium } from 'playwright-core'
 import { handleAssetRoutes } from '../src/host/http/routes/assets.js'
@@ -17,7 +18,9 @@ const runtime = buildSync({
   stdin: { contents: `window.React = require('react')
     window.jsxRuntime = require('react/jsx-runtime')
     window.ReactDOM = require('react-dom')
-    window.createRoot = require('react-dom/client').createRoot`, resolveDir: process.cwd() },
+    window.createRoot = require('react-dom/client').createRoot`,
+    // 用独立目录中的 react 和 react-dom 复测旧宿主，保持项目的默认版本不变。
+    resolveDir: resolve(process.env.DSH_REACT_ROOT || '.') },
   bundle: true, write: false, define: { 'process.env.NODE_ENV': '"production"' },
 }).outputFiles[0].text
 const server = createServer(async (req, res) => {
@@ -184,6 +187,7 @@ try {
     }, { cold: shellOnly, controls: sources || ambient || lyricMatch || process.argv.includes('--studio') || sheetStress || process.argv.includes('--controls') || process.argv.includes('--pages'), images: !cold && process.argv.includes('--images') })
   }
   const modes = await setup(shellOnly ? 'classic' : null)
+  console.log('舞台测试使用 React', await page.evaluate(() => React.version))
   assert.equal(modes.length, 20)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
   if (sources) {
@@ -233,6 +237,39 @@ try {
       console.log(mode, JSON.stringify(result))
       assert.ok(result.width > 0 && (result.canvases || result.text || await layer.locator('img,svg').count()), mode + ' 空舞台')
       assert.equal(result.background.length, ['tune', 'metaphor', 'machi', 'still', 'nebbia', 'miro'].includes(mode) ? 0 : 1, mode + ' 背景数量')
+      if (mode === 'diorama') {
+        // 字幕和空画布都可能早于 3D 场景出现。确认实际绘制，切换抗锯齿后检查新画布。
+        const canvas = layer.locator('canvas').first()
+        for (const scale of [1, 0.5]) {
+          if (scale !== 1) {
+            await page.evaluate(() => show('diorama', {
+              dioramaTuning: { cameraSpeed: 1.25, showParticles: false },
+              lyricStyleQuality: { diorama: { antialias: 'off', scale: 0.5 } },
+            }))
+            await page.waitForFunction(() => {
+              const el = document.querySelector('[data-visualizer-style=diorama] canvas')
+              return el?.width > 0 && el.width === Math.floor(el.clientWidth / 2)
+            })
+          }
+          await canvas.evaluate(el => new Promise((resolve, reject) => {
+            const gl = el.getContext('webgl2')
+            const cleanup = () => {
+              clearTimeout(timer)
+              delete gl.drawElements
+              delete gl.drawArrays
+            }
+            const timer = setTimeout(() => { cleanup(); reject(Error('镜台没有绘制 3D 场景')) }, 12000)
+            for (const method of ['drawElements', 'drawArrays']) {
+              const draw = gl[method]
+              gl[method] = function (...args) {
+                draw.apply(this, args)
+                if (!gl.isContextLost()) { cleanup(); resolve() }
+              }
+            }
+          }))
+        }
+        console.log('镜台初次绘制和调整画质后重建画布通过')
+      }
       if (mode === 'pendolo') {
         await page.evaluate(() => {
           window.faceDrawn = false

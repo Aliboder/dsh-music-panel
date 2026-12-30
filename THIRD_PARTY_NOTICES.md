@@ -244,13 +244,14 @@ SOFTWARE.
 ## @react-three/fiber
 
 - Project: https://github.com/pmndrs/react-three-fiber
-- Package: `@react-three/fiber@9.8.2`
+- Packages: `@react-three/fiber@9.8.2` for React 19 and `@react-three/fiber@8.18.0` for React 18
 - License: MIT
-- Vendored as `src/folia-adapters/vendor/r3f/r3f9.mjs` (bundled with its MIT-licensed
-  helpers: `zustand`, `suspend-react`, `its-fine`, `react-use-measure`, `scheduler`;
-  `use-sync-external-store/shim/with-selector` is replaced by an in-repo ESM stand-in
-  because the published shim is CommonJS). Folia's `diorama` 3D lyric stage renders
-  through it; React and three stay external and come from the host/plugin.
+- Vendored under `src/folia-adapters/vendor/r3f/` as `r3f9.mjs` and `r3f8.mjs`.
+  The bundles include MIT-licensed helpers such as `zustand`, `suspend-react`,
+  `its-fine`, `react-use-measure`, `react-reconciler` and `scheduler`. The v9 build
+  uses an in-repo ESM stand-in for `use-sync-external-store/shim/with-selector`.
+  The v8 build redirects the reconciler's CommonJS import to the host's React.
+  Folia's `diorama` stage initializes the matching renderer and shares the plugin's three.
 
 ```text
 The MIT License (MIT)

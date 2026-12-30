@@ -12,6 +12,7 @@
  * (see A_other/docs/踩坑记录.md #138).
  */
 import sharp from 'sharp'
+import { checkFoliaRenderers } from './check-folia-renderers.mjs'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -66,9 +67,8 @@ const shell = read('folia/src/components/visualizer/VisualizerShell.tsx')
 if (!shell.includes('mp-folia-visualizer')) {
   problems.push('VisualizerShell 没有 .mp-folia-visualizer：基座规则会失去作用域')
 }
-// The host runs React 19. A bundle still reaching for React 18's internals object
-// (or the reconciler built around it) throws before its first render — that is how
-// the three-based styles died with "ReactCurrentBatchConfig" on the release build.
+// 两代宿主使用的 reconciler 互不兼容。检查实际加载路径，不能只搜私有字段。
+await checkFoliaRenderers(read('client.visual.js'))
 const stylesBundle = read('src/folia-build/styles.bundle.js')
 
 // Cappella measures each bubble with pretext and sizes the box from that result. If the
@@ -81,12 +81,6 @@ if (!bubbleParts.includes("minWidth: 'fit-content'")) {
 }
 if (!stylesBundle.includes('minWidth: "fit-content"') && !stylesBundle.includes("minWidth: 'fit-content'")) {
   problems.push('styles.bundle.js 没有带上 cappella 气泡的 fit-content 兜底（重跑 build-styles）')
-}
-if (stylesBundle.includes('__SECRET_INTERNALS_DO_NOT_USE_OR_YOU_WILL_BE_FIRED')) {
-  problems.push('styles.bundle.js 仍引用 React 18 的 __SECRET_INTERNALS…：宿主是 React 19，模块一初始化就会抛错')
-}
-if (stylesBundle.includes('ReactCurrentBatchConfig')) {
-  problems.push('styles.bundle.js 仍使用 ReactCurrentBatchConfig：React 19 已移除该内部字段')
 }
 if (!GENERATED.includes('.mp-np, .mp-folia-visualizer {')) {
   problems.push('folia-tailwind.js 未按 .mp-np, .mp-folia-visualizer 作用域生成')

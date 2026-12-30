@@ -30,7 +30,7 @@ const aliases = [
   [/^@chenglou\/pretext\/rich-inline$/, `${FOLIA_ADAPTERS}/vendor/pretext/dist/rich-inline.js`],
   [/^pixi\.js$/, `${FOLIA_ADAPTERS}/vendor/pixi/pixi.min.mjs`],
   [/^pixi\.js\/advanced-blend-modes$/, `${FOLIA_ADAPTERS}/vendor/pixi/pixi.min.mjs`],
-  [/^@react-three\/fiber$/, `${FOLIA_ADAPTERS}/vendor/r3f/r3f9.mjs`],
+  [/^@react-three\/fiber$/, `${FOLIA_ADAPTERS}/shims/react-three-fiber.js`],
   [/^three$/, 'src/client/vendor/three.esm.js'],
   [/^three\/examples\/jsm\/controls\/OrbitControls\.js$/, 'src/client/vendor/three-examples/controls/OrbitControls.js'],
   [/^three\/examples\/jsm\/postprocessing\/Pass\.js$/, 'src/client/vendor/three-examples/postprocessing/Pass.js'],
@@ -129,15 +129,10 @@ try {
       },
     ],
   })
-  const js = result.outputFiles[0]
-  let text = js.text
-  // R3F 9 bundles a CJS reconciler that `require("react")`s. The host React is a
-  // global in the plugin client, so resolve that one id through it instead of throwing.
-  text = text.replace(
-    `throw Error('Dynamic require of "' + x4 + '" is not supported');`,
-    `if (x4 === 'react') return globalThis.__MP_REACT__; if (x4 === 'react-dom') return globalThis.__MP_REACT_DOM__ || {}; if (x4 === 'react/jsx-runtime') return globalThis.__MP_REACT__; throw Error('Dynamic require of "' + x4 + '" is not supported');`,
-  )
-  const indented = text.replace(/\n/g, '\n  ')
+  const text = result.outputFiles[0].text
+  if (text.includes('Dynamic require of "')) throw new Error('样式包中存在未解析的动态 require')
+  // 与 build-client 一致，避免向空行和内嵌的多行字符串插入尾空格。
+  const indented = text.replace(/\n(?=.)/g, '\n  ')
   writeFileSync(
     OUT,
     'function __mpStylesBundle() {\n  ' + indented + '\n  return typeof MPFoliaStyles === "undefined" ? null : MPFoliaStyles\n}\n',
