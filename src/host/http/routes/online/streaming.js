@@ -54,7 +54,11 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
       // matched by level. The cache lookup, the URL cache, the provider call and the quality
       // ladder below all speak that one level.
       const quality = omni.qualityFor(provider, preferred)
-      const supportsLegacyStream = omni.supportsLegacyStream(provider)
+      const rangeHeader = req.headers.range
+      const hasRange = typeof rangeHeader === 'string' && rangeHeader !== ''
+      // 已有字节偏移必须对应同一编码。旧接口、异档缓存和 CDN 降档都要遵守这一约束。
+      const fixedQuality = hasRange || params.get('direct') === '1' || !!req.desktopTrack
+      const supportsLegacyStream = !fixedQuality && omni.supportsLegacyStream(provider)
       const legacyStreamRequest = supportsLegacyStream && params.get('legacy') === '1'
       try {
         // 1) A copy written after a full play (Folia's rule) plays before the platform is
@@ -76,7 +80,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // No address: a copy of another quality is better than no song (Folia's
           // `playCopyOfAnyLevel`). Only then is the failure reported.
           // 命中缓存就已经答过这个请求：必须回 true，回 undefined 等于「没处理」。
-          if (await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return true
+          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return true
           // NetEase answers 404 for region-locked / delisted tracks. Keep the
           // real reason visible instead of blaming the user's login state.
           const message =
@@ -103,8 +107,6 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         }
         // Forward the browser's Range request so seeking streams from the
         // right offset.
-        const rangeHeader = req.headers.range
-        const hasRange = typeof rangeHeader === 'string' && rangeHeader !== ''
         // Always forward the browser's Range, including `bytes=0-`.
         // Chromium treats a 200 answer to a Range request as "not seekable"
         // and restarts playback when the user scrubs (Chromium issue 973357);
@@ -121,7 +123,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           if (res.destroyed) return true
           // The platform gave an address but the request failed; a copy of another level
           // still beats silence, as in Folia's `loadOnlineSongAudioSource`.
-          if (await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return true
+          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return true
           throw error
         } finally {
           clearTimeout(timer)
@@ -189,8 +191,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // bytes of the SAME file; lowering the quality mid-resource would mix two
           // encodings under one Content-Range. MSE's single full request may still use
           // the quality ladder, but a Range request may only re-sign the same quality.
-          const directStream = params.get('direct') === '1'
-          const nextQuality = refreshed === 0 || hasRange || directStream ? quality : nextLowerOnlineQuality(quality, omni.qualityLevels(provider))
+          const nextQuality = refreshed === 0 || fixedQuality ? quality : nextLowerOnlineQuality(quality, omni.qualityLevels(provider))
           if (!alreadyDegraded && retriableCdnStatus(upstream.status) && refreshed < 2 && nextQuality !== null) {
             if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
             const retryUrl = new URL(req.url ?? '/', 'http://localhost')

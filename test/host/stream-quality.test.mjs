@@ -71,6 +71,35 @@ test('失效地址只降到音源实际提供的下一档，最低档不重复�
   assert.equal(nextLowerOnlineQuality('high', ['high', 'lossless']), null)
 })
 
+test('已有字节范围或直连地址遇到 404 时只重取同档位，旧接口不能替换原编码', async t => {
+  const provider = 'quality-legacy'
+  const requests = []
+  registry.register({
+    id: provider, kind: 'online', displayName: 'Range Test', qualityLevels: ['standard', 'high'],
+    async stream(id, ctx, quality) {
+      requests.push(quality)
+      return { url: 'https://fixture.invalid/' + id, quality }
+    },
+    async legacyStream() { requests.push('legacy'); return null },
+  })
+  t.after(() => registry.unregister(provider))
+  t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 404 }))
+  const routes = createOnlineRoutes({
+    settings: { read: async () => ({}) }, profileState() {}, vipInfoState() {}, vipState() {}, invalidateProviderCaches() {},
+  })
+  t.after(routes.clearDesktopMedia)
+  for (const direct of [false, true]) {
+    const url = new URL('http://localhost/music/online/stream?provider=' + provider + '&id=' + direct + '&quality=high')
+    if (direct) url.searchParams.set('direct', '1')
+    const res = fakeRes()
+    requests.length = 0
+    await routes(fakeReq(url.pathname + url.search, 'GET', direct ? {} : { range: 'bytes=4096-' }), res,
+      { url, pathname: '/online/stream', method: 'GET', params: url.searchParams })
+    assert.equal(res.status, 502)
+    assert.deepEqual(requests, ['high', 'high', 'high'])
+  }
+})
+
 test('三个 HTTP 入口按音源声明处理 ultra，不支持时退到 high', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array([73, 68, 51, 3]), {
     headers: { 'content-type': 'audio/mpeg', 'content-length': '4' },

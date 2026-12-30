@@ -85,6 +85,7 @@ test('the player uses the guard and preserves state on every MSE fallback', () =
 })
 
 test('a Range request never drops quality mid-resource', () => {
-  assert.match(host, /const nextQuality = refreshed === 0 \|\| hasRange \|\| directStream \? quality : nextLowerOnlineQuality\(quality\)/)
+  assert.match(host, /const fixedQuality = hasRange \|\| params\.get\('direct'\) === '1' \|\| !!req\.desktopTrack/)
+  assert.match(host, /const nextQuality = refreshed === 0 \|\| fixedQuality \? quality : nextLowerOnlineQuality\(quality, omni\.qualityLevels\(provider\)\)/)
 })
 console.log('mse-fallback.test.mjs ok')
