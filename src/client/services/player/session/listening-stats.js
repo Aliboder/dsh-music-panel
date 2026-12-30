@@ -72,6 +72,12 @@ function createListeningSession(deps) {
     }
   }
 
+  // Folia playedTrackCache 用发放音频地址时的档位。播放时改变偏好只影响下一次取流。
+  function playedQuality() {
+    var state = deps.getState()
+    return state.quality || state.qualityRequested || 'standard'
+  }
+
   // 结算时队列可能已经改动，必须使用这次收听开始时的曲目与账号。
   function reportProviderPlayback() {
     var item = session.item
@@ -89,7 +95,7 @@ function createListeningSession(deps) {
         artist: trackArtistOf(item),
         playedSeconds: report.playedSeconds,
         totalSeconds: report.totalSeconds,
-        quality: String(readPrefs().onlineQuality || 'standard'),
+        quality: playedQuality(),
       }).catch(function () {
         // Reporting is a background courtesy; a failure never touches playback.
       })
@@ -103,7 +109,7 @@ function createListeningSession(deps) {
    * then. This says which song, at which quality, and with which stated length/cover — the
    * decision (preview / half song / limit) belongs to the Host.
    */
-  function reportPlayed(item) {
+  function reportPlayed(item, outgoingQuality) {
     if (item === null || item === undefined || item.kind === 'podcast') return
     if (!item.onlineProvider || !item.onlineId) return
     var settings = readPrefs()
@@ -113,7 +119,7 @@ function createListeningSession(deps) {
       postJson(API + 'online/played', {
         provider: String(item.onlineProvider),
         id: String(item.onlineId),
-        quality: String(settings.onlineQuality || 'standard'),
+        quality: outgoingQuality || playedQuality(),
         limitGb: isFinite(limitGb) && limitGb >= 0 ? limitGb : 5,
         durationSec: Number(item.durationSec) || 0,
         coverUrl: typeof item.coverUrl === 'string' ? item.coverUrl : '',

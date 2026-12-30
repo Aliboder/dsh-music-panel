@@ -27,6 +27,7 @@ test('按 Host 返回的 playSeconds 排名，零和短时长不再显示一分�
 
 function recorder(item) {
   const audio = { duration: 60, currentTime: 0, paused: false }
+  const playback = { playing: true }
   const posts = []
   const context = {
     API: '/music/', playThresholdOf: duration => Math.min(240, duration / 2),
@@ -35,7 +36,7 @@ function recorder(item) {
   }
   runInNewContext(source('services/player/session/listening-stats.js'), context)
   const session = context.createListeningSession({
-    getAudio: () => audio, currentItem: () => item, getState: () => ({ playing: true }), savePlaybackState() {},
+    getAudio: () => audio, currentItem: () => item, getState: () => playback, savePlaybackState() {},
   })
   session.resetSession(item)
   function tick(seconds) {
@@ -44,7 +45,7 @@ function recorder(item) {
       session.trackListening()
     }
   }
-  return { audio, session, posts, tick, context }
+  return { audio, session, posts, tick, context, playback }
 }
 
 test('在线进度仅写入本机统计，忽略暂停、快进和回退，每次播放只计一次', () => {
@@ -400,6 +401,22 @@ test('Folia 平台上报跨暂停累加，跳转不计时，交接只结算一�
   const code = source('services/player/core.js')
   assert.doesNotMatch(code.slice(code.indexOf('function onPause('), code.indexOf('function onEnded(')), /reportProviderPlayback/)
   assert.match(code.slice(code.indexOf('function adoptIncoming(')), /reportProviderPlayback\(\)[^]*?swapDecks\(\)/)
+})
+
+test('上报沿用本次取流的音质，跨淡结束时旧歌使用交接前保存的档位', () => {
+  const { session, item, prefs, playback, posts, reports, listen } = providerRecorder()
+  prefs.onlineCacheEnabled = true
+  prefs.onlineQuality = 'hires'
+  playback.qualityRequested = 'lossless'
+  playback.quality = 'high'
+  listen(35)
+  session.reportProviderPlayback()
+  assert.equal(reports()[0].quality, 'high')
+  session.reportPlayed(item, 'standard')
+  assert.equal(posts.at(-1).quality, 'standard')
+  playback.quality = ''
+  session.reportPlayed(item)
+  assert.equal(posts.at(-1).quality, 'lossless')
 })
 
 test('播放报告仅在真实听满阈值后结算，重播单独计时，换号、试听和关闭授权不发送', () => {

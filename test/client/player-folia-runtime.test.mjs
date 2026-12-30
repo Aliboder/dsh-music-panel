@@ -308,8 +308,10 @@ function podcastServer(t, total, respond, cached = false) {
   const fakeBlob = new Blob([new Uint8Array(64)])
   const requests = []
   const blobs = []
+  const played = []
   t.mock.method(URL, 'createObjectURL', blob => { blobs.push(blob); return 'blob:podcast-' + blobs.length })
   t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (String(url).includes('online/played')) played.push(JSON.parse(options.body))
     if (String(url).includes('online/cache-info')) return Response.json({ cached, quality: 'standard' })
     if (!String(url).includes('online/stream?') || options?.method === 'HEAD') {
       if (String(url).includes('stream?path=')) return { ok: true, blob: async () => fakeBlob }
@@ -331,8 +333,34 @@ function podcastServer(t, total, respond, cached = false) {
   audio.duration = 120 // 上一首歌的时长
   audio.currentTime = 0
   t.after(() => { player.clear(); player.attachAudio(null) })
-  return { audio, requests, blobs }
+  return { audio, requests, blobs, played }
 }
+
+test('在线歌曲听完后按实际收到的音质写缓存，播放中途改偏好不影响本首', async t => {
+  let quality = 'lossless'
+  const original = window.localStorage.getItem
+  t.mock.method(window.localStorage, 'getItem', key => key === 'music.prefs.v2'
+    ? JSON.stringify({ onlineQuality: quality, onlineCacheEnabled: true }) : original(key))
+  const { audio, played } = podcastServer(t, 512, (index, reply) => {
+    const response = reply()
+    response.headers.set('x-music-quality', 'high')
+    return response
+  }, true)
+  player.setPlayMode('sequence')
+  player.playList([{ title: 'served', path: 'online:netease:served', onlineProvider: 'netease',
+    onlineId: 'served', durationSec: 120 }], 0)
+  await settle()
+  audio.readyState = 4
+  audio.dispatch('loadedmetadata')
+  await settle()
+  assert.equal(player.getSnapshot().quality, 'high')
+  quality = 'standard'
+  audio.currentTime = audio.duration
+  audio.ended = true
+  audio.dispatch('ended')
+  await settle()
+  assert.deepEqual(played.map(row => [row.id, row.quality]), [['served', 'high']])
+})
 
 test('卸下播放器会暂停并清空旧元素，保留队列和进度供新元素手动续播', async t => {
   const { audio } = podcastServer(t, 512)
@@ -856,7 +884,7 @@ test('原生网络错误只刷新一次地址，刷新期间改位置和暂停�
   assert.equal(audio.paused, true)
 })
 
-function prepareAutomixTest(t) {
+function prepareAutomixTest(t, respond) {
   const original = window.localStorage.getItem
   t.mock.method(window.localStorage, 'getItem', key => key === 'music.prefs.v2'
     ? JSON.stringify({ crossfadeEnabled:true, automixEnabled:true, replayGainMode:'off' })
@@ -866,10 +894,43 @@ function prepareAutomixTest(t) {
     sampleRate: 1000, duration: 180, numberOfChannels: 1, getChannelData: () => new Float32Array(180000),
   })
   t.after(() => { delete decoder.decodeAudioData })
-  const { audio } = podcastServer(t, 512)
+  const { audio } = podcastServer(t, 512, respond)
   audio.duration = 180
   audio.readyState = 4
   return audio
+}
+
+for (const onlineFirst of [true, false]) {
+  test('交叉淡入时切换实际音质和缓存来源 ' + (onlineFirst ? '在线到本地' : '本地到在线'), async t => {
+    const audio = prepareAutomixTest(t, (index, reply) => {
+      const response = reply()
+      response.headers.set('x-music-quality', 'high')
+      response.headers.set('x-music-cache-hit', '1')
+      return response
+    })
+    const queue = ['from.wav', 'to.wav'].map((path, i) => ({
+      path, durationSec: 180,
+      ...((i === 0) === onlineFirst ? { onlineProvider: 'netease', onlineId: 'cached' } : {}),
+    }))
+    player.setPlayMode('sequence')
+    player.playList(queue, 0)
+    await settle()
+    audio.dispatch('loadedmetadata')
+    await settle()
+    assert.equal(player.getSnapshot().quality, onlineFirst ? 'high' : 'local')
+    audio.paused = false
+    audio.currentTime = 142
+    audio.dispatch('timeupdate')
+    await settle()
+    audio.currentTime = 169
+    audio.dispatch('timeupdate')
+    await settle()
+    const snapshot = player.getSnapshot()
+    assert.equal(snapshot.index, 1)
+    assert.equal(snapshot.quality, onlineFirst ? 'local' : 'high')
+    assert.equal(snapshot.qualitySource, onlineFirst ? 'local' : 'cache')
+    player.pause()
+  })
 }
 
 test('移动当前曲目前面的歌到下一首，原计划的数组下标未变也应取消旧混音', async t => {

@@ -1152,8 +1152,9 @@ var mseFallbackToken = -1
     if (!headers || typeof headers.get !== 'function') return
     cacheHit = headers.get('x-music-cache-hit') === '1'
     var level = headers.get('x-music-quality')
-    if (typeof level === 'string' && level !== '' && state.quality !== level) {
-      patch({ quality: level, qualitySource: cacheHit ? 'cache' : 'online' })
+    var source = cacheHit ? 'cache' : 'online'
+    if (state.qualitySource !== source || (level && state.quality !== level)) {
+      patch({ quality: level || state.quality, qualitySource: source })
     }
     if (headers.get('x-music-preview') === '1' && sessionApi.get().preview !== true) {
       sessionApi.get().preview = true
@@ -1594,7 +1595,7 @@ var mseFallbackToken = -1
       if (info.cached === true) {
         onlineLoad.cached = true
         var requested = normalizeAudioQuality(readPrefs().onlineQuality)
-        patch({ quality: info.quality === requested ? info.quality : requested, qualitySource: 'cache' })
+        patch({ quality: requested, qualitySource: 'cache' })
         startOnlineBlob(item, token, loudness)
         return
       }
@@ -2352,14 +2353,16 @@ var mseFallbackToken = -1
     prefetchAbort = controller
     var itemPath = item.path
     var itemGain = null
+    var streamInfo = transitionStreamInfo(item, settings)
     fetchTrackBlob(item, controller === null ? null : controller.signal, function (headers) {
       // The platform's own gain comes with the stream's headers; keep it for the blend.
       itemGain = readReplayGainHeaders(headers)
+      streamInfo.capture(headers)
     })
       .then(function (blob) {
         if (token !== prefetchToken) return
         prefetchAbort = null
-        prefetchedNext = { path: itemPath, blob: blob, gain: itemGain }
+        prefetchedNext = { path: itemPath, blob: blob, gain: itemGain, info: streamInfo.value }
       })
       .catch(function () {
         if (token === prefetchToken) {
@@ -2367,6 +2370,21 @@ var mseFallbackToken = -1
           xfadeDeclined = item
         }
       })
+  }
+
+  // 独立保存下一轨的请求和响应，只有交接时才切换播放器显示与缓存恢复状态。
+  function transitionStreamInfo(item, settings) {
+    var requested = normalizeAudioQuality(settings.onlineQuality)
+    var value = {
+      qualityRequested: requested,
+      quality: item.onlineProvider ? requested : 'local',
+      qualitySource: item.onlineProvider ? 'online' : 'local',
+    }
+    return { value: value, capture: function (headers) {
+      if (!item.onlineProvider || !headers || typeof headers.get !== 'function') return
+      value.quality = headers.get('x-music-quality') || requested
+      value.qualitySource = headers.get('x-music-cache-hit') === '1' ? 'cache' : 'online'
+    } }
   }
 
   /** Fetch one track the same way `load()` does, without touching the decks. */
@@ -2398,6 +2416,7 @@ var mseFallbackToken = -1
     var nextPlatformGain = null
     var cached = prefetchedNext !== null && prefetchedNext.path === item.path ? prefetchedNext : null
     var cachedBlob = cached === null ? null : cached.blob
+    var streamInfo = transitionStreamInfo(item, readPrefs())
     Promise.all([
       outgoingBlob
         ? analyzeTransitionBlob(outgoingBlob, original, smart, current).catch(function () { return null })
@@ -2409,6 +2428,7 @@ var mseFallbackToken = -1
           })
         : fetchTrackBlob(item, controller && controller.signal, function (headers) {
             nextPlatformGain = readReplayGainHeaders(headers)
+            streamInfo.capture(headers)
           })
       )
         .then(function (blob) {
@@ -2488,6 +2508,7 @@ var mseFallbackToken = -1
         : results[2] === undefined ? null : results[2])
       xfadePrepared = {
         nextAt: nextAt,
+        info: cachedBlob !== null ? cached.info : streamInfo.value,
         plan: plan,
         item: item,
         autoPlan: autoPlan,
@@ -2561,6 +2582,7 @@ var mseFallbackToken = -1
     // "played whole" report is made when the fade lands, from this capture.
     xfadeOutgoing = {
       item: currentItem(), duration: state.duration > 0 ? state.duration : audio.duration || 0,
+      quality: state.quality || state.qualityRequested,
       clipStart: (Number(sessionApi.get().clipStartMs) || 0) / 1000,
     }
     // Its deck's meter too: a blended song's balance reading is taken where the blend lands.
@@ -2656,10 +2678,16 @@ var mseFallbackToken = -1
     stopOnlineMse()
     if (progressive !== null) cancelPendingFetch()
     swapDecks()
+    loadToken += 1
+    cacheHit = prepared.info.qualitySource === 'cache'
+    retryAt = null
     var item = state.queue[nextAt]
     var duration = prepared.duration > 0 ? prepared.duration : item.durationSec > 0 ? item.durationSec : 0
     state = playbackState.merge({
       index: nextAt,
+      quality: prepared.info.quality,
+      qualitySource: prepared.info.qualitySource,
+      qualityRequested: prepared.info.qualityRequested,
       currentTime: audio.currentTime || 0,
       duration: duration,
       buffered: 0,
@@ -2748,7 +2776,7 @@ var mseFallbackToken = -1
           isFinite(audioB.duration) &&
           audioB.duration > 0 &&
           audioB.duration - audioB.currentTime <= 1.5
-        if (reachedEnd) sessionApi.reportPlayed(xfadeOutgoing.item)
+        if (reachedEnd) sessionApi.reportPlayed(xfadeOutgoing.item, xfadeOutgoing.quality)
         audioB.pause()
         audioB.removeAttribute('src')
         audioB.load()

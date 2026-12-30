@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "508b0c32057d"
+    var CLIENT_BUILD = "4fdde0fba6f7"
 
     // ── src/client/app/runtime.js
     /**
@@ -33936,6 +33936,12 @@ window.__ModuleLoader__.load({
         }
       }
 
+      // Folia playedTrackCache 用发放音频地址时的档位。播放时改变偏好只影响下一次取流。
+      function playedQuality() {
+        var state = deps.getState()
+        return state.quality || state.qualityRequested || 'standard'
+      }
+
       // 结算时队列可能已经改动，必须使用这次收听开始时的曲目与账号。
       function reportProviderPlayback() {
         var item = session.item
@@ -33953,7 +33959,7 @@ window.__ModuleLoader__.load({
             artist: trackArtistOf(item),
             playedSeconds: report.playedSeconds,
             totalSeconds: report.totalSeconds,
-            quality: String(readPrefs().onlineQuality || 'standard'),
+            quality: playedQuality(),
           }).catch(function () {
             // Reporting is a background courtesy; a failure never touches playback.
           })
@@ -33967,7 +33973,7 @@ window.__ModuleLoader__.load({
        * then. This says which song, at which quality, and with which stated length/cover — the
        * decision (preview / half song / limit) belongs to the Host.
        */
-      function reportPlayed(item) {
+      function reportPlayed(item, outgoingQuality) {
         if (item === null || item === undefined || item.kind === 'podcast') return
         if (!item.onlineProvider || !item.onlineId) return
         var settings = readPrefs()
@@ -33977,7 +33983,7 @@ window.__ModuleLoader__.load({
           postJson(API + 'online/played', {
             provider: String(item.onlineProvider),
             id: String(item.onlineId),
-            quality: String(settings.onlineQuality || 'standard'),
+            quality: outgoingQuality || playedQuality(),
             limitGb: isFinite(limitGb) && limitGb >= 0 ? limitGb : 5,
             durationSec: Number(item.durationSec) || 0,
             coverUrl: typeof item.coverUrl === 'string' ? item.coverUrl : '',
@@ -36545,8 +36551,9 @@ window.__ModuleLoader__.load({
         if (!headers || typeof headers.get !== 'function') return
         cacheHit = headers.get('x-music-cache-hit') === '1'
         var level = headers.get('x-music-quality')
-        if (typeof level === 'string' && level !== '' && state.quality !== level) {
-          patch({ quality: level, qualitySource: cacheHit ? 'cache' : 'online' })
+        var source = cacheHit ? 'cache' : 'online'
+        if (state.qualitySource !== source || (level && state.quality !== level)) {
+          patch({ quality: level || state.quality, qualitySource: source })
         }
         if (headers.get('x-music-preview') === '1' && sessionApi.get().preview !== true) {
           sessionApi.get().preview = true
@@ -36987,7 +36994,7 @@ window.__ModuleLoader__.load({
           if (info.cached === true) {
             onlineLoad.cached = true
             var requested = normalizeAudioQuality(readPrefs().onlineQuality)
-            patch({ quality: info.quality === requested ? info.quality : requested, qualitySource: 'cache' })
+            patch({ quality: requested, qualitySource: 'cache' })
             startOnlineBlob(item, token, loudness)
             return
           }
@@ -37745,14 +37752,16 @@ window.__ModuleLoader__.load({
         prefetchAbort = controller
         var itemPath = item.path
         var itemGain = null
+        var streamInfo = transitionStreamInfo(item, settings)
         fetchTrackBlob(item, controller === null ? null : controller.signal, function (headers) {
           // The platform's own gain comes with the stream's headers; keep it for the blend.
           itemGain = readReplayGainHeaders(headers)
+          streamInfo.capture(headers)
         })
           .then(function (blob) {
             if (token !== prefetchToken) return
             prefetchAbort = null
-            prefetchedNext = { path: itemPath, blob: blob, gain: itemGain }
+            prefetchedNext = { path: itemPath, blob: blob, gain: itemGain, info: streamInfo.value }
           })
           .catch(function () {
             if (token === prefetchToken) {
@@ -37760,6 +37769,21 @@ window.__ModuleLoader__.load({
               xfadeDeclined = item
             }
           })
+      }
+
+      // 独立保存下一轨的请求和响应，只有交接时才切换播放器显示与缓存恢复状态。
+      function transitionStreamInfo(item, settings) {
+        var requested = normalizeAudioQuality(settings.onlineQuality)
+        var value = {
+          qualityRequested: requested,
+          quality: item.onlineProvider ? requested : 'local',
+          qualitySource: item.onlineProvider ? 'online' : 'local',
+        }
+        return { value: value, capture: function (headers) {
+          if (!item.onlineProvider || !headers || typeof headers.get !== 'function') return
+          value.quality = headers.get('x-music-quality') || requested
+          value.qualitySource = headers.get('x-music-cache-hit') === '1' ? 'cache' : 'online'
+        } }
       }
 
       /** Fetch one track the same way `load()` does, without touching the decks. */
@@ -37791,6 +37815,7 @@ window.__ModuleLoader__.load({
         var nextPlatformGain = null
         var cached = prefetchedNext !== null && prefetchedNext.path === item.path ? prefetchedNext : null
         var cachedBlob = cached === null ? null : cached.blob
+        var streamInfo = transitionStreamInfo(item, readPrefs())
         Promise.all([
           outgoingBlob
             ? analyzeTransitionBlob(outgoingBlob, original, smart, current).catch(function () { return null })
@@ -37802,6 +37827,7 @@ window.__ModuleLoader__.load({
               })
             : fetchTrackBlob(item, controller && controller.signal, function (headers) {
                 nextPlatformGain = readReplayGainHeaders(headers)
+                streamInfo.capture(headers)
               })
           )
             .then(function (blob) {
@@ -37881,6 +37907,7 @@ window.__ModuleLoader__.load({
             : results[2] === undefined ? null : results[2])
           xfadePrepared = {
             nextAt: nextAt,
+            info: cachedBlob !== null ? cached.info : streamInfo.value,
             plan: plan,
             item: item,
             autoPlan: autoPlan,
@@ -37954,6 +37981,7 @@ window.__ModuleLoader__.load({
         // "played whole" report is made when the fade lands, from this capture.
         xfadeOutgoing = {
           item: currentItem(), duration: state.duration > 0 ? state.duration : audio.duration || 0,
+          quality: state.quality || state.qualityRequested,
           clipStart: (Number(sessionApi.get().clipStartMs) || 0) / 1000,
         }
         // Its deck's meter too: a blended song's balance reading is taken where the blend lands.
@@ -38049,10 +38077,16 @@ window.__ModuleLoader__.load({
         stopOnlineMse()
         if (progressive !== null) cancelPendingFetch()
         swapDecks()
+        loadToken += 1
+        cacheHit = prepared.info.qualitySource === 'cache'
+        retryAt = null
         var item = state.queue[nextAt]
         var duration = prepared.duration > 0 ? prepared.duration : item.durationSec > 0 ? item.durationSec : 0
         state = playbackState.merge({
           index: nextAt,
+          quality: prepared.info.quality,
+          qualitySource: prepared.info.qualitySource,
+          qualityRequested: prepared.info.qualityRequested,
           currentTime: audio.currentTime || 0,
           duration: duration,
           buffered: 0,
@@ -38141,7 +38175,7 @@ window.__ModuleLoader__.load({
               isFinite(audioB.duration) &&
               audioB.duration > 0 &&
               audioB.duration - audioB.currentTime <= 1.5
-            if (reachedEnd) sessionApi.reportPlayed(xfadeOutgoing.item)
+            if (reachedEnd) sessionApi.reportPlayed(xfadeOutgoing.item, xfadeOutgoing.quality)
             audioB.pause()
             audioB.removeAttribute('src')
             audioB.load()
