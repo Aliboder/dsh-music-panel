@@ -51,15 +51,18 @@ try {
   const lyricMatch = process.argv.includes('--lyric-match')
   const ambient = process.argv.includes('--ambient')
   const sources = process.argv.includes('--sources')
-  const shellOnly = cold || ambient || lyricMatch || sources || process.argv.includes('--studio')
-  const page = await browser.newPage({ viewport: cold ? { width: 720, height: 480 } : { width: 1000, height: 650 }, deviceScaleFactor: stress ? 1.5 : 1, locale: 'zh-CN' })
+  const windows = process.argv.includes('--windows')
+  const shellOnly = cold || ambient || lyricMatch || sources || windows || process.argv.includes('--studio')
+  const context = await browser.newContext({ viewport: cold ? { width: 720, height: 480 } : { width: 1000, height: 650 }, deviceScaleFactor: stress ? 1.5 : 1, locale: 'zh-CN' })
+  const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(String(error.stack).slice(0, 430)))
   page.on('console', message => {
     if (/Folia style failed|Error:|is not (a function|defined)/.test(message.text())) errors.push(message.text().slice(0, 400))
   })
   await page.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort())
-  async function setup(saved) {
+  const primary = page
+  async function setup(saved, page = primary) {
     await page.goto(base)
     await page.addScriptTag({ content: runtime })
     if (sheetStress) await page.evaluate(() => {
@@ -70,7 +73,7 @@ try {
         return create(type, props, ...children)
       }
     })
-    await page.evaluate(saved => {
+    await page.evaluate(({ saved, reset }) => {
       window.defs = {}
       window.__ModuleLoader__ = { load(d) { defs[d.chunk || d.id] = d } }
       window.rq = function (name) {
@@ -84,7 +87,7 @@ try {
         if (defs[key]) return defs[key].factory(rq)
         throw new Error(name)
       }
-      localStorage.clear()
+      if (reset) localStorage.clear()
       if (saved) localStorage.setItem('music.prefs.v2', JSON.stringify({ lyricStyle: saved }))
       window.usedFallback = false
       new MutationObserver(records => {
@@ -112,7 +115,7 @@ try {
         }
         return rq(name)
       }
-    }, saved)
+    }, { saved, reset: page === primary })
     if (process.env.DSH_STUDIO_UI_ROOT) {
       // 可选。指定已解包的 @deepseek-ai 目录，按 DSH 加载顺序验证真实主题和原语。
       for (const name of ['theme', 'primitives']) {
@@ -146,7 +149,13 @@ try {
       if (images) localStorage.setItem('music.prefs.v2', JSON.stringify({ monetPortraitImage: { name: 'old', url: document.createElement('canvas').toDataURL() } }))
       const plugin = defs['dsh-music-panel'].factory(rq)
       window.musicSlots = new Map()
-      plugin.apply({ effect: fn => fn(), slots: {
+      const disposers = []
+      window.disposeTestMusic = () => { for (const dispose of disposers.splice(0).reverse()) dispose() }
+      plugin.apply({ effect(fn) {
+        const dispose = fn()
+        if (typeof dispose === 'function') disposers.push(dispose)
+        return dispose
+      }, slots: {
         inject(n, fn) { fn(); return () => {} },
         register({ id }, component) { musicSlots.set(id, component); return () => musicSlots.delete(id) },
       } })
@@ -190,7 +199,57 @@ try {
   console.log('舞台测试使用 React', await page.evaluate(() => React.version))
   assert.equal(modes.length, 20)
   const selected = process.argv.slice(2).filter(value => !value.startsWith('--'))
-  if (sources) {
+  if (windows) {
+    const newWindow = async (lease = false) => {
+      const peer = await page.context().newPage()
+      if (lease) await peer.addInitScript(() => Object.defineProperty(navigator, 'locks', { value: undefined }))
+      peer.on('pageerror', error => errors.push(error.message))
+      await peer.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort())
+      await setup('classic', peer)
+      return peer
+    }
+    const role = (tab, expected) => tab.waitForFunction(value => panel.player.isLeader() === value, expected, { timeout: 3000 })
+    const locks = () => page.evaluate(async () => {
+      const { held, pending } = await navigator.locks.query()
+      const playerLocks = rows => rows.filter(row => row.name === 'dsh-music-panel.player').length
+      return [playerLocks(held), playerLocks(pending)]
+    })
+    await role(page, true)
+    const second = await newWindow()
+    await role(second, false)
+    assert.deepEqual(await locks(), [1, 1])
+    await page.evaluate(() => disposeTestMusic())
+    await role(second, true)
+    assert.deepEqual(await locks(), [1, 0])
+    const third = await newWindow()
+    await role(third, false)
+    await second.close()
+    await role(third, true)
+    const fourth = await newWindow()
+    await role(fourth, false)
+    await fourth.evaluate(() => disposeTestMusic())
+    await third.evaluate(() => disposeTestMusic())
+    await page.waitForFunction(async () => {
+      const { held, pending } = await navigator.locks.query()
+      return !held.concat(pending).some(row => row.name === 'dsh-music-panel.player')
+    }, null, { timeout: 3000 })
+    assert.equal(await fourth.evaluate(() => panel.player.isLeader()), false)
+    const a = await newWindow(true)
+    const b = await newWindow(true)
+    await role(a, true)
+    await role(b, false)
+    await a.evaluate(() => dispatchEvent(new Event('pagehide')))
+    await role(a, false)
+    await role(b, true)
+    await a.evaluate(() => dispatchEvent(new Event('pageshow')))
+    await role(a, false)
+    await b.evaluate(() => disposeTestMusic())
+    await role(a, true)
+    await a.evaluate(() => disposeTestMusic())
+    assert.equal(await page.evaluate(() => localStorage.getItem('dsh-music-panel.player.leader')), null)
+    assert.deepEqual(errors, [])
+    console.log('同源多窗口播放权、插件卸载交接、关闭交接、排队撤销和无 Web Locks 租约交接通过')
+  } else if (sources) {
     const { checkSources } = await import('./source-menu-checks.mjs')
     await checkSources(page)
     assert.deepEqual(errors, [])

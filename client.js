@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "03d60a1084e3"
+    var CLIENT_BUILD = "dbe8dc4579d0"
 
     // ── src/client/app/runtime.js
     /**
@@ -34569,17 +34569,18 @@ window.__ModuleLoader__.load({
     /**
      * 跨窗口播放领导权：同一浏览器 profile 只让一个标签页出声。
      *
-     * 从 createPlayer 提出；音频/状态/交叉淡入经 deps 注入。
+     * Web Locks 和 localStorage 二选一，不能让续租定时器推翻浏览器的锁。
      */
     function createLeaderElection(deps) {
       var leader = true
-      var leaderTimer = null
+      var started = false
+      var current = null
       var tabId = 'music-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36)
       var LEADER_KEY = 'dsh-music-panel.player.leader'
       // ── cross-window leader (one audible player per browser profile) ─────
-      function readLease() {
+      function readLease(storage) {
         try {
-          var raw = window.localStorage.getItem(LEADER_KEY)
+          var raw = storage.getItem(LEADER_KEY)
           var value = raw === null ? null : JSON.parse(raw)
           return value !== null && typeof value === 'object' ? value : null
         } catch {
@@ -34587,49 +34588,82 @@ window.__ModuleLoader__.load({
         }
       }
 
-      function claimLeader() {
-        if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') return true
-        try {
+      function startLease(turn) {
+        if (current !== turn) return
+        var storage
+        try { storage = window.localStorage } catch { /* 受限窗口 */ }
+        if (!storage) return setLeader(true)
+        function claim() {
+          if (current !== turn) return
           var now = Date.now()
-          var lease = readLease()
-          if (lease !== null && lease.id !== tabId && now - Number(lease.at || 0) < 7000) {
+          var lease = readLease(storage)
+          if (lease && lease.id !== tabId && Math.abs(now - Number(lease.at)) < 7000) {
             setLeader(false)
-            return false
+            return
           }
-          window.localStorage.setItem(LEADER_KEY, JSON.stringify({ id: tabId, at: now }))
+          try { storage.setItem(LEADER_KEY, JSON.stringify({ id: tabId, at: now })) } catch { /* 无写入权限 */ }
           setLeader(true)
-          return true
+        }
+        function onStorage(event) {
+          if (event.key === LEADER_KEY || event.key === null) claim()
+        }
+        var timer = setInterval(claim, 2000)
+        if (timer && typeof timer.unref === 'function') timer.unref()
+        window.addEventListener('storage', onStorage)
+        turn.release = function () {
+          clearInterval(timer)
+          window.removeEventListener('storage', onStorage)
+          try {
+            if (readLease(storage)?.id === tabId) storage.removeItem(LEADER_KEY)
+          } catch { /* 租期到时自动失效 */ }
+        }
+        claim()
+      }
+
+      function acquire() {
+        if (!started || current) return
+        var turn = current = {}
+        try {
+          if (typeof navigator === 'undefined' || typeof navigator.locks?.request !== 'function') return startLease(turn)
+          var pending = new AbortController()
+          turn.release = function () { pending.abort() }
+          setLeader(false)
+          navigator.locks.request('dsh-music-panel.player', { mode: 'exclusive', signal: pending.signal }, function () {
+            if (current !== turn) return
+            // 浏览器在回调返回的 Promise 结束时交锁。卸载插件也必须能结束它。
+            var held = new Promise(function (resolve) { turn.release = resolve })
+            setLeader(true)
+            return held
+          }).catch(function () {
+            if (current === turn) startLease(turn)
+          })
         } catch {
-          return true
+          startLease(turn)
         }
       }
 
-      function releaseLeader() {
-        try {
-          var lease = readLease()
-          if (lease !== null && lease.id === tabId) window.localStorage.removeItem(LEADER_KEY)
-        } catch {
-          // Best effort.
-        }
+      function release() {
+        var turn = current
+        if (!turn) return
+        current = null
+        try { setLeader(false) } finally { turn.release?.() }
       }
 
       function startLeaderElection() {
-        if (typeof window === 'undefined' || typeof window.localStorage === 'undefined') return
-        claimLeader()
-        leaderTimer = setInterval(claimLeader, 2000)
-        if (leaderTimer && typeof leaderTimer.unref === 'function') leaderTimer.unref()
-        window.addEventListener('beforeunload', releaseLeader)
-        window.addEventListener('pagehide', releaseLeader)
+        if (typeof window === 'undefined' || started) return
+        started = true
+        window.addEventListener('pagehide', release)
+        window.addEventListener('pageshow', acquire)
+        acquire()
+        return stopLeaderElection
       }
 
       function stopLeaderElection() {
-        if (leaderTimer !== null) clearInterval(leaderTimer)
-        leaderTimer = null
-        if (typeof window !== 'undefined') {
-          window.removeEventListener('beforeunload', releaseLeader)
-          window.removeEventListener('pagehide', releaseLeader)
-        }
-        releaseLeader()
+        if (!started) return
+        started = false
+        window.removeEventListener('pagehide', release)
+        window.removeEventListener('pageshow', acquire)
+        release()
       }
 
       function setLeader(value) {
@@ -38988,6 +39022,7 @@ window.__ModuleLoader__.load({
           // The deck must have its source and initial gain before resuming.
           playAfterLoudness(loadToken)
         },
+        startLeaderElection: leaderElection.startLeaderElection,
         /** Called by the cross-tab coordinator; never plays in a follower tab. */
         setLeader: function (value) {
           leaderElection.setLeader(value)
@@ -39294,12 +39329,6 @@ window.__ModuleLoader__.load({
         },
       }
 
-
-      try {
-        leaderElection.startLeaderElection()
-      } catch {
-        // localStorage can be unavailable in private/browser test modes.
-      }
 
       media.syncMediaHandlers()
       /** The bundle that built this engine, so a later evaluation can tell it is not its own. */
@@ -73510,6 +73539,10 @@ window.__ModuleLoader__.load({
           player.suspend()
         }
       })
+      // 播放权跟随插件生命周期，只有当前窗口负责消费远端指令。
+      ctx.effect(function () {
+        return player.startLeaderElection()
+      })
       // `music_control` is drained here, not by the panel: folding the panel (or never opening it)
       // must not stop the model from controlling playback.
       ctx.effect(function () {
@@ -73534,39 +73567,6 @@ window.__ModuleLoader__.load({
         return function () {
           document.removeEventListener('visibilitychange', onVisibility)
           window.removeEventListener('beforeunload', onUnload)
-        }
-      })
-
-      ctx.effect(function () {
-        try {
-          if (
-            typeof navigator === 'undefined' ||
-            navigator.locks === undefined ||
-            typeof navigator.locks.request !== 'function'
-          ) {
-            return
-          }
-          if (window.__dshMusicLeaderBound === true) return
-          window.__dshMusicLeaderBound = true
-          var LOCK = 'dsh-music-panel.player'
-          function hold() {
-            return new Promise(function () {})
-          }
-          function becomeLeader() {
-            player.setLeader(true)
-            return hold()
-          }
-          navigator.locks
-            .request(LOCK, { mode: 'exclusive', ifAvailable: true }, function (lock) {
-              if (lock !== null && lock !== undefined) return becomeLeader()
-              player.setLeader(false)
-              return navigator.locks.request(LOCK, becomeLeader)
-            })
-            .catch(function () {
-              player.setLeader(true)
-            })
-        } catch (error) {
-          player.setLeader(true)
         }
       })
 

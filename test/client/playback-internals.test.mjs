@@ -54,6 +54,85 @@ function loadPlayerModule(name, extra) {
   return sandbox
 }
 
+function leaseWindow(stored, navigator = {}) {
+  const listeners = new Map()
+  const timers = new Set()
+  const events = []
+  const s = loadPlayerModule('engine/leader.js', {
+    navigator, AbortController,
+    window: {
+      get localStorage() {
+        if (!stored) throw new Error('storage disabled')
+        return {
+          getItem: key => stored.get(key) ?? null,
+          setItem: (key, value) => stored.set(key, value),
+          removeItem: key => stored.delete(key),
+        }
+      },
+      addEventListener: (event, listener) => listeners.set(event, listener),
+      removeEventListener(event, listener) {
+        if (listeners.get(event) === listener) listeners.delete(event)
+      },
+    },
+    setInterval(fn) { timers.add(fn); return fn },
+    clearInterval: fn => timers.delete(fn),
+  })
+  const election = s.createLeaderElection({
+    emit: () => events.push(election.isLeader()),
+    yieldPlayback: () => events.push('yield'),
+  })
+  const stop = election.startLeaderElection()
+  return { listeners, timers, events, stop, isLeader: election.isLeader }
+}
+
+test('无 Web Locks 时由租约交接，页面往返不重复启动，卸载只移除自己的租约', () => {
+  const key = 'dsh-music-panel.player.leader'
+  const stored = new Map([[key, JSON.stringify({ id: 'expired', at: Date.now() - 10000 })]])
+  const a = leaseWindow(stored)
+  const b = leaseWindow(stored)
+  assert.equal(a.isLeader(), true)
+  assert.equal(b.isLeader(), false)
+  a.listeners.get('pagehide')()
+  assert.equal(stored.size, 0)
+  assert.equal(a.timers.size, 0)
+  assert.equal(a.isLeader(), false)
+  b.listeners.get('storage')({ key })
+  assert.equal(b.isLeader(), true)
+  const lease = stored.get(key)
+  a.listeners.get('pageshow')()
+  a.listeners.get('pageshow')()
+  assert.equal(a.timers.size, 1)
+  assert.equal(a.isLeader(), false)
+  a.stop()
+  a.stop()
+  assert.equal(stored.get(key), lease)
+  b.stop()
+  assert.equal(stored.size, 0)
+  assert.deepEqual(a.events, ['yield', false])
+  assert.deepEqual(b.events, ['yield', false, true, 'yield', false])
+  for (const tab of [a, b]) assert.equal(tab.listeners.size + tab.timers.size, 0)
+})
+
+test('浏览器拒绝锁申请时回退到租约，已经卸载的申请不会重新占用播放权', async () => {
+  const stored = new Map()
+  const blocked = { locks: { request: () => Promise.reject(new Error('locks disabled')) } }
+  const a = leaseWindow(stored, blocked)
+  const b = leaseWindow(stored, blocked)
+  b.stop()
+  await Promise.resolve()
+  assert.equal(a.isLeader(), true)
+  assert.equal(a.timers.size, 1)
+  assert.equal(b.isLeader(), false)
+  assert.equal(b.timers.size, 0)
+  assert.equal(stored.size, 1)
+  a.stop()
+  assert.equal(stored.size, 0)
+  const c = leaseWindow(null, { get locks() { throw new Error('unavailable') } })
+  assert.equal(c.isLeader(), true)
+  assert.equal(c.timers.size, 0)
+  c.stop()
+})
+
 test('ReplayGain: 选模式、专辑回退、正增益防削波', () => {
   const s = loadPlayerModule('replay-gain.js')
   assert.deepEqual(

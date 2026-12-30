@@ -3604,6 +3604,7 @@ var mseFallbackToken = -1
       // The deck must have its source and initial gain before resuming.
       playAfterLoudness(loadToken)
     },
+    startLeaderElection: leaderElection.startLeaderElection,
     /** Called by the cross-tab coordinator; never plays in a follower tab. */
     setLeader: function (value) {
       leaderElection.setLeader(value)
@@ -3910,12 +3911,6 @@ var mseFallbackToken = -1
     },
   }
 
-
-  try {
-    leaderElection.startLeaderElection()
-  } catch {
-    // localStorage can be unavailable in private/browser test modes.
-  }
 
   media.syncMediaHandlers()
   /** The bundle that built this engine, so a later evaluation can tell it is not its own. */

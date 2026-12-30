@@ -93,6 +93,10 @@ function apply(ctx) {
       player.suspend()
     }
   })
+  // 播放权跟随插件生命周期，只有当前窗口负责消费远端指令。
+  ctx.effect(function () {
+    return player.startLeaderElection()
+  })
   // `music_control` is drained here, not by the panel: folding the panel (or never opening it)
   // must not stop the model from controlling playback.
   ctx.effect(function () {
@@ -117,39 +121,6 @@ function apply(ctx) {
     return function () {
       document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('beforeunload', onUnload)
-    }
-  })
-
-  ctx.effect(function () {
-    try {
-      if (
-        typeof navigator === 'undefined' ||
-        navigator.locks === undefined ||
-        typeof navigator.locks.request !== 'function'
-      ) {
-        return
-      }
-      if (window.__dshMusicLeaderBound === true) return
-      window.__dshMusicLeaderBound = true
-      var LOCK = 'dsh-music-panel.player'
-      function hold() {
-        return new Promise(function () {})
-      }
-      function becomeLeader() {
-        player.setLeader(true)
-        return hold()
-      }
-      navigator.locks
-        .request(LOCK, { mode: 'exclusive', ifAvailable: true }, function (lock) {
-          if (lock !== null && lock !== undefined) return becomeLeader()
-          player.setLeader(false)
-          return navigator.locks.request(LOCK, becomeLeader)
-        })
-        .catch(function () {
-          player.setLeader(true)
-        })
-    } catch (error) {
-      player.setLeader(true)
     }
   })
 
