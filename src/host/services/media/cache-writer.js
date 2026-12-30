@@ -36,6 +36,25 @@ function limitBytesOf(limitGb) {
   return Number.isFinite(gigabytes) && gigabytes > 0 ? Math.round(gigabytes * 1024 * 1024 * 1024) : 0
 }
 
+// 只下载了文件开头时，容器头里仍可能带着整曲时长。先核对字节范围。
+// 返回 null 表示普通的未知长度响应，-1 表示已经明确不是完整资源。
+function wholeResponseLength(response) {
+  const range = response.headers.get('content-range')
+  const length = response.headers.get('content-length')
+  let bytes = length === null ? null : Number(length)
+  if (bytes !== null && (!Number.isSafeInteger(bytes) || bytes <= 0)) return -1
+  if (response.status === 206 || range) {
+    const match = /^bytes\s+0-(\d+)\/(\d+)$/i.exec(range?.trim() || '')
+    if (!match) return -1
+    const total = Number(match[2])
+    if (!Number.isSafeInteger(total) || Number(match[1]) + 1 !== total || (bytes !== null && bytes !== total)) return -1
+    bytes = total
+  }
+  // fetch 会自动解压，压缩传输时声明的长度与解压后字节数不可直接比较。
+  const encoding = response.headers.get('content-encoding')
+  return encoding && encoding.toLowerCase() !== 'identity' ? null : bytes
+}
+
 /**
  * @param {{
  *   mediaCache: object,
@@ -225,18 +244,21 @@ export function createCacheWriter(deps) {
         signal: controller.signal,
         headers: { 'User-Agent': userAgent, Referer: refererFor(provider) },
       })
-      if (!response.ok) return { stored: false, reason: 'http-' + response.status }
-      if (stream.open) {
-        const bytes = Number(response.headers.get('content-length'))
-        if (!Number.isSafeInteger(bytes) || bytes <= 0 || bytes > 128 * 1024 * 1024) {
-          await response.body?.cancel()
-          return { stored: false, reason: 'size' }
-        }
+      async function skip(reason) {
+        await response.body?.cancel().catch(() => {})
+        return { stored: false, reason }
+      }
+      if (!response.ok) return skip('http-' + response.status)
+      const bytes = wholeResponseLength(response)
+      if (bytes === -1) return skip('incomplete')
+      if (stream.open && (response.headers.get('content-length') === null || bytes === null || bytes > 128 * 1024 * 1024)) {
+        return skip('size')
       }
       const mime = String(response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
-      if (NON_AUDIO_CONTENT_TYPE.test(mime)) return { stored: false, reason: 'not-audio' }
+      if (NON_AUDIO_CONTENT_TYPE.test(mime)) return skip('not-audio')
       const buffer = Buffer.from(await response.arrayBuffer())
       if (!request.audio()) return { stored: false, reason: request.reason() }
+      if (bytes !== null && buffer.length !== bytes) return { stored: false, reason: 'incomplete' }
       if (buffer.length < MIN_CACHEABLE_AUDIO_BYTES) return { stored: false, reason: 'too-small' }
       const measured = await (deps.readPlayLength ?? readPlayLength)(buffer, mime)
       const stated = Number(input?.durationSec) > 0 ? Number(input.durationSec) : 0

@@ -266,6 +266,45 @@ test('整曲下载按音源明示的实际档位保存，回退到已有档位�
   }
 })
 
+test('文件头写着完整时长也不能把半份响应或截断的下载当整曲', async t => {
+  // 普通平台允许长度未知的流式响应。受控转发来源仍要求声明长度。
+  t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(32768), {
+    headers: { 'content-type': 'audio/mpeg' },
+  }))
+  for (const [status, range, length, allowed] of [
+    [206, 'bytes 0-32767/65536', '32768', false],
+    [206, 'bytes 32768-65535/65536', '32768', false],
+    [206, 'bytes 0-32767/*', '32768', false],
+    [206, null, '32768', false],
+    [206, 'bytes 0-65535/65536', '32768', false],
+    [200, null, '65536', false],
+    [200, null, '16384', false],
+    [200, 'bytes 0-32767/65536', '32768', false],
+    [206, 'bytes 0-32767/32768', '32768', true],
+    [200, null, '32768', true],
+    [200, null, null, true],
+  ]) {
+    const actions = []
+    const headers = { 'content-type': 'audio/mpeg' }
+    if (range) headers['content-range'] = range
+    if (length) headers['content-length'] = length
+    const writer = createCacheWriter({
+      mediaCache: {
+        lookup: async () => ({ quality: 'standard' }),
+        store: async () => actions.push('store'), prune: async () => actions.push('prune'),
+      },
+      readPlayLength: async () => { actions.push('probe'); return 180 },
+      isAllowedCoverUrl: () => false, refererFor: () => '',
+      omni: { stream: async () => ({
+        url: 'fixture', open: length ? async () => new Response(new Uint8Array(32768), { status, headers }) : undefined,
+      }) },
+    })
+    const result = await writer.storePlayed({ provider: 'test', id: 'song', durationSec: 180, quality: 'high' })
+    assert.equal(result.stored, allowed, JSON.stringify(headers))
+    assert.deepEqual(actions, allowed ? ['probe', 'store', 'prune'] : [])
+  }
+})
+
 test('清空时还在取的封面可以返回给页面，但不能在清理后写回磁盘', async t => {
   const provider = 'cover-clear-fixture'
   registry.register({ id: provider, kind: 'online', displayName: 'Cover fixture' })
