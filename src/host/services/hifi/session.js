@@ -23,16 +23,15 @@ const DEFAULT_CONFIG = Object.freeze({
   muted: false,
 })
 
-export function createHifiSession({ runtime, dataDir } = {}) {
+export function createHifiSession({ runtime, dataDir, createSession = createMpvSession } = {}) {
   if (!runtime) throw new Error('hifi session needs a runtime')
-  const localSources = new Map()
   let latestState = null
   let latestClock = null
   let latestError = null
   const bridge = createSourceBridge({
-    async requestRead(ownerId, request) {
-      const path = localSources.get(String(request?.sourceKey || ''))
-      if (!path) return { status: 'unknown-source' }
+    async requestRead(owner, request) {
+      if (!owner?.path || owner.sourceKey !== request?.sourceKey) return { status: 'unknown-source' }
+      const { path } = owner
       try {
         const info = await stat(path)
         const offset = Math.max(0, Math.min(Number(request.offset) || 0, info.size))
@@ -50,7 +49,7 @@ export function createHifiSession({ runtime, dataDir } = {}) {
       }
     },
   })
-  const session = createMpvSession({
+  const session = createSession({
     resolveRuntime: async () => {
       const status = await runtime.detect()
       return status && status.available && status.path ? { path: status.path, version: status.version } : null
@@ -78,10 +77,11 @@ export function createHifiSession({ runtime, dataDir } = {}) {
     },
     async load(request) {
       await ensureConfigured()
-      if (request?.source?.kind === 'local' && request.source.path) {
-        localSources.set(String(request.source.sourceKey || ''), request.source.path)
-      }
-      return await session.load(request)
+      // Folia 将 ownerId 原样交回 requestRead。DSH 的文件由 Host 持有，
+      // 让已解析的路径随这次登记一起退役，不再保留历次点播的全局路径表。
+      const source = request?.source
+      const ownerId = source?.kind === 'local' ? { sourceKey: source.sourceKey, path: source.path } : null
+      return await session.load(request, { ownerId })
     },
     async play() { await ensureConfigured(); return await session.play() },
     async pause() { await ensureConfigured(); return await session.pause() },
@@ -91,9 +91,7 @@ export function createHifiSession({ runtime, dataDir } = {}) {
     clock() { return latestClock },
     error() { return latestError },
     async dispose() {
-      localSources.clear()
-      await session.dispose()
-      await bridge.stop()
+      try { await session.dispose() } finally { await bridge.stop() }
     },
     async stopSync() { session.killSync(); await bridge.stop() },
     /** 进程退出路径：同步杀掉 mpv，别让它继续占着 WASAPI 独占设备。 */

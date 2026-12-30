@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { dirname } from 'node:path'
 import { readFileSync } from 'node:fs'
+import { get as httpGet } from 'node:http'
+import { createHifiSession } from '../../src/host/services/hifi/session.js'
 import { gunzipSync } from 'node:zlib'
 import { createLibrary } from '../../src/host/services/media/library.js'
 import { createPlaylists } from '../../src/host/stores/playlists.js'
@@ -132,6 +134,49 @@ assert.equal(res.status, 200)
 assert.equal(lastHifiLoad.source.kind, 'local')
 assert.equal(lastHifiLoad.source.path, file)
 assert.ok(lastHifiLoad.source.size > 0)
+
+// 用实际的 Folia 回环来源桥和临时 WAV 文件，仅替换最终的 mpv 进程。
+{
+  const registrations = []
+  const host = createHifiSession({
+    runtime: hifi,
+    createSession: ({ bridge }) => ({
+      async configure() {},
+      async load({ source }, { ownerId } = {}) {
+        await bridge.start()
+        const { url, token } = bridge.registerLocal({ ...source, ownerId })
+        registrations.push({ url, revoke: () => bridge.revoke(token) })
+        return { ok: true }
+      },
+      async dispose() { bridge.revokeAll() },
+    }),
+  })
+  // 回环端口由来源桥分配，使用与 mpv 一样的普通 HTTP Range 请求。
+  function readHeader(url) {
+    return new Promise((resolve, reject) => {
+      httpGet(url, { headers: { Range: 'bytes=0-43' } }, response => {
+        const chunks = []
+        response.on('data', data => chunks.push(data))
+        response.on('error', reject)
+        response.on('end', () => resolve([response.statusCode, Buffer.concat(chunks)]))
+      }).on('error', reject)
+    })
+  }
+  const later = await tempWav('later.wav', 2)
+  try {
+    for (const path of [file, later]) {
+      const source = { ...lastHifiLoad.source, path, size: readFileSync(path).length }
+      await host.load({ ...lastHifiLoad, source })
+    }
+    const [first, second] = registrations
+    assert.deepEqual(await readHeader(first.url), [206, readFileSync(file).subarray(0, 44)], '同一源编号再次登记后，原连接仍属于原文件')
+    first.revoke()
+    assert.equal((await readHeader(first.url))[0], 404)
+    assert.deepEqual(await readHeader(second.url), [206, readFileSync(later).subarray(0, 44)])
+  } finally {
+    await host.dispose()
+  }
+}
 
 res = fakeRes()
 await handle(fakeReq('/music/hifi/load', 'POST', {}, JSON.stringify({
