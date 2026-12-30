@@ -208,10 +208,14 @@ test('关闭启动恢复时退出账号，也从磁盘恢复队列移除这个�
   const saved = createPlayback({ dir })
   const song = { path: 'online:navidrome:1', onlineProvider: 'navidrome', onlineId: '1' }
   await saved.write({ format: 2, queue: [song, 'local'], index: 1, positionSec: 22, durationSec: 180 })
-  const route = createRoutes({ settings, library, providerStore: makeStore(), playback: createPlayback({ dir }) })
+  const cleared = []
+  const route = createRoutes({ settings, library, providerStore: makeStore(), playback: createPlayback({ dir }),
+    accountReads: { async signOut(provider) { cleared.push(provider) } },
+  })
   const res = fakeRes()
   await route(fakeReq('/music/online/logout', 'POST', { 'content-type': 'application/json' }, '{"provider":"navidrome"}'), res)
   assert.equal(res.status, 200)
+  assert.deepEqual(cleared, ['navidrome'])
   const restored = await createPlayback({ dir }).read()
   assert.deepEqual(restored.queue, ['local'])
   assert.equal(restored.index, 0)
@@ -242,6 +246,37 @@ test('Navidrome reports now playing separately and counts short tracks at half d
 // ── runner ───────────────────────────────────────────────────────────────
 
 let failed = 0
+test('密码登录切换服务器后，相同歌曲 ID 必须用新会话重新解析取流地址', async () => {
+  let account = { server: 'https://a.example.org', username: 'alice', token: 'token', salt: 's' }
+  const reads = []
+  const providerStore = {
+    ...makeStore(),
+    async session() { reads.push(account.server); return account },
+    async setLogin(id, session) { account = session },
+  }
+  const routes = createRoutes({ settings, library, providerStore })
+  async function preflight() {
+    const res = fakeRes()
+    await routes(fakeReq('/music/online/stream-info?provider=navidrome&id=common&quality=standard'), res)
+    assert.equal(res.json().ok, true)
+  }
+  await preflight()
+  await preflight()
+  assert.deepEqual(reads, ['https://a.example.org'])
+  await withFetch(async url => {
+    assert.equal(new URL(url).hostname, 'b.example.org')
+    return Response.json(subsonic({ type: 'navidrome', serverVersion: '1' }))
+  }, async () => {
+    const res = fakeRes()
+    await routes(fakeReq('/music/online/navidrome/login', 'POST', { 'content-type': 'application/json' },
+      JSON.stringify({ server: 'https://b.example.org', username: 'bob', password: 'test-fixture' })), res)
+    assert.equal(res.status, 200)
+  })
+  reads.length = 0
+  await preflight()
+  assert.deepEqual(reads, ['https://b.example.org'])
+})
+
 test('退出后旧取流预检立即失效，同 ID 的缓存跟随服务器身份', async () => {
   let account = {server:'https://a.example.org', username:'listener', token:'token',salt:'s'}
   const ids = []

@@ -248,10 +248,8 @@ export async function handleLoginRoutes(ctx, req, res, route) {
       if (!isOnlineSource(provider)) {
         return err(res, 400, 'BAD_PROVIDER', '未知平台')
       }
-      // The bridge clears the stored session and drops any pending QR state.
+      // loginStore.clear 已撤销账号快照、旧流及缓存，不再二次清理可能刚恢复的新会话。
       await login.logout(provider)
-      ctx.invalidateProviderCaches?.(provider)
-      if (accountReads !== undefined) await accountReads.signOut(provider)
       // The native-API token cache is optional per source; a source without one must
       // not turn a sign-out into a failed request (or an unhandled rejection).
       try {

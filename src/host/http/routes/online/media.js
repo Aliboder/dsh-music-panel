@@ -247,6 +247,6 @@ export async function handleMediaRoutes(ctx, req, res, route) {
       return ok(res, 200, { ok: true, playable })
     }
 
-    if (await handleLoginRoutes({ isOnlineSource, supportsQrLogin, localServiceStatus, restartLocalService, login, providerStore, accountStore, accountReads }, req, res, { url, pathname, method, params })) return
+    if (await handleLoginRoutes(ctx, req, res, route)) return
   return false
 }
