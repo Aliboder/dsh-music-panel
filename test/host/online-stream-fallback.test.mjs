@@ -18,6 +18,13 @@ import { registerAdapters } from './adapter-sources.mjs'
 registerAdapters()
 import { fakeReq, fakeRes } from '../helpers.mjs'
 
+// 与桌面播放器相同，探测时只取头部和首块，选择渐进播放后主动取消原请求。
+function probeResponse() {
+  const res = fakeRes()
+  res.write = () => { res.destroy(); return false }
+  return res
+}
+
 // ID3v2.3 / v2.4 headers seen in LX Music range responses, including the version byte.
 for (const version of [3, 4]) {
   assert.equal(sniffAudioMime(Buffer.from([0x49, 0x44, 0x33, version, 0, 0, 0, 0, 0, 35])), 'audio/mpeg')
@@ -143,9 +150,11 @@ try {
     headers: { 'content-type': 'audio/flac', 'content-length': String(losslessBytes) },
   })
   try {
-    const res = fakeRes()
+    const res = probeResponse()
     await handler(fakeReq('/music/online/stream?provider=qq&id=huge-lossless&quality=lossless'), res)
     assert.equal(res.status, 200)
+    assert.equal(res.destroyed, true)
+    assert.equal(res.writableEnded, false)
     assert.equal(res.headers['x-music-total-bytes'], String(losslessBytes), 'the renderer gets the real size')
   } finally {
     omni.stream = oldStream
@@ -527,7 +536,7 @@ try {
   const origin = 'dsh-app://app'
   const request = '/music/online/stream?provider=netease&id=long&quality=standard'
   const offer = async () => {
-    const res = fakeRes()
+    const res = probeResponse()
     await handler(fakeReq(request, 'GET', { 'x-music-seek-after': '10485760' }), res)
     const url = res.headers['x-music-seek-url']
     assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/media\/[a-f0-9]{48}$/)
@@ -545,7 +554,7 @@ try {
       'content-type': 'audio/mpeg',
     } })
   }
-  const plain = fakeRes()
+  const plain = probeResponse()
   await handler(fakeReq(request), plain)
   assert.equal(plain.headers['x-music-seek-url'], undefined)
   const url = await offer()
@@ -581,7 +590,7 @@ try {
     await release.promise
     return nextFetch(...args)
   }
-  const old = fakeRes()
+  const old = probeResponse()
   const pending = handler(fakeReq(request, 'GET', { 'x-music-seek-after': '10485760' }), old)
   await started.promise
   const cleared = fakeRes()

@@ -330,8 +330,12 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           res.end()
   return true
         }
-        const partial = slice && (slice.start !== 0 || slice.end !== total - 1) ? slice : null
-        await writeUpstreamBody(res, upstream, firstChunk, bodyReader, () => controller.abort(), partial)
+        const complete = await writeUpstreamBody(res, upstream, firstChunk, bodyReader, {
+          onStop: () => controller.abort(),
+          slice: slice && (slice.start !== 0 || slice.end !== total - 1) ? slice : null,
+          length: headers['content-length'],
+        })
+        if (!complete) return true
         if (!res.writableEnded) res.end()
         // Remember how this stream turned out: /online/played only caches a song whose
         // last stream was the real thing, never a provider-marked preview clip.

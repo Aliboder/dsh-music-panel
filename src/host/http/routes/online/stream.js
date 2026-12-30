@@ -145,7 +145,7 @@ async function* upstreamChunks(upstream, firstChunk, reader) {
  * Write the peeked first chunk (if any) and the rest of the upstream body. With no peek, the
  * original stream is iterated as before. A CDN that ignored a byte range can be sliced in flight.
  */
-export async function writeUpstreamBody(res, upstream, firstChunk, reader, onStop, slice = null) {
+export async function writeUpstreamBody(res, upstream, firstChunk, reader, { onStop, slice, length } = {}) {
   // A Buffer is a Uint8Array, but writing one through a plain Node response is fine while a
   // fake/test sink stringifies it differently. Hand over a plain view either way.
   const writeChunk = (chunk) => res.write(Buffer.isBuffer(chunk)
@@ -172,29 +172,33 @@ export async function writeUpstreamBody(res, upstream, firstChunk, reader, onSto
     res.once('error', done)
   })
   let offset = 0
+  const expected = Number(length)
+  const checkLength = !slice && Number.isSafeInteger(expected) && expected >= 0
   for await (const chunk of upstreamChunks(upstream, firstChunk, reader)) {
     if (res.writableEnded || res.destroyed) {
       onStop?.()
-      return
+      return false
     }
     const base = offset
     offset += chunk.byteLength
+    if (checkLength && offset > expected) throw new Error('Excess audio data')
     if (slice) {
       if (offset <= slice.start) continue
       const start = Math.max(0, slice.start - base)
       const end = Math.min(chunk.byteLength, slice.end + 1 - base)
       const part = Buffer.from(chunk.buffer, chunk.byteOffset + start, end - start)
       if (res.write(part) === false) await awaitDrain()
-      if (offset > slice.end) return
+      if (offset > slice.end) return !res.writableEnded && !res.destroyed
     } else if (writeChunk(chunk) === false) {
       await awaitDrain()
     }
     if (res.writableEnded || res.destroyed) {
       onStop?.()
-      return
+      return false
     }
   }
-  if (slice && offset <= slice.end) throw new Error('Incomplete audio range')
+  if (slice ? offset <= slice.end : checkLength && offset !== expected) throw new Error('Incomplete audio response')
+  return true
 }
 
 /**

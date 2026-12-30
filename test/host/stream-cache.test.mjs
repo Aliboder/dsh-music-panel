@@ -154,6 +154,41 @@ test('上游响应已被 fetch 解压时不再把压缩长度当成音频长度�
   assert.equal((await partial.json()).error.code, 'INVALID_AUDIO_RANGE')
 })
 
+test('取流首块失败能报告错误，中途断流或提前结束要马上结束当前连接', async t => {
+  let stage
+  let gate
+  const source = await cachedRoutes(t, { lookup: async () => null }, async () => ({
+    url: 'fixture',
+    open: async () => {
+      const body = new ReadableStream({
+        async start(controller) {
+          if (stage === 'first') return controller.error(new Error('first block'))
+          controller.enqueue(Buffer.from('fLaC'))
+          await gate.promise
+          if (stage === 'broken') return controller.error(new Error('broken'))
+          if (stage === 'normal') controller.enqueue(Buffer.from('test'))
+          if (stage === 'extra') controller.enqueue(Buffer.from('too long'))
+          controller.close()
+        },
+      })
+      return new Response(body, { headers: { 'content-type': 'audio/flac', 'content-length': '8' } })
+    },
+  }))
+  stage = 'first'
+  const rejected = await fetch(source)
+  assert.equal(rejected.status, 502)
+  assert.equal((await rejected.json()).error.code, 'STREAM_FAILED')
+  for (stage of ['broken', 'short', 'extra', 'normal']) {
+    gate = Promise.withResolvers()
+    const response = await fetch(source, { signal: AbortSignal.timeout(3000) })
+    assert.equal(response.status, 200)
+    const received = response.text()
+    gate.resolve()
+    if (stage === 'normal') assert.equal(await received, 'fLaCtest')
+    else await assert.rejects(received, { name: 'TypeError' }, stage)
+  }
+})
+
 test('按 provider / id / 音质分别缓存', () => {
   const cache = createStreamUrlCache()
   cache.remember('qq', 'abc', 'high', { url: 'a' })
