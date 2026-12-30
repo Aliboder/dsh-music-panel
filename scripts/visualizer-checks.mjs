@@ -220,11 +220,28 @@ async function checkNativePlayback(page) {
       return { before, ducked, paused: el.paused, time: el.currentTime }
     })
     assert.deepEqual(state, { before: [false, true, 0.4], ducked: [false, 0.2], paused: true, time: 3 })
+    await page.evaluate(() => panel.player.play())
+    await page.waitForFunction(() => panel.player.getActiveAudio().currentTime > 3.1, null, { timeout: 4000 })
+    const detached = await page.evaluate(() => {
+      const player = panel.player
+      const old = player.getActiveAudio()
+      player.attachAudio(null)
+      const time = player.getSnapshot().currentTime
+      player.attachAudio(document.createElement('audio'))
+      return { paused: old.paused, src: old.hasAttribute('src'), time }
+    })
+    assert.equal(detached.paused, true)
+    assert.equal(detached.src, false)
+    assert.ok(detached.time >= 3)
+    await page.waitForFunction(time => {
+      const audio = panel.player.getActiveAudio()
+      return audio.paused && audio.readyState >= 1 && Math.abs(audio.currentTime - time) < 0.05
+    }, detached.time, { timeout: 4000 })
   } finally {
     await page.evaluate(() => { finishNativeCheck(); delete window.finishNativeCheck })
     await page.unroute(stream)
   }
-  console.log('缺少 Web Audio 时，原生音频装载、计时、静音、压低音量、暂停与跳转通过')
+  console.log('缺少 Web Audio 时，原生音频装载、计时、静音、压低音量、暂停、跳转与重新挂载通过')
 }
 
 async function checkPlaybackFade(page) {

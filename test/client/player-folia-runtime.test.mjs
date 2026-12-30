@@ -334,6 +334,40 @@ function podcastServer(t, total, respond, cached = false) {
   return { audio, requests, blobs }
 }
 
+test('卸下播放器会暂停并清空旧元素，保留队列和进度供新元素手动续播', async t => {
+  const { audio } = podcastServer(t, 512)
+  const tracks = ['first', 'second'].map(title => ({ title, path: '/' + title + '.mp3', durationSec: 120 }))
+  player.playList(tracks, 1)
+  await settle()
+  audio.readyState = 4
+  audio.currentTime = 42
+  audio.dispatch('playing')
+  audio.dispatch('timeupdate')
+  assert.equal(audio.paused, false)
+  assert.ok(audio.src)
+  player.attachAudio(null)
+  assert.equal(audio.paused, true)
+  assert.equal(audio.src, '')
+  assert.equal(player.getActiveAudio(), null)
+  assert.equal(player.getSnapshot().playing, false)
+  assert.equal(player.getSnapshot().currentTime, 42)
+  assert.equal(player.getSnapshot().index, 1)
+  const next = createAudioElement()
+  player.attachAudio(next)
+  await settle()
+  audio.currentTime = 59
+  audio.dispatch('timeupdate')
+  audio.dispatch('ended')
+  assert.equal(next.paused, true)
+  assert.equal(next.currentTime, 42)
+  assert.equal(player.getSnapshot().currentTime, 42)
+  assert.equal(player.getSnapshot().index, 1)
+  player.play()
+  await settle()
+  assert.equal(next.paused, false)
+  assert.equal(audio.paused, true)
+})
+
 test('暂停淡出期间再按播放或切换键会撤销暂停，原歌曲不中断也不重新起播', async t => {
   const { audio } = podcastServer(t, 512)
   player.setPlaybackFade(true)
@@ -455,6 +489,29 @@ test('长播客切歌后中止旧分段，迟到的响应与跳转都不能污�
   assert.equal(requests.length, 2)
   assert.equal(blobs.length, 1)
   assert.equal(blobs[0].size, 64)
+})
+
+test('卸载时取消尚未完成的播客请求，重新挂载保留加载中选择的进度', async t => {
+  const pending = Promise.withResolvers()
+  const { audio, requests, blobs } = podcastServer(t, 4096, (index, reply) =>
+    index === 1 ? pending.promise.then(reply) : reply(), true)
+  player.playPodcastList([episode('waiting', 369)], 0)
+  await settle()
+  player.seek(130)
+  player.attachAudio(null)
+  assert.equal(requests[0].signal.aborted, true)
+  assert.equal(player.getSnapshot().currentTime, 130)
+  const next = createAudioElement()
+  next.duration = 369
+  player.attachAudio(next)
+  await settle()
+  pending.resolve()
+  await settle()
+  assert.equal(requests.length, 2)
+  assert.equal(blobs.length, 1)
+  assert.equal(audio.src, '')
+  assert.equal(next.currentTime, 130)
+  assert.equal(next.paused, true)
 })
 
 test('短播客只取一次，等待时暂停仍保留用户选择的位置', async t => {

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "26e3d863ee43"
+    var CLIENT_BUILD = "2b302c2046a3"
 
     // ── src/client/app/runtime.js
     /**
@@ -37530,10 +37530,7 @@ window.__ModuleLoader__.load({
         var token = (loadToken += 1)
         cancelPendingFetch()
         mseFallbackToken = -1
-        if (profileAbort) profileAbort.abort()
-        profileAbort = null
-        prefetchedProfilePath = ''
-        profileToken += 1
+        cancelProfilePrefetch()
         if (replacement) {
           if (replacement.podcastMode === false) savedPodcastPlayback = null
           state = playbackState.merge(replacement)
@@ -38364,10 +38361,15 @@ window.__ModuleLoader__.load({
         sessionApi.savePlaybackState()
       }
 
-      // 清空和删掉最后一首可播歌曲都要卸载音频。后者保留其他行和播客前的音乐队列。
-      function unloadPlayback(queue, baseQueue, podcastMode) {
+      function cancelProfilePrefetch() {
+        if (profileAbort) profileAbort.abort()
+        profileAbort = null
+        prefetchedProfilePath = ''
+        profileToken += 1
+      }
+
+      function cancelPlaybackLoad() {
         cancelRadioWait()
-        pendingResumeSeconds = pendingResumePath = null
         pendingAutoplay = false
         retryAt = null
         cancelFailureSkip()
@@ -38375,8 +38377,16 @@ window.__ModuleLoader__.load({
         loadToken += 1
         stopOnlineMse()
         cancelPendingFetch()
+        cancelProfilePrefetch()
+        loudnessToken += 1
         currentBlob = null
         currentLoudnessBlob = null
+      }
+
+      // 清空和删掉最后一首可播歌曲都要卸载音频。后者保留其他行和播客前的音乐队列。
+      function unloadPlayback(queue, baseQueue, podcastMode) {
+        pendingResumeSeconds = pendingResumePath = null
+        cancelPlaybackLoad()
         // stop 可能同步触发暂停回调，先移走旧行，避免回调重新保存已清空的队列。
         state = playbackState.merge({
           queue: queue, podcastMode: podcastMode,
@@ -38397,6 +38407,49 @@ window.__ModuleLoader__.load({
         releaseObjectUrl()
         emit()
         media.syncMediaSession(true)
+      }
+
+      function detachAudio() {
+        // 只拆播放器，保留队列。加载中的流和淡出回调都属于旧元素。
+        var item = currentItem()
+        if (item) {
+          sessionApi.flushListening(true)
+          sessionApi.flushSessionPosition()
+          sessionApi.savePlaybackState()
+          var session = sessionApi.get()
+          pendingResumeSeconds = item.kind === 'podcast' && (session.preview || session.episodeEnded)
+            ? null : state.currentTime || pendingResumeSeconds
+          pendingResumePath = pendingResumeSeconds === null ? null : item.path
+        }
+        cancelPlaybackLoad()
+        if (mpHifiActive()) mpHifiStop()
+        var primary = foliaGraph !== null ? foliaGraph.getDeckElement('A') : audio
+        if (foliaTransport !== null) {
+          foliaTransport.dispose()
+          foliaTransport = null
+        }
+        // 跨淡后活动元素可能是 B。B 由 graph.dispose 清理，挂载时接线的始终是 A。
+        if (primary) {
+          primary.removeEventListener('loadedmetadata', media.noteMediaTimelineReady)
+          primary.removeEventListener('durationchange', media.noteMediaTimelineReady)
+          primary.removeEventListener('playing', media.syncMediaSession)
+          primary.pause()
+          primary.removeAttribute('src')
+          primary.load()
+        }
+        if (foliaGraph !== null) {
+          foliaGraph.dispose()
+          foliaGraph = null
+        }
+        audio = audioB = null
+        lastKnownPlaying = false
+        releaseObjectUrl()
+        releaseObjectUrlB()
+        audioContext = analyser = gainNode = null
+        fadeNode = fadeNodeB = replayGainNode = replayGainNodeB = null
+        eqNodes = []
+        waveData = null
+        syncPlaying()
       }
 
       var api = {
@@ -38531,32 +38584,7 @@ window.__ModuleLoader__.load({
         /** Hand the resident <audio> element to the engine (null detaches). */
         attachAudio: function (el) {
           if (audio === el && (el === null || foliaGraph !== null)) return
-          if (mpHifiActive()) mpHifiStop()
-          cancelSelection()
-          cancelNearby()
-          abortCrossfade()
-          cancelPrefetch()
-          if (audio !== null) audio = null
-          if (audioB !== null) audioB = null
-          if (foliaTransport !== null) {
-            foliaTransport.dispose()
-            foliaTransport = null
-          }
-          if (foliaGraph !== null) {
-            foliaGraph.dispose()
-            foliaGraph = null
-          }
-          audioB = null
-          releaseObjectUrlB()
-          audioContext = null
-          analyser = null
-          gainNode = null
-          fadeNode = null
-          fadeNodeB = null
-          replayGainNode = null
-          replayGainNodeB = null
-          eqNodes = []
-          waveData = null
+          if (audio !== null) detachAudio()
           audio = el
           if (el === null) return
           foliaGraph = createFoliaGraph()
@@ -38583,13 +38611,8 @@ window.__ModuleLoader__.load({
           el.addEventListener('playing', media.syncMediaSession)
           applyOutputVolume(0)
           var item = currentItem()
-          if (item !== null) {
-            if (objectUrl !== null) {
-              loadActiveSource(objectUrl)
-              if (pendingAutoplay) playAfterLoudness(loadToken)
-            } else {
-              load(state.index, pendingAutoplay || actualPlaying())
-            }
+          if (item !== null && !item.resumeWaiting && !mpHifiActive()) {
+            load(state.index, pendingAutoplay, { queue: state.queue, currentTime: state.currentTime, duration: state.duration })
           }
           media.syncMediaSession()
         },
@@ -39206,28 +39229,8 @@ window.__ModuleLoader__.load({
         destroy: function () {
           sessionApi.reportProviderPlayback()
           if (radioSession !== null) leaveRadio('destroyed')
-          if (mpHifiActive()) mpHifiStop()
-          api.clearOnlineRequests()
+          detachAudio()
           leaderElection.stopLeaderElection()
-          loadToken += 1
-          stopOnlineMse()
-          cancelPendingFetch()
-          currentBlob = null
-          currentLoudnessBlob = null
-          releaseObjectUrl()
-          if (foliaTransport !== null) {
-            foliaTransport.dispose()
-            foliaTransport = null
-          }
-          if (foliaGraph !== null) {
-            foliaGraph.dispose()
-            foliaGraph = null
-          }
-          if (audio) {
-            audio.pause()
-            audio.removeAttribute('src')
-            audio = null
-          }
         },
       }
 
