@@ -359,6 +359,42 @@ test('暂停淡出期间再按播放或切换键会撤销暂停，原歌曲不�
   assert.equal(audio.paused, true, '未撤销的暂停必须正常执行')
 })
 
+for (const kind of ['本地', '在线缓存']) {
+  test(kind + '自动播放受限时保留当前歌曲，手动播放不跳曲也不重新请求音频', async t => {
+    const { audio, requests } = podcastServer(t, 512, null, true)
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    const failures = []
+    const off = player.subscribeError(event => failures.push(event))
+    t.after(off)
+    const blocked = t.mock.method(audio, 'play', async () => {
+      audio.paused = true
+      throw new DOMException('User gesture required', 'NotAllowedError')
+    })
+    const tracks = ['first', 'second'].map(title => kind === '本地'
+      ? { title, path: '/' + title + '.mp3', durationSec: 120 }
+      : { ...episode(title, 120), kind: 'song' })
+    player.playList(tracks, 0)
+    await settle()
+    audio.readyState = 4
+    audio.dispatch('loadedmetadata')
+    await settle()
+    const source = audio.src
+    assert.ok(source)
+    t.mock.timers.tick(15000)
+    await settle()
+    assert.equal(player.getSnapshot().index, 0)
+    assert.equal(player.getSnapshot().playing, false)
+    assert.deepEqual(failures, [])
+    assert.equal(blocked.mock.callCount(), 1)
+    blocked.mock.restore()
+    player.play()
+    await settle()
+    assert.equal(audio.src, source)
+    assert.equal(audio.paused, false)
+    assert.equal(requests.length, kind === '本地' ? 0 : 1)
+  })
+}
+
 test('没有渐进播放地址时，长播客合并完整内容后从最后一次选择的位置起播', async t => {
   const total = 18 * 1024 * 1024 + 7
   const pending = Promise.withResolvers()

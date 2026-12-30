@@ -116,6 +116,7 @@ const graph = {
 const states = []
 const times = []
 const errors = []
+let blocked = 0
 const ended = []
 const transport = sandbox.createFoliaTransport({
   graph,
@@ -123,6 +124,7 @@ const transport = sandbox.createFoliaTransport({
   onState: (state) => states.push(state),
   onTime: (time) => times.push(time),
   onError: (error) => errors.push(error),
+  onBlocked: () => { blocked++ },
   onEnded: (event) => ended.push(event),
 })
 
@@ -178,6 +180,21 @@ elements.A.play = async () => { throw new DOMException('current file failed', 'N
 assert.equal(await transport.play('A'), false)
 assert.equal(errors.length, 1)
 assert.equal(errors.pop().message, 'current file failed')
+elements.A.play = async () => { throw new DOMException('cancelled', 'AbortError') }
+assert.equal(await transport.play('A'), false)
+assert.equal(blocked, 0)
+elements.A.play = () => { throw new DOMException('requires interaction', 'NotAllowedError') }
+assert.equal(await transport.play('A'), false)
+assert.equal(blocked, 1)
+elements.A.play = async () => {
+  elements.A.paused = false
+  throw new DOMException('already playing', 'AbortError')
+}
+assert.equal(await transport.play('A'), true)
+assert.equal(transport.getState().playing, true)
+assert.equal(blocked, 1)
+assert.deepEqual(errors, [])
+await transport.pause('A')
 elements.A.play = nativePlay
 
 await transport.load('B', 'b.mp3', { autoplay: false })

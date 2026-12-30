@@ -269,6 +269,7 @@ var MP_I18N_ZH_LIBRARY = {
     'page.playAll': '播放全部',
     'page.playbackFailed': '无法播放：{reason}',
     'page.playbackFailedNoReason': '无法播放这首歌，具体原因已记录在日志里',
+    'status.clickToPlay': '点击播放开始',
     'page.playbackFailedMedia': '音频无法解码，取流地址可能已失效',
     'page.addTo': '添加到歌单',
     'page.addToPlaylist': '添加到播放列表',

@@ -3181,6 +3181,7 @@ var mseFallbackToken = -1
         onState: transportStateChanged,
         onTime: transportTimeChanged,
         onError: transportFailed,
+        onBlocked: function () { showToast(t('status.clickToPlay')) },
         onEnded: transportEnded,
       })
       el.preload = 'metadata'

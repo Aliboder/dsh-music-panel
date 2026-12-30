@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "6e70b521e1be"
+    var CLIENT_BUILD = "26e3d863ee43"
 
     // ── src/client/app/runtime.js
     /**
@@ -2260,6 +2260,7 @@ window.__ModuleLoader__.load({
         'page.playAll': '播放全部',
         'page.playbackFailed': '无法播放：{reason}',
         'page.playbackFailedNoReason': '无法播放这首歌，具体原因已记录在日志里',
+        'status.clickToPlay': '点击播放开始',
         'page.playbackFailedMedia': '音频无法解码，取流地址可能已失效',
         'page.addTo': '添加到歌单',
         'page.addToPlaylist': '添加到播放列表',
@@ -5068,6 +5069,7 @@ window.__ModuleLoader__.load({
         'page.playAll': 'Play all',
         'page.playbackFailed': 'Cannot play: {reason}',
         'page.playbackFailedNoReason': "Cannot play this song — the details are in the log",
+        'status.clickToPlay': "Click play to start",
         'page.playbackFailedMedia': 'The audio could not be decoded — the stream address may have expired',
         'page.addTo': 'Add to playlist',
         'page.addToPlaylist': 'Add to play queue',
@@ -31678,6 +31680,7 @@ window.__ModuleLoader__.load({
       var onState = typeof config.onState === 'function' ? config.onState : function () {}
       var onTime = typeof config.onTime === 'function' ? config.onTime : function () {}
       var onError = typeof config.onError === 'function' ? config.onError : function () {}
+      var onBlocked = typeof config.onBlocked === 'function' ? config.onBlocked : function () {}
       var onEnded = typeof config.onEnded === 'function' ? config.onEnded : function () {}
 
       var elements = { A: null, B: null }
@@ -31863,6 +31866,13 @@ window.__ModuleLoader__.load({
         function failed(error) {
           if (controller !== null) controller.abortFadeIn(token)
           if (!isCurrent()) return false
+          // Folia usePlaybackAudioBridge：浏览器取消或要求手动起播不代表当前文件损坏。
+          if (error?.name === 'NotAllowedError' || error?.name === 'AbortError') {
+            emitState(deck)
+            if (!element.paused && !element.ended) return true
+            if (error.name === 'NotAllowedError' && deck === activeDeck) onBlocked()
+            return false
+          }
           onError({ deck: deck, active: deck === activeDeck, message: String(error && error.message ? error.message : error) })
           return false
         }
@@ -38559,6 +38569,7 @@ window.__ModuleLoader__.load({
             onState: transportStateChanged,
             onTime: transportTimeChanged,
             onError: transportFailed,
+            onBlocked: function () { showToast(t('status.clickToPlay')) },
             onEnded: transportEnded,
           })
           el.preload = 'metadata'

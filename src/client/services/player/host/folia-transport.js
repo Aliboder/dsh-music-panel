@@ -15,6 +15,7 @@ function createFoliaTransport(options) {
   var onState = typeof config.onState === 'function' ? config.onState : function () {}
   var onTime = typeof config.onTime === 'function' ? config.onTime : function () {}
   var onError = typeof config.onError === 'function' ? config.onError : function () {}
+  var onBlocked = typeof config.onBlocked === 'function' ? config.onBlocked : function () {}
   var onEnded = typeof config.onEnded === 'function' ? config.onEnded : function () {}
 
   var elements = { A: null, B: null }
@@ -200,6 +201,13 @@ function createFoliaTransport(options) {
     function failed(error) {
       if (controller !== null) controller.abortFadeIn(token)
       if (!isCurrent()) return false
+      // Folia usePlaybackAudioBridge：浏览器取消或要求手动起播不代表当前文件损坏。
+      if (error?.name === 'NotAllowedError' || error?.name === 'AbortError') {
+        emitState(deck)
+        if (!element.paused && !element.ended) return true
+        if (error.name === 'NotAllowedError' && deck === activeDeck) onBlocked()
+        return false
+      }
       onError({ deck: deck, active: deck === activeDeck, message: String(error && error.message ? error.message : error) })
       return false
     }
