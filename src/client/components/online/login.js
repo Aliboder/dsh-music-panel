@@ -30,6 +30,14 @@ function scheduleProvidersRetry(token) {
   }, 1500)
 }
 
+// 身份核验期间 Host 会清空展示用的账号字段。仅在当前来源行保留上一次确认的队列归属，
+// 不参与界面、请求或序列化，resetOnlineAccountData 清空 providers 时一并丢弃。
+var pendingProviderOwner = Symbol('pendingProviderOwner')
+
+function providerAccountPending(info) {
+  return !!info && (info.status === 'unknown' || info.hydration === 'loading')
+}
+
 async function loadProviders(forceProvider) {
   var token = ++providersLoadToken
   var pending = providersRetryTimer !== null
@@ -41,16 +49,20 @@ async function loadProviders(forceProvider) {
   try {
     var body = await getJson(API + 'online/providers')
     if (token !== providersLoadToken) return
-    var providers = body.providers || {}
+    var providers = Object.assign({}, body.providers)
     var previous = onlineStore.get().providers
     Object.keys(previous).forEach(function (id) {
-      if (onlineLikeUser(previous[id]) === onlineLikeUser(providers[id])) return
-      if (previous[id].loggedIn && previous[id].status !== 'unknown' && previous[id].hydration !== 'loading' &&
-          providers[id] && providers[id].status !== 'unknown' &&
-          providers[id].hydration !== 'loading' && typeof player !== 'undefined' && player.dropProviderSongs) {
+      var before = previous[id]
+      var after = providers[id]
+      var owner = providerAccountPending(before) ? before[pendingProviderOwner] : onlineLikeUser(before)
+      if (owner && providerAccountPending(after)) {
+        providers[id] = Object.assign({}, after, { [pendingProviderOwner]: owner })
+      } else if (owner && after && owner !== onlineLikeUser(after) &&
+          typeof player !== 'undefined' && player.dropProviderSongs) {
         player.dropProviderSongs(id)
         if (typeof MPLyricLoader !== 'undefined') MPLyricLoader.invalidate()
       }
+      if (onlineLikeUser(before) === onlineLikeUser(after)) return
       forgetOnlineSession(id)
       forgetOnlineLikes(id)
       invalidateProviderPlaylists(id)
@@ -58,17 +70,14 @@ async function loadProviders(forceProvider) {
     onlineStore.set({ providers: providers, providersPhase: 'ready' })
     // Folia: a provider whose account is still being verified stays 'unknown'.
     // Poll the fast status route until the background read has settled.
-    var waiting = Object.keys(providers).some(function (id) {
-      var row = providers[id]
-      return row && (row.status === 'unknown' || row.hydration === 'loading')
-    })
+    var waiting = Object.keys(providers).some(function (id) { return providerAccountPending(providers[id]) })
     if (waiting) scheduleProvidersRetry(token)
     else providersRetryCount = 0
     // Folia hydrates the liked set together with the source list. Without this
     // the heart had no state to read and rendered empty even for a liked song.
     Object.keys(providers).forEach(function (provider) {
       var info = providers[provider]
-      if (info && info.loggedIn === true && info.status !== 'unknown' && info.hydration !== 'loading') {
+      if (info && info.loggedIn === true && !providerAccountPending(info)) {
         void loadLikedIds(provider, { force: provider === forceProvider }).catch(function () {})
       }
     })

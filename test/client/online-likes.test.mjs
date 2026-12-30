@@ -578,6 +578,29 @@ test('更新账号状态时撤销旧轮询，迟到的回调不会覆盖手动�
   assert.equal(f.state().providers.netease.status, 'anonymous')
 })
 
+test('账号经多次待确认后才切换或退出，仅在确认变化时清理旧来源的播放队列', async () => {
+  for (const outcome of ['原账号', '新账号', '退出', '清空数据']) {
+    const f = fixture()
+    const dropped = []
+    f.ctx.player = { dropProviderSongs: id => dropped.push(id) }
+    f.ctx.setTimeout = fn => fn
+    f.ctx.clearTimeout = () => {}
+    let info = { loggedIn: true, status: 'unknown', hydration: 'loading', user: null }
+    f.ctx.getJson = async () => ({ providers: { netease: info } })
+    await f.ctx.loadProviders()
+    await f.ctx.loadProviders()
+    assert.deepEqual(dropped, [])
+    assert.equal(f.state().providers.netease.user, null)
+    assert.equal(JSON.stringify(f.state().providers).includes('u1'), false)
+    if (outcome === '清空数据') f.ctx.resetOnlineAccountData()
+    info = outcome === '退出' ? { loggedIn: false, status: 'anonymous' }
+      : { loggedIn: true, status: 'authenticated', user: { id: outcome === '原账号' ? 'u1' : 'u2' } }
+    await f.ctx.loadProviders()
+    await f.ctx.loadProviders()
+    assert.deepEqual(dropped, ['新账号', '退出'].includes(outcome) ? ['netease'] : [], outcome)
+  }
+})
+
 test('刷新失败不吞掉已有的状态确认，连续未确认时轮询仍有上限', async () => {
   const f = fixture()
   const timers = new Set()
