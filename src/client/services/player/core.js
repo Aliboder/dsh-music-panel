@@ -2175,10 +2175,10 @@ var mseFallbackToken = -1
       state = playbackState.merge({ duration: Number(item.durationSec) || 0 })
       emit()
       void mpHifiLoad(item, pendingResumeSeconds || 0, autoplay, state).then(function (ok) {
-        if (hifiToken !== loadToken) return
+        if (hifiToken !== loadToken || ok === undefined) return
         if (ok === false) {
-          // No mpv/runtime: fall back to the normal Web Audio path for the rest of this sessionApi.get().
-          load(at, autoplay)
+          // 配置和加载期间可能已手动暂停、跳转或改序。回退也必须沿用最新的意图和当前行。
+          load(state.index, pendingAutoplay)
           return
         }
         pendingResumeSeconds = null
@@ -3123,8 +3123,8 @@ var mseFallbackToken = -1
     },
     /** Hand the resident <audio> element to the engine (null detaches). */
     attachAudio: function (el) {
-      if (mpHifiActive()) mpHifiStop()
       if (audio === el && (el === null || foliaGraph !== null)) return
+      if (mpHifiActive()) mpHifiStop()
       cancelSelection()
       cancelNearby()
       abortCrossfade()
@@ -3582,6 +3582,10 @@ var mseFallbackToken = -1
       if (mpHifiActive()) {
         mpHifiSeek(seconds)
         state = playbackState.merge({ currentTime: mpHifiPosition() })
+        if (mpHifi.loading && currentItem()) {
+          pendingResumeSeconds = state.currentTime
+          pendingResumePath = currentItem().path
+        }
         emitTime()
         return
       }
@@ -3788,17 +3792,12 @@ var mseFallbackToken = -1
       unloadPlayback([], [], false)
     },
     suspend: function () {
-      abortCrossfade()
-      cancelSelection()
-      cancelNearby()
-      cancelRadioWait()
-      if (progressive !== null) progressive.autoplay = false
-      if (foliaTransport !== null) foliaTransport.pause(foliaTransport.getActiveDeck())
-      else if (audio) audio.pause()
+      api.pause()
     },
     destroy: function () {
       sessionApi.reportProviderPlayback()
       if (radioSession !== null) leaveRadio('destroyed')
+      if (mpHifiActive()) mpHifiStop()
       api.clearOnlineRequests()
       leaderElection.stopLeaderElection()
       loadToken += 1

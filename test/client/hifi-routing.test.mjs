@@ -40,6 +40,7 @@ globalThis.fetch = async (url, options) => {
   const path = String(url).replace(/^https?:\/\/localhost\//, '')
   const body = options && typeof options.body === 'string' ? JSON.parse(options.body) : null
   calls.push({ path, body })
+  if (path.startsWith('music/stream?path=')) return new Response(new Uint8Array(32))
   if (path === 'music/state' && !body) return response({ ok: true, state: {
     queue: ['D:/music/resume.flac'], index: 0, positionSec: 36.4, durationSec: 125,
   } })
@@ -125,7 +126,7 @@ assert.ok(calls.some((call) => call.path === 'music/hifi/config'), 'the output c
 const loadCall = calls.find((call) => call.path === 'music/hifi/load')
 assert.ok(loadCall, 'local playback calls the Host mpv load endpoint')
 assert.equal(loadCall.body.path, 'D:/music/hifi-test.flac')
-assert.equal(loadCall.body.paused, false)
+assert.equal(loadCall.body.paused, true, 'mpv must stay paused until the load is accepted')
 assert.ok(calls.some((call) => call.path === 'music/hifi/play'), 'autoplay starts mpv')
 assert.equal(player.getSnapshot().playing, true)
 await new Promise((resolve) => setTimeout(resolve, 600))
@@ -180,5 +181,109 @@ assert.equal(muted.volume, Math.cbrt(0.25) * 100, '静音仍保留应用增益�
 const audible = await configOnLoad(0.125, false)
 assert.equal(audible.volume, 50)
 assert.equal(audible.muted, false)
+
+// 按指定顺序放行配置和载入的回复，不用计时器猜测网络时序。
+const fetchHost = globalThis.fetch
+const settle = () => new Promise(resolve => setImmediate(resolve))
+function delayOne(action) {
+  const gate = Promise.withResolvers()
+  const started = Promise.withResolvers()
+  globalThis.fetch = async (url, options) => {
+    if (!String(url).endsWith('hifi/' + action)) return fetchHost(url, options)
+    globalThis.fetch = fetchHost
+    const result = await fetchHost(url, options)
+    started.resolve()
+    return await gate.promise || result
+  }
+  return { started: started.promise, finish: gate.resolve }
+}
+const song = id => ({ path: 'D:/music/' + id + '.flac', title: id, durationSec: 100 })
+const actionCalls = action => calls.filter(call => call.path === 'music/hifi/' + action)
+try {
+  const config = delayOne('config')
+  player.playList([song('obsolete')], 0)
+  await config.started
+  player.playList([song('current')], 0)
+  await settle()
+  config.finish()
+  await settle()
+  assert.equal(lastLoad.path, song('current').path, '迟到的配置不能载入旧曲目')
+  assert.equal(lastLoad.paused, true, '沿用 Folia 的暂停载入，确认仍是本次点播后才播放')
+
+  const older = delayOne('load')
+  player.playList([song('late-error')], 0)
+  await older.started
+  player.playList([song('new')], 0)
+  await settle()
+  older.finish(response({ ok: false }, 502))
+  await settle()
+  assert.ok(player.getSnapshot().playing, '旧的载入失败不能禁用新歌的 HiFi')
+  assert.equal(lastLoad.path, song('new').path)
+
+  const loading = delayOne('load')
+  player.playList([song('pause')], 0)
+  await loading.started
+  const plays = actionCalls('play').length
+  const seeks = actionCalls('seek').length
+  player.seek(30)
+  player.seek(41)
+  player.pause()
+  loading.finish()
+  await settle()
+  assert.equal(actionCalls('play').length, plays, '暂停后不能被载入回复抢播')
+  assert.equal(actionCalls('seek').length, seeks + 1, '载入期间只提交最后一次跳转')
+  assert.equal(actionCalls('seek').at(-1).body.positionSec, 41)
+  assert.equal(player.getTime().currentTime, 41)
+  assert.equal(player.getSnapshot().playing, false)
+
+  const cleared = delayOne('load')
+  player.playList([song('cleared')], 0)
+  await cleared.started
+  player.clearQueue()
+  cleared.finish()
+  await settle()
+  assert.equal(actionCalls('play').length, plays, '清空队列之后不能再让 mpv 播放')
+  assert.equal(player.getSnapshot().index, -1)
+
+  const suspended = delayOne('config')
+  player.playList([song('suspend')], 0)
+  await suspended.started
+  player.suspend()
+  suspended.finish()
+  await settle()
+  assert.equal(actionCalls('play').length, plays, '插件挂起后，迟到的请求不能抢播')
+  assert.equal(player.getSnapshot().playing, false)
+  player.play()
+  await settle()
+  assert.equal(actionCalls('play').length, plays + 1)
+  assert.equal(player.getSnapshot().playing, true)
+  const stops = actionCalls('stop').length
+  player.attachAudio(player.getActiveAudio())
+  assert.equal(actionCalls('stop').length, stops, '重复挂载同一个音频元素不应停止 HiFi')
+  const stalePoll = delayOne('session')
+  await stalePoll.started
+  player.pause()
+  player.seek(17)
+  stalePoll.finish()
+  await settle()
+  assert.equal(player.getTime().currentTime, 17, '跳转之前发出的轮询不能覆盖新位置')
+  assert.equal(player.getSnapshot().playing, false, '暂停之前发出的轮询不能把图标改回正在播放')
+
+  const failed = delayOne('load')
+  player.playList([song('fallback'), song('other')], 0)
+  await failed.started
+  player.moveQueue(0, 1)
+  player.pause()
+  const start = calls.length
+  failed.finish(response({ ok: false }, 502))
+  await settle()
+  const fallback = player.getSnapshot()
+  assert.equal(fallback.queue[fallback.index].title, 'fallback', '载入失败时按最新下标退回 Web Audio')
+  assert.equal(fallback.playing, false)
+  assert.ok(calls.slice(start).some(call => call.path.includes('stream?path=') && call.path.includes('fallback.flac')))
+} finally {
+  globalThis.fetch = fetchHost
+  player.clearQueue()
+}
 player.attachAudio(null)
 console.log('hifi-routing.test.mjs ok')

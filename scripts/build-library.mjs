@@ -11,6 +11,13 @@ const result = await build({
   plugins: [{
     name: 'unused-desktop-imports',
     setup(build) {
+      // 只取起播序号，不启动 Folia 桌面端的播放状态与媒体桥。
+      build.onLoad({ filter: /hifiTrackStore\.ts$/ }, async ({ path }) => {
+        const source = await readFile(path, 'utf8')
+        const attempts = source.match(/^let attemptId = 0;[^]*?^export const isCurrentHifiAttempt = .*;$/m)
+        if (!attempts || !attempts[0].includes('export const nextHifiAttempt')) throw Error('请复核 Folia HiFi 起播序号')
+        return { loader: 'ts', contents: attempts[0] }
+      })
       // 直接使用 Folia 的音量曲线与配置选择器。DSH 自己管理偏好，不能初始化上游的 Zustand 存储。
       build.onLoad({ filter: /useHifiSettingsStore\.ts$/ }, async ({ path }) => {
         const source = await readFile(path, 'utf8')

@@ -2,8 +2,7 @@
  * Client-side HiFi transport.
  *
  * The host owns mpv; this module is the thin HTTP adapter and the virtual clock the
- * player uses while mpv is sounding. It is intentionally local-only for now: online
- * platforms and podcasts stay on the Web Audio route.
+ * player uses while mpv is sounding. Local tracks and Navidrome can use this route.
  */
 
 var mpHifi = {
@@ -19,7 +18,8 @@ var mpHifi = {
   sampledAt: 0,
   endedKey: '',
   timer: null,
-  inFlight: false,
+  inFlight: null,
+  loading: null,
   handlers: null,
 }
 
@@ -75,6 +75,7 @@ function mpHifiNotifyState() {
 }
 
 function mpHifiStopTimer() {
+  mpHifi.inFlight = null
   if (mpHifiVolumeTimer !== null) clearTimeout(mpHifiVolumeTimer)
   mpHifiVolumeTimer = null
   mpHifiVolumePending = null
@@ -85,6 +86,8 @@ function mpHifiStopTimer() {
 }
 
 function mpHifiStop() {
+  mpLibraryTools().nextHifiAttempt()
+  mpHifi.loading = null
   mpHifiStopTimer()
   var wasActive = mpHifi.active
   mpHifi.active = false
@@ -126,12 +129,13 @@ function mpHifiApplyState(state) {
 }
 
 function mpHifiPoll() {
-  if (!mpHifi.active || mpHifi.inFlight) return
-  mpHifi.inFlight = true
-  getJson(API + 'hifi/session')
+  if (!mpHifi.active || mpHifi.loading || mpHifi.inFlight) return
+  var poll = mpHifi.inFlight = getJson(API + 'hifi/session')
+  return poll
     .then(function (body) {
+      if (mpHifi.inFlight !== poll) return
       mpHifiApplyState(body.state)
-      if (body.clock && body.clock.trackKey === mpHifi.trackKey) {
+      if (mpHifi.inFlight === poll && body.clock && body.clock.trackKey === mpHifi.trackKey) {
         mpHifi.position = Number(body.clock.positionSec) || mpHifi.position
         mpHifi.sampledAt = Number(body.clock.sampledAtMs) || Date.now()
         // The state snapshot's positionSec only moves when another state field
@@ -140,7 +144,7 @@ function mpHifiPoll() {
       }
     })
     .catch(function () {})
-    .finally(function () { mpHifi.inFlight = false })
+    .finally(function () { if (mpHifi.inFlight === poll) mpHifi.inFlight = null })
 }
 
 function mpHifiStartTimer() {
@@ -191,9 +195,12 @@ function mpHifiConfigure(prefs, output) {
   }, output.volume, muted))
 }
 
-function mpHifiLoad(item, startSec, autoplay, output) {
+async function mpHifiLoad(item, startSec, autoplay, output) {
   mpHifiStopTimer()
-  var trackKey = String(item.path) + '#' + String(Date.now())
+  var tools = mpLibraryTools()
+  var attempt = tools.nextHifiAttempt()
+  var intent = mpHifi.loading = { play: autoplay === true }
+  var trackKey = String(item.path) + '#' + Date.now() + '-' + attempt
   var songKey = String(item.path)
   mpHifi.active = true
   mpHifi.itemPath = String(item.path)
@@ -205,7 +212,6 @@ function mpHifiLoad(item, startSec, autoplay, output) {
   mpHifi.status = 'loading'
   mpHifi.sampledAt = Date.now()
   mpHifi.endedKey = ''
-  mpHifiStartTimer()
   var navidrome = item.onlineProvider === 'navidrome' && typeof item.onlineId === 'string' && item.onlineId !== ''
   var navidromeUrl = ''
   if (navidrome) {
@@ -215,45 +221,44 @@ function mpHifiLoad(item, startSec, autoplay, output) {
       navidromeUrl = ''
     }
   }
-  return mpHifiConfigure(readPrefs(), output)
-    .then(function () {
-      return postJson(API + 'hifi/load', navidrome ? {
-        url: navidromeUrl,
-        fileName: item.title || 'stream',
-        trackKey: trackKey,
-        songKey: songKey,
-        startSec: Number(startSec) || 0,
-        paused: autoplay !== true,
-        loopFile: false,
-      } : {
-        path: item.path,
-        trackKey: trackKey,
-        songKey: songKey,
-        startSec: Number(startSec) || 0,
-        paused: autoplay !== true,
-        loopFile: false,
-      })
+  try {
+    await mpHifiConfigure(readPrefs(), output)
+    if (!tools.isCurrentHifiAttempt(attempt)) return
+    // Folia runHifiLoad 一律暂停载入。DSH 还要等 HTTP 返回后应用用户最后一次暂停或跳转。
+    var position = mpHifi.position
+    await postJson(API + 'hifi/load', {
+      ...(navidrome ? { url: navidromeUrl, fileName: item.title || 'stream' } : { path: item.path }),
+      trackKey: trackKey, songKey: songKey, startSec: position, paused: true, loopFile: false,
     })
-    .then(function (body) {
-      if (!body || body.ok !== true) throw new Error('HiFi 载入失败')
-      mpHifi.status = autoplay === true ? 'playing' : 'paused'
-      mpHifi.playing = autoplay === true
-      mpHifi.sampledAt = Date.now()
-      // 状态一变就通知：UI 的播放键读的是派生值，漏这一次通知就会停在旧图标上。
-      mpHifiNotifyState()
-      if (autoplay === true) return postJson(API + 'hifi/play', {})
-      return null
-    })
-    .catch(function () {
-      mpHifi.blocked = true
-      mpHifi.active = false
-      mpHifiStopTimer()
-      return false
-    })
+    if (!tools.isCurrentHifiAttempt(attempt)) return
+    while (mpHifi.position !== position) {
+      position = mpHifi.position
+      await postJson(API + 'hifi/seek', { positionSec: position })
+      if (!tools.isCurrentHifiAttempt(attempt)) return
+    }
+    mpHifi.loading = null
+    mpHifiStartTimer()
+    mpHifi.playing = intent.play
+    mpHifi.status = intent.play ? 'playing' : 'paused'
+    mpHifi.sampledAt = Date.now()
+    mpHifiNotifyState()
+    if (intent.play && tools.isCurrentHifiAttempt(attempt) && mpHifi.playing) await postJson(API + 'hifi/play', {})
+    return true
+  } catch (error) {
+    if (!tools.isCurrentHifiAttempt(attempt)) return
+    mpHifi.blocked = true
+    mpHifiStop()
+    return false
+  }
 }
 
 function mpHifiPlay() {
   if (!mpHifi.active) return Promise.resolve(false)
+  mpHifi.inFlight = null
+  if (mpHifi.loading) {
+    mpHifi.loading.play = true
+    return Promise.resolve(true)
+  }
   mpHifi.playing = true
   mpHifi.status = 'playing'
   mpHifi.sampledAt = Date.now()
@@ -263,6 +268,8 @@ function mpHifiPlay() {
 
 function mpHifiPause() {
   if (!mpHifi.active) return Promise.resolve(false)
+  mpHifi.inFlight = null
+  if (mpHifi.loading) mpHifi.loading.play = false
   mpHifi.position = mpHifiPosition()
   mpHifi.playing = false
   mpHifi.status = 'paused'
@@ -273,9 +280,11 @@ function mpHifiPause() {
 
 function mpHifiSeek(seconds) {
   if (!mpHifi.active) return Promise.resolve(false)
+  mpHifi.inFlight = null
   var target = Math.max(0, Number(seconds) || 0)
   if (mpHifi.duration > 0) target = Math.min(target, mpHifi.duration)
   mpHifi.position = target
   mpHifi.sampledAt = Date.now()
+  if (mpHifi.loading) return Promise.resolve(true)
   return postJson(API + 'hifi/seek', { positionSec: target }).catch(function () { return null })
 }
