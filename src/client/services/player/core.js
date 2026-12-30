@@ -2112,6 +2112,17 @@ var mseFallbackToken = -1
         autoplay: autoplay === true,
       })
     }
+    // 在线节目准备期间音乐仍在播放，点播还可能被取消。只在真正切入播客时保留一次音乐队列。
+    if (replacement && replacement.podcastMode === true && !state.podcastMode) {
+      savedPodcastPlayback = {
+        currentTime: state.currentTime, duration: state.duration, playing: actualPlaying(),
+        baseQueue: state.baseQueue.slice(),
+        queue: state.queue.slice(),
+        index: state.index,
+        playMode: state.playMode,
+        loop: state.loop,
+      }
+    }
     if (mpHifiActive() && !mpHifiEligible(item)) mpHifiStop()
     abortCrossfade()
     stopOnlineMse()
@@ -3261,16 +3272,6 @@ var mseFallbackToken = -1
     playPodcastList: function (list, at) {
       if (!Array.isArray(list) || list.length === 0) return
       if (radioSession !== null) leaveRadio('podcast')
-      if (savedPodcastPlayback === null) {
-        savedPodcastPlayback = {
-          currentTime: state.currentTime, duration: state.duration, playing: actualPlaying(),
-          baseQueue: state.baseQueue.slice(),
-          queue: state.queue.slice(),
-          index: state.index,
-          playMode: state.playMode,
-          loop: state.loop,
-        }
-      }
       api.playList(list, at, true)
     },
     /** Leave podcast playback and restore the music queue the listener had before it. */

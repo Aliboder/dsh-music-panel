@@ -591,6 +591,62 @@ test('在线切歌等待期间补齐同一歌单不会取消切换，手动改�
   assert.deepEqual(snap.queue.map(row => row.onlineId), ['c', 'a', 'b'])
 })
 
+test('取消首次播客点播后改序、跳转，退出下一期时还原最近的音乐进度和暂停状态', async t => {
+  const gate = Promise.withResolvers()
+  const { audio, requests } = podcastServer(t, 512, (n, reply) => n === 1 ? gate.promise.then(reply) : reply())
+  const music = ['song-a', 'song-b'].map(title => ({ title, path: '/' + title + '.mp3', durationSec: 120 }))
+  player.playList(music, 0)
+  await settle()
+  audio.readyState = 4
+  audio.paused = false
+  player.playPodcastList([episode('cancel')], 0)
+  await settle()
+  player.pause()
+  gate.resolve()
+  await settle()
+  assert.equal(requests[0].signal.aborted, true)
+  assert.equal(player.getSnapshot().podcastMode, false)
+  player.moveQueue(0, 1)
+  player.seek(32)
+  player.playPodcastList([episode('listen')], 0)
+  await settle()
+  assert.equal(player.getSnapshot().podcastMode, true)
+  player.exitPodcast()
+  await settle()
+  const snap = player.getSnapshot()
+  assert.deepEqual(snap.queue.map(row => row.title), ['song-b', 'song-a'])
+  assert.equal(snap.index, 1)
+  assert.equal(snap.currentTime, 32)
+  assert.equal(snap.playing, false)
+})
+
+test('节目准备期间音乐继续前进，连续换节目后退出恢复到实际切换时刻', async t => {
+  const gate = Promise.withResolvers()
+  const { audio } = podcastServer(t, 512, (n, reply) => n === 1 ? gate.promise.then(reply) : reply())
+  player.playList([{ title: 'song', path: '/song.mp3', durationSec: 120 }], 0)
+  await settle()
+  audio.readyState = 4
+  audio.paused = false
+  audio.currentTime = 15
+  audio.dispatch('timeupdate')
+  player.playPodcastList([episode('first')], 0)
+  await settle()
+  audio.currentTime = 22
+  audio.dispatch('timeupdate')
+  assert.equal(player.getSnapshot().podcastMode, false)
+  gate.resolve()
+  await settle()
+  assert.equal(player.getSnapshot().queue[0].title, 'first')
+  player.playPodcastList([episode('second')], 0)
+  await settle()
+  assert.equal(player.getSnapshot().queue[0].title, 'second')
+  player.exitPodcast()
+  await settle()
+  assert.equal(player.getSnapshot().queue[0].title, 'song')
+  assert.equal(player.getSnapshot().currentTime, 22)
+  assert.equal(audio.paused, false)
+})
+
 test('新队列准备时暂停会丢弃这次切换', async t => {
   let finish
   const { audio } = podcastServer(t, 512, (n, reply) =>
