@@ -131,8 +131,8 @@ function decideShuffleRoundStep(input) {
 }
 
 function readShuffleRoundState() {
-  if (typeof window === 'undefined' || !window.localStorage) return null
   try {
+    if (typeof window === 'undefined' || !window.localStorage) return null
     var raw = window.localStorage.getItem(SHUFFLE_ROUND_STATE_KEY)
     if (raw === null || raw === '') return null
     var parsed = JSON.parse(raw)
@@ -146,8 +146,8 @@ function readShuffleRoundState() {
 }
 
 function writeShuffleRoundState(state) {
-  if (typeof window === 'undefined' || !window.localStorage) return
   try {
+    if (typeof window === 'undefined' || !window.localStorage) return
     window.localStorage.setItem(SHUFFLE_ROUND_STATE_KEY, JSON.stringify(state))
   } catch (error) {
     console.warn('[ShuffleRound] Could not save the round', error)

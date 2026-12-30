@@ -110,6 +110,18 @@ test('所有存储清理操作仅在实际完成后提示一次和刷新一次�
   }
 })
 
+test('窗口禁止读取 localStorage 时仍能打开存储页并操作 Host 缓存', async () => {
+  const requests = []
+  const window = { get localStorage() { throw new DOMException('disabled', 'SecurityError') } }
+  const page = storagePanel(async (url, body) => requests.push([url, body.category]), window)
+  assert.equal(page.panel.storageBytes(['music.profile.v1']), 0)
+  assert.doesNotThrow(() => page.panel.clearStorageKeys(['music.podcastPositions']))
+  page.clear('cover')
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(requests, [['/music/online/cache', 'cover']])
+  assert.deepEqual(page.notifications, ['data.cacheCleared'])
+})
+
 test('存储页按 Folia 分组，缓存详情每行都有清除动作', () => {
   const tab = cacheTabSource()
   for (const key of ['data.groupMedia', 'data.groupDetails', 'data.groupWatch', 'data.groupBackup', 'data.groupDanger']) {

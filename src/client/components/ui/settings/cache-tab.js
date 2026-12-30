@@ -32,7 +32,7 @@ function createCacheTab(deps) {
   /** localStorage 里这些键占的字节（UTF-16 每字符 2 字节）；私有模式读不到就算 0。 */
   function storageBytes(keys) {
     var total = 0
-    if (typeof window === 'undefined' || !window.localStorage) return total
+    if (typeof window === 'undefined') return total
     for (var index = 0; index < keys.length; index += 1) {
       try {
         var raw = window.localStorage.getItem(keys[index])
@@ -45,7 +45,7 @@ function createCacheTab(deps) {
   }
 
   function clearStorageKeys(keys) {
-    if (typeof window === 'undefined' || !window.localStorage) return
+    if (typeof window === 'undefined') return
     for (var index = 0; index < keys.length; index += 1) {
       try {
         window.localStorage.removeItem(keys[index])

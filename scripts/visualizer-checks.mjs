@@ -127,10 +127,27 @@ export async function checkPanelControls(page) {
   await checkPlaybackFade(page, true)
   await checkQueueAudioInfo(page)
   await checkHifiVolume(page)
+  const button = name => page.getByRole('button', { name, exact: true })
   await page.evaluate(() => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'localStorage')
+    window.restoreTestStorage = () => {
+      if (descriptor) Object.defineProperty(window, 'localStorage', descriptor)
+      else delete window.localStorage
+      delete window.restoreTestStorage
+    }
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() { throw new DOMException('Storage disabled for fixture', 'SecurityError') },
+    })
     controlRoot.render(React.createElement(panel.SettingsSheet, { open: true, initialTab: 'cache', onClose() {} }))
   })
-  const button = name => page.getByRole('button', { name, exact: true })
+  try {
+    await button('管理').waitFor({ timeout: 5000 })
+    await page.getByText('清空插件所有数据', { exact: true }).first().waitFor({ timeout: 5000 })
+  } finally {
+    await page.evaluate(() => window.restoreTestStorage())
+  }
+  console.log('禁用 localStorage 时存储设置页仍可打开')
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme })
     await page.evaluate(s => { document.documentElement.style.colorScheme = s }, colorScheme)

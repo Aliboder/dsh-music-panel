@@ -123,6 +123,18 @@ test('一轮不重复: 钉住当前、先没听过的、整轮重洗', () => {
   assert.equal(s.isShuffleRoundQueue(first.state, songs.map(keyOf)), false)
 })
 
+test('窗口禁用存储时仍可按轮随机播放，只略过历史读写', () => {
+  const s = loadPlayerModule('shuffle-round.js', {
+    window: { get localStorage() { throw new DOMException('disabled', 'SecurityError') } },
+    console: { warn() {} },
+  })
+  assert.equal(s.readShuffleRoundState(), null)
+  const songs = ['a', 'b', 'c'].map(path => ({ path }))
+  const shuffled = s.shuffleQueueInRounds(songs, songs[1])
+  assert.equal(shuffled[0].path, 'b')
+  assert.equal(new Set(shuffled).size, 3)
+})
+
 test('睡眠定时: 到点暂停并清空，面板是否卸载无关', () => {
   const calls = { paused: 0, toasts: 0, prefs: [] }
   const prefs = { sleepTimerMinutes: 1, sleepDeadline: Date.now() - 10 }

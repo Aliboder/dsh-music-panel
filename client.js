@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "bb912ee5f070"
+    var CLIENT_BUILD = "ff71522d472d"
 
     // ── src/client/app/runtime.js
     /**
@@ -32226,8 +32226,8 @@ window.__ModuleLoader__.load({
     }
 
     function readShuffleRoundState() {
-      if (typeof window === 'undefined' || !window.localStorage) return null
       try {
+        if (typeof window === 'undefined' || !window.localStorage) return null
         var raw = window.localStorage.getItem(SHUFFLE_ROUND_STATE_KEY)
         if (raw === null || raw === '') return null
         var parsed = JSON.parse(raw)
@@ -32241,8 +32241,8 @@ window.__ModuleLoader__.load({
     }
 
     function writeShuffleRoundState(state) {
-      if (typeof window === 'undefined' || !window.localStorage) return
       try {
+        if (typeof window === 'undefined' || !window.localStorage) return
         window.localStorage.setItem(SHUFFLE_ROUND_STATE_KEY, JSON.stringify(state))
       } catch (error) {
         console.warn('[ShuffleRound] Could not save the round', error)
@@ -56248,7 +56248,7 @@ window.__ModuleLoader__.load({
       /** localStorage 里这些键占的字节（UTF-16 每字符 2 字节）；私有模式读不到就算 0。 */
       function storageBytes(keys) {
         var total = 0
-        if (typeof window === 'undefined' || !window.localStorage) return total
+        if (typeof window === 'undefined') return total
         for (var index = 0; index < keys.length; index += 1) {
           try {
             var raw = window.localStorage.getItem(keys[index])
@@ -56261,7 +56261,7 @@ window.__ModuleLoader__.load({
       }
 
       function clearStorageKeys(keys) {
-        if (typeof window === 'undefined' || !window.localStorage) return
+        if (typeof window === 'undefined') return
         for (var index = 0; index < keys.length; index += 1) {
           try {
             window.localStorage.removeItem(keys[index])
