@@ -134,4 +134,14 @@ assert.equal(mediaSession.metadata, null, '清空播放队列时立即撤下系�
 assert.equal(audio.src, '', '清空播放队列后不能继续占用旧媒体源')
 audio.fire('timeupdate')
 assert.equal(player.getTime().duration, 0, '旧媒体的迟到事件不能把时长带回空队列')
+player.playList([
+  { path: '/a.mp3', title: '唯一可用', durationSec: 120 },
+  { path: '/b.mp3', title: '文件遗失', unavailable: true },
+], 0)
+audio.currentSrc = 'blob:available'
+audio.duration = 120
+audio.fire('loadedmetadata')
+assert.equal(mediaSession.metadata.title, '唯一可用')
+player.removeQueueAt(0)
+assert.equal(mediaSession.metadata, null, '只剩不可播放的行时，不保留已删除歌曲的卡片')
 console.log('media-session.test ok')

@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "44e28f892319"
+    var CLIENT_BUILD = "7c94f1e2041f"
 
     // ── src/client/app/runtime.js
     /**
@@ -33633,16 +33633,16 @@ window.__ModuleLoader__.load({
       // ── 对外接口 ───────────────────────────────────────────────────────────
 
       /** 把当前曲目发布到卡片；同一首歌重复调用只同步播放状态。 */
-      function syncMediaSession() {
+      function syncMediaSession(unloaded) {
         if (!available()) {
           note('warn', '这个渲染进程没有 Media Session，系统卡片不会出现', null, 'no-session')
           return
         }
         var item = deps.currentItem()
         if (item === null) {
-          // 切歌瞬间会短暂没有当前曲目：只有队列真的空了才清卡片，
+          // 切歌瞬间会短暂没有当前曲目：只有明确卸载或队列真的空了才清卡片，
           // 否则 Chromium 会把整张卡摘掉，换源之后也建不回来。
-          if (deps.getState().queue.length === 0 && publishedKey !== '') {
+          if ((unloaded === true || deps.getState().queue.length === 0) && publishedKey !== '') {
             publishedKey = ''
             artwork.cancel()
             try { navigator.mediaSession.metadata = null } catch (error) { /* 窗口正在关 */ }
@@ -38284,6 +38284,41 @@ window.__ModuleLoader__.load({
         sessionApi.savePlaybackState()
       }
 
+      // 清空和删掉最后一首可播歌曲都要卸载音频。后者保留其他行和播客前的音乐队列。
+      function unloadPlayback(queue, baseQueue, podcastMode) {
+        cancelRadioWait()
+        pendingResumeSeconds = pendingResumePath = null
+        pendingAutoplay = false
+        retryAt = null
+        cancelFailureSkip()
+        api.clearOnlineRequests()
+        loadToken += 1
+        stopOnlineMse()
+        cancelPendingFetch()
+        currentBlob = null
+        currentLoudnessBlob = null
+        // stop 可能同步触发暂停回调，先移走旧行，避免回调重新保存已清空的队列。
+        state = playbackState.merge({
+          queue: queue, podcastMode: podcastMode,
+          baseQueue: baseQueue,
+          index: -1,
+          currentTime: 0,
+          duration: 0,
+          buffered: 0,
+        })
+        if (mpHifiActive()) mpHifiStop()
+        if (foliaTransport !== null) {
+          foliaTransport.stop(foliaTransport.getActiveDeck())
+        } else if (audio) {
+          audio.pause()
+          audio.removeAttribute('src')
+          audio.load()
+        }
+        releaseObjectUrl()
+        emit()
+        media.syncMediaSession(true)
+      }
+
       var api = {
         subscribe: function (fn) {
           return playbackState.subscribe(fn)
@@ -38705,7 +38740,7 @@ window.__ModuleLoader__.load({
         },
         removeQueueAt: function (at) {
           var length = state.queue.length
-          if (at < 0 || at >= length) return
+          if (!Number.isInteger(at) || at < 0 || at >= length) return
           var removed = state.queue[at]
           var list = state.queue.slice()
           list.splice(at, 1)
@@ -38716,10 +38751,20 @@ window.__ModuleLoader__.load({
           // The song leaves the original order too, whatever order is playing now.
           var base = state.playMode === 'random' ? PlayerQueueOps.leftInBase(state.baseQueue, [removed]) : list.slice()
           if (at === state.index) {
-            var nextIndex = Math.min(at, list.length - 1)
-            var shouldPlay = actualPlaying()
-            state = playbackState.merge({ queue: list, baseQueue: base })
-            load(nextIndex, shouldPlay)
+            // 先在剩余行里找可播的后继，队尾才向前找。结算旧曲目之前不能换掉当前行。
+            var nextIndex = mpPlayableIndex(list, at - 1, 'none')
+            if (nextIndex < 0) nextIndex = mpPlayableIndex(list, at, 'none', true)
+            if (nextIndex >= 0) {
+              cancelSelection()
+              commitLoad(nextIndex, actualPlaying() || pendingAutoplay, { queue: list, baseQueue: base })
+            } else {
+              sessionApi.reportProviderPlayback()
+              sessionApi.flushListening(true)
+              sessionApi.flushSessionPosition()
+              sessionApi.resetSession(null)
+              unloadPlayback(list, base, state.podcastMode)
+            }
+            sessionApi.savePlaybackState(true)
             return
           }
           var index = at < state.index ? state.index - 1 : state.index
@@ -39067,36 +39112,7 @@ window.__ModuleLoader__.load({
           if (radioSession !== null) leaveRadio('cleared')
           sessionApi.invalidateRestore()
           savedPodcastPlayback = null
-          pendingResumeSeconds = pendingResumePath = null
-          pendingAutoplay = false
-          retryAt = null
-          cancelFailureSkip()
-          api.clearOnlineRequests()
-          loadToken += 1
-          stopOnlineMse()
-          cancelPendingFetch()
-          currentBlob = null
-          currentLoudnessBlob = null
-          // stop 可能同步触发暂停回调，先移走旧行，避免回调重新保存已清空的队列。
-          state = playbackState.merge({
-            queue: [], podcastMode: false,
-            baseQueue: [],
-            index: -1,
-            currentTime: 0,
-            duration: 0,
-            buffered: 0,
-          })
-          if (mpHifiActive()) mpHifiStop()
-          if (foliaTransport !== null) {
-            foliaTransport.stop(foliaTransport.getActiveDeck())
-          } else if (audio) {
-            audio.pause()
-            audio.removeAttribute('src')
-            audio.load()
-          }
-          releaseObjectUrl()
-          emit()
-          media.syncMediaSession()
+          unloadPlayback([], [], false)
         },
         suspend: function () {
           abortCrossfade()

@@ -364,6 +364,46 @@ test('清空队列释放本地音频地址，随后入队不载入上一首', as
   assert.equal(player.getSnapshot().index, -1)
 })
 
+test('删除当前行跨过失效项，优先后继、其次前驱，暂停状态与存档跟随新行', async () => {
+  const bad = { ...track('missing'), unavailable: true }
+  for (const [at, expected] of [[0, 'right'], [2, 'left']]) {
+    player.clear()
+    player.setPlayMode('sequence')
+    player.attachAudio(new FakeAudio())
+    player.playList([track('left'), bad, track('right')], at)
+    await settle()
+    player.pause()
+    player.removeQueueAt(at)
+    await settle()
+    const snap = player.getSnapshot()
+    assert.equal(snap.queue[snap.index]?.title, expected)
+    assert.equal(snap.playing, false)
+    assert.equal(snap.queue.length, 2)
+    const saved = savedStates.at(-1)
+    assert.equal(saved.queue[saved.index].title, expected)
+  }
+})
+
+test('删除唯一可播行后停止并保留失效行，不合法的删除位置不改队列', async () => {
+  player.clear()
+  player.attachAudio(new FakeAudio())
+  const bad = { ...track('missing'), unavailable: true }
+  player.playList([bad, track('only')], 1)
+  await settle()
+  const before = player.getSnapshot().queue
+  for (const at of [NaN, 0.5, undefined, '1', -1, 2]) player.removeQueueAt(at)
+  assert.equal(player.getSnapshot().queue, before)
+  player.removeQueueAt(1)
+  await settle()
+  const snap = player.getSnapshot()
+  assert.equal(snap.index, -1)
+  assert.equal(snap.playing, false)
+  assert.deepEqual(snap.queue, [bad])
+  assert.deepEqual(snap.baseQueue, [bad])
+  assert.equal(savedStates.at(-1).index, -1)
+  assert.equal(savedStates.at(-1).queue.length, 1)
+})
+
 test('退出一个平台只移除该来源，保留本地当前项并同步快照', async () => {
   player.attachAudio(new FakeAudio())
   const online = provider => ({ ...track(provider), onlineProvider:provider, onlineId:'1', path:'online:'+provider+':1' })

@@ -131,16 +131,16 @@ function createMediaSession(deps) {
   // ── 对外接口 ───────────────────────────────────────────────────────────
 
   /** 把当前曲目发布到卡片；同一首歌重复调用只同步播放状态。 */
-  function syncMediaSession() {
+  function syncMediaSession(unloaded) {
     if (!available()) {
       note('warn', '这个渲染进程没有 Media Session，系统卡片不会出现', null, 'no-session')
       return
     }
     var item = deps.currentItem()
     if (item === null) {
-      // 切歌瞬间会短暂没有当前曲目：只有队列真的空了才清卡片，
+      // 切歌瞬间会短暂没有当前曲目：只有明确卸载或队列真的空了才清卡片，
       // 否则 Chromium 会把整张卡摘掉，换源之后也建不回来。
-      if (deps.getState().queue.length === 0 && publishedKey !== '') {
+      if ((unloaded === true || deps.getState().queue.length === 0) && publishedKey !== '') {
         publishedKey = ''
         artwork.cancel()
         try { navigator.mediaSession.metadata = null } catch (error) { /* 窗口正在关 */ }

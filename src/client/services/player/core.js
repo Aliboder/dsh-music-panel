@@ -2957,6 +2957,41 @@ var mseFallbackToken = -1
     sessionApi.savePlaybackState()
   }
 
+  // 清空和删掉最后一首可播歌曲都要卸载音频。后者保留其他行和播客前的音乐队列。
+  function unloadPlayback(queue, baseQueue, podcastMode) {
+    cancelRadioWait()
+    pendingResumeSeconds = pendingResumePath = null
+    pendingAutoplay = false
+    retryAt = null
+    cancelFailureSkip()
+    api.clearOnlineRequests()
+    loadToken += 1
+    stopOnlineMse()
+    cancelPendingFetch()
+    currentBlob = null
+    currentLoudnessBlob = null
+    // stop 可能同步触发暂停回调，先移走旧行，避免回调重新保存已清空的队列。
+    state = playbackState.merge({
+      queue: queue, podcastMode: podcastMode,
+      baseQueue: baseQueue,
+      index: -1,
+      currentTime: 0,
+      duration: 0,
+      buffered: 0,
+    })
+    if (mpHifiActive()) mpHifiStop()
+    if (foliaTransport !== null) {
+      foliaTransport.stop(foliaTransport.getActiveDeck())
+    } else if (audio) {
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+    }
+    releaseObjectUrl()
+    emit()
+    media.syncMediaSession(true)
+  }
+
   var api = {
     subscribe: function (fn) {
       return playbackState.subscribe(fn)
@@ -3378,7 +3413,7 @@ var mseFallbackToken = -1
     },
     removeQueueAt: function (at) {
       var length = state.queue.length
-      if (at < 0 || at >= length) return
+      if (!Number.isInteger(at) || at < 0 || at >= length) return
       var removed = state.queue[at]
       var list = state.queue.slice()
       list.splice(at, 1)
@@ -3389,10 +3424,20 @@ var mseFallbackToken = -1
       // The song leaves the original order too, whatever order is playing now.
       var base = state.playMode === 'random' ? PlayerQueueOps.leftInBase(state.baseQueue, [removed]) : list.slice()
       if (at === state.index) {
-        var nextIndex = Math.min(at, list.length - 1)
-        var shouldPlay = actualPlaying()
-        state = playbackState.merge({ queue: list, baseQueue: base })
-        load(nextIndex, shouldPlay)
+        // 先在剩余行里找可播的后继，队尾才向前找。结算旧曲目之前不能换掉当前行。
+        var nextIndex = mpPlayableIndex(list, at - 1, 'none')
+        if (nextIndex < 0) nextIndex = mpPlayableIndex(list, at, 'none', true)
+        if (nextIndex >= 0) {
+          cancelSelection()
+          commitLoad(nextIndex, actualPlaying() || pendingAutoplay, { queue: list, baseQueue: base })
+        } else {
+          sessionApi.reportProviderPlayback()
+          sessionApi.flushListening(true)
+          sessionApi.flushSessionPosition()
+          sessionApi.resetSession(null)
+          unloadPlayback(list, base, state.podcastMode)
+        }
+        sessionApi.savePlaybackState(true)
         return
       }
       var index = at < state.index ? state.index - 1 : state.index
@@ -3740,36 +3785,7 @@ var mseFallbackToken = -1
       if (radioSession !== null) leaveRadio('cleared')
       sessionApi.invalidateRestore()
       savedPodcastPlayback = null
-      pendingResumeSeconds = pendingResumePath = null
-      pendingAutoplay = false
-      retryAt = null
-      cancelFailureSkip()
-      api.clearOnlineRequests()
-      loadToken += 1
-      stopOnlineMse()
-      cancelPendingFetch()
-      currentBlob = null
-      currentLoudnessBlob = null
-      // stop 可能同步触发暂停回调，先移走旧行，避免回调重新保存已清空的队列。
-      state = playbackState.merge({
-        queue: [], podcastMode: false,
-        baseQueue: [],
-        index: -1,
-        currentTime: 0,
-        duration: 0,
-        buffered: 0,
-      })
-      if (mpHifiActive()) mpHifiStop()
-      if (foliaTransport !== null) {
-        foliaTransport.stop(foliaTransport.getActiveDeck())
-      } else if (audio) {
-        audio.pause()
-        audio.removeAttribute('src')
-        audio.load()
-      }
-      releaseObjectUrl()
-      emit()
-      media.syncMediaSession()
+      unloadPlayback([], [], false)
     },
     suspend: function () {
       abortCrossfade()
