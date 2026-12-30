@@ -1,8 +1,7 @@
 /**
  * 在线取流：直链解析、缓存命中与流式转发。
  */
-import { createReadStream } from 'node:fs'
-import { open } from 'node:fs/promises'
+import { parseRangeHeader } from '../../../vendor/folia-hifi/sourceBridge.cjs'
 import { fail, readJson, sendJson } from '../../http.js'
 import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
@@ -269,46 +268,40 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           await offer?.(headers, servedQuality)
         }
         const totalHeader = upstream.headers.get('content-length')
-        if (hasRange && seekStart === 0 && upstream.status === 200 && /^bytes=0-$/.test(String(rangeHeader || '').trim()) && totalHeader !== null) {
-          // A media element's first Range probe is normally `bytes=0-`. If the
-          // CDN answers 200, relay it as the valid full 206 it represents so
-          // Chromium marks the resource seekable without buffering the file first.
-          const total = Number(totalHeader)
-          if (Number.isFinite(total) && total > 0) {
-            headers['content-length'] = String(total)
-            headers['content-range'] = 'bytes 0-' + (total - 1) + '/' + total
-            res.writeHead(206, headers)
-            if (method === 'HEAD') {
-              if (upstream.body !== null) upstream.body.cancel().catch(() => {})
-              res.end()
-  return true
-            }
-            await writeUpstreamBody(res, upstream, firstChunk, bodyReader)
-            if (!res.writableEnded) res.end()
-  return true
+        const total = Number(totalHeader)
+        const ignoredRange = hasRange && upstream.status === 200
+        // 桌面首次的定长探测遇到不支持分段的节点时，沿用完整响应顺序读取。
+        // 伪装成支持分段会使长播客每续一段都再次从开头下载。
+        const sequential = offer && /^bytes=0-\d+$/i.test(rangeHeader?.trim())
+        let slice = null
+        if (ignoredRange && !sequential && Number.isSafeInteger(total) && total > 0) {
+          slice = parseRangeHeader(rangeHeader, total)
+          if (!slice || slice.unsatisfiable) {
+            await (bodyReader ?? upstream.body)?.cancel().catch(() => {})
+            res.writeHead(416, { 'content-range': 'bytes */' + total })
+            res.end()
+            return true
           }
         }
-        // 受控转发器的响应不能按不受信任的长度整首读入内存。
-        if (!stream.open && hasRange && seekStart !== null && seekStart > 0 && upstream.status === 200) {
-          // Some CDNs answer a Range request with 200. Passing that through makes
-          // Chromium restart from zero; slice it into a real 206 instead. The
-          // resolved URL is cached, so repeated seeks reuse the same object.
+        // 没有声明长度时，保留原有的整曲读取退路。受控转发器不能走这条路径。
+        if (ignoredRange && !slice && !stream.open && method === 'GET' && seekStart > 0) {
           const bodyTimer = setTimeout(() => controller.abort(), 30000)
           try {
             const body = upstream.body === null ? Buffer.alloc(0) : Buffer.from(await upstream.arrayBuffer())
             const total = body.length
-            if (seekStart >= total) {
+            const range = parseRangeHeader(rangeHeader, total)
+            if (!range || range.unsatisfiable) {
               res.writeHead(416, { 'content-range': 'bytes */' + total })
               res.end()
-  return true
+              return true
             }
-            const slice = body.subarray(seekStart)
-            headers['content-length'] = String(slice.length)
-            headers['content-range'] = 'bytes ' + seekStart + '-' + (total - 1) + '/' + total
+            const part = body.subarray(range.start, range.end + 1)
+            headers['content-length'] = String(part.length)
+            headers['content-range'] = 'bytes ' + range.start + '-' + range.end + '/' + total
+            headers['x-music-total-bytes'] = String(total)
             res.writeHead(206, headers)
-            if (method === 'HEAD') res.end()
-            else res.end(slice)
-  return true
+            res.end(part)
+            return true
           } catch (error) {
             if (upstream.body !== null) upstream.body.cancel().catch(() => {})
             return err(res, 502, 'UPSTREAM_RANGE_FAILED', error instanceof Error ? error.message : '音频范围请求失败')
@@ -316,17 +309,22 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
             clearTimeout(bodyTimer)
           }
         }
-        const length = upstream.headers.get('content-length')
-        if (length !== null && !req.desktopTrack) headers['content-length'] = length
-        const contentRange = upstream.headers.get('content-range')
-        if (contentRange !== null) headers['content-range'] = contentRange
-        res.writeHead(upstream.status === 206 ? 206 : 200, headers)
+        if (slice) {
+          headers['content-length'] = String(slice.end - slice.start + 1)
+          headers['content-range'] = 'bytes ' + slice.start + '-' + slice.end + '/' + total
+        } else {
+          if (totalHeader !== null && !req.desktopTrack) headers['content-length'] = totalHeader
+          const contentRange = upstream.headers.get('content-range')
+          if (contentRange !== null) headers['content-range'] = contentRange
+        }
+        res.writeHead(slice || upstream.status === 206 ? 206 : 200, headers)
         if (method === 'HEAD') {
           if (upstream.body !== null) upstream.body.cancel().catch(() => {})
           res.end()
   return true
         }
-        await writeUpstreamBody(res, upstream, firstChunk, bodyReader, function () { controller.abort() })
+        const partial = slice && (slice.start !== 0 || slice.end !== total - 1) ? slice : null
+        await writeUpstreamBody(res, upstream, firstChunk, bodyReader, () => controller.abort(), partial)
         if (!res.writableEnded) res.end()
         // Remember how this stream turned out: /online/played only caches a song whose
         // last stream was the real thing, never a provider-marked preview clip.
@@ -335,9 +333,9 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         }
   return true
       } catch (error) {
-        if (res.headersSent) {
-          if (!res.writableEnded) res.end()
-  return true
+        if (res.headersSent || res.destroyed || res.writableEnded) {
+          if (!res.destroyed && !res.writableEnded) res.destroy()
+          return true
         }
         // 平台自己的拒流（登录态失效、平台没这首歌）到这里只剩一句上游原文；分类交给界面层，
         // 客户端按 case 取本地化文案（Folia 的 noAudio 是「{{provider}}未返回音频」）。

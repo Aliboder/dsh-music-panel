@@ -238,6 +238,62 @@ try {
   }
 }
 
+// 某些节点忽略范围并发回完整文件。截取要同时遵守起点和终点，不读完长播客才开始答复。
+{
+  const oldStream = omni.stream, oldFetch = globalThis.fetch
+  omni.stream = async () => ({ url: 'https://fixture.invalid/ignored-range', quality: 'high' })
+  let chunks, cancelled
+  globalThis.fetch = async () => {
+    chunks = 0
+    cancelled = false
+    const body = new ReadableStream({
+      pull(controller) {
+        if (chunks === 5) return controller.close()
+        controller.enqueue(Buffer.from('0123456789'.slice(chunks * 2, ++chunks * 2)))
+      },
+      cancel() { cancelled = true },
+    }, { highWaterMark: 0 })
+    return new Response(body, { headers: { 'content-length': '10', 'content-type': 'audio/mpeg' } })
+  }
+  try {
+    for (const [range, part, received] of [
+      ['bytes=2-4', '234', '2-4'], ['bytes=0-2', '012', '0-2'], ['bytes=-3', '789', '7-9'],
+      ['bytes=8-20', '89', '8-9'], ['bytes=8-', '89', '8-9'], ['bytes=12-', '', '*'],
+    ]) {
+      for (const method of ['GET', 'HEAD']) {
+        const res = fakeRes()
+        res.write = chunk => { res.body += Buffer.from(chunk).toString(); return true }
+        await handler(fakeReq('/music/online/stream?provider=qq&id=ignored-range&quality=high', method, { range }), res)
+        assert.equal(res.status, part ? 206 : 416, range)
+        assert.equal(res.headers['content-range'], 'bytes ' + received + '/10', range)
+        if (part) assert.equal(Number(res.headers['content-length']), part.length, range)
+        assert.equal(res.body, method === 'GET' ? part : '', range)
+        if (method === 'HEAD' || !part) assert.equal(chunks, 0)
+        else if (range === 'bytes=2-4') {
+          assert.equal(chunks, 3)
+          assert.equal(cancelled, true)
+        }
+      }
+    }
+    const probe = fakeRes()
+    probe.write = chunk => { probe.body += Buffer.from(chunk).toString(); return true }
+    await handler(fakeReq('/music/online/stream?provider=qq&id=ignored-range&quality=high', 'GET',
+      { range: 'bytes=0-2', 'x-music-seek-after': '1' }), probe)
+    assert.equal(probe.status, 200)
+    assert.equal(probe.headers['x-music-seek-url'], undefined)
+    assert.equal(probe.body, '0123456789', '首段被忽略的桌面播客应沿同一次下载顺序读取')
+    globalThis.fetch = async () => new Response('0123456789')
+    const unknown = fakeRes()
+    await handler(fakeReq('/music/online/stream?provider=qq&id=ignored-range&quality=high', 'GET', { range: 'bytes=3-6' }), unknown)
+    assert.equal(unknown.status, 206)
+    assert.equal(unknown.headers['content-range'], 'bytes 3-6/10')
+    assert.equal(unknown.body, '3456')
+  } finally {
+    omni.stream = oldStream
+    globalThis.fetch = oldFetch
+  }
+}
+
 // Issue #26: the platform signs the address for ONE CDN node, and that node can refuse this
 // client while the same file is served fine elsewhere. Ask for a fresh address once at the same
 // quality (a new signature, usually another node) before telling the listener anything.

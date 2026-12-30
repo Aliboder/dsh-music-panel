@@ -115,15 +115,37 @@ export async function peekFirstChunk(body) {
     return { first: Buffer.from(first.value), reader }
   } catch (error) {
     try { reader.releaseLock() } catch (releaseError) {}
-    return null
+    throw error
+  }
+}
+
+async function* upstreamChunks(upstream, firstChunk, reader) {
+  if (reader === null) {
+    if (upstream.body !== null) yield* upstream.body
+    return
+  }
+  let complete = false
+  try {
+    if (firstChunk?.length) yield firstChunk
+    while (true) {
+      const next = await reader.read()
+      if (next.done) {
+        complete = true
+        return
+      }
+      yield next.value
+    }
+  } finally {
+    if (!complete) await reader.cancel().catch(() => {})
+    reader.releaseLock()
   }
 }
 
 /**
  * Write the peeked first chunk (if any) and the rest of the upstream body. With no peek, the
- * original stream is iterated as before.
+ * original stream is iterated as before. A CDN that ignored a byte range can be sliced in flight.
  */
-export async function writeUpstreamBody(res, upstream, firstChunk, reader, onStop) {
+export async function writeUpstreamBody(res, upstream, firstChunk, reader, onStop, slice = null) {
   // A Buffer is a Uint8Array, but writing one through a plain Node response is fine while a
   // fake/test sink stringifies it differently. Hand over a plain view either way.
   const writeChunk = (chunk) => res.write(Buffer.isBuffer(chunk)
@@ -135,7 +157,7 @@ export async function writeUpstreamBody(res, upstream, firstChunk, reader, onSto
   // most of the file and playback can sit silent until the queue drains. Stop reading
   // upstream until the response drains.
   const awaitDrain = () => new Promise((resolve) => {
-    if (typeof res.once !== 'function') { resolve(); return }
+    if (typeof res.once !== 'function' || res.destroyed || res.writableEnded) { resolve(); return }
     let settled = false
     const done = () => {
       if (settled) return
@@ -149,36 +171,30 @@ export async function writeUpstreamBody(res, upstream, firstChunk, reader, onSto
     res.once('close', done)
     res.once('error', done)
   })
-  const write = async (chunk) => {
-    if (writeChunk(chunk) === false) await awaitDrain()
-  }
-  if (firstChunk !== null && firstChunk.length > 0) {
+  let offset = 0
+  for await (const chunk of upstreamChunks(upstream, firstChunk, reader)) {
     if (res.writableEnded || res.destroyed) {
-      if (reader !== null) reader.cancel().catch(() => {})
+      onStop?.()
       return
     }
-    await write(firstChunk)
-  }
-  if (reader !== null) {
-    while (true) {
-      const next = await reader.read()
-      if (next.done) return
-      if (res.writableEnded || res.destroyed) {
-        if (typeof onStop === 'function') onStop()
-        reader.cancel().catch(() => {})
-        return
-      }
-      await write(next.value)
+    const base = offset
+    offset += chunk.byteLength
+    if (slice) {
+      if (offset <= slice.start) continue
+      const start = Math.max(0, slice.start - base)
+      const end = Math.min(chunk.byteLength, slice.end + 1 - base)
+      const part = Buffer.from(chunk.buffer, chunk.byteOffset + start, end - start)
+      if (res.write(part) === false) await awaitDrain()
+      if (offset > slice.end) return
+    } else if (writeChunk(chunk) === false) {
+      await awaitDrain()
     }
-  }
-  if (upstream.body === null) return
-  for await (const chunk of upstream.body) {
     if (res.writableEnded || res.destroyed) {
-      if (typeof onStop === 'function') onStop()
-      break
+      onStop?.()
+      return
     }
-    await write(chunk)
   }
+  if (slice && offset <= slice.end) throw new Error('Incomplete audio range')
 }
 
 /**
