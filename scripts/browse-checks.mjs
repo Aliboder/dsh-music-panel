@@ -474,10 +474,46 @@ async function checkPodcasts(page) {
   assert.deepEqual(await page.locator('.mpv3-entity-title').allTextContents(), ['无音频', '甲', '乙', '丙'])
 }
 
+async function checkDuplicateRows(page) {
+  await page.setViewportSize({ width: 760, height: 700 })
+  await page.evaluate(() => {
+    browse(['netease', 'album', 'netease:1'])
+    const [first, middle] = panel.onlineStore.get().albumSongs
+    panel.onlineStore.set({ albumSongs: [first, middle, { ...first }] })
+    panel.player.clear()
+    panel.player.setPlayMode('sequence')
+  })
+  const rows = page.locator('.mpv3-content .mpv3-row')
+  await rows.nth(2).waitFor()
+  assert.equal(await rows.count(), 3)
+  const read = () => page.evaluate(() => panel.player.getSnapshot().index)
+  await rows.first().locator('.mpv3-row-play').click()
+  assert.equal(await read(), 0, '点第一行不能跳到同一首歌的最后一行')
+  await rows.nth(2).focus()
+  assert.equal(await page.locator('.mpv3-content .mpv3-row[tabindex="0"]').count(), 1)
+  await page.keyboard.press('Enter')
+  assert.equal(await read(), 2)
+  const current = page.locator('.mpv3-content .mpv3-row[aria-current="true"]')
+  assert.equal(await current.count(), 1)
+  assert.equal(await current.getAttribute('data-index'), '2')
+  await page.evaluate(() => panel.player.setPlayMode('random'))
+  assert.equal(await read(), 0)
+  assert.equal(await current.getAttribute('data-index'), '2')
+  await page.evaluate(() => panel.player.setPlayMode('sequence'))
+  assert.equal(await read(), 2)
+  await rows.first().dblclick()
+  assert.equal(await read(), 0)
+  await rows.nth(2).locator('.mpv3-row-play').click()
+  assert.equal(await read(), 2)
+  await page.evaluate(() => { panel.player.clear(); browse(['local', 'songs']) })
+  console.log('重复歌曲的点击、双击、键盘点播和当前行标记通过')
+}
+
 export async function checkPages(page) {
   page.setDefaultTimeout(4000)
   await mountLibrary(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await checkDuplicateRows(page)
   for (const width of [340, 760, 1200]) {
     await page.setViewportSize({ width: 1240, height: 700 })
     await page.evaluate(w => {

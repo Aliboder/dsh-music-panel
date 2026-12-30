@@ -14,9 +14,16 @@ function p3PlayList(list, index, skipUnavailable, playlistContext) {
   if (!skipUnavailable && list[at]?.unavailableReason === 'taken-down') return player.offerReplacement(list, at)
   if (list.some(function (item) { return !mpCanPlayTrack(item) })) {
     var start = list[at]
-    list = list.filter(function (item) { return mpCanPlayTrack(item) })
-    if (!list.length || (start && !mpCanPlayTrack(start) && !skipUnavailable)) return showToast(p3UnavailableText(start))
-    at = Math.max(0, list.indexOf(start))
+    var kept = 0
+    var selected = -1
+    list = list.filter(function (item, index) {
+      if (!mpCanPlayTrack(item)) return false
+      if (index === at) selected = kept
+      kept++
+      return true
+    })
+    if (!list.length || (selected < 0 && !skipUnavailable)) return showToast(p3UnavailableText(start))
+    at = Math.max(0, selected)
   }
   // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
   // 队列/播放状态会原样保存这个字段，重启后也能定位。
@@ -34,12 +41,15 @@ function p3PlayList(list, index, skipUnavailable, playlistContext) {
   }
 }
 
-function p3PlayTrack(list, track) {
-  if (track && track.unavailableReason !== 'taken-down' && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
-  var index = -1
-  ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
-  if (track && index < 0) return p3PlayList([track], 0)
-  p3PlayList(list || [track], index < 0 ? 0 : index)
+function p3PlayTrack(list, track, at) {
+  if (!track) return
+  if (track.unavailableReason !== 'taken-down' && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
+  // 虚拟行给出精确下标。切回未筛选的整张列表时，按 Folia 的规则先找同一行再匹配歌曲。
+  var rows = list || []
+  var index = Number.isInteger(at) && rows[at] === track ? at : rows.indexOf(track)
+  if (index < 0) index = rows.findIndex(function (row) { return row.path === track.path })
+  if (index < 0) return p3PlayList([track], 0)
+  return p3PlayList(rows, index)
 }
 
 function canAddOnlineSelection(source, tracks) {

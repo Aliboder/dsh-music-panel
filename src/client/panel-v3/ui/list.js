@@ -35,7 +35,7 @@ function P3Row(props) {
           if (!props.playing) player.toggle()
           return
         }
-        playListNow(props.list, track)
+        playListNow(props.list, track, props.index)
       },
       onContextMenu: function (event) {
         event.preventDefault()
@@ -56,7 +56,7 @@ function P3Row(props) {
         }
         if (event.key === 'Enter' && !track.unavailable) {
           event.preventDefault()
-          playListNow(props.list, track)
+          playListNow(props.list, track, props.index)
         }
       },
     },
@@ -72,7 +72,7 @@ function P3Row(props) {
         onClick: function (event) {
           event.stopPropagation()
           if (current) player.toggle()
-          else playListNow(props.list, track)
+          else playListNow(props.list, track, props.index)
         },
       }, icon(current && props.playing ? 'pause' : 'play', 20)),
       selected ? h('span', { className: 'mpv3-row-check' }, icon('check', 13)) : null,
@@ -134,6 +134,26 @@ function P3Row(props) {
   )
 }
 
+// 刷新页面或给行附加来源歌单后，队列与列表可能不再共用对象。
+// 在原顺序里数同一首歌出现了几次，只标记列表中对应的那一行。
+function p3PlayingListIndex(items, path, snap) {
+  if (!path) return -1
+  var active = snap.queue[snap.index]
+  var first = items.findIndex(function (row) { return row.path === path })
+  if (first < 0 || !active || active.path !== path || items[first] === active) return first
+  var base = snap.playMode === 'random' ? snap.baseQueue : snap.queue
+  var occurrence = 0
+  for (var i = 0; i < base.length && base[i] !== active; i++) {
+    if (base[i].path === path) occurrence++
+  }
+  var matched = -1
+  for (var j = first; j < items.length; j++) {
+    if (items[j] === active) return j
+    if (items[j].path === path && occurrence-- === 0) matched = j
+  }
+  return matched >= 0 ? matched : first
+}
+
 function P3List(props) {
   var items = props.items || []
   var locate = useStore(p3LocateStore)
@@ -149,7 +169,11 @@ function P3List(props) {
   var [scrollTop, setScrollTop] = useState(0)
   var [viewport, setViewport] = useState(600)
   var [headerHeight, setHeaderHeight] = useState(0)
-  var [focusPath, setFocusPath] = useState(props.focusPath || (items[0] ? items[0].path : ''))
+  var [focusRow, setFocusRow] = useState({ path: props.focusPath || items[0]?.path, index: 0 })
+  var snap = player.getSnapshot()
+  var playingIndex = useMemo(function () {
+    return p3PlayingListIndex(items, props.currentPath, snap)
+  }, [items, props.currentPath, snap.queue, snap.baseQueue, snap.index])
   var rowHeight = 76
 
   useLayoutEffect(function () {
@@ -225,13 +249,16 @@ function P3List(props) {
     var index = position.path ? mpLibraryTools().resolveGridRestoreIndex({
       target: { entryKey: position.path, fallbackIndex: position.index },
       itemCount: items.length, matchIndexes: null,
-      findEntryIndex: function (path) { return items.findIndex(function (row) { return row.path === path }) },
+      findEntryIndex: function (path) {
+        if (items[position.index]?.path === path) return position.index
+        return items.findIndex(function (row) { return row.path === path })
+      },
     }) : -1
     restored.current = position
     el.scrollTop = index >= 0 ? headerHeight + index * rowHeight - p3VisibleOffset(el, position.offset, rowHeight) : position.top
     setScrollTop(el.scrollTop)
     if (index >= 0) {
-      setFocusPath(items[index].path)
+      setFocusRow({ path: items[index].path, index: index })
       if (position.focus) pendingFocus.current = { index: index, position: position }
     }
   }, [route, items, headerHeight, locate.path])
@@ -267,7 +294,7 @@ function P3List(props) {
     var mounted = scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row')
     pendingFocus.current = mounted ? null : { index: index }
     if (mounted) mounted.focus({ preventScroll: true })
-    setFocusPath(next.path)
+    setFocusRow({ path: next.path, index: index })
     // Home/End 的目标可能还没有挂载，先让虚拟窗口包含目标行。
     var el = scrollRef.current
     if (el) {
@@ -282,8 +309,11 @@ function P3List(props) {
   var start = Math.max(0, Math.floor((scrollTop - headerHeight) / rowHeight) - 4)
   var end = Math.min(items.length, Math.ceil((scrollTop + viewport - headerHeight) / rowHeight) + 4)
   var visible = items.slice(start, end)
-  var entryPath = visible.some(function (item) { return item.path === focusPath }) ? focusPath
-    : items[Math.max(0, Math.ceil((scrollTop - headerHeight) / rowHeight))]?.path || visible[0]?.path
+  var entryIndex = focusRow.index
+  if (entryIndex < start || entryIndex >= end || items[entryIndex]?.path !== focusRow.path) {
+    var offset = visible.findIndex(function (item) { return item.path === focusRow.path })
+    entryIndex = offset >= 0 ? start + offset : Math.max(start, Math.min(end - 1, Math.ceil((scrollTop - headerHeight) / rowHeight)))
+  }
   var footerHeight = props.hasMore === true ? 56 : 0
   var total = headerHeight + items.length * rowHeight + footerHeight
   if (items.length === 0) total = headerHeight + 240
@@ -331,7 +361,7 @@ function P3List(props) {
         : visible.map(function (item, offset) {
             var index = start + offset
             return h('div', {
-              key: item.path || index,
+              key: index + ':' + item.path,
               className: 'mpv3-vrow',
               'data-index': index,
               style: { top: (headerHeight + index * rowHeight) + 'px', height: rowHeight + 'px' },
@@ -339,12 +369,12 @@ function P3List(props) {
               track: item,
               index: index,
               list: items,
-              currentPath: props.currentPath,
+              currentPath: index === playingIndex ? props.currentPath : null,
               playing: props.playing,
               favoriteSet: props.favoriteSet,
               selected: selectedSet[item.path] === true,
-              tabIndex: item.path === entryPath ? 0 : -1,
-              onFocus: function () { setFocusPath(item.path) },
+              tabIndex: index === entryIndex ? 0 : -1,
+              onFocus: function () { setFocusRow({ path: item.path, index: index }) },
               onRemove: props.onRemove,
               playTrack: props.playTrack,
             }))

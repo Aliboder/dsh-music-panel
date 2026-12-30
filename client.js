@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "ce5b15e0d377"
+    var CLIENT_BUILD = "5fd9a3e62f4e"
 
     // ── src/client/app/runtime.js
     /**
@@ -61508,9 +61508,16 @@ window.__ModuleLoader__.load({
       if (!skipUnavailable && list[at]?.unavailableReason === 'taken-down') return player.offerReplacement(list, at)
       if (list.some(function (item) { return !mpCanPlayTrack(item) })) {
         var start = list[at]
-        list = list.filter(function (item) { return mpCanPlayTrack(item) })
-        if (!list.length || (start && !mpCanPlayTrack(start) && !skipUnavailable)) return showToast(p3UnavailableText(start))
-        at = Math.max(0, list.indexOf(start))
+        var kept = 0
+        var selected = -1
+        list = list.filter(function (item, index) {
+          if (!mpCanPlayTrack(item)) return false
+          if (index === at) selected = kept
+          kept++
+          return true
+        })
+        if (!list.length || (selected < 0 && !skipUnavailable)) return showToast(p3UnavailableText(start))
+        at = Math.max(0, selected)
       }
       // 从歌单页开始播放时给每首歌带上来源歌单，定位时回到这张歌单；
       // 队列/播放状态会原样保存这个字段，重启后也能定位。
@@ -61528,12 +61535,15 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function p3PlayTrack(list, track) {
-      if (track && track.unavailableReason !== 'taken-down' && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
-      var index = -1
-      ;(list || []).forEach(function (item, at) { if (item.path === track.path) index = at })
-      if (track && index < 0) return p3PlayList([track], 0)
-      p3PlayList(list || [track], index < 0 ? 0 : index)
+    function p3PlayTrack(list, track, at) {
+      if (!track) return
+      if (track.unavailableReason !== 'taken-down' && !mpCanPlayTrack(track)) return showToast(p3UnavailableText(track))
+      // 虚拟行给出精确下标。切回未筛选的整张列表时，按 Folia 的规则先找同一行再匹配歌曲。
+      var rows = list || []
+      var index = Number.isInteger(at) && rows[at] === track ? at : rows.indexOf(track)
+      if (index < 0) index = rows.findIndex(function (row) { return row.path === track.path })
+      if (index < 0) return p3PlayList([track], 0)
+      return p3PlayList(rows, index)
     }
 
     function canAddOnlineSelection(source, tracks) {
@@ -62018,7 +62028,7 @@ window.__ModuleLoader__.load({
               if (!props.playing) player.toggle()
               return
             }
-            playListNow(props.list, track)
+            playListNow(props.list, track, props.index)
           },
           onContextMenu: function (event) {
             event.preventDefault()
@@ -62039,7 +62049,7 @@ window.__ModuleLoader__.load({
             }
             if (event.key === 'Enter' && !track.unavailable) {
               event.preventDefault()
-              playListNow(props.list, track)
+              playListNow(props.list, track, props.index)
             }
           },
         },
@@ -62055,7 +62065,7 @@ window.__ModuleLoader__.load({
             onClick: function (event) {
               event.stopPropagation()
               if (current) player.toggle()
-              else playListNow(props.list, track)
+              else playListNow(props.list, track, props.index)
             },
           }, icon(current && props.playing ? 'pause' : 'play', 20)),
           selected ? h('span', { className: 'mpv3-row-check' }, icon('check', 13)) : null,
@@ -62117,6 +62127,26 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // 刷新页面或给行附加来源歌单后，队列与列表可能不再共用对象。
+    // 在原顺序里数同一首歌出现了几次，只标记列表中对应的那一行。
+    function p3PlayingListIndex(items, path, snap) {
+      if (!path) return -1
+      var active = snap.queue[snap.index]
+      var first = items.findIndex(function (row) { return row.path === path })
+      if (first < 0 || !active || active.path !== path || items[first] === active) return first
+      var base = snap.playMode === 'random' ? snap.baseQueue : snap.queue
+      var occurrence = 0
+      for (var i = 0; i < base.length && base[i] !== active; i++) {
+        if (base[i].path === path) occurrence++
+      }
+      var matched = -1
+      for (var j = first; j < items.length; j++) {
+        if (items[j] === active) return j
+        if (items[j].path === path && occurrence-- === 0) matched = j
+      }
+      return matched >= 0 ? matched : first
+    }
+
     function P3List(props) {
       var items = props.items || []
       var locate = useStore(p3LocateStore)
@@ -62132,7 +62162,11 @@ window.__ModuleLoader__.load({
       var [scrollTop, setScrollTop] = useState(0)
       var [viewport, setViewport] = useState(600)
       var [headerHeight, setHeaderHeight] = useState(0)
-      var [focusPath, setFocusPath] = useState(props.focusPath || (items[0] ? items[0].path : ''))
+      var [focusRow, setFocusRow] = useState({ path: props.focusPath || items[0]?.path, index: 0 })
+      var snap = player.getSnapshot()
+      var playingIndex = useMemo(function () {
+        return p3PlayingListIndex(items, props.currentPath, snap)
+      }, [items, props.currentPath, snap.queue, snap.baseQueue, snap.index])
       var rowHeight = 76
 
       useLayoutEffect(function () {
@@ -62208,13 +62242,16 @@ window.__ModuleLoader__.load({
         var index = position.path ? mpLibraryTools().resolveGridRestoreIndex({
           target: { entryKey: position.path, fallbackIndex: position.index },
           itemCount: items.length, matchIndexes: null,
-          findEntryIndex: function (path) { return items.findIndex(function (row) { return row.path === path }) },
+          findEntryIndex: function (path) {
+            if (items[position.index]?.path === path) return position.index
+            return items.findIndex(function (row) { return row.path === path })
+          },
         }) : -1
         restored.current = position
         el.scrollTop = index >= 0 ? headerHeight + index * rowHeight - p3VisibleOffset(el, position.offset, rowHeight) : position.top
         setScrollTop(el.scrollTop)
         if (index >= 0) {
-          setFocusPath(items[index].path)
+          setFocusRow({ path: items[index].path, index: index })
           if (position.focus) pendingFocus.current = { index: index, position: position }
         }
       }, [route, items, headerHeight, locate.path])
@@ -62250,7 +62287,7 @@ window.__ModuleLoader__.load({
         var mounted = scrollRef.current.querySelector('.mpv3-vrow[data-index="' + index + '"] .mpv3-row')
         pendingFocus.current = mounted ? null : { index: index }
         if (mounted) mounted.focus({ preventScroll: true })
-        setFocusPath(next.path)
+        setFocusRow({ path: next.path, index: index })
         // Home/End 的目标可能还没有挂载，先让虚拟窗口包含目标行。
         var el = scrollRef.current
         if (el) {
@@ -62265,8 +62302,11 @@ window.__ModuleLoader__.load({
       var start = Math.max(0, Math.floor((scrollTop - headerHeight) / rowHeight) - 4)
       var end = Math.min(items.length, Math.ceil((scrollTop + viewport - headerHeight) / rowHeight) + 4)
       var visible = items.slice(start, end)
-      var entryPath = visible.some(function (item) { return item.path === focusPath }) ? focusPath
-        : items[Math.max(0, Math.ceil((scrollTop - headerHeight) / rowHeight))]?.path || visible[0]?.path
+      var entryIndex = focusRow.index
+      if (entryIndex < start || entryIndex >= end || items[entryIndex]?.path !== focusRow.path) {
+        var offset = visible.findIndex(function (item) { return item.path === focusRow.path })
+        entryIndex = offset >= 0 ? start + offset : Math.max(start, Math.min(end - 1, Math.ceil((scrollTop - headerHeight) / rowHeight)))
+      }
       var footerHeight = props.hasMore === true ? 56 : 0
       var total = headerHeight + items.length * rowHeight + footerHeight
       if (items.length === 0) total = headerHeight + 240
@@ -62314,7 +62354,7 @@ window.__ModuleLoader__.load({
             : visible.map(function (item, offset) {
                 var index = start + offset
                 return h('div', {
-                  key: item.path || index,
+                  key: index + ':' + item.path,
                   className: 'mpv3-vrow',
                   'data-index': index,
                   style: { top: (headerHeight + index * rowHeight) + 'px', height: rowHeight + 'px' },
@@ -62322,12 +62362,12 @@ window.__ModuleLoader__.load({
                   track: item,
                   index: index,
                   list: items,
-                  currentPath: props.currentPath,
+                  currentPath: index === playingIndex ? props.currentPath : null,
                   playing: props.playing,
                   favoriteSet: props.favoriteSet,
                   selected: selectedSet[item.path] === true,
-                  tabIndex: item.path === entryPath ? 0 : -1,
-                  onFocus: function () { setFocusPath(item.path) },
+                  tabIndex: index === entryIndex ? 0 : -1,
+                  onFocus: function () { setFocusRow({ path: item.path, index: index }) },
                   onRemove: props.onRemove,
                   playTrack: props.playTrack,
                 }))

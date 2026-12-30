@@ -255,5 +255,9 @@ test('不可用的本地曲目不加入队列，保留所点曲目在可用列�
   const items = [{ path: 'offline', unavailable: true }, { path: 'ok' }, { path: 'last' }]
   context.p3PlayTrack(items, items[0])
   context.p3PlayTrack(items, items[2])
-  assert.deepEqual(calls, ['index.reconnect', [2, 1]])
+  const repeated = [items[0], items[1], items[2], items[1]]
+  context.p3PlayTrack(repeated, items[1], 3)
+  context.p3PlayTrack(repeated, items[1], 1)
+  context.p3PlayTrack(repeated, { path: 'ok' })
+  assert.deepEqual(calls, ['index.reconnect', [2, 1], [3, 2], [3, 0], [3, 0]])
 })
