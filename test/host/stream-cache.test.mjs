@@ -49,7 +49,8 @@ test('音频缓存与桌面临时地址都返回实际末尾字节，无效分�
   const dir = await mkdtemp(join(tmpdir(), 'dsh-range-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
   const file = join(dir, 'fixture.mp3')
-  const sample = 'ID3abc0123456789'
+  // 模拟平台把 FLAC 标成 MP3，缓存读头也必须按容器字节确定类型。
+  const sample = 'fLaCbc0123456789'
   await writeFile(file, sample)
   const source = await cachedRoutes(t, {
     lookup: async () => ({ file, size: sample.length, mime: 'audio/mpeg', quality: 'standard' }),
@@ -57,6 +58,7 @@ test('音频缓存与桌面临时地址都返回实际末尾字节，无效分�
   })
   const full = await fetch(source, { headers: { 'x-music-seek-after': '0' } })
   assert.equal(await full.text(), sample)
+  assert.equal(full.headers.get('content-type'), 'audio/flac')
   const desktop = full.headers.get('x-music-seek-url')
   assert.ok(desktop)
   for (const url of [source, desktop]) {
@@ -66,6 +68,7 @@ test('音频缓存与桌面临时地址都返回实际末尾字节，无效分�
       for (const method of ['GET', 'HEAD']) {
         const response = await fetch(url, { method, headers })
         assert.equal(response.status, 206, range)
+        assert.equal(response.headers.get('content-type'), 'audio/flac', range)
         assert.equal(response.headers.get('content-range'), 'bytes ' + start + '-' + end + '/16', range)
         assert.equal(response.headers.get('content-length'), String(end - start + 1), range)
         assert.equal(await response.text(), method === 'GET' ? sample.slice(start, end + 1) : '', range)

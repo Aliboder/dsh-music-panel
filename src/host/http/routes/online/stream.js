@@ -2,6 +2,7 @@
  * 在线取流工具：UA/Referer、MIME 嗅探、上游响应转发、ReplayGain 头、质量阶梯与歌曲键。
  */
 
+import { open } from 'node:fs/promises'
 import { audioQualityLevelsOf, UNLISTED_AUDIO_QUALITY_LEVELS } from '../../../providers/sources/quality.js'
 
 export const ONLINE_UA =
