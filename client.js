@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "c04c6e41f846"
+    var CLIENT_BUILD = "a9923298b65d"
 
     // ── src/client/app/runtime.js
     /**
@@ -31897,7 +31897,8 @@ window.__ModuleLoader__.load({
         var settings = loadOptions !== null && typeof loadOptions === 'object' ? loadOptions : {}
         if (typeof source !== 'string' || source === '') return Promise.resolve(false)
         var revision = ++seekRevision[deck]
-        if (graph.ensure() === null) return Promise.resolve(false)
+        // 主音频元素可以独立播放。没有 Web Audio 时不能启动需要淡出和混音的备用元素。
+        if (graph.ensure() === null && deck !== activeDeck) return Promise.resolve(false)
         element.pause()
         element.src = source
         try {
@@ -34975,20 +34976,19 @@ window.__ModuleLoader__.load({
         var state = deps.getState()
         var graph = deps.getGraph()
         var target = Math.min(1, Math.max(0, state.volume * duckFactor))
+        var audio = deps.getAudio()
+        var audioB = deps.getAudioB()
         if (deps.getMasterGain() !== null && graph !== null) {
           graph.setVolume(target, fade)
           graph.setMuted(state.muted, fade)
-          var deckA = deps.getAudio()
-          var deckB = deps.getAudioB()
-          if (deckA) deckA.volume = 1
-          if (deckB) deckB.volume = 1
+          // Folia App.syncOutputGain：主增益接手后，两个元素都要解除之前的静音。
+          if (audio) { audio.volume = 1; audio.muted = false }
+          if (audioB) { audioB.volume = 1; audioB.muted = false }
           return
         }
         var linear = effectiveVolume()
-        var audio = deps.getAudio()
-        var audioB = deps.getAudioB()
-        if (audio) audio.volume = linear
-        if (audioB) audioB.volume = linear
+        if (audio) { audio.volume = linear; audio.muted = state.muted }
+        if (audioB) { audioB.volume = linear; audioB.muted = state.muted }
       }
 
       /**
@@ -36198,10 +36198,6 @@ window.__ModuleLoader__.load({
         getAppliedGainDb: function () { return appliedGainDb },
         emit: emit,
       })
-
-      function effectiveVolume() {
-        return output.effectiveVolume()
-      }
 
       function applyOutputVolume(fadeSeconds) {
         output.apply(fadeSeconds)
@@ -38490,7 +38486,7 @@ window.__ModuleLoader__.load({
           waveData = new Uint8Array(analyser.frequencyBinCount)
           writeDeckGain(appliedGainDb, 0)
           applyEq(true)
-          applyOutputVolume()
+          applyOutputVolume(0)
           try {
             if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'playback'
           } catch (error) {
@@ -38557,12 +38553,7 @@ window.__ModuleLoader__.load({
           // Re-publish after the new source starts in case Chromium delivered the old
           // source's late clear after the track switch (Folia's playing listener).
           el.addEventListener('playing', media.syncMediaSession)
-          el.volume = effectiveVolume()
-          el.muted = state.muted
-          if (audioB !== null) {
-            audioB.volume = effectiveVolume()
-            audioB.muted = state.muted
-          }
+          applyOutputVolume(0)
           var item = currentItem()
           if (item !== null) {
             if (objectUrl !== null) {
@@ -39128,12 +39119,7 @@ window.__ModuleLoader__.load({
         },
         setMuted: function (value) {
           state = playbackState.merge({ muted: value })
-          if (gainNode !== null && foliaGraph !== null) {
-            applyOutputVolume()
-          } else {
-            if (audio) audio.muted = value
-            if (audioB) audioB.muted = value
-          }
+          applyOutputVolume()
           mpHifiSendVolume(state.volume, value)
           emit()
         },

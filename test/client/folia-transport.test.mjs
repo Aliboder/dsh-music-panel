@@ -179,5 +179,11 @@ assert.equal(elements.B.src, '')
 assert.equal(transport.getState().playing, false)
 assert.deepEqual(errors, [])
 
+graph.ensure = () => null
+assert.equal(await transport.load('B', 'native.wav', { autoplay: false }), true)
+assert.equal(elements.B.src, 'native.wav')
+assert.equal(await transport.crossfadeTo('A', 'should-not-start.wav', { seconds: 3 }), false)
+assert.notEqual(elements.A.src, 'should-not-start.wav')
+
 transport.dispose()
 console.log('folia-transport.test.mjs ok')

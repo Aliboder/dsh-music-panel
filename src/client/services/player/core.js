@@ -838,10 +838,6 @@ var mseFallbackToken = -1
     emit: emit,
   })
 
-  function effectiveVolume() {
-    return output.effectiveVolume()
-  }
-
   function applyOutputVolume(fadeSeconds) {
     output.apply(fadeSeconds)
   }
@@ -3129,7 +3125,7 @@ var mseFallbackToken = -1
       waveData = new Uint8Array(analyser.frequencyBinCount)
       writeDeckGain(appliedGainDb, 0)
       applyEq(true)
-      applyOutputVolume()
+      applyOutputVolume(0)
       try {
         if (typeof navigator !== 'undefined' && navigator.audioSession) navigator.audioSession.type = 'playback'
       } catch (error) {
@@ -3196,12 +3192,7 @@ var mseFallbackToken = -1
       // Re-publish after the new source starts in case Chromium delivered the old
       // source's late clear after the track switch (Folia's playing listener).
       el.addEventListener('playing', media.syncMediaSession)
-      el.volume = effectiveVolume()
-      el.muted = state.muted
-      if (audioB !== null) {
-        audioB.volume = effectiveVolume()
-        audioB.muted = state.muted
-      }
+      applyOutputVolume(0)
       var item = currentItem()
       if (item !== null) {
         if (objectUrl !== null) {
@@ -3767,12 +3758,7 @@ var mseFallbackToken = -1
     },
     setMuted: function (value) {
       state = playbackState.merge({ muted: value })
-      if (gainNode !== null && foliaGraph !== null) {
-        applyOutputVolume()
-      } else {
-        if (audio) audio.muted = value
-        if (audioB) audioB.muted = value
-      }
+      applyOutputVolume()
       mpHifiSendVolume(state.volume, value)
       emit()
     },

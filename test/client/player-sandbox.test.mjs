@@ -212,6 +212,8 @@ test('本地曲目能走完一次真实装载（这是上一轮回归会炸的�
   // 装载真的走到了「向 Host 要字节」这一步——上一轮的自由变量就炸在这之后的那段链上。
   const asked = fetchedUrls.some((url) => url.includes('stream?path=') && url.includes('first.mp3'))
   assert.ok(asked, 'load must ask the Host for the track: ' + JSON.stringify(fetchedUrls))
+  assert.equal(element.src, createdUrls.at(-1), '没有 AudioContext 时也要把音频源交给实际的媒体元素')
+  assert.equal(element.paused, false)
 })
 
 test('退到焦点丢失时 pause 不会抛错，且状态回到未播放', () => {

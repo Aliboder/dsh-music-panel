@@ -38,6 +38,23 @@ test('没有 Web Audio 图时，音量写到媒体元素上（含增益与 duck�
   assert.ok(Math.abs(h.deckB.volume - linear) < 1e-9)
 })
 
+test('从原生播放切回 Web Audio 时静音交给主增益，解除静音不会被元素再次拦截', () => {
+  const options = { master: null }
+  const h = harness(options)
+  h.state.muted = true
+  h.output.apply()
+  assert.equal(h.deckA.muted, true)
+  assert.equal(h.deckB.muted, true)
+  options.master = {}
+  h.output.apply(0)
+  assert.equal(h.deckA.muted, false)
+  assert.equal(h.deckB.muted, false)
+  assert.deepEqual(h.calls.at(-1), ['muted', true, 0])
+  h.state.muted = false
+  h.output.apply()
+  assert.deepEqual(h.calls.at(-1), ['muted', false, 0.015])
+})
+
 test('有图时由图接管音量，元素固定 1', () => {
   const h = harness({ master: {} })
   assert.equal(h.output.effectiveVolume(), 1)

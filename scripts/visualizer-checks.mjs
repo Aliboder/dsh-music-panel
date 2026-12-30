@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { wavBuffer } from '../test/helpers.mjs'
 
 export async function checkStageImages(page) {
   await page.evaluate(async () => {
@@ -121,6 +122,7 @@ export async function checkSwitches(page, errors) {
 
 /** 用编译后的页面检查备份入口和批量入队，全程只用本地模拟数据。 */
 export async function checkPanelControls(page) {
+  await checkNativePlayback(page)
   await checkQueueAudioInfo(page)
   await checkHifiVolume(page)
   await page.evaluate(() => {
@@ -177,6 +179,51 @@ export async function checkPanelControls(page) {
   await checkPlayerBar(page)
   await checkQueuePanel(page)
   await checkSheetMotion(page)
+}
+
+async function checkNativePlayback(page) {
+  const stream = '**/music/stream?*'
+  await page.route(stream, route => route.fulfill({ contentType: 'audio/wav', body: wavBuffer(6, 16000) }))
+  await page.evaluate(() => {
+    const player = panel.player
+    const initial = player.getSnapshot()
+    const context = window.AudioContext
+    const webkit = window.webkitAudioContext
+    const native = document.createElement('audio')
+    window.AudioContext = window.webkitAudioContext = undefined
+    window.finishNativeCheck = () => {
+      player.clear()
+      player.attachAudio(null)
+      player.setDuck(1, 0)
+      player.setVolume(initial.volume)
+      player.setMuted(initial.muted)
+      window.AudioContext = context
+      window.webkitAudioContext = webkit
+    }
+    player.attachAudio(native)
+    player.setVolume(0.4)
+    player.setMuted(true)
+    player.playList([{ path: '/test/native.wav', title: '静音测试', durationSec: 6 }], 0)
+  })
+  try {
+    await page.waitForFunction(() => panel.player.getActiveAudio()?.currentTime > 0.05, null, { timeout: 4000 })
+    const state = await page.evaluate(() => {
+      const player = panel.player
+      const el = player.getActiveAudio()
+      const before = [el.paused, el.muted, el.volume]
+      player.setMuted(false)
+      player.setDuck(0.5, 0)
+      const ducked = [el.muted, el.volume]
+      player.pause()
+      player.seek(3)
+      return { before, ducked, paused: el.paused, time: el.currentTime }
+    })
+    assert.deepEqual(state, { before: [false, true, 0.4], ducked: [false, 0.2], paused: true, time: 3 })
+  } finally {
+    await page.evaluate(() => { finishNativeCheck(); delete window.finishNativeCheck })
+    await page.unroute(stream)
+  }
+  console.log('缺少 Web Audio 时，原生音频装载、计时、静音、压低音量、暂停与跳转通过')
 }
 
 async function checkHifiVolume(page) {

@@ -37,20 +37,19 @@ function createOutput(deps) {
     var state = deps.getState()
     var graph = deps.getGraph()
     var target = Math.min(1, Math.max(0, state.volume * duckFactor))
+    var audio = deps.getAudio()
+    var audioB = deps.getAudioB()
     if (deps.getMasterGain() !== null && graph !== null) {
       graph.setVolume(target, fade)
       graph.setMuted(state.muted, fade)
-      var deckA = deps.getAudio()
-      var deckB = deps.getAudioB()
-      if (deckA) deckA.volume = 1
-      if (deckB) deckB.volume = 1
+      // Folia App.syncOutputGain：主增益接手后，两个元素都要解除之前的静音。
+      if (audio) { audio.volume = 1; audio.muted = false }
+      if (audioB) { audioB.volume = 1; audioB.muted = false }
       return
     }
     var linear = effectiveVolume()
-    var audio = deps.getAudio()
-    var audioB = deps.getAudioB()
-    if (audio) audio.volume = linear
-    if (audioB) audioB.volume = linear
+    if (audio) { audio.volume = linear; audio.muted = state.muted }
+    if (audioB) { audioB.volume = linear; audioB.muted = state.muted }
   }
 
   /**
