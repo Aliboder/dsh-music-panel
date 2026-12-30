@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "2b302c2046a3"
+    var CLIENT_BUILD = "29975e923c06"
 
     // ── src/client/app/runtime.js
     /**
@@ -31450,14 +31450,25 @@ window.__ModuleLoader__.load({
             context: context,
             analyser: analyser,
             connectDecks: function (ctx, output) {
+              // createMediaElementSource 对同一个元素只能成功一次。先确认共享效果链能建立。
               mixNode = output
-              chains.A = audioApi.connectAutomixDeck(ctx, elements.A, output)
-              chains.B = elements.B === null ? null : audioApi.connectAutomixDeck(ctx, elements.B, output)
-              return chains.A !== null && chains.B !== null
+              return false
             },
             equalizerNodesRef: equalizerNodesRef,
             settings: eqSettings,
           })
+          applyVolume(true)
+          applyEq()
+          chains.A = audioApi.connectAutomixDeck(context, elements.A, mixNode)
+          if (elements.B !== null) {
+            try {
+              chains.B = audioApi.connectAutomixDeck(context, elements.B, mixNode)
+            } catch (error) {
+              // Folia 的单轨降级仍保留主轨、分析器和音量，只有跨淡需要两条音轨。
+              chains.B = null
+            }
+          }
+          graph.decksConnected = chains.A !== null && chains.B !== null
           // With the graph in place, volume/mute belong to the master gain. The
           // element's own volume would otherwise attenuate the signal twice and
           // make the EQ/effects see a level the listener did not choose.
@@ -31470,18 +31481,10 @@ window.__ModuleLoader__.load({
           // play() may resolve after the first audio callback. Until the scheduled
           // handover the spare element must stay silent, including the first blend.
           if (chains.B !== null) chains.B.fade.gain.value = 0
-          applyVolume(true)
-          applyEq()
           if (context.state === 'suspended') context.resume().catch(function () {})
           return graph
         } catch (error) {
-          graph = null
-          analyser = null
-          waveData = null
-          mixNode = null
-          chains = { A: null, B: null }
-          equalizerNodesRef = { current: [] }
-          context = null
+          destroyGraph()
           return null
         }
       }
@@ -31504,7 +31507,8 @@ window.__ModuleLoader__.load({
         if (graph !== null) graph.effectChain.dispose()
         if (context !== null) {
           try {
-            context.close()
+            var closing = context.close()
+            if (closing && typeof closing.catch === 'function') closing.catch(function () {})
           } catch (error) {
             // Already closed.
           }
@@ -31919,7 +31923,8 @@ window.__ModuleLoader__.load({
         if (typeof source !== 'string' || source === '') return Promise.resolve(false)
         var revision = ++seekRevision[deck]
         // 主音频元素可以独立播放。没有 Web Audio 时不能启动需要淡出和混音的备用元素。
-        if (graph.ensure() === null && deck !== activeDeck) return Promise.resolve(false)
+        var built = graph.ensure()
+        if (deck !== activeDeck && (built === null || built.decksConnected === false)) return Promise.resolve(false)
         playRevision[deck]++
         if (fade !== null && deck === activeDeck) fade.cancel()
         element.pause()
@@ -37898,7 +37903,7 @@ window.__ModuleLoader__.load({
       function maybeCrossfade() {
         if (pendingSelection || progressive || isPreviewSession() || state.duration > 720) return
         if (onlineMse && !onlineMse.complete) return
-        if (xfadeActive || audio === null || analyser === null || audioContext === null) return
+        if (xfadeActive || audio === null || analyser === null || audioContext === null || fadeNodeB === null) return
         var settings = readPrefs()
         if (crossfadeFadeSeconds(settings) <= 0) {
           abortCrossfade()
@@ -38446,6 +38451,7 @@ window.__ModuleLoader__.load({
         releaseObjectUrl()
         releaseObjectUrlB()
         audioContext = analyser = gainNode = null
+        balanceMeter = null
         fadeNode = fadeNodeB = replayGainNode = replayGainNodeB = null
         eqNodes = []
         waveData = null
@@ -38550,7 +38556,7 @@ window.__ModuleLoader__.load({
           }
           var chainA = foliaGraph.getDeckChain('A')
           var chainB = foliaGraph.getDeckChain('B')
-          if (chainA === null || chainB === null) {
+          if (chainA === null) {
             analyser = null
             return null
           }
@@ -38558,9 +38564,9 @@ window.__ModuleLoader__.load({
           // the deck chain's fade and ReplayGain stages now back the old names. The old
           // preamp/limiter are not created any more.
           fadeNode = chainA.fade
-          fadeNodeB = chainB.fade
+          fadeNodeB = chainB === null ? null : chainB.fade
           replayGainNode = chainA.replayGain
-          replayGainNodeB = chainB.replayGain
+          replayGainNodeB = chainB === null ? null : chainB.replayGain
           balanceMeter = chainA.balanceMeter
           eqNodes = []
           waveData = new Uint8Array(analyser.frequencyBinCount)

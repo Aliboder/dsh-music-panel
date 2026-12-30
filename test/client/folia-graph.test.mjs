@@ -245,4 +245,48 @@ engine.dispose()
 assert.equal(compressor.connections.length, 0, 'the engine releases the active chain on disposal')
 assert.equal(primary.volume, 1)
 assert.equal(secondary.parentNode, null)
+
+// 初始化失败不能泄漏上下文，也不能比共享效果链更早地把元素永久绑定到失败的上下文。
+for (const stage of ['createAnalyser', 'createBiquadFilter']) {
+  const failed = createContext()
+  failed[stage] = () => { throw new Error(stage) }
+  const next = createContext()
+  const attempts = [failed, next]
+  const adapter = sandbox.createFoliaGraph({ createContext: () => attempts.shift(), createAudioElement: createElement })
+  const el = createElement()
+  adapter.attach(el)
+  adapter.setVolume(0.3)
+  assert.equal(adapter.ensure(), null)
+  assert.equal(failed.state, 'closed')
+  assert.equal(failed.nodes.some(node => node.kind === 'media-source'), false)
+  assert.equal(el.volume, 0.3)
+  assert.equal(adapter.getContext(), null)
+  assert.ok(adapter.ensure(), 'a fresh context can retry the setup')
+  assert.equal(adapter.getMasterGain().gain.value, 0.3)
+  adapter.dispose()
+}
+
+// 备用轨接入失败时主轨已经绑定，保留主轨及其音量控制，禁止跨淡。
+{
+  const ctx = createContext()
+  const connect = ctx.createMediaElementSource
+  const spare = createElement()
+  ctx.createMediaElementSource = function (element) {
+    if (element === spare) throw new Error('spare unavailable')
+    return connect.call(this)
+  }
+  const adapter = sandbox.createFoliaGraph({ createContext: () => ctx, createAudioElement: () => spare })
+  adapter.attach(createElement())
+  adapter.setVolume(0.35)
+  assert.equal(adapter.ensure()?.decksConnected, false)
+  assert.equal(adapter.ensure()?.decksConnected, false)
+  assert.equal(ctx.nodes.filter(node => node.kind === 'media-source').length, 1)
+  assert.ok(adapter.getDeckChain('A'))
+  assert.equal(adapter.getDeckChain('B'), null)
+  assert.equal(adapter.getMasterGain().gain.value, 0.35)
+  adapter.setMuted(true)
+  assert.equal(adapter.getMasterGain().gain.value, 0)
+  adapter.dispose()
+  assert.equal(ctx.state, 'closed')
+}
 console.log('folia-graph.test.mjs ok')

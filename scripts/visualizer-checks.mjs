@@ -124,6 +124,7 @@ export async function checkSwitches(page, errors) {
 export async function checkPanelControls(page) {
   await checkNativePlayback(page)
   await checkPlaybackFade(page)
+  await checkPlaybackFade(page, true)
   await checkQueueAudioInfo(page)
   await checkHifiVolume(page)
   await page.evaluate(() => {
@@ -244,20 +245,36 @@ async function checkNativePlayback(page) {
   console.log('缺少 Web Audio 时，原生音频装载、计时、静音、压低音量、暂停、跳转与重新挂载通过')
 }
 
-async function checkPlaybackFade(page) {
+async function checkPlaybackFade(page, missingSpare = false) {
   const stream = '**/music/stream?*'
   await page.route(stream, route => route.fulfill({ contentType: 'audio/wav', body: wavBuffer(6, 16000) }))
-  const initial = await page.evaluate(() => {
+  const initial = await page.evaluate(missingSpare => {
     const player = panel.player
     const initial = { muted: player.getSnapshot().muted, fade: panel.prefsStore.get().playbackFade }
-    player.attachAudio(document.createElement('audio'))
+    const primary = document.createElement('audio')
+    if (missingSpare) {
+      const connect = AudioContext.prototype.createMediaElementSource
+      window.spareFailures = 0
+      AudioContext.prototype.createMediaElementSource = function (element) {
+        if (element === primary) return connect.call(this, element)
+        window.spareFailures++
+        throw new DOMException('Spare unavailable', 'InvalidStateError')
+      }
+      window.resetSpare = () => {
+        AudioContext.prototype.createMediaElementSource = connect
+        delete window.spareFailures
+        delete window.resetSpare
+      }
+    }
+    player.attachAudio(primary)
     player.setPlaybackFade(true)
     player.setMuted(true)
     player.playList([{ path: '/test/fade.wav', title: '淡出测试', durationSec: 6 }], 0)
     return initial
-  })
+  }, missingSpare)
   try {
     await page.waitForFunction(() => panel.player.getActiveAudio()?.currentTime > 0.05, null, { timeout: 4000 })
+    if (missingSpare) assert.equal(await page.evaluate(() => window.spareFailures), 1)
     const before = await page.evaluate(() => {
       const player = panel.player
       if (!player.getWave()) throw Error('测试需要 Web Audio')
@@ -273,12 +290,13 @@ async function checkPlaybackFade(page) {
     await page.evaluate(initial => {
       panel.player.clear()
       panel.player.attachAudio(null)
+      window.resetSpare?.()
       panel.player.setMuted(initial.muted)
       panel.player.setPlaybackFade(initial.fade === true)
     }, initial)
     await page.unroute(stream)
   }
-  console.log('Web Audio 暂停淡出时再次切换可撤销暂停，单按暂停正常生效')
+  console.log('Web Audio 暂停淡出时再次切换可撤销暂停，单按暂停正常生效', missingSpare ? '单轨' : '双轨')
 }
 
 async function checkHifiVolume(page) {

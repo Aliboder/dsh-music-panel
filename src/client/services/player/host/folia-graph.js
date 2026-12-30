@@ -123,14 +123,25 @@ function createFoliaGraph(options) {
         context: context,
         analyser: analyser,
         connectDecks: function (ctx, output) {
+          // createMediaElementSource 对同一个元素只能成功一次。先确认共享效果链能建立。
           mixNode = output
-          chains.A = audioApi.connectAutomixDeck(ctx, elements.A, output)
-          chains.B = elements.B === null ? null : audioApi.connectAutomixDeck(ctx, elements.B, output)
-          return chains.A !== null && chains.B !== null
+          return false
         },
         equalizerNodesRef: equalizerNodesRef,
         settings: eqSettings,
       })
+      applyVolume(true)
+      applyEq()
+      chains.A = audioApi.connectAutomixDeck(context, elements.A, mixNode)
+      if (elements.B !== null) {
+        try {
+          chains.B = audioApi.connectAutomixDeck(context, elements.B, mixNode)
+        } catch (error) {
+          // Folia 的单轨降级仍保留主轨、分析器和音量，只有跨淡需要两条音轨。
+          chains.B = null
+        }
+      }
+      graph.decksConnected = chains.A !== null && chains.B !== null
       // With the graph in place, volume/mute belong to the master gain. The
       // element's own volume would otherwise attenuate the signal twice and
       // make the EQ/effects see a level the listener did not choose.
@@ -143,18 +154,10 @@ function createFoliaGraph(options) {
       // play() may resolve after the first audio callback. Until the scheduled
       // handover the spare element must stay silent, including the first blend.
       if (chains.B !== null) chains.B.fade.gain.value = 0
-      applyVolume(true)
-      applyEq()
       if (context.state === 'suspended') context.resume().catch(function () {})
       return graph
     } catch (error) {
-      graph = null
-      analyser = null
-      waveData = null
-      mixNode = null
-      chains = { A: null, B: null }
-      equalizerNodesRef = { current: [] }
-      context = null
+      destroyGraph()
       return null
     }
   }
@@ -177,7 +180,8 @@ function createFoliaGraph(options) {
     if (graph !== null) graph.effectChain.dispose()
     if (context !== null) {
       try {
-        context.close()
+        var closing = context.close()
+        if (closing && typeof closing.catch === 'function') closing.catch(function () {})
       } catch (error) {
         // Already closed.
       }

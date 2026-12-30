@@ -254,7 +254,8 @@ function createFoliaTransport(options) {
     if (typeof source !== 'string' || source === '') return Promise.resolve(false)
     var revision = ++seekRevision[deck]
     // 主音频元素可以独立播放。没有 Web Audio 时不能启动需要淡出和混音的备用元素。
-    if (graph.ensure() === null && deck !== activeDeck) return Promise.resolve(false)
+    var built = graph.ensure()
+    if (deck !== activeDeck && (built === null || built.decksConnected === false)) return Promise.resolve(false)
     playRevision[deck]++
     if (fade !== null && deck === activeDeck) fade.cancel()
     element.pause()

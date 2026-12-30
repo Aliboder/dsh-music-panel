@@ -224,6 +224,10 @@ assert.equal(elements.B.src, '')
 assert.equal(transport.getState().playing, false)
 assert.deepEqual(errors, [])
 
+graph.ensure = () => ({ decksConnected: false })
+assert.equal(await transport.load('B', 'single.wav', { autoplay: false }), true)
+assert.equal(await transport.crossfadeTo('A', 'missing-deck.wav', { seconds: 3 }), false)
+assert.notEqual(elements.A.src, 'missing-deck.wav')
 graph.ensure = () => null
 assert.equal(await transport.load('B', 'native.wav', { autoplay: false }), true)
 assert.equal(elements.B.src, 'native.wav')

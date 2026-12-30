@@ -2510,7 +2510,7 @@ var mseFallbackToken = -1
   function maybeCrossfade() {
     if (pendingSelection || progressive || isPreviewSession() || state.duration > 720) return
     if (onlineMse && !onlineMse.complete) return
-    if (xfadeActive || audio === null || analyser === null || audioContext === null) return
+    if (xfadeActive || audio === null || analyser === null || audioContext === null || fadeNodeB === null) return
     var settings = readPrefs()
     if (crossfadeFadeSeconds(settings) <= 0) {
       abortCrossfade()
@@ -3058,6 +3058,7 @@ var mseFallbackToken = -1
     releaseObjectUrl()
     releaseObjectUrlB()
     audioContext = analyser = gainNode = null
+    balanceMeter = null
     fadeNode = fadeNodeB = replayGainNode = replayGainNodeB = null
     eqNodes = []
     waveData = null
@@ -3162,7 +3163,7 @@ var mseFallbackToken = -1
       }
       var chainA = foliaGraph.getDeckChain('A')
       var chainB = foliaGraph.getDeckChain('B')
-      if (chainA === null || chainB === null) {
+      if (chainA === null) {
         analyser = null
         return null
       }
@@ -3170,9 +3171,9 @@ var mseFallbackToken = -1
       // the deck chain's fade and ReplayGain stages now back the old names. The old
       // preamp/limiter are not created any more.
       fadeNode = chainA.fade
-      fadeNodeB = chainB.fade
+      fadeNodeB = chainB === null ? null : chainB.fade
       replayGainNode = chainA.replayGain
-      replayGainNodeB = chainB.replayGain
+      replayGainNodeB = chainB === null ? null : chainB.replayGain
       balanceMeter = chainA.balanceMeter
       eqNodes = []
       waveData = new Uint8Array(analyser.frequencyBinCount)
