@@ -4,38 +4,27 @@
  * 队列面板组件本身在 components/ui/shared/queue-panel.js；这里只剩
  * 与导航/列表 DOM 相关的定位逻辑，属于面板外壳的职责。
  */
-function p3LocateRow(path, attempt, onDone) {
-  var rows = Array.prototype.slice.call(document.querySelectorAll('.mpv3-row'))
-  var row = null
-  for (var i = 0; i < rows.length; i += 1) {
-    if (rows[i].dataset && rows[i].dataset.path === path) { row = rows[i]; break }
-  }
-  if (row !== null) {
-    // scrollIntoView also scrolls every ancestor, including the host page; that
-    // lifted the whole interface by a few pixels after locate. Scroll only the
-    // list viewport and leave the outer page untouched.
-    var scroller = typeof row.closest === 'function' ? row.closest('.mpv3-scroll') : null
-    if (scroller === null) {
-      row.scrollIntoView({ block: 'center' })
-    } else {
-      var box = scroller.getBoundingClientRect()
-      var rect = row.getBoundingClientRect()
-      var max = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
-      var target = scroller.scrollTop + (rect.top - box.top) - Math.max(0, (box.height - rect.height) / 2)
-      scroller.scrollTop = Math.min(max, Math.max(0, target))
-    }
-    row.classList.add('is-located')
-    window.setTimeout(function () { row.classList.remove('is-located') }, 1400)
-    if (typeof onDone === 'function') onDone(true)
-    return
-  }
-  // 在线歌单加载需要请求，等页面把行渲染出来再定位；最多等约 4 秒。
-  if (attempt < 40) {
-    window.setTimeout(function () { p3LocateRow(path, attempt + 1, onDone) }, 100)
-    return
-  }
-  showToast(t('p3.locateNotInPlaylist'))
-  if (typeof onDone === 'function') onDone(false)
+function p3LocateRow(scroller, index, request) {
+  var row = scroller.querySelector('.mpv3-row[data-index="' + index + '"]')
+  if (!row || row.dataset.path !== request.path) return false
+  // 只滚动发起定位的列表，避免连同宿主页面一起滚动，或高亮其他页面的同名行。
+  var box = scroller.getBoundingClientRect()
+  var rect = row.getBoundingClientRect()
+  var max = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+  var target = scroller.scrollTop + (rect.top - box.top) - Math.max(0, (box.height - rect.height) / 2)
+  scroller.scrollTop = Math.min(max, Math.max(0, target))
+  scroller.querySelectorAll('.mpv3-row.is-located').forEach(function (previous) {
+    previous.classList.remove('is-located')
+  })
+  var token = String(request.token)
+  row.dataset.locateToken = token
+  row.classList.add('is-located')
+  window.setTimeout(function () {
+    if (row.dataset.locateToken !== token) return
+    delete row.dataset.locateToken
+    row.classList.remove('is-located')
+  }, 1400)
+  return true
 }
 
 function p3ArmLocateTimeout(token, path, timeoutMs) {

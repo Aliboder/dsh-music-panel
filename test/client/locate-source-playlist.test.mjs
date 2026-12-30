@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
+import { loadFragment } from './helpers/fragment.mjs'
 import { playerSrc } from './helpers/player-src.mjs'
 import { p3NavSrc } from './helpers/p3-src.mjs'
 import { p3PagesSrc } from './helpers/p3-src.mjs'
@@ -45,16 +46,37 @@ test('online playlist pages load until the locate target exists', () => {
   assert.match(pages, /var locate = useStore\(p3LocateStore\)/, 'the page subscribes to locate requests')
   assert.match(pages, /await loadMoreOnlinePlaylist\(\)/, 'it loads pages until the target can exist')
   assert.match(core, /target\.kind === 'playlist'/, 'the virtual list only consumes a request for its own playlist')
-  assert.match(core, /p3LocateRow\(path, 0, function \(\) \{ p3ClearLocate\(request\.token\) \}\)/, 'the row is centered only after mounting')
+  assert.match(core, /p3LocateRow\(el, index, request\)/, 'only the target list and index can finish the request')
   assert.match(online, /async function loadMoreOnlinePlaylist\(/, 'the page loader is the shared loader')
 })
 
-test('locate scrolls only the list viewport', () => {
-  assert.match(shell, /row\.closest\('\.mpv3-scroll'\)/, 'find the panel list scroller')
-  assert.match(shell, /scroller\.scrollTop = Math\.min\(max, Math\.max\(0, target\)\)/, 'scroll the list viewport instead of every ancestor')
-  assert.match(core, /var locate = useStore\(p3LocateStore\)/, 'the virtual list subscribes to locate requests')
-  assert.match(core, /items\[i\]\.path === path/, 'it finds the target index')
-  assert.match(core, /el\.scrollTop = Math\.min\(max, Math\.max\(0, top\)\)/, 'it jumps the virtual viewport before p3LocateRow polls')
+test('定位只滚动目标列表，拒绝未挂载和已复用的行，上轮计时器不会提前撤掉新高亮', () => {
+  const timers = []
+  const { p3LocateRow } = loadFragment('src/client/panel-v3/shell/queue.js', {
+    window: { setTimeout: fn => timers.push(fn) },
+  })
+  const marks = new Set()
+  const row = {
+    dataset: { path: 'same' },
+    classList: { add: value => marks.add(value), remove: value => marks.delete(value) },
+    getBoundingClientRect: () => ({ top: 310, height: 60 }),
+  }
+  const list = {
+    scrollTop: 50, scrollHeight: 1300, clientHeight: 300,
+    getBoundingClientRect: () => ({ top: 10, height: 300 }),
+    querySelector: selector => selector === '.mpv3-row[data-index="2"]' ? row : null,
+    querySelectorAll: () => marks.has('is-located') ? [row] : [],
+  }
+  assert.equal(p3LocateRow(list, 1, { path: 'same', token: 1 }), false)
+  assert.equal(p3LocateRow(list, 2, { path: 'other', token: 1 }), false)
+  assert.equal(list.scrollTop, 50)
+  assert.equal(p3LocateRow(list, 2, { path: 'same', token: 2 }), true)
+  assert.equal(list.scrollTop, 230)
+  assert.equal(p3LocateRow(list, 2, { path: 'same', token: 3 }), true)
+  timers.shift()()
+  assert.ok(marks.has('is-located'))
+  timers.shift()()
+  assert.equal(marks.size, 0)
 })
 
 test('composer locate opens the plugin panel and runs the same locate', () => {

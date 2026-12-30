@@ -215,10 +215,7 @@ function P3List(props) {
         if (route.page !== target.page || String(route.source) !== String(target.source)) return
       }
     }
-    var index = -1
-    for (var i = 0; i < items.length; i += 1) {
-      if (items[i] && items[i].path === path) { index = i; break }
-    }
+    var index = path === props.currentPath ? playingIndex : items.findIndex(function (row) { return row.path === path })
     var el = scrollRef.current
     if (index < 0 || !el) return
     var top = headerHeight + index * rowHeight - Math.max(0, (el.clientHeight - rowHeight) / 2)
@@ -226,13 +223,22 @@ function P3List(props) {
     el.scrollTop = Math.min(max, Math.max(0, top))
     setScrollTop(el.scrollTop)
     // The row mounts on the next paint; p3LocateRow then centers and highlights it.
-    var timer = window.setTimeout(function () {
+    var attempts = 0
+    function highlight() {
       var request = p3LocateStore.get()
       if (request.token !== locate.token || request.path !== path) return
-      p3LocateRow(path, 0, function () { p3ClearLocate(request.token) })
-    }, 0)
+      if (!p3LocateRow(el, index, request)) {
+        if (attempts++ < 40) {
+          timer = window.setTimeout(highlight, 100)
+          return
+        }
+        showToast(t('p3.locateNotInPlaylist'))
+      }
+      p3ClearLocate(request.token)
+    }
+    var timer = window.setTimeout(highlight, 0)
     return function () { window.clearTimeout(timer) }
-  }, [locate.token, items, headerHeight, viewport, route.page, route.source, route.param])
+  }, [locate.token, locate.path, items, props.currentPath, playingIndex, headerHeight, viewport, route.page, route.source, route.param])
   var pendingFocus = useRef(null)
   var restored = useRef(null)
   useLayoutEffect(function () {

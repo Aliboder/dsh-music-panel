@@ -505,6 +505,27 @@ async function checkDuplicateRows(page) {
   assert.equal(await read(), 0)
   await rows.nth(2).locator('.mpv3-row-play').click()
   assert.equal(await read(), 2)
+  // 两处重复曲目同时挂载和只挂载一处时，都必须滚动到实际点播的那行。
+  for (const last of [2, 49]) {
+    await page.evaluate(last => {
+      panel.player.clear()
+      browse(['netease', 'playlist', 'netease:1'])
+      const [first] = panel.onlineStore.get().playlistSongs
+      const playlistSongs = Array.from({ length: last + 1 }, (_, i) =>
+        ({ ...first, id: i === last ? first.id : String(i + 1), title: first.title + ' ' + i }))
+      panel.onlineStore.set({ playlistSongs, playlistTrackCount: playlistSongs.length, playlistHasMore: false })
+    }, last)
+    await rows.first().focus()
+    await page.keyboard.press('End')
+    const lastRow = page.locator('.mpv3-content .mpv3-row[data-index="' + last + '"]')
+    await lastRow.press('Enter')
+    assert.equal(await read(), last)
+    await lastRow.press('Home')
+    await page.locator('.mpv3-player-locate').click()
+    const highlighted = page.locator('.mpv3-content .mpv3-row.is-located')
+    await highlighted.first().waitFor()
+    assert.equal(await highlighted.first().getAttribute('data-index'), String(last))
+  }
   await page.evaluate(() => { panel.player.clear(); browse(['local', 'songs']) })
   console.log('重复歌曲的点击、双击、键盘点播和当前行标记通过')
 }
