@@ -344,6 +344,26 @@ test('等待元数据时切换歌曲，旧音轨的延迟跳转不影响新歌',
   player.clearQueue()
 })
 
+test('清空队列释放本地音频地址，随后入队不载入上一首', async t => {
+  const revoked = []
+  t.mock.method(URL, 'revokeObjectURL', url => revoked.push(url))
+  player.attachAudio(new FakeAudio())
+  const before = createdUrls.length
+  player.playList([track('release')], 0)
+  await settle()
+  const url = createdUrls[before]
+  assert.match(url, /^blob:/)
+  player.clearQueue()
+  await settle()
+  assert.ok(revoked.includes(url))
+  assert.deepEqual(savedStates.at(-1).queue, [])
+  player.enqueue(track('queued'))
+  player.attachAudio(new FakeAudio())
+  await settle()
+  assert.equal(player.getActiveAudio().src, '')
+  assert.equal(player.getSnapshot().index, -1)
+})
+
 test('退出一个平台只移除该来源，保留本地当前项并同步快照', async () => {
   player.attachAudio(new FakeAudio())
   const online = provider => ({ ...track(provider), onlineProvider:provider, onlineId:'1', path:'online:'+provider+':1' })

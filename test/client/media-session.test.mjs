@@ -37,7 +37,7 @@ function createAudioElement() {
       if (at >= 0) list.splice(at, 1)
     },
     setAttribute() {},
-    removeAttribute() {},
+    removeAttribute(name) { if (name === 'src') this.src = '' },
     play() { this.paused = false; return Promise.resolve() },
     pause() { this.paused = true },
     load() {},
@@ -128,4 +128,10 @@ assert.equal(mediaSession.metadata.title, '在线歌', '时间轴就绪后必须
 assert.equal(mediaSession.metadata.artist, '在线歌手')
 assert.ok(Array.isArray(mediaSession.metadata.artwork), '在线歌的 artwork 字段必须存在（先空，抓到图后补）')
 
+audio.src = audio.currentSrc
+player.clearQueue()
+assert.equal(mediaSession.metadata, null, '清空播放队列时立即撤下系统卡片')
+assert.equal(audio.src, '', '清空播放队列后不能继续占用旧媒体源')
+audio.fire('timeupdate')
+assert.equal(player.getTime().duration, 0, '旧媒体的迟到事件不能把时长带回空队列')
 console.log('media-session.test ok')

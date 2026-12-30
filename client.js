@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "63427fe8bea2"
+    var CLIENT_BUILD = "44e28f892319"
 
     // ── src/client/app/runtime.js
     /**
@@ -38156,7 +38156,7 @@ window.__ModuleLoader__.load({
             chain.balanceMeter.tick(audioContext.currentTime)
           }
         }
-        if (!transportIsActive(info)) return
+        if (!transportIsActive(info) || !currentItem()) return
         if (onlineLoad !== null && audio.readyState < 1) return
         var hadDuration = Number(state.duration) > 0
         state = playbackState.merge({
@@ -38632,12 +38632,8 @@ window.__ModuleLoader__.load({
             return
           }
           if (!keep(currentItem())) {
-            if (mpHifiActive()) mpHifiStop()
             api.clear()
             next.podcastMode = false
-            pendingAutoplay = false
-            retryAt = null
-            sessionApi.resetSession(null)
           } else {
             cancelNearby()
             cancelPrefetch()
@@ -38665,24 +38661,7 @@ window.__ModuleLoader__.load({
           sessionApi.flushListening(true)
           if (radioSession !== null) leaveRadio('cleared')
           sessionApi.flushSessionPosition()
-          savedPodcastPlayback = null
-          pendingResumeSeconds = pendingResumePath = null
-          api.clearOnlineRequests()
-          loadToken += 1
-          stopOnlineMse()
-          cancelPendingFetch()
-          currentBlob = null
-          currentLoudnessBlob = null
-          if (mpHifiActive()) mpHifiStop()
-          if (audio !== null) audio.pause()
-          state = playbackState.merge({
-            queue: [], podcastMode: false, buffered: 0,
-            baseQueue: [],
-            index: -1,
-            currentTime: 0,
-            duration: 0,
-          })
-          emit()
+          api.clear()
           sessionApi.savePlaybackState(true)
         },
         moveQueue: function (from, to) {
@@ -39089,20 +39068,16 @@ window.__ModuleLoader__.load({
           sessionApi.invalidateRestore()
           savedPodcastPlayback = null
           pendingResumeSeconds = pendingResumePath = null
+          pendingAutoplay = false
+          retryAt = null
+          cancelFailureSkip()
           api.clearOnlineRequests()
           loadToken += 1
           stopOnlineMse()
           cancelPendingFetch()
           currentBlob = null
           currentLoudnessBlob = null
-          releaseObjectUrl()
-          if (foliaTransport !== null) {
-            foliaTransport.stop(foliaTransport.getActiveDeck())
-          } else if (audio) {
-            audio.pause()
-            audio.removeAttribute('src')
-            audio.load()
-          }
+          // stop 可能同步触发暂停回调，先移走旧行，避免回调重新保存已清空的队列。
           state = playbackState.merge({
             queue: [], podcastMode: false,
             baseQueue: [],
@@ -39111,6 +39086,15 @@ window.__ModuleLoader__.load({
             duration: 0,
             buffered: 0,
           })
+          if (mpHifiActive()) mpHifiStop()
+          if (foliaTransport !== null) {
+            foliaTransport.stop(foliaTransport.getActiveDeck())
+          } else if (audio) {
+            audio.pause()
+            audio.removeAttribute('src')
+            audio.load()
+          }
+          releaseObjectUrl()
           emit()
           media.syncMediaSession()
         },
