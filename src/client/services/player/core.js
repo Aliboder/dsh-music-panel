@@ -350,10 +350,7 @@ var mseFallbackToken = -1
   /** 读路径保持不变：state 永远指向容器里的当前对象；改写必须经 playbackState。 */
   var state = playbackState.get()
 
-  var leader = true
-  var leaderTimer = null
-  var tabId = 'music-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36)
-  var LEADER_KEY = 'dsh-music-panel.player.leader'
+  var waitingForLeader = false
   function emit() {
     if (pendingSelection && pendingSelection.origin !== state.queue) cancelSelection()
     // 当前行之前的歌曲移到下一首时，旧目标的下标和对象都可能没变。
@@ -418,14 +415,15 @@ var mseFallbackToken = -1
     return state.index >= 0 && state.queue[state.index] ? state.queue[state.index] : null
   }
   var leaderElection = createLeaderElection({
-    getAudio: function () { return audio },
-    getAudioB: function () { return audioB },
-    getState: function () { return snapshot() },
-    patch: patch,
     emit: emit,
-    abortCrossfade: abortCrossfade,
-    clearPendingAutoplay: function () { pendingAutoplay = false },
+    yieldPlayback: yieldPlayback,
   })
+
+  function otherWindowPlaying() {
+    if (leaderElection.isLeader()) return false
+    showToast(t('page.otherTabPlaying'))
+    return true
+  }
 
   var media = createMediaSession({
     getState: function () { return snapshot() },
@@ -654,7 +652,7 @@ var mseFallbackToken = -1
   }
 
   function onEnded(event) {
-    if (!isActiveEvent(event)) return
+    if (!leaderElection.isLeader() || !isActiveEvent(event)) return
     // The song was heard whole: keep its reading for the next play. Only 智能平衡 measures.
     if (balancing()) commitBalanceReading(currentItem(), audio === null ? 0 : audio.duration)
     // Folia's cache rule: the song was heard whole, so the Host may keep it.
@@ -950,7 +948,7 @@ var mseFallbackToken = -1
     void whenLyricReady(currentItem())
     gate
       .then(function () {
-        if (token !== loadToken || pendingAutoplay !== true || audio === null) return
+        if (token !== loadToken || pendingAutoplay !== true || audio === null || !leaderElection.isLeader()) return
         pendingAutoplay = false
         var context = api.ensureAnalyser()
         if (context !== null && audioContext !== null && audioContext.state === 'suspended') {
@@ -2052,6 +2050,10 @@ var mseFallbackToken = -1
   function load(at, autoplay, replacement, manual) {
     var item = (replacement || state).queue[at]
     if (!item) return
+    if (!leaderElection.isLeader()) {
+      if (item === currentItem()) waitingForLeader = true
+      return
+    }
     if (manual && item.unavailableReason === 'taken-down') return offerReplacement((replacement || state).queue, at)
     if (!mpCanPlayTrack(item)) return showToast(p3UnavailableText(item))
     cancelSelection()
@@ -2100,6 +2102,7 @@ var mseFallbackToken = -1
       if (prepared?.response?.body) void prepared.response.body.cancel().catch(function () {})
       return
     }
+    waitingForLeader = false
     if (item.resumeWaiting) delete item.resumeWaiting
     // A cancelled resume must not seek a different song to the previous position.
     if (pendingResumePath !== null && pendingResumePath !== item.path) pendingResumeSeconds = null
@@ -2163,6 +2166,11 @@ var mseFallbackToken = -1
       qualitySource: item.onlineProvider ? 'online' : 'local',
     })
     emit()
+    if (!leaderElection.isLeader()) {
+      waitingForLeader = true
+      if (prepared?.response?.body) void prepared.response.body.cancel().catch(function () {})
+      return
+    }
     media.syncMediaSession()
     pendingAutoplay = autoplay === true
     // A new session starts here. The play count is recorded later, and
@@ -3026,6 +3034,7 @@ var mseFallbackToken = -1
   // 清空和删掉最后一首可播歌曲都要卸载音频。后者保留其他行和播客前的音乐队列。
   function unloadPlayback(queue, baseQueue, podcastMode) {
     pendingResumeSeconds = pendingResumePath = null
+    waitingForLeader = false
     cancelPlaybackLoad()
     // stop 可能同步触发暂停回调，先移走旧行，避免回调重新保存已清空的队列。
     state = playbackState.merge({
@@ -3036,6 +3045,35 @@ var mseFallbackToken = -1
       duration: 0,
       buffered: 0,
     })
+    releasePlaybackSource()
+    emit()
+    media.syncMediaSession(true)
+  }
+
+  function rememberPlaybackPosition(item) {
+    var session = sessionApi.get()
+    var currentTime = mpHifiActive() ? mpHifiPosition() : state.currentTime
+    pendingResumeSeconds = item.kind === 'podcast' && (session.preview || session.episodeEnded)
+      ? null : currentTime || pendingResumeSeconds
+    pendingResumePath = pendingResumeSeconds === null ? null : item.path
+  }
+
+  // 交出播放权时，旧选择、自动续播、两条音轨和 mpv 都不能继续出声。
+  // 队列与已听位置留在本窗口，重新取得播放权后等用户手动继续。
+  function yieldPlayback() {
+    var item = currentItem()
+    if (item) {
+      sessionApi.flushListening(true)
+      sessionApi.flushSessionPosition()
+      waitingForLeader = true
+      rememberPlaybackPosition(item)
+    }
+    cancelPlaybackLoad()
+    releasePlaybackSource()
+    media.syncMediaSession(true)
+  }
+
+  function releasePlaybackSource() {
     if (mpHifiActive()) mpHifiStop()
     if (foliaTransport !== null) {
       foliaTransport.stop(foliaTransport.getActiveDeck())
@@ -3045,8 +3083,6 @@ var mseFallbackToken = -1
       audio.load()
     }
     releaseObjectUrl()
-    emit()
-    media.syncMediaSession(true)
   }
 
   function detachAudio() {
@@ -3056,10 +3092,7 @@ var mseFallbackToken = -1
       sessionApi.flushListening(true)
       sessionApi.flushSessionPosition()
       sessionApi.savePlaybackState()
-      var session = sessionApi.get()
-      pendingResumeSeconds = item.kind === 'podcast' && (session.preview || session.episodeEnded)
-        ? null : state.currentTime || pendingResumeSeconds
-      pendingResumePath = pendingResumeSeconds === null ? null : item.path
+      rememberPlaybackPosition(item)
     }
     cancelPlaybackLoad()
     if (mpHifiActive()) mpHifiStop()
@@ -3270,7 +3303,7 @@ var mseFallbackToken = -1
      * 到队尾由 onContinue 续下一批；退出时 onExit 通知上层清掉电台状态。
      */
     startRadio: function (list, at, onContinue, onExit) {
-      if (!Array.isArray(list) || list.length === 0) return false
+      if (!Array.isArray(list) || list.length === 0 || otherWindowPlaying()) return false
       radioStarting = true
       if (radioSession !== null) leaveRadio('replaced')
       radioSession = {
@@ -3302,7 +3335,7 @@ var mseFallbackToken = -1
     },
     offerReplacement: offerReplacement,
     playList: function (list, at, podcastMode) {
-      if (!list || list.length === 0) return
+      if (!list || list.length === 0 || otherWindowPlaying()) return
       if (!radioStarting && radioSession !== null) leaveRadio('replaced')
       var base = copyQueueRows(list)
       var mode = podcastMode ? 'sequence' : state.podcastMode && savedPodcastPlayback && !radioStarting
@@ -3328,7 +3361,7 @@ var mseFallbackToken = -1
     },
     /** Play an episode list without mixing it into the listener's music queue. */
     playPodcastList: function (list, at) {
-      if (!Array.isArray(list) || list.length === 0) return
+      if (!Array.isArray(list) || list.length === 0 || otherWindowPlaying()) return
       if (radioSession !== null) leaveRadio('podcast')
       api.playList(list, at, true)
     },
@@ -3370,7 +3403,7 @@ var mseFallbackToken = -1
     enqueueMany: function (tracks) { return addToMusicQueue(tracks, readPrefs().queueAddBehavior) },
     enqueue: function (track) { return addToMusicQueue([track], 'append') },
     select: function (list, at) {
-      if (!list || list.length === 0 || at < 0) return
+      if (!list || list.length === 0 || at < 0 || otherWindowPlaying()) return
       if (at === state.index && sameQueue(list, state.queue)) {
         api.toggle()
         return
@@ -3525,11 +3558,11 @@ var mseFallbackToken = -1
       cancelRadioWait()
       cancelFailureSkip()
       if (typeof mpAction === 'function') mpAction('play')
-      if (!leaderElection.isLeader()) return
+      if (otherWindowPlaying()) return
       var selected = currentItem()
       if (selected?.unavailableReason === 'taken-down') return offerReplacement(state.queue, state.index)
       if (selected && !mpCanPlayTrack(selected)) return showToast(p3UnavailableText(selected))
-      if (selected?.resumeWaiting) return load(state.index, true)
+      if (selected && (selected.resumeWaiting || waitingForLeader)) return load(state.index, true)
       if (progressive !== null) {
         progressive.autoplay = true
         if (progressive.pausedAt && Date.now() - progressive.pausedAt >= 240000 && renewProgressive(progressive)) return
@@ -3630,6 +3663,7 @@ var mseFallbackToken = -1
       else api.play()
     },
     next: function () {
+      if (otherWindowPlaying()) return
       if (typeof mpAction === 'function') mpAction('next')
       if (state.queue.length === 0) return
       var change = pendingSelection && pendingSelection.replacement
@@ -3642,6 +3676,7 @@ var mseFallbackToken = -1
       load(next, true, change)
     },
     prev: function () {
+      if (otherWindowPlaying()) return
       if (typeof mpAction === 'function') mpAction('prev')
       var change = pendingSelection && pendingSelection.replacement
       var previous = mpPlayableIndex((change || state).queue, pendingSelection ? pendingSelection.at : state.index, state.loop, true)

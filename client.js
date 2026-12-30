@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "ff71522d472d"
+    var CLIENT_BUILD = "03d60a1084e3"
 
     // ── src/client/app/runtime.js
     /**
@@ -2230,7 +2230,7 @@ window.__ModuleLoader__.load({
         'page.translation': '显示 / 隐藏翻译',
         'page.lyricOffset': '歌词偏移',
         'page.writeLyrics': '写回文件',
-        'page.otherTabPlaying': '另一个标签页正在播放',
+        'page.otherTabPlaying': '播放由另一个窗口控制，请在该窗口操作',
         'page.lyricOffsetHint': '仅 MP3 / FLAC 支持写回内嵌歌词；其他格式只保存偏移。',
         'page.translationScale': '翻译字体缩放',
         'page.tabSongs': '本地歌曲',
@@ -5039,7 +5039,7 @@ window.__ModuleLoader__.load({
         'page.translation': 'Show / hide translation',
         'page.lyricOffset': 'Lyric offset',
         'page.writeLyrics': 'Write to file',
-        'page.otherTabPlaying': 'Playing in another tab',
+        'page.otherTabPlaying': 'Another window controls playback. Use the player in that window.',
         'page.lyricOffsetHint': 'Writing back works for MP3 / FLAC only; other formats keep the offset in settings.',
         'page.translationScale': 'Translation scale',
         'page.tabSongs': 'Local songs',
@@ -34593,19 +34593,11 @@ window.__ModuleLoader__.load({
           var now = Date.now()
           var lease = readLease()
           if (lease !== null && lease.id !== tabId && now - Number(lease.at || 0) < 7000) {
-            if (leader) {
-              leader = false
-              var audio = deps.getAudio()
-              if (audio !== null) audio.pause()
-              deps.emit()
-            }
+            setLeader(false)
             return false
           }
           window.localStorage.setItem(LEADER_KEY, JSON.stringify({ id: tabId, at: now }))
-          if (!leader) {
-            leader = true
-            emit()
-          }
+          setLeader(true)
           return true
         } catch {
           return true
@@ -34644,14 +34636,7 @@ window.__ModuleLoader__.load({
         var next = value === true
         if (leader === next) return
         leader = next
-        if (!leader) {
-          deps.clearPendingAutoplay()
-          deps.abortCrossfade()
-          var audio = deps.getAudio()
-          var audioB = deps.getAudioB()
-          if (audio !== null) audio.pause()
-          if (audioB !== null) audioB.pause()
-        }
+        if (!leader) deps.yieldPlayback()
         deps.emit()
       }
 
@@ -35749,10 +35734,7 @@ window.__ModuleLoader__.load({
       /** 读路径保持不变：state 永远指向容器里的当前对象；改写必须经 playbackState。 */
       var state = playbackState.get()
 
-      var leader = true
-      var leaderTimer = null
-      var tabId = 'music-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36)
-      var LEADER_KEY = 'dsh-music-panel.player.leader'
+      var waitingForLeader = false
       function emit() {
         if (pendingSelection && pendingSelection.origin !== state.queue) cancelSelection()
         // 当前行之前的歌曲移到下一首时，旧目标的下标和对象都可能没变。
@@ -35817,14 +35799,15 @@ window.__ModuleLoader__.load({
         return state.index >= 0 && state.queue[state.index] ? state.queue[state.index] : null
       }
       var leaderElection = createLeaderElection({
-        getAudio: function () { return audio },
-        getAudioB: function () { return audioB },
-        getState: function () { return snapshot() },
-        patch: patch,
         emit: emit,
-        abortCrossfade: abortCrossfade,
-        clearPendingAutoplay: function () { pendingAutoplay = false },
+        yieldPlayback: yieldPlayback,
       })
+
+      function otherWindowPlaying() {
+        if (leaderElection.isLeader()) return false
+        showToast(t('page.otherTabPlaying'))
+        return true
+      }
 
       var media = createMediaSession({
         getState: function () { return snapshot() },
@@ -36053,7 +36036,7 @@ window.__ModuleLoader__.load({
       }
 
       function onEnded(event) {
-        if (!isActiveEvent(event)) return
+        if (!leaderElection.isLeader() || !isActiveEvent(event)) return
         // The song was heard whole: keep its reading for the next play. Only 智能平衡 measures.
         if (balancing()) commitBalanceReading(currentItem(), audio === null ? 0 : audio.duration)
         // Folia's cache rule: the song was heard whole, so the Host may keep it.
@@ -36349,7 +36332,7 @@ window.__ModuleLoader__.load({
         void whenLyricReady(currentItem())
         gate
           .then(function () {
-            if (token !== loadToken || pendingAutoplay !== true || audio === null) return
+            if (token !== loadToken || pendingAutoplay !== true || audio === null || !leaderElection.isLeader()) return
             pendingAutoplay = false
             var context = api.ensureAnalyser()
             if (context !== null && audioContext !== null && audioContext.state === 'suspended') {
@@ -37451,6 +37434,10 @@ window.__ModuleLoader__.load({
       function load(at, autoplay, replacement, manual) {
         var item = (replacement || state).queue[at]
         if (!item) return
+        if (!leaderElection.isLeader()) {
+          if (item === currentItem()) waitingForLeader = true
+          return
+        }
         if (manual && item.unavailableReason === 'taken-down') return offerReplacement((replacement || state).queue, at)
         if (!mpCanPlayTrack(item)) return showToast(p3UnavailableText(item))
         cancelSelection()
@@ -37499,6 +37486,7 @@ window.__ModuleLoader__.load({
           if (prepared?.response?.body) void prepared.response.body.cancel().catch(function () {})
           return
         }
+        waitingForLeader = false
         if (item.resumeWaiting) delete item.resumeWaiting
         // A cancelled resume must not seek a different song to the previous position.
         if (pendingResumePath !== null && pendingResumePath !== item.path) pendingResumeSeconds = null
@@ -37562,6 +37550,11 @@ window.__ModuleLoader__.load({
           qualitySource: item.onlineProvider ? 'online' : 'local',
         })
         emit()
+        if (!leaderElection.isLeader()) {
+          waitingForLeader = true
+          if (prepared?.response?.body) void prepared.response.body.cancel().catch(function () {})
+          return
+        }
         media.syncMediaSession()
         pendingAutoplay = autoplay === true
         // A new session starts here. The play count is recorded later, and
@@ -38425,6 +38418,7 @@ window.__ModuleLoader__.load({
       // 清空和删掉最后一首可播歌曲都要卸载音频。后者保留其他行和播客前的音乐队列。
       function unloadPlayback(queue, baseQueue, podcastMode) {
         pendingResumeSeconds = pendingResumePath = null
+        waitingForLeader = false
         cancelPlaybackLoad()
         // stop 可能同步触发暂停回调，先移走旧行，避免回调重新保存已清空的队列。
         state = playbackState.merge({
@@ -38435,6 +38429,35 @@ window.__ModuleLoader__.load({
           duration: 0,
           buffered: 0,
         })
+        releasePlaybackSource()
+        emit()
+        media.syncMediaSession(true)
+      }
+
+      function rememberPlaybackPosition(item) {
+        var session = sessionApi.get()
+        var currentTime = mpHifiActive() ? mpHifiPosition() : state.currentTime
+        pendingResumeSeconds = item.kind === 'podcast' && (session.preview || session.episodeEnded)
+          ? null : currentTime || pendingResumeSeconds
+        pendingResumePath = pendingResumeSeconds === null ? null : item.path
+      }
+
+      // 交出播放权时，旧选择、自动续播、两条音轨和 mpv 都不能继续出声。
+      // 队列与已听位置留在本窗口，重新取得播放权后等用户手动继续。
+      function yieldPlayback() {
+        var item = currentItem()
+        if (item) {
+          sessionApi.flushListening(true)
+          sessionApi.flushSessionPosition()
+          waitingForLeader = true
+          rememberPlaybackPosition(item)
+        }
+        cancelPlaybackLoad()
+        releasePlaybackSource()
+        media.syncMediaSession(true)
+      }
+
+      function releasePlaybackSource() {
         if (mpHifiActive()) mpHifiStop()
         if (foliaTransport !== null) {
           foliaTransport.stop(foliaTransport.getActiveDeck())
@@ -38444,8 +38467,6 @@ window.__ModuleLoader__.load({
           audio.load()
         }
         releaseObjectUrl()
-        emit()
-        media.syncMediaSession(true)
       }
 
       function detachAudio() {
@@ -38455,10 +38476,7 @@ window.__ModuleLoader__.load({
           sessionApi.flushListening(true)
           sessionApi.flushSessionPosition()
           sessionApi.savePlaybackState()
-          var session = sessionApi.get()
-          pendingResumeSeconds = item.kind === 'podcast' && (session.preview || session.episodeEnded)
-            ? null : state.currentTime || pendingResumeSeconds
-          pendingResumePath = pendingResumeSeconds === null ? null : item.path
+          rememberPlaybackPosition(item)
         }
         cancelPlaybackLoad()
         if (mpHifiActive()) mpHifiStop()
@@ -38669,7 +38687,7 @@ window.__ModuleLoader__.load({
          * 到队尾由 onContinue 续下一批；退出时 onExit 通知上层清掉电台状态。
          */
         startRadio: function (list, at, onContinue, onExit) {
-          if (!Array.isArray(list) || list.length === 0) return false
+          if (!Array.isArray(list) || list.length === 0 || otherWindowPlaying()) return false
           radioStarting = true
           if (radioSession !== null) leaveRadio('replaced')
           radioSession = {
@@ -38701,7 +38719,7 @@ window.__ModuleLoader__.load({
         },
         offerReplacement: offerReplacement,
         playList: function (list, at, podcastMode) {
-          if (!list || list.length === 0) return
+          if (!list || list.length === 0 || otherWindowPlaying()) return
           if (!radioStarting && radioSession !== null) leaveRadio('replaced')
           var base = copyQueueRows(list)
           var mode = podcastMode ? 'sequence' : state.podcastMode && savedPodcastPlayback && !radioStarting
@@ -38727,7 +38745,7 @@ window.__ModuleLoader__.load({
         },
         /** Play an episode list without mixing it into the listener's music queue. */
         playPodcastList: function (list, at) {
-          if (!Array.isArray(list) || list.length === 0) return
+          if (!Array.isArray(list) || list.length === 0 || otherWindowPlaying()) return
           if (radioSession !== null) leaveRadio('podcast')
           api.playList(list, at, true)
         },
@@ -38769,7 +38787,7 @@ window.__ModuleLoader__.load({
         enqueueMany: function (tracks) { return addToMusicQueue(tracks, readPrefs().queueAddBehavior) },
         enqueue: function (track) { return addToMusicQueue([track], 'append') },
         select: function (list, at) {
-          if (!list || list.length === 0 || at < 0) return
+          if (!list || list.length === 0 || at < 0 || otherWindowPlaying()) return
           if (at === state.index && sameQueue(list, state.queue)) {
             api.toggle()
             return
@@ -38924,11 +38942,11 @@ window.__ModuleLoader__.load({
           cancelRadioWait()
           cancelFailureSkip()
           if (typeof mpAction === 'function') mpAction('play')
-          if (!leaderElection.isLeader()) return
+          if (otherWindowPlaying()) return
           var selected = currentItem()
           if (selected?.unavailableReason === 'taken-down') return offerReplacement(state.queue, state.index)
           if (selected && !mpCanPlayTrack(selected)) return showToast(p3UnavailableText(selected))
-          if (selected?.resumeWaiting) return load(state.index, true)
+          if (selected && (selected.resumeWaiting || waitingForLeader)) return load(state.index, true)
           if (progressive !== null) {
             progressive.autoplay = true
             if (progressive.pausedAt && Date.now() - progressive.pausedAt >= 240000 && renewProgressive(progressive)) return
@@ -39029,6 +39047,7 @@ window.__ModuleLoader__.load({
           else api.play()
         },
         next: function () {
+          if (otherWindowPlaying()) return
           if (typeof mpAction === 'function') mpAction('next')
           if (state.queue.length === 0) return
           var change = pendingSelection && pendingSelection.replacement
@@ -39041,6 +39060,7 @@ window.__ModuleLoader__.load({
           load(next, true, change)
         },
         prev: function () {
+          if (otherWindowPlaying()) return
           if (typeof mpAction === 'function') mpAction('prev')
           var change = pendingSelection && pendingSelection.replacement
           var previous = mpPlayableIndex((change || state).queue, pendingSelection ? pendingSelection.at : state.index, state.loop, true)

@@ -201,6 +201,20 @@ function delayOne(action) {
 const song = id => ({ path: 'D:/music/' + id + '.flac', title: id, durationSec: 100 })
 const actionCalls = action => calls.filter(call => call.path === 'music/hifi/' + action)
 try {
+  const oldConfig = delayOne('config')
+  player.playList([song('old-window')], 0)
+  await oldConfig.started
+  const beforeYield = actionCalls('load').length
+  const stopsBefore = actionCalls('stop').length
+  player.setLeader(false)
+  oldConfig.finish()
+  await settle()
+  assert.equal(actionCalls('stop').length, stopsBefore + 1)
+  assert.equal(actionCalls('load').length, beforeYield, '旧窗口不能在交接后载入 mpv')
+  player.setLeader(true)
+  await settle()
+  assert.equal(player.getSnapshot().playing, false)
+
   const config = delayOne('config')
   player.playList([song('obsolete')], 0)
   await config.started

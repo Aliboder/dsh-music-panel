@@ -242,7 +242,7 @@ var MP_I18N_EN_LIBRARY = {
     'page.translation': 'Show / hide translation',
     'page.lyricOffset': 'Lyric offset',
     'page.writeLyrics': 'Write to file',
-    'page.otherTabPlaying': 'Playing in another tab',
+    'page.otherTabPlaying': 'Another window controls playback. Use the player in that window.',
     'page.lyricOffsetHint': 'Writing back works for MP3 / FLAC only; other formats keep the offset in settings.',
     'page.translationScale': 'Translation scale',
     'page.tabSongs': 'Local songs',

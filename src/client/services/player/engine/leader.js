@@ -25,19 +25,11 @@ function createLeaderElection(deps) {
       var now = Date.now()
       var lease = readLease()
       if (lease !== null && lease.id !== tabId && now - Number(lease.at || 0) < 7000) {
-        if (leader) {
-          leader = false
-          var audio = deps.getAudio()
-          if (audio !== null) audio.pause()
-          deps.emit()
-        }
+        setLeader(false)
         return false
       }
       window.localStorage.setItem(LEADER_KEY, JSON.stringify({ id: tabId, at: now }))
-      if (!leader) {
-        leader = true
-        emit()
-      }
+      setLeader(true)
       return true
     } catch {
       return true
@@ -76,14 +68,7 @@ function createLeaderElection(deps) {
     var next = value === true
     if (leader === next) return
     leader = next
-    if (!leader) {
-      deps.clearPendingAutoplay()
-      deps.abortCrossfade()
-      var audio = deps.getAudio()
-      var audioB = deps.getAudioB()
-      if (audio !== null) audio.pause()
-      if (audioB !== null) audioB.pause()
-    }
+    if (!leader) deps.yieldPlayback()
     deps.emit()
   }
 

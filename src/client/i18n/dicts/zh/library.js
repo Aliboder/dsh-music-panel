@@ -239,7 +239,7 @@ var MP_I18N_ZH_LIBRARY = {
     'page.translation': '显示 / 隐藏翻译',
     'page.lyricOffset': '歌词偏移',
     'page.writeLyrics': '写回文件',
-    'page.otherTabPlaying': '另一个标签页正在播放',
+    'page.otherTabPlaying': '播放由另一个窗口控制，请在该窗口操作',
     'page.lyricOffsetHint': '仅 MP3 / FLAC 支持写回内嵌歌词；其他格式只保存偏移。',
     'page.translationScale': '翻译字体缩放',
     'page.tabSongs': '本地歌曲',

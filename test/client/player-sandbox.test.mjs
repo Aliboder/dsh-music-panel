@@ -171,6 +171,32 @@ test('引擎构造出来的状态是完整的', () => {
   assert.equal(typeof state.playMode, 'string')
 })
 
+test('非播放窗口点歌、下一首和电台不能绕过播放权，接手后可正常播放', async t => {
+  const element = new FakeAudio()
+  player.attachAudio(element)
+  player.setQueue([track('original'), track('other')])
+  player.setLeader(false)
+  t.after(() => { player.setLeader(true); player.clear(); player.attachAudio(null) })
+  const before = fetchedUrls.length
+  player.playList([track('background')], 0)
+  await settle()
+  assert.equal(element.paused, true)
+  assert.equal(player.getSnapshot().index, -1)
+  player.next()
+  assert.equal(player.startRadio([track('radio')], 0), false)
+  await settle()
+  assert.equal(element.paused, true)
+  assert.equal(fetchedUrls.slice(before).some(url => url.includes('stream?path=')), false)
+  player.setLeader(true)
+  player.play()
+  await settle()
+  assert.equal(element.paused, false)
+  assert.equal(player.getSnapshot().queue[0].title, 'original')
+  player.setLeader(false)
+  await settle()
+  assert.equal(element.paused, true)
+})
+
 test('setQueue 同时维护播放顺序与原始顺序', () => {
   const list = [track('a'), track('b'), track('c')]
   player.setQueue(list)

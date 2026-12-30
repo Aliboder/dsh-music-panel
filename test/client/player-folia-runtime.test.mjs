@@ -709,6 +709,34 @@ test('在线切歌只接管最后一次成功的响应，首个请求未完成�
   assert.equal(requests.length, 3)
 })
 
+test('交出播放权会停止当前音轨并取消慢切歌，接手后等待手动播放原曲', async t => {
+  let finishSecond
+  const { audio, requests } = podcastServer(t, 512, (n, reply) =>
+    n === 2 ? new Promise(resolve => { finishSecond = () => resolve(reply()) }) : reply())
+  t.after(() => player.setLeader(true))
+  const queue = ['first', 'second'].map(id => ({ ...episode(id), kind: 'song' }))
+  player.playList(queue, 0)
+  await settle()
+  audio.readyState = 4
+  audio.paused = false
+  player.next()
+  await settle()
+  player.setLeader(false)
+  assert.equal(audio.paused, true)
+  assert.equal(requests[1].signal.aborted, true)
+  finishSecond()
+  await settle()
+  assert.equal(player.getSnapshot().index, 0)
+  player.setLeader(true)
+  await settle()
+  assert.equal(requests.length, 2)
+  assert.equal(audio.paused, true)
+  player.play()
+  await settle()
+  assert.equal(requests.length, 3)
+  assert.equal(player.getSnapshot().index, 0)
+})
+
 test('在线切歌等待期间补齐同一歌单不会取消切换，手动改序仍会取消并停止补页', async t => {
   const gates = [Promise.withResolvers(), Promise.withResolvers()]
   const { audio, requests } = podcastServer(t, 512, (n, reply) =>
