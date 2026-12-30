@@ -189,6 +189,35 @@ test('取流首块失败能报告错误，中途断流或提前结束要马上�
   }
 })
 
+test('HTTP 成功的登录页或错误正文不会作为音频返回，下一次重新取址', async t => {
+  const types = ['text/html; charset=utf-8', 'application/problem+json', 'application/xml']
+  let calls = 0, cancelled = 0
+  const source = await cachedRoutes(t, { lookup: async () => null }, async () => {
+    const type = types[calls++]
+    return { url: 'fixture-' + calls, open: async () => {
+      if (!type) return new Response('fLaCgood', { headers: { 'content-type': 'application/octet-stream' } })
+      const body = new ReadableStream({
+        pull(controller) { controller.enqueue(Buffer.from('fixture error body')); controller.close() },
+        cancel() { cancelled++ },
+      }, { highWaterMark: 0 })
+      return new Response(body, { headers: { 'content-type': type } })
+    } }
+  })
+  for (const type of types) {
+    const response = await fetch(source)
+    assert.equal(response.status, 502, type)
+    const error = (await response.json()).error
+    assert.equal(error.code, 'INVALID_AUDIO_RESPONSE')
+    assert.equal(error.case, 'refused')
+    assert.ok(!JSON.stringify(error).includes('fixture error body'))
+  }
+  const audio = await fetch(source)
+  assert.equal(audio.headers.get('content-type'), 'audio/flac')
+  assert.equal(await audio.text(), 'fLaCgood')
+  assert.equal(cancelled, types.length)
+  assert.equal(calls, types.length + 1)
+})
+
 test('按 provider / id / 音质分别缓存', () => {
   const cache = createStreamUrlCache()
   cache.remember('qq', 'abc', 'high', { url: 'a' })

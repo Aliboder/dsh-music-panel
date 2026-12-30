@@ -51,7 +51,7 @@ test('fail：不会在已发送的响应上抛 ERR_HTTP_HEADERS_SENT', () => {
 })
 
 test('流式路由：缓存命中必须回 true，否则会落到 404 兜底再写一次响应', async () => {
-  for (const source of ['同档命中', '平台无地址', '读取失败']) {
+  for (const source of ['同档命中', '平台无地址', '读取失败', '返回登录页']) {
     for (const mode of ['整曲', '分段', '直连']) {
       const res = fakeRes()
       const attempts = []
@@ -60,8 +60,10 @@ test('流式路由：缓存命中必须回 true，否则会落到 404 兜底再�
       const handled = await handleStreamingRoutes({
         settings: { read: async () => ({}) },
         isOnlineSource: () => true,
+        streamCache: { drop() {} },
         onlineFailureOf: () => ({ case: 'network' }),
         resolveStreamInfo: async () => source === '平台无地址' ? { url: '' } :
+          source === '返回登录页' ? { url: 'fixture', open: async () => new Response('login', { headers: { 'content-type': 'text/html' } }) } :
           { url: 'fixture', open: async () => { throw new Error('offline') } },
         serveCachedAudio(req, response, provider, id, options) {
           attempts.push(options.quality || 'any')

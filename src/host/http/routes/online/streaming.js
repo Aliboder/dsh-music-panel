@@ -26,6 +26,9 @@ import {
   ONLINE_QUALITY_LADDER, ONLINE_REFERERS, ONLINE_UA, cdnFailureMessage, nextLowerOnlineQuality, onlineAudioMime, onlineLyricKey, onlineReferer, onlineSongId, onlineTotalBytes, peekFirstChunk, rangeStartOf, replayGainHeaders, retriableCdnStatus, sniffAudioMime, sniffFileAudioMime, writeUpstreamBody,
 } from './stream.js'
 
+// Folia electron/hifi/sourceBridge.cjs：有的服务器把登录页或 API 错误以 200 返回。
+const REJECTED_CONTENT_TYPE = /json|xml|html/i
+
 function ok(res, ...args) { sendJson(res, ...args); return true }
 function err(res, ...args) { fail(res, ...args); return true }
 
@@ -207,6 +210,12 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           return err(res, 502, 'UPSTREAM_FAILED', cdnFailureMessage(upstream.status), {
             upstreamStatus: Number(upstream.status) || 0,
           })
+        }
+        if (REJECTED_CONTENT_TYPE.test(upstream.headers.get('content-type') || '')) {
+          streamCache.drop(provider, id, quality)
+          await upstream.body?.cancel().catch(() => {})
+          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true, request, offer })) return true
+          return err(res, 502, 'INVALID_AUDIO_RESPONSE', '音源未返回音频数据', { case: 'refused' })
         }
         // Folia electron/hifi/sourceBridge.cjs：fetch 已解压，传输长度不能当媒体长度。
         const encoding = upstream.headers.get('content-encoding')
