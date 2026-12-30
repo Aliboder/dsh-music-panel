@@ -443,6 +443,39 @@ test('批量入队不抢播，空队列、重复和不可用歌曲只写入一�
   assert.equal(state.baseQueue.length, 2)
 })
 
+test('只入队不播放也保存改序、单删、批量删除和随机模式，空队列切模式不覆盖存档', async () => {
+  player.clear()
+  const before = savedStates.length
+  player.setPlayMode('random')
+  player.setPlayMode('sequence')
+  assert.equal(savedStates.length, before)
+  player.enqueueMany(['a', 'b', 'c', 'd', 'e'].map(track))
+  async function verify(names) {
+    await settle()
+    const data = savedStates.at(-1)
+    assert.equal(data.index, -1)
+    assert.equal(player.getSnapshot().index, -1)
+    assert.deepEqual(data.queue.map(row => row.title), names)
+  }
+  player.moveQueue(4, 0)
+  await verify(['e', 'a', 'b', 'c', 'd'])
+  player.reorderQueue([2, 1, 0, 3, 4])
+  await verify(['b', 'a', 'e', 'c', 'd'])
+  player.removeQueueAt(2)
+  await verify(['b', 'a', 'c', 'd'])
+  player.batchQueue(player.getSnapshot().queue, [0, 3], 'remove')
+  await verify(['a', 'c'])
+  player.setPlayMode('random')
+  await verify(player.getSnapshot().queue.map(row => row.title))
+  const random = savedStates.at(-1)
+  assert.equal(random.playMode, 'random')
+  assert.deepEqual(random.baseOrder.map(i => random.queue[i].title), ['a', 'c'])
+  player.setPlayMode('sequence')
+  await verify(['a', 'c'])
+  assert.equal(savedStates.at(-1).playMode, 'sequence')
+  player.clearQueue()
+})
+
 test('批量下一首在重复项后顺序插入，切换随机再还原保留当前项', async () => {
   player.setPlayMode('sequence')
   player.playList([track('same'), track('same'), track('last')], 1)

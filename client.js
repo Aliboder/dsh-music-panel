@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "1f3d0a72be68"
+    var CLIENT_BUILD = "63427fe8bea2"
 
     // ── src/client/app/runtime.js
     /**
@@ -38695,7 +38695,8 @@ window.__ModuleLoader__.load({
           if (state.playMode !== 'random') patch.baseQueue = list.slice()
           state = playbackState.merge(patch)
           emit()
-          sessionApi.savePlaybackState()
+          // 只入队还没选歌时也要保存显式编辑，不能等播放进度触发。
+          sessionApi.savePlaybackState(true)
         },
         /**
          * Reorder the queue to match the displayed order (drag & drop).
@@ -38710,7 +38711,7 @@ window.__ModuleLoader__.load({
           if (state.playMode !== 'random') patch.baseQueue = list.slice()
           state = playbackState.merge(patch)
           emit()
-          sessionApi.savePlaybackState()
+          sessionApi.savePlaybackState(true)
         },
         batchQueue: function (expected, targets, action) {
           if (state.queue !== expected) return false
@@ -38719,7 +38720,7 @@ window.__ModuleLoader__.load({
           if (!patch.queue.length) { api.clearQueue(); return true }
           state = playbackState.merge(patch)
           emit()
-          sessionApi.savePlaybackState()
+          sessionApi.savePlaybackState(true)
           sessionApi.prefetchLyricsAround()
           return true
         },
@@ -38745,7 +38746,7 @@ window.__ModuleLoader__.load({
           var index = at < state.index ? state.index - 1 : state.index
           state = playbackState.merge({ queue: list, baseQueue: base, index: index })
           emit()
-          sessionApi.savePlaybackState()
+          sessionApi.savePlaybackState(true)
         },
         /** Move a queue entry to play right after the current track. */
         playNext: function (at) {
@@ -39075,7 +39076,7 @@ window.__ModuleLoader__.load({
           }
           savePrefs({ playMode: next })
           emit()
-          sessionApi.savePlaybackState()
+          if (state.queue.length) sessionApi.savePlaybackState(true)
           // The neighbour changed; drop the old prefetch and warm the new one.
           cancelPrefetch()
           maybePrefetchNext()

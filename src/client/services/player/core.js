@@ -3368,7 +3368,8 @@ var mseFallbackToken = -1
       if (state.playMode !== 'random') patch.baseQueue = list.slice()
       state = playbackState.merge(patch)
       emit()
-      sessionApi.savePlaybackState()
+      // 只入队还没选歌时也要保存显式编辑，不能等播放进度触发。
+      sessionApi.savePlaybackState(true)
     },
     /**
      * Reorder the queue to match the displayed order (drag & drop).
@@ -3383,7 +3384,7 @@ var mseFallbackToken = -1
       if (state.playMode !== 'random') patch.baseQueue = list.slice()
       state = playbackState.merge(patch)
       emit()
-      sessionApi.savePlaybackState()
+      sessionApi.savePlaybackState(true)
     },
     batchQueue: function (expected, targets, action) {
       if (state.queue !== expected) return false
@@ -3392,7 +3393,7 @@ var mseFallbackToken = -1
       if (!patch.queue.length) { api.clearQueue(); return true }
       state = playbackState.merge(patch)
       emit()
-      sessionApi.savePlaybackState()
+      sessionApi.savePlaybackState(true)
       sessionApi.prefetchLyricsAround()
       return true
     },
@@ -3418,7 +3419,7 @@ var mseFallbackToken = -1
       var index = at < state.index ? state.index - 1 : state.index
       state = playbackState.merge({ queue: list, baseQueue: base, index: index })
       emit()
-      sessionApi.savePlaybackState()
+      sessionApi.savePlaybackState(true)
     },
     /** Move a queue entry to play right after the current track. */
     playNext: function (at) {
@@ -3748,7 +3749,7 @@ var mseFallbackToken = -1
       }
       savePrefs({ playMode: next })
       emit()
-      sessionApi.savePlaybackState()
+      if (state.queue.length) sessionApi.savePlaybackState(true)
       // The neighbour changed; drop the old prefetch and warm the new one.
       cancelPrefetch()
       maybePrefetchNext()
