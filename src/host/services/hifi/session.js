@@ -75,8 +75,9 @@ export function createHifiSession({ runtime, dataDir, createSession = createMpvS
       await session.configure(config)
       configured = true
     },
-    async load(request) {
+    async load(request, signal) {
       await ensureConfigured()
+      signal?.throwIfAborted()
       // Folia 将 ownerId 原样交回 requestRead。DSH 的文件由 Host 持有，
       // 让已解析的路径随这次登记一起退役，不再保留历次点播的全局路径表。
       const source = request?.source

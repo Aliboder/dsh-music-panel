@@ -285,6 +285,7 @@ export function createRoutes({
       ? config.cacheDir
       : defaultCacheDir)
   const libraryRevisionOf = typeof getLibraryRevision === 'function' ? getLibraryRevision : () => 0
+  const hifiContext = { hifi, hifiInstaller, hifiSession, settings, resolveTrack, pendingLoad: null }
   // 导出文件名与查询参数的解释在 app/lyrics-view.js（纯函数，可单测）。
   // The per-song lyric record (choice, matched lyric, instrumental mark). Routes stay
   // usable without one — a test or an older wiring simply never remembers anything.
@@ -454,7 +455,7 @@ export function createRoutes({
         return
       }
 
-      if (await handleHifiRoutes({ hifi, hifiInstaller, hifiSession, settings, resolveTrack }, req, res, { pathname, method, params })) return
+      if (await handleHifiRoutes(hifiContext, req, res, { pathname, method, params })) return
 
       if (await handleConfigRoutes({ settings, library, updateChecker, cacheDirOf, defaultCacheDir, mediaCache, watcher, validateRoots }, req, res, { pathname, method, params })) return
 

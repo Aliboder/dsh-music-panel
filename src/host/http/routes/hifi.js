@@ -59,9 +59,13 @@ export async function handleHifiRoutes(ctx, req, res, route) {
 
     if (pathname === '/hifi/load' && method === 'POST') {
       if (hifiSession === undefined || hifiSession === null) return err(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+      // mpvSession.load 自身会顶替旧请求，但 DSH 还要先异步读取配置和本地文件信息。
+      ctx.pendingLoad?.abort()
+      const pending = ctx.pendingLoad = new AbortController()
       try {
         const body = await readJson(req)
         const config = await settings.read()
+        pending.signal.throwIfAborted()
         const roots = Array.isArray(config.roots) ? config.roots : []
         let source
         let sourceKey = ''
@@ -97,6 +101,7 @@ export async function handleHifiRoutes(ctx, req, res, route) {
           }
           songKey = songKey || path
         }
+        pending.signal.throwIfAborted()
         const result = await hifiSession.load({
           trackKey: typeof body?.trackKey === 'string' ? body.trackKey : (sourceKey || songKey),
           songKey,
@@ -104,10 +109,16 @@ export async function handleHifiRoutes(ctx, req, res, route) {
           startSec: Number.isFinite(body?.startSec) ? Math.max(0, Number(body.startSec)) : 0,
           paused: body?.paused === true,
           loopFile: body?.loopFile === true,
-        })
+        }, pending.signal)
+        pending.signal.throwIfAborted()
         return ok(res, 200, { ok: result?.ok === true, result })
       } catch (error) {
+        if (pending.signal.aborted) {
+          return ok(res, 200, { ok: false, result: { ok: false, errorCode: 'LOAD_FAILED', detail: 'superseded' } })
+        }
         return err(res, 502, 'HIFI_LOAD_FAILED', error instanceof Error ? error.message : 'HiFi 载入失败')
+      } finally {
+        if (ctx.pendingLoad === pending) ctx.pendingLoad = null
       }
     }
 
@@ -134,6 +145,7 @@ export async function handleHifiRoutes(ctx, req, res, route) {
 
     if (pathname === '/hifi/stop' && method === 'POST') {
       if (hifiSession === undefined || hifiSession === null) return err(res, 503, 'HIFI_UNAVAILABLE', 'HiFi 未接入')
+      ctx.pendingLoad?.abort()
       try { await hifiSession.stop(); return ok(res, 200, { ok: true }) } catch (error) { return err(res, 502, 'HIFI_TRANSPORT_FAILED', error instanceof Error ? error.message : 'HiFi 停止失败') }
     }
 

@@ -135,6 +135,36 @@ assert.equal(lastHifiLoad.source.kind, 'local')
 assert.equal(lastHifiLoad.source.path, file)
 assert.ok(lastHifiLoad.source.size > 0)
 
+// 本地文件载入前还要读配置、校验路径。后到的命令可以在这段等待里超车。
+for (const action of ['load', 'stop']) {
+  const reading = Promise.withResolvers()
+  const resume = Promise.withResolvers()
+  let reads = 0
+  const loads = []
+  const route = createRoutes({
+    library,
+    settings: { ...settings, async read() {
+      if (++reads === 1) { reading.resolve(); await resume.promise }
+      return settings.read()
+    } },
+    hifiSession: { ...hifiSession, async load(request) { loads.push(request.trackKey); return { ok: true } } },
+  })
+  const invoke = async (command, trackKey) => {
+    const result = fakeRes()
+    await route(fakeReq('/music/hifi/' + command, 'POST', {}, JSON.stringify({ path: file, trackKey })), result)
+    assert.equal(result.status, 200)
+    return result.json()
+  }
+  const late = invoke('load', 'old')
+  await reading.promise
+  assert.equal((await invoke(action, 'new')).ok, true)
+  resume.resolve()
+  const body = await late
+  assert.deepEqual(loads, action === 'load' ? ['new'] : [], '旧文件在解析期间已被切歌或停止取代')
+  assert.equal(body.ok, false)
+  assert.equal(body.result.detail, 'superseded')
+}
+
 // 用实际的 Folia 回环来源桥和临时 WAV 文件，仅替换最终的 mpv 进程。
 {
   const registrations = []
