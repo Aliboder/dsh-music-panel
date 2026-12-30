@@ -4,6 +4,7 @@
 
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
+import { listenForFetch } from '../helpers.mjs'
 import { capabilities, resolveQuality, SOURCE_IDS, CAPABILITIES } from '../../src/host/services/core/contract.js'
 import { MusicError, statusFor, toMusicError } from '../../src/host/services/core/errors.js'
 import { allocateFreePort, closeServer, waitForHttp, waitForListening } from '../../src/host/services/core/ports.js'
@@ -81,7 +82,9 @@ server.listen(port, '127.0.0.1')
 const bound = await waitForListening(server, { label: 'test server' })
 assert.equal(bound, port)
 
-const status = await waitForHttp(`http://127.0.0.1:${bound}/`, { timeoutMs: 3000 })
+// A valid TCP port can still be blocked by fetch. Keep the allocation assertions above.
+const httpPort = await listenForFetch(server)
+const status = await waitForHttp(`http://127.0.0.1:${httpPort}/`, { timeoutMs: 3000 })
 assert.equal(status, 200)
 
 await closeServer(server)

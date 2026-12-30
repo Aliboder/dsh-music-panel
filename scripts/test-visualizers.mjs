@@ -8,6 +8,7 @@ import { resolve } from 'node:path'
 import { buildSync } from 'esbuild'
 import { chromium } from 'playwright-core'
 import { handleAssetRoutes } from '../src/host/http/routes/assets.js'
+import { listenForFetch } from '../test/helpers.mjs'
 
 const executablePath = [process.env.DSH_CHROME_PATH, chromium.executablePath(),
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -43,8 +44,7 @@ const browser = await chromium.launch({ executablePath, headless: true, args: [
   '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-background-timer-throttling',
 ] })
 try {
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  const base = 'http://127.0.0.1:' + server.address().port + '/'
+  const base = 'http://127.0.0.1:' + await listenForFetch(server) + '/'
   const cold = process.argv.includes('--cold')
   const stress = process.argv.includes('--stress')
   const sheetStress = process.argv.includes('--sheet-stress')

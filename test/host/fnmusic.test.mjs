@@ -4,11 +4,10 @@ import { mkdtemp, readFile, readdir } from 'node:fs/promises'
 import { rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { once } from 'node:events'
 import test from 'node:test'
 import { apply } from '../../index.js'
 import { omni } from '../../src/host/providers/sources/index.js'
-import { fakeReq, fakeRes } from '../helpers.mjs'
+import { fakeReq, fakeRes, listenForFetch } from '../helpers.mjs'
 
 test('飞牛音乐经 Host 登录、分页、搜索、歌词、拖动与封面，退出及清空使旧流失效', async () => {
   const home = await mkdtemp(join(tmpdir(), 'dsh-fnmusic-'))
@@ -40,8 +39,7 @@ test('飞牛音乐经 Host 登录、分页、搜索、歌词、拖动与封面�
     if (/\/(search\/track|track\/list)$/.test(u.pathname)) return send({ total: 2, list: [row] })
     return send({ total: 0, list: [] })
   })
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
+  const port = await listenForFetch(server)
   const cleanup = []
   let handler
   apply({ effect(fn) { cleanup.push(fn()) }, webServer: { register(r) { handler = r.handler } }, get() {} }, { dshHome: home })
@@ -54,7 +52,7 @@ test('飞牛音乐经 Host 登录、分页、搜索、歌词、拖动与封面�
     assert.doesNotMatch(res.body, /secret-token|test-pass/)
     return res
   }
-  const login = () => call('online/fnmusic/login', { server: 'http://127.0.0.1:' + server.address().port, username: 'usr', password: 'test-pass' })
+  const login = () => call('online/fnmusic/login', { server: 'http://127.0.0.1:' + port, username: 'usr', password: 'test-pass' })
   try {
     await login()
     const providers = (await call('online/providers')).json().providers

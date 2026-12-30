@@ -9,7 +9,7 @@ import { registry, omni } from '../../src/host/providers/sources/index.js'
 import { activateSourceModules } from '../../src/host/providers/sources/modules.js'
 import { sourceModule } from '../../src/host/providers/sources/lxmusic-folia/index.js'
 import { inspectData } from '../../src/host/services/media/plugin-data.js'
-import { fakeReq, fakeRes } from '../helpers.mjs'
+import { fakeReq, fakeRes, listenForFetch } from '../helpers.mjs'
 
 const dir = await mkdtemp(join(tmpdir(), 'dsh-lxmusic-'))
 const settings = { dir, read: async () => ({ roots: [] }) }
@@ -270,8 +270,7 @@ async function exerciseDesktop() {
     res.writeHead(206, { 'content-range': 'bytes 1-3/5', 'content-type': 'audio/mpeg' })
     res.end('123')
   })
-  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  const origin = 'http://127.0.0.1:' + server.address().port
+  const origin = 'http://127.0.0.1:' + await listenForFetch(server)
   try {
     process.defaultApp = true
     process.env.FOLIA_LXMUSIC_DEV_ALLOW = new URL(origin).host

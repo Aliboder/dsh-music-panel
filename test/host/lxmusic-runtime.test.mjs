@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { runInNewContext } from 'node:vm'
+import { listenForFetch } from '../helpers.mjs'
 import { createLxRuntime } from '../../src/host/providers/sources/lxmusic-folia/runtime.js'
 
 // #50: exercise the shipped sandbox even on CI machines without a browser.
@@ -66,8 +67,7 @@ try {
   assert.equal((await runtime.open('folia-mod://lxmusic/_media/stream/x?once=no')).status, 410)
   if (process.argv.includes('--browser')) {
     await runtime.dispose()
-    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-    origin = 'http://127.0.0.1:' + server.address().port
+    origin = 'http://127.0.0.1:' + await listenForFetch(server)
     // Folia's development-only fake server, scoped to this process and one ephemeral port.
     process.defaultApp = true
     process.env.FOLIA_LXMUSIC_DEV_ALLOW = new URL(origin).host
