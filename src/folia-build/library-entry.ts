@@ -7,6 +7,7 @@ export { normalizeLocalLibraryName, cleanLocalLibraryName, splitLocalLibraryArti
 export { createLocalMetadataFillQueue } from '../../folia/src/services/localMetadataFillQueue'
 export { normalizeLyricRenderQuality, normalizeLyricRenderOverride, resolveLyricRenderQuality, resolveLyricPixelRatio } from '../../folia/src/utils/lyricRenderQuality'
 export { resolveSmartBeatSettings } from '../../folia/src/services/beatFx/smartBeatSettings'
+export { selectHifiEngineConfig } from '../../folia/src/stores/useHifiSettingsStore'
 export { resolveStoredCappellaTuning } from '../../folia/src/components/visualizer/cappella/tuning'
 export { resolveStoredDioramaTuning } from '../../folia/src/components/visualizer/diorama/tuning'
 export { normalizeLumiereTuning } from '../../folia/src/utils/lumiereTuning'

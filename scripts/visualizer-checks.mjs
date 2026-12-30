@@ -122,6 +122,7 @@ export async function checkSwitches(page, errors) {
 /** 用编译后的页面检查备份入口和批量入队，全程只用本地模拟数据。 */
 export async function checkPanelControls(page) {
   await checkQueueAudioInfo(page)
+  await checkHifiVolume(page)
   await page.evaluate(() => {
     controlRoot.render(React.createElement(panel.SettingsSheet, { open: true, initialTab: 'cache', onClose() {} }))
   })
@@ -176,6 +177,49 @@ export async function checkPanelControls(page) {
   await checkPlayerBar(page)
   await checkQueuePanel(page)
   await checkSheetMotion(page)
+}
+
+async function checkHifiVolume(page) {
+  const endpoint = '**/music/hifi/config'
+  const sent = []
+  await page.route(endpoint, async route => {
+    sent.push(route.request().postDataJSON())
+    await route.fulfill({ json: { ok: true } })
+  })
+  const initial = await page.evaluate(() => {
+    const { volume, muted } = panel.player.getSnapshot()
+    panel.player.setVolume(0)
+    controlRoot.render(React.createElement(panel.SettingsSheet, { open: true, initialTab: 'playback', onClose() {} }))
+    return { volume, muted }
+  })
+  const toggle = name => page.getByRole('switch', { name, exact: true })
+  const enabled = toggle('启用原生 HiFi 输出')
+  await enabled.press('Space')
+  const exclusive = toggle('WASAPI 独占')
+  const change = async () => {
+    const response = page.waitForResponse(r => r.url().endsWith('/music/hifi/config'))
+    await exclusive.press('Space')
+    await response
+    return sent.at(-1)
+  }
+  const silent = await change()
+  assert.equal(silent.exclusive, false)
+  assert.equal(silent.softwareVolume, false)
+  assert.equal(silent.volume, 0)
+  assert.equal(silent.muted, true)
+  await page.evaluate(() => { panel.player.setVolume(0.125); panel.player.setMuted(true) })
+  const muted = await change()
+  assert.equal(muted.exclusive, true)
+  assert.equal(muted.volume, 50)
+  assert.equal(muted.muted, true)
+  await enabled.press('Space')
+  await page.evaluate(({ volume, muted }) => {
+    panel.player.setVolume(volume)
+    panel.player.setMuted(muted)
+    controlRoot.render(null)
+  }, initial)
+  await page.unroute(endpoint)
+  console.log('HiFi 设置切换独占模式保留零音量和静音')
 }
 
 async function checkQueueAudioInfo(page) {

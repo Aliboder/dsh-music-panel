@@ -2174,7 +2174,7 @@ var mseFallbackToken = -1
       var hifiToken = token
       state = playbackState.merge({ duration: Number(item.durationSec) || 0 })
       emit()
-      void mpHifiLoad(item, pendingResumeSeconds || 0, autoplay).then(function (ok) {
+      void mpHifiLoad(item, pendingResumeSeconds || 0, autoplay, state).then(function (ok) {
         if (hifiToken !== loadToken) return
         if (ok === false) {
           // No mpv/runtime: fall back to the normal Web Audio path for the rest of this sessionApi.get().

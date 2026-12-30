@@ -11,6 +11,15 @@ const result = await build({
   plugins: [{
     name: 'unused-desktop-imports',
     setup(build) {
+      // 直接使用 Folia 的音量曲线与配置选择器。DSH 自己管理偏好，不能初始化上游的 Zustand 存储。
+      build.onLoad({ filter: /useHifiSettingsStore\.ts$/ }, async ({ path }) => {
+        const source = await readFile(path, 'utf8')
+        const device = source.match(/^const DEFAULT_AUDIO_DEVICE = .*;$/m)
+        const clamp = source.match(/^const clampUnit = .*;$/m)
+        const select = source.match(/^export const selectHifiEngineConfig = [^]*?^\}\);/m)
+        if (!device || !clamp || !select) throw Error('请复核 Folia HiFi 配置选择器')
+        return { loader: 'ts', contents: [device[0], clamp[0], select[0]].join('\n') }
+      })
       // 群唱的存档读取是纯函数，后面的图片包操作依赖桌面端资源库和通知。
       build.onLoad({ filter: /[\\/]cappella[\\/]tuning\.ts$/ }, async ({ path }) => {
         const source = await readFile(path, 'utf8')

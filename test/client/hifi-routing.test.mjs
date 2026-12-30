@@ -69,13 +69,14 @@ globalThis.fetch = async (url, options) => {
   return response({ ok: true })
 }
 
+let savedPrefs = JSON.stringify({ hifiEnabled: true, hifiExclusive: true, volume: 0.8, resumeOnStart: true })
 const window = {
   __ModuleLoader__: { load(definition) { globalThis.__dshMusicDef = definition } },
   AudioContext: function () { return { state: 'running', currentTime: 0, createGain: () => ({ gain: { value: 1, setValueAtTime() {}, setTargetAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {}, cancelAndHoldAtTime() {} }, connect() {}, disconnect() {} }), destination: {}, resume() { return Promise.resolve() }, close() {} } },
   webkitAudioContext: function () { return this.AudioContext() },
   localStorage: {
-    getItem: (key) => (key === 'music.prefs.v2' ? JSON.stringify({ hifiEnabled: true, hifiExclusive: true, volume: 0.8, resumeOnStart: true }) : null),
-    setItem: (key, value) => { window.localStorage.__saved = { key, value } },
+    getItem: key => key === 'music.prefs.v2' ? savedPrefs : null,
+    setItem(key, value) { if (key === 'music.prefs.v2') savedPrefs = value },
   },
   addEventListener() {},
   removeEventListener() {},
@@ -162,5 +163,22 @@ await new Promise(resolve => setTimeout(resolve, 30))
 const restored = calls.filter(call => call.path === 'music/hifi/load').at(-1)
 assert.equal(restored.body.path, 'D:/music/resume.flac')
 assert.equal(restored.body.startSec, 36.4, 'HiFi restores the saved playback position')
+async function configOnLoad(volume, muted) {
+  player.setVolume(volume)
+  player.setMuted(muted)
+  const from = calls.length
+  player.playList([{ path: 'D:/music/level.flac', title: '音量测试', durationSec: 125 }], 0)
+  await new Promise(resolve => setImmediate(resolve))
+  return calls.slice(from).find(call => call.path === 'music/hifi/config').body
+}
+const silent = await configOnLoad(0, false)
+assert.equal(silent.volume, 0, '切歌不能把零音量当成未设置')
+assert.ok(silent.softwareVolume || silent.muted, '关闭软件音量时零音量也保持静音')
+const muted = await configOnLoad(0.25, true)
+assert.equal(muted.muted, true, '静音切歌不能恢复声音')
+assert.equal(muted.volume, Math.cbrt(0.25) * 100, '静音仍保留应用增益，按 Folia 的三次方曲线转换')
+const audible = await configOnLoad(0.125, false)
+assert.equal(audible.volume, 50)
+assert.equal(audible.muted, false)
 player.attachAudio(null)
 console.log('hifi-routing.test.mjs ok')

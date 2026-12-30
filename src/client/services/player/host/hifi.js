@@ -75,6 +75,9 @@ function mpHifiNotifyState() {
 }
 
 function mpHifiStopTimer() {
+  if (mpHifiVolumeTimer !== null) clearTimeout(mpHifiVolumeTimer)
+  mpHifiVolumeTimer = null
+  mpHifiVolumePending = null
   if (mpHifi.timer !== null) {
     clearInterval(mpHifi.timer)
     mpHifi.timer = null
@@ -156,16 +159,7 @@ function mpHifiFlushVolume() {
   var pending = mpHifiVolumePending
   mpHifiVolumePending = null
   if (!mpHifi.active || pending === null) return
-  var prefs = readPrefs()
-  var level = Math.max(0, Math.min(1, Number(pending.value) || 0))
-  hifiConfigure({
-    audioDevice: prefs.hifiDevice || 'auto',
-    exclusive: prefs.hifiExclusive !== false,
-    dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
-    softwareVolume: prefs.hifiSoftwareVolume === true,
-    volume: Math.round(Math.cbrt(level) * 1000) / 10,
-    muted: pending.muted,
-  }).catch(function () {})
+  mpHifiConfigure(readPrefs(), pending).catch(function () {})
 }
 
 /**
@@ -174,7 +168,7 @@ function mpHifiFlushVolume() {
  */
 function mpHifiSendVolume(value, muted) {
   if (!mpHifi.active) return
-  mpHifiVolumePending = { value: value, muted: muted === true }
+  mpHifiVolumePending = { volume: value, muted: muted === true }
   if (mpHifiVolumeTimer !== null) return
   mpHifiFlushVolume()
   mpHifiVolumeTimer = setTimeout(function tick() {
@@ -185,19 +179,19 @@ function mpHifiSendVolume(value, muted) {
   }, 90)
 }
 
-function mpHifiConfigure() {
-  var prefs = readPrefs()
-  return hifiConfigure({
-    audioDevice: prefs.hifiDevice || 'auto',
+function mpHifiConfigure(prefs, output) {
+  // 关闭软件音量时 mpv 固定 100%，零音量必须显式静音才能保持无声。
+  var muted = output.muted === true || (prefs.hifiSoftwareVolume !== true && output.volume === 0)
+  return hifiConfigure(mpLibraryTools().selectHifiEngineConfig({
+    mpvPath: '',
+    audioDevice: prefs.hifiDevice,
     exclusive: prefs.hifiExclusive !== false,
-    dsdMode: prefs.hifiDsdMode === 'dop' ? 'dop' : 'pcm',
+    dsdMode: prefs.hifiDsdMode,
     softwareVolume: prefs.hifiSoftwareVolume === true,
-    volume: Math.round(Math.cbrt(Math.max(0, Math.min(1, Number(prefs.volume) || 1))) * 1000) / 10,
-    muted: false,
-  })
+  }, output.volume, muted))
 }
 
-function mpHifiLoad(item, startSec, autoplay) {
+function mpHifiLoad(item, startSec, autoplay, output) {
   mpHifiStopTimer()
   var trackKey = String(item.path) + '#' + String(Date.now())
   var songKey = String(item.path)
@@ -221,7 +215,7 @@ function mpHifiLoad(item, startSec, autoplay) {
       navidromeUrl = ''
     }
   }
-  return mpHifiConfigure()
+  return mpHifiConfigure(readPrefs(), output)
     .then(function () {
       return postJson(API + 'hifi/load', navidrome ? {
         url: navidromeUrl,
