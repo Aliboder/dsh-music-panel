@@ -204,7 +204,7 @@ export function createOnlineRoutes(deps) {
     if (options.anyQuality === true) baseHeaders['x-music-cache-fallback'] = '1'
     Object.assign(baseHeaders, replayGainHeaders(cached.replayGain))
     if (req.desktopTrack) baseHeaders['cache-control'] = 'no-store'
-    await desktopMedia.offer(req, baseHeaders, provider, id, cached.quality || quality)
+    await options.offer?.(baseHeaders, cached.quality || quality)
     if (typeof rangeHeader === 'string' && rangeHeader !== '') {
       const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim())
       let start = 0

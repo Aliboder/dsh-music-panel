@@ -45,6 +45,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
       // The client sends the default quality it shows in the panel; older URLs
       // without the parameter keep using the host's saved value.
       const request = cacheWriter?.capture(provider)
+      const offer = ctx.desktopMedia?.prepareOffer(req, provider, id)
       const config = await settings.read()
       const requestedQuality = (params.get('quality') || '').trim()
       const preferred = AUDIO_QUALITY_LEVELS.includes(requestedQuality)
@@ -66,7 +67,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         // asked, as long as it was fetched at the quality the option now asks for.
         // 命中缓存就已经答过这个请求：必须回 true（回 undefined 等于「没处理」，
         // 上层会继续匹配到 404 兜底，再写一次响应）。
-        if (await serveCachedAudio(req, res, provider, id, { quality, request })) return true
+        if (await serveCachedAudio(req, res, provider, id, { quality, request, offer })) return true
 
         // 2) Miss: resolve the CDN URL and stream it through. Nothing is written here: a
         // song is cached only after /online/played says it was heard to its end.
@@ -81,7 +82,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // No address: a copy of another quality is better than no song (Folia's
           // `playCopyOfAnyLevel`). Only then is the failure reported.
           // 命中缓存就已经答过这个请求：必须回 true，回 undefined 等于「没处理」。
-          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true, request })) return true
+          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true, request, offer })) return true
           // NetEase answers 404 for region-locked / delisted tracks. Keep the
           // real reason visible instead of blaming the user's login state.
           const message =
@@ -124,7 +125,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           if (res.destroyed) return true
           // The platform gave an address but the request failed; a copy of another level
           // still beats silence, as in Folia's `loadOnlineSongAudioSource`.
-          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true, request })) return true
+          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true, request, offer })) return true
           throw error
         } finally {
           clearTimeout(timer)
@@ -265,7 +266,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // the CDN itself only declared a Content-Range and sent chunked data.
           headers['content-length'] = String(expected)
         } else if (!hasRange || upstream.status === 206) {
-          await ctx.desktopMedia.offer(req, headers, provider, id, servedQuality)
+          await offer?.(headers, servedQuality)
         }
         const totalHeader = upstream.headers.get('content-length')
         if (hasRange && seekStart === 0 && upstream.status === 200 && /^bytes=0-$/.test(String(rangeHeader || '').trim()) && totalHeader !== null) {

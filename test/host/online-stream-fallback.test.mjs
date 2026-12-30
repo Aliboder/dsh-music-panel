@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { apply } from '../../index.js'
 import { omni } from '../../src/host/providers/sources/index.js'
 import { sniffAudioMime } from '../../src/host/http/routes/online/stream.js'
+import { createDesktopMedia } from '../../src/host/http/routes/online/desktop-media.js'
 import { registerAdapters } from './adapter-sources.mjs'
 
 registerAdapters()
@@ -429,6 +430,39 @@ try {
     globalThis.fetch = oldFetch
   }
 }
+// 账号切换可能发生在探测阶段、首次监听的异步空隙，也可能发生在已经签发地址后。
+{
+  const media = createDesktopMedia((req, res) => res.end(req.desktopTrack.id))
+  const prepare = (provider, id) => media.prepareOffer({ method: 'GET', headers: { 'x-music-seek-after': '0' } }, provider, id)
+  const issue = async offer => {
+    const headers = { 'x-music-total-bytes': '2048', 'content-type': 'audio/mpeg' }
+    await offer(headers, 'high')
+    return headers['x-music-seek-url']
+  }
+  try {
+    const delayed = prepare('one', 'waiting')
+    const opening = issue(prepare('one', 'opening'))
+    const other = issue(prepare('two', 'unaffected'))
+    media.dropProvider('one')
+    const current = issue(prepare('one', 'new'))
+    assert.equal(await opening, undefined)
+    assert.equal(await issue(delayed), undefined)
+    const read = url => originalFetch(url, { headers: { origin: 'dsh-app://app' } })
+    assert.equal(await (await read(await current)).text(), 'new')
+    media.dropProvider('one')
+    assert.equal((await read(await current)).status, 404)
+    assert.equal(await (await read(await other)).text(), 'unaffected')
+    const before = prepare('two', 'before-clear')
+    media.clear()
+    assert.equal(await issue(before), undefined)
+    const reopening = issue(prepare('three', 'opening'))
+    media.clear()
+    assert.equal(await reopening, undefined)
+  } finally {
+    media.clear()
+  }
+}
+
 // The desktop's authenticated probe grants a single local media URL. Only the browser
 // picks offsets; a renewed, mismatched resource must never feed the same decoder.
 {
@@ -484,6 +518,23 @@ try {
     assert.equal(res.status, 200, res.body)
     await assert.rejects(originalFetch(current, seek), /fetch failed/)
   }
+  const started = Promise.withResolvers(), release = Promise.withResolvers()
+  const nextFetch = globalThis.fetch
+  globalThis.fetch = async (...args) => {
+    started.resolve()
+    await release.promise
+    return nextFetch(...args)
+  }
+  const old = fakeRes()
+  const pending = handler(fakeReq(request, 'GET', { 'x-music-seek-after': '10485760' }), old)
+  await started.promise
+  const cleared = fakeRes()
+  await handler(fakeReq('/music/data/clear', 'POST', {}, JSON.stringify({ category: 'playback' })), cleared)
+  release.resolve()
+  await pending
+  assert.equal(cleared.status, 200, cleared.body)
+  assert.equal(old.headers['x-music-seek-url'], undefined, '播放记录清空前的探测不能再发出临时地址')
+  await offer()
 }
 } finally {
   omni.stream = originalStream

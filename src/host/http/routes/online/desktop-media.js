@@ -12,11 +12,13 @@ const IDLE_MS = 6 * 60 * 60 * 1000
 
 export function createDesktopMedia(serve) {
   const tracks = new Map()
+  const owners = new Map()
   let server = null
   let opening = null
   let timer = null
 
   function clear() {
+    owners.clear()
     tracks.clear()
     clearTimeout(timer)
     const previous = server
@@ -84,30 +86,43 @@ export function createDesktopMedia(serve) {
       })
       instance.once('close', () => resolve(null))
       instance.listen(0, '127.0.0.1', () => {
+        if (server !== instance) {
+          instance.close()
+          return resolve(null)
+        }
         instance.unref()
+        touch()
         resolve(instance)
       })
     })
     return opening
   }
 
-  async function offer(req, headers, provider, id, quality) {
+  // 在读配置、查缓存或请求音源之前绑定本次探测的归属。撤销也要覆盖
+  // 正在等网络的请求，以及等待本地监听启动、尚未进入 tracks 的地址。
+  function prepareOffer(req, provider, id) {
     const after = Number(req.headers['x-music-seek-after'])
-    const size = Number(headers['x-music-total-bytes'])
-    if (req.method !== 'GET' || !Number.isSafeInteger(after) || after < 0 ||
-        !Number.isSafeInteger(size) || size <= after || headers['x-music-preview'] === '1') return
-    const instance = await listen()
-    if (!instance || server !== instance || !instance.listening) return
-    const path = '/media/' + randomBytes(24).toString('hex')
-    if (tracks.size >= 16) tracks.delete(tracks.keys().next().value)
-    tracks.set(path, { provider, id, quality, size, type: headers['content-type'], used: Date.now() })
-    touch()
-    headers['x-music-seek-url'] = 'http://127.0.0.1:' + instance.address().port + path
-    headers['cache-control'] = 'no-store'
+    if (req.method !== 'GET' || !Number.isSafeInteger(after) || after < 0) return
+    if (!owners.has(provider)) owners.set(provider, Symbol())
+    const owner = owners.get(provider)
+    return async function offer(headers, quality) {
+      const size = Number(headers['x-music-total-bytes'])
+      if (owners.get(provider) !== owner || !Number.isSafeInteger(size) ||
+          size <= after || headers['x-music-preview'] === '1') return
+      const instance = await listen()
+      if (!instance || server !== instance || !instance.listening || owners.get(provider) !== owner) return
+      const path = '/media/' + randomBytes(24).toString('hex')
+      if (tracks.size >= 16) tracks.delete(tracks.keys().next().value)
+      tracks.set(path, { provider, id, quality, size, type: headers['content-type'], used: Date.now() })
+      touch()
+      headers['x-music-seek-url'] = 'http://127.0.0.1:' + instance.address().port + path
+      headers['cache-control'] = 'no-store'
+    }
   }
 
   function dropProvider(provider) {
+    owners.delete(provider)
     for (const [path, track] of tracks) if (track.provider === provider) tracks.delete(path)
   }
-  return { offer, clear, dropProvider }
+  return { prepareOffer, clear, dropProvider }
 }
