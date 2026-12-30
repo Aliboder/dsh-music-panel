@@ -32,6 +32,7 @@ function studio() {
     'src/client/stores/prefs/migrations.js',
     'src/client/stores/prefs/tuning-normalize.js',
     'src/client/stores/prefs/io.js',
+    'src/client/stores/visual-assets.js',
     'src/client/render/render-quality.js',
     'src/client/render/folia/folia-studio.js',
     'src/folia-build/studio.bundle.js',
@@ -98,6 +99,86 @@ test('两个入口合并旧键、单样式渲染覆盖、背景和节拍，重�
   assert.equal(state().lyricFontWeight, null)
   assert.equal(state().subtitleFontInheritsLyrics, true)
   assert.equal(state().visualizerOpacity, 1)
+})
+
+test('镜台、绘光、隐喻、时计的旧档先按各自的 Folia 规则读取，画质覆盖独立保留', () => {
+  const { api, state, sandbox, disk } = studio()
+  const keys = ['dioramaTuning', 'lumiereTuning', 'metaphorTuning', 'pendoloTuning']
+  const render = { scale: 0.75, antialias: 'off' }
+  for (const limit of [-100, 100]) {
+    const saved = {}
+    for (const key of keys) {
+      const def = api.getStoredVisualizerTunings().find(item => item.settingsKey === key)
+      const numbers = Object.entries(def.defaults).filter(([, value]) => typeof value === 'number')
+      saved[key] = { ...Object.fromEntries(numbers.map(([k]) => [k, limit])), render }
+    }
+    disk.set('music.prefs.v2', JSON.stringify(saved))
+    const playback = sandbox.readPrefs()
+    const panel = state()
+    for (const key of keys) {
+      const def = api.getStoredVisualizerTunings().find(item => item.settingsKey === key)
+      const expected = def.storage.read(saved[key])
+      assert.deepEqual(panel[key], expected, key + ' 面板回读')
+      const { render: quality, ...tuning } = expected
+      assert.deepEqual({ ...playback[key] }, tuning, key + ' 播放页回读')
+      assert.deepEqual(playback.lyricStyleQuality[def.mode], quality)
+    }
+  }
+})
+
+test('旧设置里的无效数值不能传到画布，合法的零、关闭和镜台几何选项要保留', () => {
+  const { sandbox, disk } = studio()
+  disk.set('music.prefs.v2', JSON.stringify({
+    dioramaTuning: { cameraSpeed: 'bad', audioReactivity: 0, showParticles: false,
+      geometryVisibility: { mode: 'corridor', strands: false, rings: 'bad' } },
+    lumiereTuning: { lightIntensity: null, audioResponse: 0.65, bloom: 0.4, textBloom: 0.2, fogOctaves: 9 },
+    metaphorTuning: { flow: 'bad', flip: 'bad' },
+    cadenzaTuning: { beamIntensity: 1 },
+    cappellaTuning: { showEmoMessages: null, emojiPackSource: 'bad', avatarSource: 'color' },
+  }))
+  const prefs = sandbox.readPrefs()
+  assert.equal(prefs.dioramaTuning.cameraSpeed, 1)
+  assert.equal(prefs.dioramaTuning.audioReactivity, 0)
+  assert.equal(prefs.dioramaTuning.showParticles, false)
+  assert.deepEqual({ ...prefs.dioramaTuning.geometryVisibility }, {
+    enabled: true, mode: 'corridor', strands: false, blobs: true, ribbons: true, rings: true,
+  })
+  assert.equal(prefs.lumiereTuning.lightIntensity, 1)
+  assert.equal(prefs.lumiereTuning.audioResponse, 0.65)
+  assert.equal(prefs.lumiereTuning.bloom, 0.4)
+  assert.equal(prefs.lumiereTuning.textBloom, 0.2)
+  assert.equal(prefs.lumiereTuning.fogOctaves, 6)
+  assert.equal(prefs.metaphorTuning.flow, 1)
+  assert.equal(prefs.metaphorTuning.flip, false)
+  assert.equal(prefs.cadenzaTuning.beamIntensity, 0)
+  assert.deepEqual({ ...prefs.cappellaTuning }, { showEmoMessages: true, emojiPackSource: 'builtin', avatarSource: 'color' })
+})
+
+test('导入旧版单样式画质和雾笺旧选项，保留未选样式的画质及主动清空的窗外元素', async () => {
+  const { sandbox, disk } = studio()
+  const keep = { scale: 2, antialias: 'on' }
+  const imported = { scale: 0.75, antialias: 'off' }
+  sandbox.savePrefs({ lyricStyleQuality: { diorama: keep, lumiere: keep } })
+  await sandbox.mpRestoreImagePrefs({
+    dioramaTuning: { render: imported, cameraSpeed: 1.25 },
+    nebbiaTuning: { appearMode: 'fade', fadeMode: 'fingers', resolution: 1.5, scenery: [] },
+  }, new Map())
+  const saved = JSON.parse(disk.get('music.prefs.v2'))
+  assert.deepEqual(saved.lyricStyleQuality, { diorama: imported, lumiere: keep, nebbia: { scale: 1.5, antialias: 'global' } })
+  assert.equal(saved.dioramaTuning.cameraSpeed, 1.25)
+  assert.equal('render' in saved.dioramaTuning, false)
+  assert.deepEqual(saved.nebbiaTuning.appear, ['fade'])
+  assert.deepEqual(saved.nebbiaTuning.fade, ['fingers'])
+  assert.deepEqual(saved.nebbiaTuning.scenery, [])
+  await sandbox.mpRestoreImagePrefs({ nebbiaTuning: { behind: 'snowNight' } }, new Map())
+  const next = sandbox.readPrefs()
+  assert.equal(next.nebbiaTuning.glass, 'snow')
+  assert.ok(next.nebbiaTuning.scenery.length > 0)
+  assert.equal(next.lyricStyleQuality.nebbia.scale, 1.5)
+  await sandbox.mpRestoreImagePrefs({
+    dioramaTuning: { render: keep }, lyricStyleQuality: { diorama: imported },
+  }, new Map())
+  assert.deepEqual({ ...sandbox.readPrefs().lyricStyleQuality.diorama }, imported)
 })
 
 test('首次调整随拍强度保留默认开启状态，连续调节不覆盖其他效果和分项', () => {

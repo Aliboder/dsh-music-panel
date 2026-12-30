@@ -197,7 +197,7 @@ function mpRestoreImagePrefs(patch, prepared) {
   return mpQueueImages(async function () {
     var files = prepared || await mpPrepareImageImport(patch, false)
     var merged = Object.assign({}, readPrefs(), patch)
-    normalizeTuningPrefs(merged)
+    normalizeTuningPrefs(merged, patch)
     Object.keys(patch).forEach(function (key) { patch[key] = merged[key] })
     await mpCommitImages(patch, files)
   })

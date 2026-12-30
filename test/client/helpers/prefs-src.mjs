@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 
 export function prefsSrc() {
-  return ['../../render/frame-rate-limiter.js', 'defaults.js', 'migrations.js', 'tuning-normalize.js', 'io.js', 'store.js']
+  return ['../../render/frame-rate-limiter.js', '../../render/render-quality.js', '../../components/library/tools.bundle.js',
+    'defaults.js', 'migrations.js', 'tuning-normalize.js', 'io.js', 'store.js']
     .map((name) => readFileSync(join(ROOT, 'src/client/stores/prefs', name), 'utf8'))
     .join('\n')
 }

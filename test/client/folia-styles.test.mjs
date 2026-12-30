@@ -125,8 +125,10 @@ const styles = internals.FOLIA_STYLES
 test('20 个样式的上游参数、偏好归一化、舞台入口与独立画质不能失配', () => {
   const prefs=structuredClone(internals.prefsStore.get())
   const read = file => readFileSync(join(ROOT, 'src/client', file), 'utf8')
-  const normalize = new Function('PREF_DEFAULTS', read('stores/prefs/tuning-normalize.js') +
-    '\nreturn normalizeTuningPrefs')(structuredClone(prefs))
+  const normalize = new Function('PREF_DEFAULTS', [
+    read('render/render-quality.js'), read('components/library/tools.bundle.js'), read('stores/prefs/tuning-normalize.js'),
+    'return normalizeTuningPrefs',
+  ].join('\n'))(structuredClone(prefs))
   const quality = new Function(read('render/render-quality.js') + '\nreturn MP_QUALITY_STYLES')()
   const panels = join(ROOT, 'folia/src/components/visualizer')
   const controls = readdirSync(panels, { recursive: true })

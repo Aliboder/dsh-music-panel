@@ -1,10 +1,18 @@
 // 只导入 Folia 的纯逻辑，文件对话框、账号与媒体库由 DSH 自己管理。
+import pendolo from '../../folia/src/components/visualizer/pendolo/tuning'
+
 export { parseM3uPlaylist, matchM3uPathsToLocalSongs, serializeFoliaPlaylistToM3u8 } from '../../folia/src/services/foliaPlaylist/foliaPlaylistM3u'
 export { sanitizeDownloadFileName } from '../../folia/src/utils/downloadFileName'
 export { normalizeLocalLibraryName, cleanLocalLibraryName, splitLocalLibraryArtistNames } from '../../folia/src/utils/localLibraryNames'
 export { createLocalMetadataFillQueue } from '../../folia/src/services/localMetadataFillQueue'
 export { normalizeLyricRenderQuality, normalizeLyricRenderOverride, resolveLyricRenderQuality, resolveLyricPixelRatio } from '../../folia/src/utils/lyricRenderQuality'
 export { resolveSmartBeatSettings } from '../../folia/src/services/beatFx/smartBeatSettings'
+export { resolveStoredCappellaTuning } from '../../folia/src/components/visualizer/cappella/tuning'
+export { resolveStoredDioramaTuning } from '../../folia/src/components/visualizer/diorama/tuning'
+export { normalizeLumiereTuning } from '../../folia/src/utils/lumiereTuning'
+export { normalizeMetaphorTuning } from '../../folia/src/components/visualizer/metaphor/tuning'
+export { normalizeNebbiaTuning } from '../../folia/src/components/visualizer/nebbia/tuning'
+export const resolveStoredPendoloTuning = pendolo.storage!.read
 export { NavidromeScrobbleSessionTracker } from '../../folia/src/utils/navidromeScrobble'
 export { applyQueueBatchOperation } from '../../folia/src/utils/queueBatchOperations'
 export { buildQueueSearchIndex, evaluateQueueSearch } from '../../folia/src/components/command-palette/queueSearch'

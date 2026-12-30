@@ -9,19 +9,31 @@ var MP_TUNE_SCENES = ['auto', 'flight', 'hills', 'room', 'snow']
  * resolve() 的默认值来，属于「随上游变」的数据型代码；和读写偏好不是一条演进轴。
  *
  * @param {Record<string, unknown>} merged 已经合并过默认值的偏好对象（原地改写）
+ * @param {Record<string, unknown>} [imported] 仅在恢复备份时传入，让迁移出的画质随所选样式提交
  */
-function normalizeTuningPrefs(merged) {
+function normalizeTuningPrefs(merged, imported) {
   // 旧播放页把覆盖写在 tuning.render。必须在重建 tuning 之前取出，
   // 旧档两处都有值时沿用当时真正生效的设置。之后两个入口共用一张表。
+  var tools = mpLibraryTools()
+  var source = imported || merged
   var overrides = Object.assign({}, merged.lyricStyleQuality)
-  Object.keys(merged).forEach(function (key) {
-    if (!key.endsWith('Tuning') || !merged[key] || !merged[key].render) return
+  var migrated = false
+  Object.keys(source).forEach(function (key) {
+    var raw = source[key]
+    if (!key.endsWith('Tuning') || !raw || typeof raw !== 'object') return
     var id = key.slice(0, -6)
-    if (!overrides[id]) overrides[id] = merged[key].render
-    merged[key] = Object.assign({}, merged[key])
+    var render = raw.render
+    if (!render && id === 'nebbia' && raw.resolution !== undefined) render = tools.normalizeNebbiaTuning(raw).render
+    if (!render) return
+    if (!source.lyricStyleQuality || !source.lyricStyleQuality[id]) {
+      overrides[id] = tools.normalizeLyricRenderOverride(render)
+      migrated = true
+    }
+    merged[key] = Object.assign({}, raw)
     delete merged[key].render
   })
   merged.lyricStyleQuality = overrides
+  if (imported && migrated) imported.lyricStyleQuality = overrides
   var miro = merged.miroTuning || {}
   merged.miroTuning = {
     snowNight: miro.snowNight === true && miro.transparent !== true,
@@ -65,90 +77,38 @@ function normalizeTuningPrefs(merged) {
     portraitHangerVisibility: monetVisibility('portraitHangerVisibility'),
     mirrorLayout: storedMonet.mirrorLayout === true,
   }
-  // Folia pendolo tuning: arc geometry and small display options.
-  var pendoloDefaults = PREF_DEFAULTS.pendoloTuning
-  var storedPendolo = merged.pendoloTuning && typeof merged.pendoloTuning === 'object' ? merged.pendoloTuning : {}
-  function pendoloNumber(key, min, max) {
-    var value = Number(storedPendolo[key])
-    return isFinite(value) ? Math.min(max, Math.max(min, value)) : pendoloDefaults[key]
+  // 直接复用面板的 Folia 存档规则。分辨率和抗锯齿已迁入上面的单样式覆盖表。
+  function readStyle(key, read) {
+    var raw = merged[key]
+    var tuning = read(raw && typeof raw === 'object' ? raw : {})
+    delete tuning.render
+    merged[key] = tuning
   }
-  merged.pendoloTuning = {
-    arcRadius: pendoloNumber('arcRadius', 0.25, 0.8),
-    arcAngleDeg: pendoloNumber('arcAngleDeg', 40, 160),
-    wheelCenterX: pendoloNumber('wheelCenterX', -0.2, 0.4),
-    wheelCenterY: pendoloNumber('wheelCenterY', 0.2, 0.8),
-    tickSnappiness: pendoloNumber('tickSnappiness', 0.5, 2),
-    activeScale: pendoloNumber('activeScale', 1, 1.6),
-    showGearDecor: ['none', 'subtle', 'full'].indexOf(storedPendolo.showGearDecor) >= 0 ? storedPendolo.showGearDecor : 'subtle',
-    showCenterGradient: storedPendolo.showCenterGradient !== false,
-    showCoverOnWatchFace: storedPendolo.showCoverOnWatchFace === true,
-    enableLineGlow: storedPendolo.enableLineGlow === true,
-    tiltDeg: pendoloNumber('tiltDeg', -70, 70),
-    tiltAxisDeg: pendoloNumber('tiltAxisDeg', -90, 90),
-    parallaxDepth: pendoloNumber('parallaxDepth', 0, 2),
-    hubView: storedPendolo.hubView === true,
-    hubViewHeight: pendoloNumber('hubViewHeight', 0.4, 3),
-    hubViewBack: pendoloNumber('hubViewBack', 0.2, 3),
-    mirrorLayout: storedPendolo.mirrorLayout === true,
+  // 镜台的上游读取器接受 Partial<DioramaTuning>。旧档和备份可能有错误类型，
+  // 先排除非数字和错误的布尔值，避免 Math.min / Math.max 把 NaN 传给画布。
+  function dioramaFields(raw, defaults) {
+    var fields = {}
+    if (!raw || typeof raw !== 'object') return fields
+    Object.keys(defaults).forEach(function (key) {
+      var value = raw[key]
+      if (key === 'geometryVisibility') fields[key] = dioramaFields(value, defaults[key])
+      else if (key === 'mode') {
+        if (value === 'clouds' || value === 'corridor') fields[key] = value
+      } else if (typeof value === typeof defaults[key] && (typeof value === 'boolean' || Number.isFinite(value))) {
+        fields[key] = value
+      }
+    })
+    return fields
   }
-  // Folia nebbia tuning: window/glass choices and the handwriting/mist core.
-  var nebbiaDefaults = PREF_DEFAULTS.nebbiaTuning
-  var storedNebbia = merged.nebbiaTuning && typeof merged.nebbiaTuning === 'object' ? merged.nebbiaTuning : {}
-  function nebbiaNumber(key, min, max) {
-    var value = Number(storedNebbia[key])
-    return isFinite(value) ? Math.min(max, Math.max(min, value)) : nebbiaDefaults[key]
-  }
-  function nebbiaChoice(key, choices) {
-    return choices.indexOf(storedNebbia[key]) >= 0 ? storedNebbia[key] : nebbiaDefaults[key]
-  }
-  function nebbiaList(key, choices, fallback, minOne) {
-    var picked = Array.isArray(storedNebbia[key]) ? choices.filter(function (item) { return storedNebbia[key].indexOf(item) >= 0 }) : []
-    if (picked.length === 0 && minOne) return fallback.slice()
-    return picked
-  }
-  var nebbiaAppear = nebbiaList('appear', ['write', 'fade', 'breath'], ['write', 'fade'], true)
-  var nebbiaFade = nebbiaList('fade', ['fog', 'fingers'], ['fog'], true)
-  var nebbiaLayouts = nebbiaList('layouts', ['ribbon', 'lines2', 'lines3', 'cross', 'pillar', 'header', 'badge', 'columns', 'orbit'], ['ribbon'], true)
-  var nebbiaScenery = nebbiaList('scenery', ['spot', 'buildings', 'lights', 'cars', 'road'], ['spot', 'buildings', 'lights', 'cars', 'road'], false)
-  merged.nebbiaTuning = {
-    directWrite: storedNebbia.directWrite === true,
-    appear: nebbiaAppear,
-    fade: nebbiaFade,
-    layouts: nebbiaLayouts,
-    scenery: nebbiaScenery,
-    behind: nebbiaChoice('behind', ['night', 'snowNight', 'aquarium', 'backdrop']),
-    glass: storedNebbia.glass === undefined
-      ? ({ snowNight: 'snow', aquarium: 'dew' })[storedNebbia.behind] || 'rain'
-      : nebbiaChoice('glass', ['rain', 'dew', 'snow']),
-    rain: nebbiaChoice('rain', ['slant', 'straight', 'off']),
-    credits: storedNebbia.credits !== false,
-    jitter: nebbiaNumber('jitter', 0, 1.5),
-    warp: nebbiaNumber('warp', 0, 1.5),
-    mist: nebbiaNumber('mist', 0.2, 1),
-    hold: nebbiaNumber('hold', 0, 6),
-    refog: nebbiaNumber('refog', 0.5, 12),
-    strokeWidth: nebbiaNumber('strokeWidth', 0.04, 0.16),
-    writeSpeed: nebbiaNumber('writeSpeed', 0.4, 2.5),
-    doodle: nebbiaNumber('doodle', 0, 1),
-    busSpeed: nebbiaNumber('busSpeed', 0, 3),
-    neon: nebbiaNumber('neon', 0, 2),
-    spot: nebbiaNumber('spot', 0, 2),
-    spotX: nebbiaNumber('spotX', 0, 1),
-    rainHit: nebbiaNumber('rainHit', 0, 3),
-    rainBig: nebbiaNumber('rainBig', 0, 2),
-    bump: nebbiaNumber('bump', 0, 2.5),
-    jellies: Math.round(nebbiaNumber('jellies', 0, 24)),
-    jellySize: nebbiaNumber('jellySize', 0.5, 1.8),
-    bubbles: nebbiaNumber('bubbles', 0, 1),
-    dew: nebbiaNumber('dew', 0, 1.5),
-    dewSize: nebbiaNumber('dewSize', 0.5, 2),
-    dewGlint: nebbiaNumber('dewGlint', 0, 2),
-    snow: nebbiaNumber('snow', 0, 3),
-    snowSize: nebbiaNumber('snowSize', 0.5, 2),
-    snowMelt: nebbiaNumber('snowMelt', 0.25, 3),
-    snowGroundMelt: nebbiaNumber('snowGroundMelt', 0.2, 3),
-    snowGroundLight: nebbiaNumber('snowGroundLight', 0, 1),
-  }
+  readStyle('cappellaTuning', tools.resolveStoredCappellaTuning)
+  readStyle('dioramaTuning', function (raw) {
+    return tools.resolveStoredDioramaTuning(dioramaFields(raw, PREF_DEFAULTS.dioramaTuning))
+  })
+  readStyle('lumiereTuning', tools.normalizeLumiereTuning)
+  readStyle('metaphorTuning', tools.normalizeMetaphorTuning)
+  readStyle('pendoloTuning', tools.resolveStoredPendoloTuning)
+  readStyle('nebbiaTuning', tools.normalizeNebbiaTuning)
+  merged.nebbiaTuning.jellies = Math.round(merged.nebbiaTuning.jellies)
   // Folia tempera tuning: camera, print passes and colour mode.
   var temperaDefaults = PREF_DEFAULTS.temperaTuning
   var storedTempera = merged.temperaTuning && typeof merged.temperaTuning === 'object' ? merged.temperaTuning : {}
@@ -184,72 +144,6 @@ function normalizeTuningPrefs(merged) {
     postProcessRgbShift: temperaNumber('postProcessRgbShift', 0, 1),
     postProcessVignette: temperaNumber('postProcessVignette', 0, 2),
     postProcessLensDistortion: temperaNumber('postProcessLensDistortion', 0, 2),
-  }
-  // Folia diorama tuning: camera, particles and follow-singing effects.
-  var dioramaDefaults = PREF_DEFAULTS.dioramaTuning
-  var storedDiorama = merged.dioramaTuning && typeof merged.dioramaTuning === 'object' ? merged.dioramaTuning : {}
-  function dioramaNumber(key, min, max) {
-    var value = Number(storedDiorama[key])
-    return isFinite(value) ? Math.min(max, Math.max(min, value)) : dioramaDefaults[key]
-  }
-  function dioramaSwitch(key, fallback) {
-    return typeof storedDiorama[key] === 'boolean' ? storedDiorama[key] : fallback
-  }
-  merged.dioramaTuning = {
-    geometryVisibility: Object.assign({}, dioramaDefaults.geometryVisibility, storedDiorama.geometryVisibility && typeof storedDiorama.geometryVisibility === 'object' ? storedDiorama.geometryVisibility : {}),
-    cameraSpeed: dioramaNumber('cameraSpeed', 0.55, 1.85),
-    motionAmount: dioramaNumber('motionAmount', 0.4, 1.6),
-    audioReactivity: dioramaNumber('audioReactivity', 0, 1.5),
-    particleDensity: Math.round(dioramaNumber('particleDensity', 32, 2048)),
-    particleScale: dioramaNumber('particleScale', 0.5, 2),
-    particleGlowEnabled: dioramaSwitch('particleGlowEnabled', true),
-    particleGlowIntensity: dioramaNumber('particleGlowIntensity', 0, 1.5),
-    showParticles: dioramaSwitch('showParticles', true),
-    backgroundParticleCircumference: Math.round(dioramaNumber('backgroundParticleCircumference', 4, 64)),
-    backgroundParticleRadial: Math.round(dioramaNumber('backgroundParticleRadial', 1, 8)),
-    glowEnabled: dioramaSwitch('glowEnabled', true),
-    glowIntensity: dioramaNumber('glowIntensity', 0.1, 1.5),
-    soulEnabled: dioramaSwitch('soulEnabled', true),
-    soulIntensity: dioramaNumber('soulIntensity', 0.1, 1.5),
-    soulActiveEnabled: dioramaSwitch('soulActiveEnabled', dioramaDefaults.soulActiveEnabled === true),
-    gradientEnabled: dioramaSwitch('gradientEnabled', dioramaDefaults.gradientEnabled === true),
-    gradientIntensity: dioramaNumber('gradientIntensity', 0.1, 1.5),
-    keywordColoringEnabled: dioramaSwitch('keywordColoringEnabled', true),
-  }
-  // Folia lumiere tuning: light field and effects; unknown enums fall back.
-  var lumiereDefaults = PREF_DEFAULTS.lumiereTuning
-  var storedLumiere = merged.lumiereTuning && typeof merged.lumiereTuning === 'object' ? merged.lumiereTuning : {}
-  function lumiereNumber(key, min, max) {
-    var value = Number(storedLumiere[key])
-    return isFinite(value) ? Math.min(max, Math.max(min, value)) : lumiereDefaults[key]
-  }
-  function lumiereSwitch(key, fallback) {
-    return typeof storedLumiere[key] === 'boolean' ? storedLumiere[key] : fallback
-  }
-  merged.lumiereTuning = {
-    lightIntensity: lumiereNumber('lightIntensity', 0.3, 2),
-    audioResponse: lumiereNumber('audioResponse', 0, 2),
-    fogDensity: lumiereNumber('fogDensity', 0, 2),
-    darkField: lumiereNumber('darkField', 0, 1),
-    moteAmount: lumiereNumber('moteAmount', 0, 2),
-    bloom: lumiereNumber('bloom', 0, 2),
-    textBloom: lumiereNumber('textBloom', 0, 2),
-    unlitOpacity: lumiereNumber('unlitOpacity', 0.05, 0.6),
-    windowNeighbors: Math.round(lumiereNumber('windowNeighbors', 1, 2)),
-    decay: lumiereNumber('decay', 0, 2),
-    echo: lumiereNumber('echo', 0, 2),
-    fogOctaves: Math.round(lumiereNumber('fogOctaves', 1, 8)),
-    lineArt: lumiereSwitch('lineArt', true),
-    frontBokeh: lumiereSwitch('frontBokeh', true),
-    trails: lumiereSwitch('trails', true),
-    hideTrails: lumiereSwitch('hideTrails', false),
-    seamlessTransitions: lumiereSwitch('seamlessTransitions', true),
-    overlayFrame: lumiereSwitch('overlayFrame', true),
-    textOnly: lumiereSwitch('textOnly', false),
-    keywordColors: lumiereSwitch('keywordColors', true),
-    themeIcons: lumiereSwitch('themeIcons', true),
-    themeColorMix: lumiereNumber('themeColorMix', 0, 1),
-    renderQuality: ['full', 'balanced', 'low'].indexOf(storedLumiere.renderQuality) >= 0 ? storedLumiere.renderQuality : 'full',
   }
   // Folia machi tuning: scene/time/weather/camera and lens; quality uses the upstream default.
   var machiDefaults = PREF_DEFAULTS.machiTuning
@@ -323,7 +217,7 @@ function normalizeTuningPrefs(merged) {
     widthRatio: cadenzaNumber('widthRatio', 0.3, 1),
     motionAmount: cadenzaNumber('motionAmount', 0, 2),
     glowIntensity: cadenzaNumber('glowIntensity', 0, 2),
-    beamIntensity: cadenzaNumber('beamIntensity', 0, 2),
+    beamIntensity: 0, // 与 Folia cadenza/tuning.ts 一致，已移除的光束不再从旧档恢复。
   }
   // Folia hanabi tuning: numeric amounts clamp, switches default as upstream.
   var hanabiDefaults = PREF_DEFAULTS.hanabiTuning

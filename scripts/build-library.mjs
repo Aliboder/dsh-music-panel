@@ -11,6 +11,13 @@ const result = await build({
   plugins: [{
     name: 'unused-desktop-imports',
     setup(build) {
+      // 群唱的存档读取是纯函数，后面的图片包操作依赖桌面端资源库和通知。
+      build.onLoad({ filter: /[\\/]cappella[\\/]tuning\.ts$/ }, async ({ path }) => {
+        const source = await readFile(path, 'utf8')
+        const rule = source.match(/^[^]*?export const resolveStoredCappellaTuning = [^]*?\n\}\);/)
+        if (!rule) throw Error('请复核 Folia 群唱设置读取规则')
+        return { loader: 'ts', contents: rule[0] }
+      })
       // 设置检索保留 Folia 的分组、可见性和排序，只把桌面命令表换成音乐插件的设置别名。
       build.onResolve({ filter: /\/command-palette\/commandRegistry$/ }, ({ importer }) => {
         if (importer.endsWith('settingsNavSearch.ts')) {
