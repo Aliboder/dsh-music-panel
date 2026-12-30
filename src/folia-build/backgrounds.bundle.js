@@ -3886,6 +3886,9 @@ function __mpBackgroundsBundle() {
         else if (name === "key") continue;
         else attributes[name] = props[name];
       }
+      if (typeof attributes.inert === "boolean" && typeof type === "string" && React2.version?.startsWith("18.")) {
+        attributes.inert = attributes.inert ? "" : void 0;
+      }
       if (key !== void 0) attributes.key = key;
       if (Array.isArray(children)) {
         return createElement2.apply(null, [type, attributes].concat(children));

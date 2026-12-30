@@ -27,6 +27,13 @@ export async function checkStudio(page) {
   const side = studio.locator('aside')
   const tabs = side.locator('.mp-studio-tabs')
   const click = (scope, name) => scope.getByText(name, { exact: true }).first().evaluate(element => element.click())
+  async function checkInert(control, label) {
+    await control.waitFor()
+    assert.ok(await control.evaluate(el => {
+      el.focus()
+      return !!el.closest('[inert]') && document.activeElement !== el
+    }), label + ' 禁用时不应接受键盘焦点')
+  }
   async function checkSegments(name) {
     const overflow = await side.locator('.mp-studio-segments').evaluateAll(groups =>
       groups.filter(group => [group, ...group.querySelectorAll('[role=tablist],[role=tab]')].some(el =>
@@ -114,6 +121,7 @@ export async function checkStudio(page) {
   await select('背景')
   await click(side, '通用')
   await select('字体')
+  await checkInert(side.locator('input[type=range][min="0.85"][max="1.4"]').first(), '商籁自动字号')
   await click(side, '等宽')
   await select('字幕')
   await side.getByRole('switch').first().click()
@@ -146,6 +154,28 @@ export async function checkStudio(page) {
       assert.equal(await page.evaluate(() => panel.prefsStore.get().lyricBeatEffects['tune.actorBeat'].on), true)
       await strength.press('ArrowLeft')
       await page.waitForFunction(() => panel.prefsStore.get().lyricBeatEffects['tune.actorBeat']?.strength === 1)
+    }
+    if (name === '町景') {
+      const motion = side.getByRole('switch', { name: '运镜', exact: true })
+      const speed = side.locator('input[type=range][min="0.25"][max="3"]').first()
+      await checkInert(speed, '町景运镜速度')
+      await motion.click()
+      await speed.press('ArrowRight')
+      await page.waitForFunction(() => panel.prefsStore.get().machiTuning.motionSpeed > 1)
+      await speed.press('ArrowLeft')
+      await motion.click()
+      await checkInert(speed, '町景运镜速度')
+    }
+    if (name === '雾笺') {
+      const fog = side.getByRole('switch', { name: '慢慢起雾', exact: true })
+      const fingers = side.getByRole('switch', { name: '手指抹掉', exact: true })
+      await checkInert(fog, '仅余一种消失方式')
+      await fingers.click()
+      await fog.click()
+      await page.waitForFunction(() => !panel.prefsStore.get().nebbiaTuning.fade.includes('fog'))
+      await checkInert(fingers, '仅余一种消失方式')
+      await fog.click()
+      await fingers.click()
     }
     if (name === '镜台') {
       const canvas = studio.locator('section [data-visualizer-style=diorama] canvas').first()

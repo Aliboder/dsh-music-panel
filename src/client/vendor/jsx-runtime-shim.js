@@ -19,6 +19,11 @@ function build(type, props, key) {
     else if (name === 'key') continue
     else attributes[name] = props[name]
   }
+  // Folia 用 React 19 的布尔 inert。React 18 会丢弃它，禁用的设置仍然能聚焦。
+  // 仅在原生元素上按 HTML 的有无属性传值，组件仍接收原始布尔值。
+  if (typeof attributes.inert === 'boolean' && typeof type === 'string' && React.version?.startsWith('18.')) {
+    attributes.inert = attributes.inert ? '' : undefined
+  }
   if (key !== undefined) attributes.key = key
   if (Array.isArray(children)) {
     return createElement.apply(null, [type, attributes].concat(children))

@@ -1,8 +1,27 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import React from 'react'
+import React18 from 'react18'
 import * as MPFramer from 'framer-motion'
 import { loadFragments } from './helpers/fragment.mjs'
+
+test('禁用设置的 inert 只在 React 18 原生元素上转换，组件仍接收布尔值', async () => {
+  const previous = globalThis.__MP_REACT__
+  try {
+    for (const host of [React18, React]) {
+      globalThis.__MP_REACT__ = host
+      const { jsx } = await import('../../src/client/vendor/jsx-runtime-shim.js?host=' + host.version)
+      for (const inert of [true, false]) {
+        const expected = host === React18 ? (inert ? '' : undefined) : inert
+        assert.equal(jsx('div', { inert }).props.inert, expected)
+        assert.equal(jsx(() => null, { inert }).props.inert, inert)
+      }
+    }
+  } finally {
+    if (previous === undefined) delete globalThis.__MP_REACT__
+    else globalThis.__MP_REACT__ = previous
+  }
+})
 
 function studio() {
   const disk = new Map()
