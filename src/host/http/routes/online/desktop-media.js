@@ -5,6 +5,7 @@
  */
 import { randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
+import { parseRangeHeader } from '../../../vendor/folia-hifi/sourceBridge.cjs'
 
 const ORIGIN = 'dsh-app://app'
 const CHUNK = 4 * 1024 * 1024
@@ -52,13 +53,13 @@ export function createDesktopMedia(serve) {
     const range = req.headers.range
     const headers = {}
     if (range !== undefined) {
-      const match = /^bytes=(\d+)-(\d*)$/.exec(range)
-      const start = Number(match?.[1])
-      const end = Math.min(match?.[2] ? Number(match[2]) : track.size - 1, track.size - 1, start + CHUNK - 1)
-      if (!Number.isSafeInteger(start) || start > end) {
+      const parsed = parseRangeHeader(range, track.size)
+      if (!parsed || parsed.unsatisfiable) {
         res.setHeader('content-range', 'bytes */' + track.size)
         return stop(416)
       }
+      const start = parsed.start
+      const end = Math.min(parsed.end, start + CHUNK - 1)
       headers.range = 'bytes=' + start + '-' + end
     }
     track.used = Date.now()

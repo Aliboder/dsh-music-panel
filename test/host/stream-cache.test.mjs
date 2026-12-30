@@ -1,6 +1,11 @@
 /** 取流 CDN 地址缓存（online/stream-cache.js）的单测：时间源注入，不真的等几分钟。 */
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createServer } from 'node:http'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { once } from 'node:events'
 import { createStreamUrlCache } from '../../src/host/http/routes/online/stream-cache.js'
 import { createCacheWriter } from '../../src/host/services/media/cache-writer.js'
 import { createOnlineRoutes } from '../../src/host/http/routes/online.js'
@@ -16,6 +21,64 @@ function clock() {
     },
   }
 }
+
+async function cachedRoutes(t, mediaCache) {
+  const provider = 'local-cache-fixture'
+  registry.register({ id: provider, kind: 'online', displayName: 'Cache fixture' })
+  const routes = createOnlineRoutes({
+    settings: { read: async () => ({}) },
+    profileState() {}, vipInfoState() {}, vipState() {}, invalidateProviderCaches() {}, mediaCache,
+  })
+  const server = createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost')
+    routes(req, res, { url, pathname: url.pathname, method: req.method, params: url.searchParams })
+      .catch(error => res.destroy(error))
+  })
+  t.after(async () => {
+    routes.clearDesktopMedia()
+    registry.unregister(provider)
+    server.closeAllConnections()
+    await new Promise(resolve => server.close(resolve))
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  return 'http://127.0.0.1:' + server.address().port + '/online/stream?provider=' + provider + '&id=song'
+}
+
+test('音频缓存与桌面临时地址都返回实际末尾字节，无效分段不冒充整曲', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-range-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const file = join(dir, 'fixture.mp3')
+  const sample = 'ID3abc0123456789'
+  await writeFile(file, sample)
+  const source = await cachedRoutes(t, {
+    lookup: async () => ({ file, size: sample.length, mime: 'audio/mpeg', quality: 'standard' }),
+    touch: async () => {},
+  })
+  const full = await fetch(source, { headers: { 'x-music-seek-after': '0' } })
+  assert.equal(await full.text(), sample)
+  const desktop = full.headers.get('x-music-seek-url')
+  assert.ok(desktop)
+  for (const url of [source, desktop]) {
+    for (const [range, start, end] of [['bytes=-4', 12, 15], ['bytes=-200', 0, 15], ['bytes=10-', 10, 15],
+      ['bytes=2-5', 2, 5], ['ByTeS=14-20', 14, 15]]) {
+      const headers = { range, origin: 'dsh-app://app' }
+      for (const method of ['GET', 'HEAD']) {
+        const response = await fetch(url, { method, headers })
+        assert.equal(response.status, 206, range)
+        assert.equal(response.headers.get('content-range'), 'bytes ' + start + '-' + end + '/16', range)
+        assert.equal(response.headers.get('content-length'), String(end - start + 1), range)
+        assert.equal(await response.text(), method === 'GET' ? sample.slice(start, end + 1) : '', range)
+      }
+    }
+    for (const range of ['bytes=-0', 'bytes=-', 'bytes=16-', 'bytes=4-2', 'bytes=0-1,5-6']) {
+      const response = await fetch(url, { headers: { range, origin: 'dsh-app://app' } })
+      assert.equal(response.status, 416, range)
+      assert.equal(response.headers.get('content-range'), 'bytes */16')
+      assert.equal(await response.text(), '')
+    }
+  }
+})
 
 test('命中的地址在有效期内原样返回', () => {
   const time = clock()

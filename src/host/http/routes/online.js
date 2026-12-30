@@ -18,6 +18,7 @@ import { fail, readJson, sendJson } from '../http.js'
 import { isAllowedCoverUrl } from '../url-safety.js'
 import { readTrackMeta } from '../../services/media/meta.js'
 import { createCacheWriter } from '../../services/media/cache-writer.js'
+import { parseRangeHeader } from '../../vendor/folia-hifi/sourceBridge.cjs'
 import { omni } from '../../providers/sources/index.js'
 import { createFoliaLoginBridge } from '../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../providers/login/source-auth.js'
@@ -185,9 +186,14 @@ export function createOnlineRoutes(deps) {
     if (options.anyQuality !== true && cached.quality !== '' && quality !== '' && cached.quality !== quality) {
       return false
     }
+    const range = parseRangeHeader(req.headers.range, cached.size)
+    if (req.headers.range && (!range || range.unsatisfiable)) {
+      res.writeHead(416, { 'content-range': 'bytes */' + cached.size })
+      res.end()
+      return true
+    }
     void mediaCache.touch(provider, storedId)
     if (cacheWriter !== null) cacheWriter.noteStream(provider, id, { preview: false })
-    const rangeHeader = req.headers.range
     const cachedMime = await sniffFileAudioMime(cached.file)
     const baseHeaders = {
       'content-type': cachedMime || cached.mime,
@@ -205,20 +211,8 @@ export function createOnlineRoutes(deps) {
     Object.assign(baseHeaders, replayGainHeaders(cached.replayGain))
     if (req.desktopTrack) baseHeaders['cache-control'] = 'no-store'
     await options.offer?.(baseHeaders, cached.quality || quality)
-    if (typeof rangeHeader === 'string' && rangeHeader !== '') {
-      const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim())
-      let start = 0
-      let end = cached.size - 1
-      if (match !== null) {
-        if (match[1] !== '') start = Number.parseInt(match[1], 10)
-        if (match[2] !== '') end = Number.parseInt(match[2], 10)
-      }
-      if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start >= cached.size) {
-        res.writeHead(416, { 'content-range': 'bytes */' + cached.size })
-        res.end()
-        return true
-      }
-      end = Math.min(end, cached.size - 1)
+    if (range) {
+      const { start, end } = range
       const length = end - start + 1
       res.writeHead(206, {
         ...baseHeaders,
