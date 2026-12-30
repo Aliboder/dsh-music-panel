@@ -2,6 +2,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createStreamUrlCache } from '../../src/host/http/routes/online/stream-cache.js'
+import { createCacheWriter } from '../../src/host/services/media/cache-writer.js'
+import { createOnlineRoutes } from '../../src/host/http/routes/online.js'
+import { registry } from '../../src/host/providers/sources/index.js'
+import { fakeReq, fakeRes } from '../helpers.mjs'
 
 function clock() {
   let at = 1_000_000
@@ -68,7 +72,6 @@ test('预取和点播合并请求，清理和注销不会被迟到的凭据覆�
 })
 
 test('只清封面后听完已有音频的歌曲可以补图，封面命中不重下且计入容量上限', async t => {
-  const { createCacheWriter } = await import('../../src/host/services/media/cache-writer.js')
   const actions = []
   let covered = false
   const item = { provider: 'test', id: 'song', cacheId: 'account-song', coverUrl: 'https://fixture.invalid/art',
@@ -104,7 +107,6 @@ test('只清封面后听完已有音频的歌曲可以补图，封面命中不�
 })
 
 test('过短的新副本不会误删旧音频，同音质坏缓存可以自动修复', async () => {
-  const {createCacheWriter} = await import('../../src/host/services/media/cache-writer.js')
   let length = 30
   const actions = []
   const bytes = new Uint8Array(65536)
@@ -127,4 +129,90 @@ test('过短的新副本不会误删旧音频，同音质坏缓存可以自动�
   assert.equal((await writer.storePlayed(item)).stored,true)
   assert.deepEqual(actions,['store'])
   assert.equal(writer.isDistrusted('test','a'),false)
+})
+
+test('清空时还在取的封面可以返回给页面，但不能在清理后写回磁盘', async t => {
+  const provider = 'cover-clear-fixture'
+  registry.register({ id: provider, kind: 'online', displayName: 'Cover fixture' })
+  t.after(() => registry.unregister(provider))
+  const actions = []
+  const routes = createOnlineRoutes({
+    settings: { read: async () => ({}) },
+    profileState() {}, vipInfoState() {}, vipState() {}, invalidateProviderCaches() {},
+    mediaCache: {
+      coverFile: async () => null,
+      writeCover: async entry => actions.push(entry.id),
+      clear: async category => { actions.push(category); return 0 },
+    },
+  })
+  t.after(() => routes.clearDesktopMedia())
+  async function request(pathname, id, category) {
+    const method = category ? 'POST' : 'GET'
+    const url = new URL('http://localhost/music' + pathname)
+    url.search = new URLSearchParams({ provider, id, url: 'https://p1.music.126.net/fixture.jpg' })
+    const res = fakeRes()
+    await routes(fakeReq(url.pathname + url.search, method, {}, category ? JSON.stringify({ category }) : ''), res,
+      { url, pathname, method, params: url.searchParams })
+    assert.equal(res.status, 200)
+  }
+  let started, release
+  t.mock.method(globalThis, 'fetch', async () => {
+    started.resolve()
+    await release.promise
+    return new Response(new Uint8Array(2048), { headers: { 'content-type': 'image/jpeg' } })
+  })
+  for (const category of ['cover', 'audio', 'all', 'dispose']) {
+    actions.length = 0
+    started = Promise.withResolvers()
+    release = Promise.withResolvers()
+    const late = request('/online/cover', 'old')
+    await started.promise
+    if (category === 'dispose') routes.clearDesktopMedia()
+    else await request('/online/cache', '', category)
+    release.resolve()
+    await late
+    await request('/online/cover', 'fresh')
+    const expected = category === 'dispose' ? [] : [category]
+    if (category === 'audio') expected.push('old')
+    assert.deepEqual(actions, [...expected, 'fresh'])
+  }
+})
+
+test('整曲回填跨越分类清理、退出或改目录，只写仍有效的类别', async t => {
+  const item = { provider: 'demo', id: 'song', durationSec: 180, quality: 'high', coverUrl: 'https://fixture.invalid/art' }
+  t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array(2048), { headers: { 'content-type': 'image/jpeg' } }))
+  for (const category of ['audio', 'cover', 'all', 'logout', 'dir']) {
+    const started = Promise.withResolvers(), release = Promise.withResolvers()
+    const actions = []
+    const mediaCache = {
+      lookup: async () => null,
+      store: async () => actions.push('audio'),
+      hasCover: async () => false,
+      writeCover: async () => actions.push('cover'),
+      prune: async () => actions.push('prune'),
+    }
+    const writer = createCacheWriter({
+      mediaCache, isAllowedCoverUrl: () => true, refererFor: () => '',
+      readPlayLength: async () => { started.resolve(); await release.promise; return 180 },
+      omni: { stream: async () => ({ url: 'fixture', open: async () => new Response(new Uint8Array(65536),
+        { headers: { 'content-type': 'audio/mpeg', 'content-length': '65536' } }) }) },
+    })
+    writer.markDistrusted('demo', 'bad')
+    writer.noteStream('demo', 'other', { preview: true })
+    const late = writer.storePlayed(item)
+    await started.promise
+    if (category === 'logout') writer.dropProvider('demo')
+    else if (category === 'dir') mediaCache.store = async () => actions.push('new-dir')
+    else writer.clear(category)
+    release.resolve()
+    const result = await late
+    assert.deepEqual(actions, category === 'cover' ? ['audio', 'prune'] : category === 'audio' ? ['cover', 'prune'] : [], category)
+    assert.equal(result.stored, category === 'cover')
+    if (category === 'logout') assert.equal(result.reason, 'signed-out')
+    if (category !== 'dir') {
+      assert.equal(writer.isDistrusted('demo', 'bad'), category === 'cover')
+      const next = await writer.storePlayed({ ...item, id: 'other', coverUrl: '' })
+      assert.equal(next.stored, category !== 'cover')
+    }
+  }
 })

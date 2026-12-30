@@ -179,7 +179,7 @@ export function createOnlineRoutes(deps) {
     const quality = typeof options.quality === 'string' && options.quality !== '' ? options.quality : ''
     const storedId = await storageId(provider, id)
     const cached = await mediaCache.lookup(provider, storedId)
-    if (cached === null) return false
+    if (cached === null || options.request?.audio() === false) return false
     if (req.desktopTrack && (cached.size !== req.desktopTrack.size ||
         (cached.quality && cached.quality !== req.desktopTrack.quality))) return false
     if (options.anyQuality !== true && cached.quality !== '' && quality !== '' && cached.quality !== quality) {
@@ -477,7 +477,9 @@ export function createOnlineRoutes(deps) {
   }
   handle.listeningScopes = only => currentListeningScopes(providerStore, accountStore, only)
   handle.storageId = storageId
-  handle.clearDesktopMedia = function () {
+  handle.clearDesktopMedia = function (category = 'all') {
+    cacheWriter?.clear(category)
+    if (category === 'cover') return
     deps.clearAccountCaches?.()
     desktopMedia.clear()
     streamCache.clear()

@@ -95,6 +95,7 @@ export async function handleCoversRoutes(ctx, req, res, route) {
       const provider = (params.get('provider') || '').trim()
       const id = (params.get('id') || '').trim()
       const kind = (params.get('kind') || '').trim()
+      const request = cacheWriter?.capture(provider)
       // Stable resource identity: playlist/album covers use a kind prefix so a playlist
       // never shares a cache entry with a song or another collection id.
       const cacheId = !id ? '' : await ctx.storageId(provider, kind ? JSON.stringify(['cover', kind, id]) : id)
@@ -160,7 +161,7 @@ export async function handleCoversRoutes(ctx, req, res, route) {
           'cache-control': 'public, max-age=86400',
         }
         const buffer = Buffer.from(await upstream.arrayBuffer())
-        if (mediaCache !== undefined && isOnlineSource(provider) && cacheId !== '' && /^image\//i.test(contentType)) {
+        if (mediaCache !== undefined && request?.cover() !== false && isOnlineSource(provider) && cacheId !== '' && /^image\//i.test(contentType)) {
           const ext = /png/i.test(contentType) ? 'png' : /webp/i.test(contentType) ? 'webp' : /gif/i.test(contentType) ? 'gif' : 'jpg'
           try {
             await mediaCache.writeCover({ provider, id: cacheId, buffer, mime: contentType, ext })
@@ -170,7 +171,8 @@ export async function handleCoversRoutes(ctx, req, res, route) {
         }
         headers['content-length'] = buffer.length
         res.writeHead(200, headers)
-        return res.end(buffer)
+        res.end(buffer)
+        return true
       } catch (error) {
         return err(
           res,

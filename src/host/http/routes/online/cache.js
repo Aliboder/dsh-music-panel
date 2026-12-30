@@ -48,6 +48,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
       }
       if (provider === 'fnmusic') return ok(res, 200, { ok: true, stored: false, reason: 'private-library' })
       if (cacheWriter === null) return ok(res, 200, { ok: true, stored: false, reason: 'unavailable' })
+      const request = cacheWriter.capture(provider)
       const requestedQuality = String(body?.quality || '')
       const preferred = AUDIO_QUALITY_LEVELS.includes(requestedQuality)
         ? requestedQuality
@@ -63,7 +64,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
         limitGb: body?.limitGb,
         durationSec: body?.durationSec,
         coverUrl: body?.coverUrl,
-      })
+      }, request)
       return ok(res, 200, { ok: true, ...result })
     }
 
@@ -120,7 +121,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
         ? body.category
         : 'all'
       let removed = 0
-      if (category === 'audio' || category === 'all') ctx.getHandle().clearDesktopMedia()
+      if (category !== 'lyrics') ctx.getHandle().clearDesktopMedia(category)
       if (category === 'lyrics') {
         removed = (await lyricRecords.clear?.()) ?? 0
       } else if (mediaCache !== undefined) {

@@ -44,6 +44,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
       // non-VIP account may still play the track or receive a free preview.
       // The client sends the default quality it shows in the panel; older URLs
       // without the parameter keep using the host's saved value.
+      const request = cacheWriter?.capture(provider)
       const config = await settings.read()
       const requestedQuality = (params.get('quality') || '').trim()
       const preferred = AUDIO_QUALITY_LEVELS.includes(requestedQuality)
@@ -65,7 +66,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         // asked, as long as it was fetched at the quality the option now asks for.
         // 命中缓存就已经答过这个请求：必须回 true（回 undefined 等于「没处理」，
         // 上层会继续匹配到 404 兜底，再写一次响应）。
-        if (await serveCachedAudio(req, res, provider, id, { quality })) return true
+        if (await serveCachedAudio(req, res, provider, id, { quality, request })) return true
 
         // 2) Miss: resolve the CDN URL and stream it through. Nothing is written here: a
         // song is cached only after /online/played says it was heard to its end.
@@ -80,7 +81,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // No address: a copy of another quality is better than no song (Folia's
           // `playCopyOfAnyLevel`). Only then is the failure reported.
           // 命中缓存就已经答过这个请求：必须回 true，回 undefined 等于「没处理」。
-          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return true
+          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true, request })) return true
           // NetEase answers 404 for region-locked / delisted tracks. Keep the
           // real reason visible instead of blaming the user's login state.
           const message =
@@ -123,7 +124,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           if (res.destroyed) return true
           // The platform gave an address but the request failed; a copy of another level
           // still beats silence, as in Folia's `loadOnlineSongAudioSource`.
-          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true })) return true
+          if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true, request })) return true
           throw error
         } finally {
           clearTimeout(timer)
@@ -328,7 +329,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         if (!res.writableEnded) res.end()
         // Remember how this stream turned out: /online/played only caches a song whose
         // last stream was the real thing, never a provider-marked preview clip.
-        if (provider !== 'fnmusic' && cacheWriter !== null) {
+        if (provider !== 'fnmusic' && request?.audio()) {
           cacheWriter.noteStream(provider, id, { preview: stream.preview === true })
         }
   return true

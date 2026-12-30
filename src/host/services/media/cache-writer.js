@@ -48,14 +48,41 @@ function limitBytesOf(limitGb) {
  */
 export function createCacheWriter(deps) {
   const { mediaCache, omni, providerStore, isAllowedCoverUrl, userAgent, refererFor } = deps
-  /** Songs whose last stream was a provider-marked preview clip. */
   const epochs = new Map()
+  let audioRevision = 0
+  let coverRevision = 0
+
+  // 文件队列只覆盖落盘。较慢的下载和时长探测从请求开始就要记住当时的
+  // 账号、缓存目录与清理次数。setDir 每次真正换目录都会重新绑定 store。
+  function capture(provider) {
+    const epoch = epochs.get(provider)
+    const store = mediaCache.store
+    const audio = audioRevision, cover = coverRevision
+    const current = () => epoch === epochs.get(provider) && store === mediaCache.store
+    return {
+      audio: () => audio === audioRevision && current(),
+      cover: () => cover === coverRevision && current(),
+      reason: () => epoch === epochs.get(provider) ? 'cleared' : 'signed-out',
+    }
+  }
+
+  function clear(category = 'all') {
+    if (category !== 'cover') {
+      audioRevision++
+      previewed.clear()
+      distrusted.clear()
+    }
+    if (category !== 'audio') coverRevision++
+    if (category === 'all') epochs.clear()
+  }
+
   function dropProvider(provider) {
     epochs.set(provider, (epochs.get(provider) || 0) + 1)
     for (const set of [previewed, distrusted]) {
       for (const key of set) if (key.startsWith(provider + ':')) set.delete(key)
     }
   }
+  /** Songs whose last stream was a provider-marked preview clip. */
   const previewed = new Set()
   /** Songs whose cached copy failed to play in this session (Folia's distrust mark). */
   const distrusted = new Set()
@@ -111,12 +138,12 @@ export function createCacheWriter(deps) {
     return stream
   }
 
-  async function storeCover(provider, id, coverUrl) {
+  async function storeCover(provider, id, coverUrl, request = capture(provider)) {
+    if (!request.cover()) return false
     if (typeof coverUrl !== 'string' || coverUrl === '') return false
     if (!isAllowedCoverUrl(coverUrl)) return false
-    const epoch = epochs.get(provider)
     if (await mediaCache.hasCover(provider, id)) return false
-    if (epoch !== epochs.get(provider)) return false
+    if (!request.cover()) return false
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), COVER_TIMEOUT_MS)
     try {
@@ -130,10 +157,10 @@ export function createCacheWriter(deps) {
       if (!mime.startsWith('image/')) return false
       const buffer = Buffer.from(await response.arrayBuffer())
       if (buffer.length < 1024 || buffer.length > MAX_COVER_BYTES) return false
-      if (epoch !== epochs.get(provider)) return false
+      if (!request.cover()) return false
       const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : mime.includes('gif') ? 'gif' : 'jpg'
       const written = await mediaCache.writeCover({ provider, id, mime, ext, buffer })
-      return written !== null
+      return written !== null && request.cover()
     } catch {
       return false
     } finally {
@@ -145,29 +172,29 @@ export function createCacheWriter(deps) {
    * Cache one song after it was played to its end.
    * @returns {Promise<{ stored: boolean, reason?: string, quality?: string, cover?: boolean }>}
    */
-  async function storePlayed(input) {
+  async function storePlayed(input, request) {
     const provider = String(input?.provider || '').trim()
     const id = String(input?.id || '').trim()
     const quality = String(input?.quality || '')
     if (provider === '' || id === '') return { stored: false, reason: 'bad-request' }
-    const epoch = epochs.get(provider)
+    request ??= capture(provider)
     const cacheId = input.cacheId || id
-    const audio = await storeAudio(input, provider, id, cacheId, quality, epoch)
-    if (epoch !== epochs.get(provider)) return { stored: false, reason: 'signed-out' }
+    const audio = await storeAudio(input, provider, id, cacheId, quality, request)
     // Folia cachePlayedTrackAssets 分别判断音频和封面。只清过封面时，音频命中仍能补图。
-    const cover = await storeCover(provider, cacheId, input.coverUrl).catch(() => false)
-    if (epoch !== epochs.get(provider)) return { stored: false, reason: 'signed-out' }
-    if (audio.stored || cover) await mediaCache.prune(limitBytesOf(input.limitGb))
-    return { ...audio, cover }
+    const cover = await storeCover(provider, cacheId, input.coverUrl, request).catch(() => false)
+    if ((audio.stored && request.audio()) || (cover && request.cover())) await mediaCache.prune(limitBytesOf(input.limitGb))
+    const result = request.audio() ? audio : { stored: false, reason: request.reason() }
+    return { ...result, cover: cover && request.cover() }
   }
 
-  async function storeAudio(input, provider, id, cacheId, quality, epoch) {
+  async function storeAudio(input, provider, id, cacheId, quality, request) {
+    if (!request.audio()) return { stored: false, reason: request.reason() }
     if (previewed.has(keyOf(provider, id))) {
       previewed.delete(keyOf(provider, id))
       return { stored: false, reason: 'preview' }
     }
     const existing = await mediaCache.lookup(provider, cacheId)
-    if (epoch !== epochs.get(provider)) return { stored: false, reason: 'signed-out' }
+    if (!request.audio()) return { stored: false, reason: request.reason() }
     if (existing !== null && existing.quality === quality && !isDistrusted(provider, id)) {
       await mediaCache.touch(provider, cacheId)
       return { stored: false, reason: 'cached', quality }
@@ -178,6 +205,7 @@ export function createCacheWriter(deps) {
     } catch {
       return { stored: false, reason: 'no-stream' }
     }
+    if (!request.audio()) return { stored: false, reason: request.reason() }
     if (!stream || typeof stream.url !== 'string' || stream.url === '') {
       return { stored: false, reason: 'no-stream' }
     }
@@ -201,13 +229,14 @@ export function createCacheWriter(deps) {
       const mime = String(response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase()
       if (NON_AUDIO_CONTENT_TYPE.test(mime)) return { stored: false, reason: 'not-audio' }
       const buffer = Buffer.from(await response.arrayBuffer())
+      if (!request.audio()) return { stored: false, reason: request.reason() }
       if (buffer.length < MIN_CACHEABLE_AUDIO_BYTES) return { stored: false, reason: 'too-small' }
       const measured = await (deps.readPlayLength ?? readPlayLength)(buffer, mime)
       const stated = Number(input?.durationSec) > 0 ? Number(input.durationSec) : 0
       const { verdict } = holdPlayLength({ durationMs: stated * 1000 }, measured)
       if (verdict === 'clip') return { stored: false, reason: 'clip' }
       if (existing !== null && verdict !== 'whole') return { stored: false, reason: 'not-whole' }
-      if (epoch !== epochs.get(provider)) return { stored: false, reason: 'signed-out' }
+      if (!request.audio()) return { stored: false, reason: request.reason() }
       const written = await mediaCache.store({
         provider,
         id: cacheId,
@@ -218,7 +247,7 @@ export function createCacheWriter(deps) {
         durationSec: measured > 0 ? measured : stated,
       })
       if (written === null) return { stored: false, reason: 'store-failed' }
-      clearDistrusted(provider, id)
+      if (request.audio()) clearDistrusted(provider, id)
       return { stored: true, quality }
     } catch (error) {
       return { stored: false, reason: error?.name === 'AbortError' ? 'timeout' : 'download-failed' }
@@ -228,6 +257,8 @@ export function createCacheWriter(deps) {
   }
 
   return {
+    capture,
+    clear,
     dropProvider,
     noteStream,
     markDistrusted,
