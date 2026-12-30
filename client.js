@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "36ea8685c65e"
+    var CLIENT_BUILD = "bb912ee5f070"
 
     // ── src/client/app/runtime.js
     /**
@@ -1711,7 +1711,7 @@ window.__ModuleLoader__.load({
         'data.total': '插件数据',
         'data.files': '{size} · {n} 个文件',
         'data.cacheEnable': '缓存歌曲',
-        'data.cacheEnableDesc': '整首听完后缓存；关闭后不再写入。',
+        'data.cacheEnableDesc': '听完后缓存整曲。关闭后保留已有音频，封面仍可单独缓存。',
         'data.cacheLimit': '缓存上限',
         'data.cacheLimitDesc': '空间不足时删最久未播；0 为不限。',
         'data.cacheNoLimit': '不限',
@@ -1721,7 +1721,7 @@ window.__ModuleLoader__.load({
         'data.cacheCovers': '封面',
         'data.cacheLyrics': '歌词缓存',
         'data.cacheClear': '清空',
-        'data.cacheHint': '音频与封面在整首播完后写入；歌词在解析后写入。清空音频会连同这些歌的封面一起删除。',
+        'data.cacheHint': '听完后缓存整曲，加载图片时可缓存封面，解析后缓存歌词。三类缓存可分别清空。',
         'data.hint': '包括设置、洛雪脚本、收藏、歌单、统计、歌词选择与匹配、播放状态、登录凭证、缓存和回收站中的音乐原文件。',
         'data.category.settings': '设置',
         'data.category.favorites': '收藏',
@@ -1771,9 +1771,9 @@ window.__ModuleLoader__.load({
         'data.clearLyricsTitle': '清空歌词缓存',
         'data.clearLyricsText': '会删除已缓存歌词、匹配记录与逐字偏移记忆。',
         'data.clearCoverTitle': '清空封面缓存',
-        'data.clearCoverText': '会删除在线歌曲缓存的封面图片。',
+        'data.clearCoverText': '会删除缓存的封面图片，保留已缓存的音频。',
         'data.clearAudioTitle': '清空媒体缓存',
-        'data.clearAudioText': '会删除缓存的音频文件；这些歌的封面也会一起删除。',
+        'data.clearAudioText': '会删除缓存的音频文件，保留已缓存的封面。',
         'data.clearProfileTitle': '清空分析数据',
         'data.clearProfileText': '会删除自动过渡所用的曲目分析数据。',
         'data.clearBalanceTitle': '清空智能平衡数据',
@@ -4518,7 +4518,7 @@ window.__ModuleLoader__.load({
         'data.total': 'Plugin data',
         'data.files': '{size} · {n} files',
         'data.cacheEnable': 'Cache songs',
-        'data.cacheEnableDesc': 'Cache after a full play; off stops new writes.',
+        'data.cacheEnableDesc': 'Cache songs after a full play. Turning this off keeps existing audio and still allows cover caching.',
         'data.cacheLimit': 'Cache limit',
         'data.cacheLimitDesc': 'Delete least-recently played when full; 0 is unlimited.',
         'data.cacheNoLimit': 'No limit',
@@ -4528,7 +4528,7 @@ window.__ModuleLoader__.load({
         'data.cacheCovers': 'Covers',
         'data.cacheLyrics': 'Lyric cache',
         'data.cacheClear': 'Clear',
-        'data.cacheHint': 'Audio and covers are written after a full play; lyrics when they are resolved. Clearing audio also removes those songs\' covers.',
+        'data.cacheHint': 'Songs are cached after a full play, covers when loaded, and lyrics when resolved. You can clear each category separately.',
         'data.hint': 'Includes settings, LX Music scripts, favorites, playlists, stats, lyric matches, playback state, sign-ins, cache and original music files in the trash.',
         'data.category.settings': 'Settings',
         'data.category.favorites': 'Favorites',
@@ -4578,9 +4578,9 @@ window.__ModuleLoader__.load({
         'data.clearLyricsTitle': 'Clear lyric cache',
         'data.clearLyricsText': 'Deletes cached lyrics, match records and word-timing offset memory.',
         'data.clearCoverTitle': 'Clear cover cache',
-        'data.clearCoverText': 'Deletes cached cover images for online songs.',
+        'data.clearCoverText': 'Deletes cached covers and keeps cached audio.',
         'data.clearAudioTitle': 'Clear media cache',
-        'data.clearAudioText': 'Deletes cached audio files; their covers go too.',
+        'data.clearAudioText': 'Deletes cached audio files and keeps cached covers.',
         'data.clearProfileTitle': 'Clear analysis data',
         'data.clearProfileText': 'Deletes the track analysis used by automatic transitions.',
         'data.clearBalanceTitle': 'Clear smart balance data',

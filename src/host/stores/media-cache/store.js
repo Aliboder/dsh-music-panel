@@ -436,10 +436,7 @@ function cacheAt(root, custom) {
     }
   }
 
-  /**
-   * Empty one category. `audio` (and `all`) also clears the covers of those same songs:
-   * they are that play's assets, as in Folia's media category.
-   */
+  /** Audio and covers are independent categories. Only `all` clears both. */
   async function clear(category) {
     // 即便之前已经初始化过，也须重新确认目录归属，避免用户移动或替换目录后误删。
     if (custom && !await checkCacheFolder(root)) return 0
