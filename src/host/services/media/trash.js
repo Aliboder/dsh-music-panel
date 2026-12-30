@@ -62,14 +62,30 @@ async function exists(path) {
   }
 }
 
+// 只缩短生成的文件名。Windows 的单段上限按 UTF-16 计，常用 Unix 文件系统按字节计。
+// 预留编号、扩展名和恢复记录的空间，按完整码点截断。原名仍保存在恢复记录中。
+function fitStem(stem, reserved) {
+  const size = process.platform === 'win32' ? value => value.length : value => Buffer.byteLength(value)
+  let room = 255 - size(reserved)
+  if (size(stem) <= room) return stem
+  let result = ''
+  for (const point of stem) {
+    room -= size(point)
+    if (room < 0) break
+    result += point
+  }
+  return result
+}
+
 /** Find a free restore target, keeping the original name when possible. */
 async function freeTarget(path) {
   if (!(await exists(path))) return path
   const extension = extname(path)
-  const stem = extension === '' ? path : path.slice(0, -extension.length)
+  const stem = basename(path, extension)
   let index = 1
   for (;;) {
-    const candidate = index === 1 ? `${stem} (restored)${extension}` : `${stem} (restored ${index})${extension}`
+    const suffix = index === 1 ? ` (restored)${extension}` : ` (restored ${index})${extension}`
+    const candidate = join(dirname(path), fitStem(stem, suffix) + suffix)
     if (!(await exists(candidate))) return candidate
     index += 1
   }
@@ -82,10 +98,10 @@ export function createTrash({ dir, getRoots }) {
   async function moveIn(file, originalPath) {
     if (!isAbsolute(originalPath)) throw entryError('缺少原文件路径', 'NO_PATH')
     await mkdir(dir, { recursive: true })
-    const target = join(
-      dir,
-      `${Date.now().toString(36)}-${randomBytes(3).toString('hex')}-${basename(file)}`,
-    )
+    const prefix = `${Date.now().toString(36)}-${randomBytes(3).toString('hex')}-`
+    const extension = extname(file)
+    const stem = fitStem(basename(file, extension), prefix + extension + SIDECAR)
+    const target = join(dir, prefix + stem + extension)
     // If the recovery record cannot be saved, leave the original untouched.
     await writeFile(target + SIDECAR, JSON.stringify({
       path: originalPath, name: basename(file), at: Date.now(),

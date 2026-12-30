@@ -102,5 +102,42 @@ assert.equal(await readFile(second, 'utf8'), 'second')
 res = fakeRes()
 await handle(fakeReq('/music/trash'), res)
 assert.deepEqual(res.json().entries.map(item => item.id).sort(), ['late.wav', 'legacy.wav'])
+
+// The original filename fits on disk, but adding the trash id, metadata extension or
+// collision suffix would exceed a filesystem component. Keep every existing copy intact.
+const longName = 't'.repeat(237) + '🎵🎵🎵.wav'
+const longPath = join(root, longName)
+async function moveLong(contents) {
+  await writeFile(longPath, contents)
+  const response = fakeRes()
+  await handle(post('/music/remove', { paths: [longPath], confirm: 'move-to-trash' }), response)
+  assert.deepEqual(response.json().failed, [])
+  const listing = fakeRes()
+  await handle(fakeReq('/music/trash'), listing)
+  const entry = listing.json().entries.find(row => row.originalPath === longPath)
+  assert.equal(entry.name, longName)
+  assert.ok(entry.id.isWellFormed())
+  assert.equal(await readFile(join(home, 'trash', entry.id), 'utf8'), contents)
+  return entry.id
+}
+async function recover(id) {
+  const response = fakeRes()
+  await handle(post('/music/trash/restore', { id }), response)
+  assert.equal(response.status, 200)
+  return response.json().path
+}
+assert.equal(await recover(await moveLong('original long file')), longPath)
+assert.equal(await readFile(longPath, 'utf8'), 'original long file')
+const longId = await moveLong('first long file')
+const anotherId = await moveLong('second long file')
+await writeFile(longPath, 'current long file')
+const firstCopy = await recover(longId)
+const secondCopy = await recover(anotherId)
+assert.match(firstCopy, / \(restored\)\.wav$/)
+assert.match(secondCopy, / \(restored 2\)\.wav$/)
+assert.ok(firstCopy.isWellFormed() && secondCopy.isWellFormed())
+assert.equal(await readFile(firstCopy, 'utf8'), 'first long file')
+assert.equal(await readFile(secondCopy, 'utf8'), 'second long file')
+assert.equal(await readFile(longPath, 'utf8'), 'current long file')
 console.log('trash.test.mjs ok')
 
