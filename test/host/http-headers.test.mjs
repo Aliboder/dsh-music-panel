@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { fail, sendJson } from '../../src/host/http/http.js'
+import { handleStreamingRoutes } from '../../src/host/http/routes/online/streaming.js'
 
 function fakeRes({ headersSent = false, writableEnded = false, destroyed = false } = {}) {
   const calls = []
@@ -50,12 +51,35 @@ test('fail：不会在已发送的响应上抛 ERR_HTTP_HEADERS_SENT', () => {
 })
 
 test('流式路由：缓存命中必须回 true，否则会落到 404 兜底再写一次响应', async () => {
-  const { readFile } = await import('node:fs/promises')
-  const file = new URL('../../src/host/http/routes/online/streaming.js', import.meta.url)
-  const lines = (await readFile(file, 'utf8')).split('\n').filter((line) => line.includes('if (await serveCachedAudio('))
-  assert.ok(lines.length >= 3, '应有三处缓存命中分支')
-  for (const line of lines) {
-    // 回 undefined 就是「没处理」：上层会继续走到 404，把已发出去的响应再写一次。
-    assert.match(line.trim(), /^if \(await serveCachedAudio\(.*\) return true$/)
+  for (const source of ['同档命中', '平台无地址', '读取失败']) {
+    for (const mode of ['整曲', '分段', '直连']) {
+      const res = fakeRes()
+      const attempts = []
+      const params = new URLSearchParams({ provider: 'test', id: 'track', quality: 'high' })
+      if (mode === '直连') params.set('direct', '1')
+      const handled = await handleStreamingRoutes({
+        settings: { read: async () => ({}) },
+        isOnlineSource: () => true,
+        onlineFailureOf: () => ({ case: 'network' }),
+        resolveStreamInfo: async () => source === '平台无地址' ? { url: '' } :
+          { url: 'fixture', open: async () => { throw new Error('offline') } },
+        serveCachedAudio(req, response, provider, id, options) {
+          attempts.push(options.quality || 'any')
+          if (source !== '同档命中' && !options.anyQuality) return false
+          response.writeHead(200)
+          response.end('cached')
+          return true
+        },
+      }, { headers: mode === '分段' ? { range: 'bytes=16-' } : {} }, res,
+      { pathname: '/online/stream', method: 'GET', params })
+      assert.equal(handled, true, source + mode)
+      assert.deepEqual(attempts, mode === '整曲' && source !== '同档命中' ? ['high', 'any'] : ['high'])
+      if (source === '同档命中' || mode === '整曲') {
+        assert.deepEqual(res.calls, [['writeHead', 200], ['end', 'cached']])
+      } else {
+        assert.equal(res.calls.length, 2)
+        assert.equal(res.calls[0][1], source === '平台无地址' ? 404 : 502)
+      }
+    }
   }
 })
