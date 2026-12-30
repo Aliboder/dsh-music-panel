@@ -4,8 +4,8 @@
  * The client only reports a track after it reached its end. This service then fetches the
  * audio itself and decides whether what came back may stand in for the song: a preview clip,
  * an error page, a file shorter than half the song is never stored, and a copy already on
- * disk is only written over by a file proven to be (almost) the whole song. A successful write
- * also takes the cover, prunes the store, and clears the "this copy failed to play" mark.
+ * disk is only written over by a file proven to be (almost) the whole song. The cover has a
+ * separate lifetime. Either write counts towards the shared size limit.
  *
  * Everything here mirrors Folia's `playedTrackCache.ts` / `wholeSongCheck.ts` /
  * `mediaCacheGuard.ts`; the thresholds are theirs.
@@ -114,7 +114,9 @@ export function createCacheWriter(deps) {
   async function storeCover(provider, id, coverUrl) {
     if (typeof coverUrl !== 'string' || coverUrl === '') return false
     if (!isAllowedCoverUrl(coverUrl)) return false
+    const epoch = epochs.get(provider)
     if (await mediaCache.hasCover(provider, id)) return false
+    if (epoch !== epochs.get(provider)) return false
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), COVER_TIMEOUT_MS)
     try {
@@ -128,6 +130,7 @@ export function createCacheWriter(deps) {
       if (!mime.startsWith('image/')) return false
       const buffer = Buffer.from(await response.arrayBuffer())
       if (buffer.length < 1024 || buffer.length > MAX_COVER_BYTES) return false
+      if (epoch !== epochs.get(provider)) return false
       const ext = mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : mime.includes('gif') ? 'gif' : 'jpg'
       const written = await mediaCache.writeCover({ provider, id, mime, ext, buffer })
       return written !== null
@@ -147,12 +150,22 @@ export function createCacheWriter(deps) {
     const id = String(input?.id || '').trim()
     const quality = String(input?.quality || '')
     if (provider === '' || id === '') return { stored: false, reason: 'bad-request' }
+    const epoch = epochs.get(provider)
+    const cacheId = input.cacheId || id
+    const audio = await storeAudio(input, provider, id, cacheId, quality, epoch)
+    if (epoch !== epochs.get(provider)) return { stored: false, reason: 'signed-out' }
+    // Folia cachePlayedTrackAssets 分别判断音频和封面。只清过封面时，音频命中仍能补图。
+    const cover = await storeCover(provider, cacheId, input.coverUrl).catch(() => false)
+    if (epoch !== epochs.get(provider)) return { stored: false, reason: 'signed-out' }
+    if (audio.stored || cover) await mediaCache.prune(limitBytesOf(input.limitGb))
+    return { ...audio, cover }
+  }
+
+  async function storeAudio(input, provider, id, cacheId, quality, epoch) {
     if (previewed.has(keyOf(provider, id))) {
       previewed.delete(keyOf(provider, id))
       return { stored: false, reason: 'preview' }
     }
-    const epoch = epochs.get(provider)
-    const cacheId = input.cacheId || id
     const existing = await mediaCache.lookup(provider, cacheId)
     if (epoch !== epochs.get(provider)) return { stored: false, reason: 'signed-out' }
     if (existing !== null && existing.quality === quality && !isDistrusted(provider, id)) {
@@ -206,9 +219,7 @@ export function createCacheWriter(deps) {
       })
       if (written === null) return { stored: false, reason: 'store-failed' }
       clearDistrusted(provider, id)
-      await mediaCache.prune(limitBytesOf(input?.limitGb))
-      const cover = await storeCover(provider, cacheId, input?.coverUrl)
-      return { stored: true, quality, cover }
+      return { stored: true, quality }
     } catch (error) {
       return { stored: false, reason: error?.name === 'AbortError' ? 'timeout' : 'download-failed' }
     } finally {

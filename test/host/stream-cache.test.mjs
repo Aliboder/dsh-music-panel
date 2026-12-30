@@ -67,6 +67,42 @@ test('预取和点播合并请求，清理和注销不会被迟到的凭据覆�
   }
 })
 
+test('只清封面后听完已有音频的歌曲可以补图，封面命中不重下且计入容量上限', async t => {
+  const { createCacheWriter } = await import('../../src/host/services/media/cache-writer.js')
+  const actions = []
+  let covered = false
+  const item = { provider: 'test', id: 'song', cacheId: 'account-song', coverUrl: 'https://fixture.invalid/art',
+    durationSec: 180, quality: 'high', limitGb: 1 }
+  t.mock.method(globalThis, 'fetch', async url => {
+    actions.push(['fetch', url])
+    return new Response(new Uint8Array(2048), { headers: { 'content-type': 'image/jpeg' } })
+  })
+  const writer = createCacheWriter({
+    mediaCache: {
+      lookup: async () => ({ quality: 'high' }),
+      touch: async () => {},
+      hasCover: async () => covered,
+      async writeCover(entry) { covered = true; actions.push(['cover', entry.id]); return entry },
+      async prune(limit) { actions.push(['prune', limit]) },
+    },
+    omni: { stream() { assert.fail('同一档位的音频无需重取') } },
+    isAllowedCoverUrl: url => url === item.coverUrl,
+    refererFor: () => '',
+  })
+  const filled = await writer.storePlayed(item)
+  assert.equal(filled.reason, 'cached')
+  assert.equal(filled.cover, true)
+  assert.equal((await writer.storePlayed(item)).cover, false)
+  assert.deepEqual(actions, [['fetch', item.coverUrl], ['cover', item.cacheId], ['prune', 1024 ** 3]])
+  covered = false
+  writer.noteStream(item.provider, item.id, { preview: true })
+  const preview = await writer.storePlayed(item)
+  assert.equal(preview.reason, 'preview')
+  assert.equal(preview.stored, false)
+  assert.equal(preview.cover, true)
+  assert.equal(actions.length, 6)
+})
+
 test('过短的新副本不会误删旧音频，同音质坏缓存可以自动修复', async () => {
   const {createCacheWriter} = await import('../../src/host/services/media/cache-writer.js')
   let length = 30
