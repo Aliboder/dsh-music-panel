@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "a9923298b65d"
+    var CLIENT_BUILD = "f53b6c030189"
 
     // ── src/client/app/runtime.js
     /**
@@ -31683,6 +31683,7 @@ window.__ModuleLoader__.load({
       var elements = { A: null, B: null }
       // A deck can be reused before the previous song ever reports its metadata.
       var seekRevision = { A: 0, B: 0 }
+      var playRevision = { A: 0, B: 0 }
       var listeners = []
       var activeDeck = 'A'
       var fadeEnabled = config.playbackFade !== false
@@ -31849,36 +31850,45 @@ window.__ModuleLoader__.load({
       function play(deck, playOptions) {
         var element = elements[deck]
         if (!element) return Promise.resolve(false)
+        // 同一元素会复用于下一首。Folia 的 isCurrent 检查也要覆盖原地重试、暂停与卸载。
+        var revision = ++playRevision[deck]
+        var source = element.src
+        function isCurrent() {
+          return !disposed && revision === playRevision[deck] && elements[deck] === element && element.src === source
+        }
         var withFade = !(playOptions !== null && typeof playOptions === 'object' && playOptions.fade === false)
         var controller = withFade ? fadeController() : null
         var token = controller === null ? null : controller.prepareFadeIn()
+        function failed(error) {
+          if (controller !== null) controller.abortFadeIn(token)
+          if (!isCurrent()) return false
+          onError({ deck: deck, active: deck === activeDeck, message: String(error && error.message ? error.message : error) })
+          return false
+        }
         var started
         try {
           started = element.play()
         } catch (error) {
-          if (controller !== null) controller.abortFadeIn(token)
-          onError({ deck: deck, active: deck === activeDeck, message: String(error && error.message ? error.message : error) })
-          return Promise.resolve(false)
+          return Promise.resolve(failed(error))
         }
         return Promise.resolve(started)
           .then(function () {
-            if (disposed) return false
+            if (!isCurrent()) {
+              if (controller !== null) controller.abortFadeIn(token)
+              return false
+            }
             if (controller !== null) controller.runFadeIn(token)
             emitState(deck)
             return true
           })
-          .catch(function (error) {
-            if (controller !== null) controller.abortFadeIn(token)
-            if (!disposed) {
-              onError({ deck: deck, active: deck === activeDeck, message: String(error && error.message ? error.message : error) })
-            }
-            return false
-          })
+          .catch(failed)
       }
 
       function pause(deck) {
         var element = elements[deck]
-        if (!element || element.paused) return Promise.resolve(false)
+        if (!element) return Promise.resolve(false)
+        playRevision[deck]++
+        if (element.paused) return Promise.resolve(false)
         var controller = fadeController()
         if (controller !== null && controller.fadeOutThen(function () {
           element.pause()
@@ -31899,6 +31909,8 @@ window.__ModuleLoader__.load({
         var revision = ++seekRevision[deck]
         // 主音频元素可以独立播放。没有 Web Audio 时不能启动需要淡出和混音的备用元素。
         if (graph.ensure() === null && deck !== activeDeck) return Promise.resolve(false)
+        playRevision[deck]++
+        if (fade !== null && deck === activeDeck) fade.cancel()
         element.pause()
         element.src = source
         try {
@@ -31950,6 +31962,8 @@ window.__ModuleLoader__.load({
 
       function stop(deck) {
         seekRevision[deck]++
+        playRevision[deck]++
+        if (fade !== null && deck === activeDeck) fade.cancel()
         var element = elements[deck]
         if (!element) return
         try {

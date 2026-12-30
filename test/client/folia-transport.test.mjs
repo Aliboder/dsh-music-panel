@@ -152,6 +152,34 @@ assert.equal(await transport.pause('A'), true)
 assert.equal(elements.A.paused, true, 'pause stops the deck')
 assert.equal(transport.getState().playing, false)
 
+// Chromium rejects the old play() after pause/load. That promise belongs to the
+// previous attempt even though both requests use the same element.
+const nativePlay = elements.A.play
+for (const action of ['load', 'pause', 'stop', 'play']) {
+  const pending = Promise.withResolvers()
+  elements.A.play = () => { elements.A.paused = false; return pending.promise }
+  const stale = transport.play('A')
+  elements.A.play = nativePlay
+  if (action === 'load') await transport.load('A', 'replacement.mp3')
+  else if (action === 'play') await transport.play('A')
+  else await transport[action]('A')
+  pending.reject(new DOMException('old start ' + action, action === 'load' ? 'NotSupportedError' : 'AbortError'))
+  assert.equal(await stale, false)
+  assert.deepEqual(errors, [], action + ' must retire the old play promise')
+}
+await transport.pause('A')
+const slowStart = Promise.withResolvers()
+elements.A.play = () => slowStart.promise
+const replaced = transport.play('A')
+await transport.load('A', 'new-track.mp3')
+slowStart.resolve()
+assert.equal(await replaced, false, 'a late success does not start a new fade or signal playback')
+elements.A.play = async () => { throw new DOMException('current file failed', 'NotSupportedError') }
+assert.equal(await transport.play('A'), false)
+assert.equal(errors.length, 1)
+assert.equal(errors.pop().message, 'current file failed')
+elements.A.play = nativePlay
+
 await transport.load('B', 'b.mp3', { autoplay: false })
 assert.equal(elements.B.src, 'b.mp3')
 assert.equal(elements.B.paused, true, 'the incoming deck stays silent until the blend')
