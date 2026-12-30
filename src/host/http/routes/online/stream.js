@@ -2,6 +2,8 @@
  * 在线取流工具：UA/Referer、MIME 嗅探、上游响应转发、ReplayGain 头、质量阶梯与歌曲键。
  */
 
+import { audioQualityLevelsOf, UNLISTED_AUDIO_QUALITY_LEVELS } from '../../../providers/sources/quality.js'
+
 export const ONLINE_UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 
@@ -182,17 +184,18 @@ export function onlineReferer(provider) {
   return ONLINE_REFERERS[provider] || 'https://www.kugou.com/'
 }
 
-/** Folia's quality ladder, lowest first; only used when a resolved URL is dead. */
-export const ONLINE_QUALITY_LADDER = ['standard', 'high', 'lossless', 'hires']
+/** 未声明档位时和 Folia 一样用四档，只有显式支持 ultra 的音源才有第五档。 */
+export const ONLINE_QUALITY_LADDER = UNLISTED_AUDIO_QUALITY_LEVELS
 
 export function rangeStartOf(value) {
   const match = /^bytes=(\d+)-(\d*)$/.exec(String(value || '').trim())
   return match === null ? null : Number.parseInt(match[1], 10)
 }
 
-export function nextLowerOnlineQuality(quality) {
-  const index = ONLINE_QUALITY_LADDER.indexOf(quality)
-  return index > 0 ? ONLINE_QUALITY_LADDER[index - 1] : null
+export function nextLowerOnlineQuality(quality, listed) {
+  const levels = audioQualityLevelsOf(listed)
+  const index = levels.indexOf(quality)
+  return index > 0 ? levels[index - 1] : null
 }
 
 /**

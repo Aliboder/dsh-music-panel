@@ -8,6 +8,7 @@ import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
+import { AUDIO_QUALITY_LEVELS } from '../../../providers/sources/quality.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
@@ -45,7 +46,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
       // without the parameter keep using the host's saved value.
       const config = await settings.read()
       const requestedQuality = (params.get('quality') || '').trim()
-      const preferred = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
+      const preferred = AUDIO_QUALITY_LEVELS.includes(requestedQuality)
         ? requestedQuality
         : config.onlineQuality || 'standard'
       // Folia's omni resolves the stored preference against the levels the source tells apart
@@ -165,7 +166,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // 404 for a resolved level means that level is unavailable to this
           // account, not that the song is unplayable: retry one level lower.
           if (!req.desktopTrack && supportsLegacyStream && upstream.status === 404) {
-            const lower = nextLowerOnlineQuality(quality)
+            const lower = nextLowerOnlineQuality(quality, omni.qualityLevels(provider))
             if (lower !== null) {
               if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
               const retryUrl = new URL(req.url ?? '/', 'http://localhost')
@@ -189,7 +190,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // encodings under one Content-Range. MSE's single full request may still use
           // the quality ladder, but a Range request may only re-sign the same quality.
           const directStream = params.get('direct') === '1'
-          const nextQuality = refreshed === 0 || hasRange || directStream ? quality : nextLowerOnlineQuality(quality)
+          const nextQuality = refreshed === 0 || hasRange || directStream ? quality : nextLowerOnlineQuality(quality, omni.qualityLevels(provider))
           if (!alreadyDegraded && retriableCdnStatus(upstream.status) && refreshed < 2 && nextQuality !== null) {
             if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
             const retryUrl = new URL(req.url ?? '/', 'http://localhost')

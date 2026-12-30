@@ -9,6 +9,7 @@ import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
+import { AUDIO_QUALITY_LEVELS } from '../../../providers/sources/quality.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
@@ -48,7 +49,7 @@ export async function handleCacheRoutes(ctx, req, res, route) {
       if (provider === 'fnmusic') return ok(res, 200, { ok: true, stored: false, reason: 'private-library' })
       if (cacheWriter === null) return ok(res, 200, { ok: true, stored: false, reason: 'unavailable' })
       const requestedQuality = String(body?.quality || '')
-      const preferred = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
+      const preferred = AUDIO_QUALITY_LEVELS.includes(requestedQuality)
         ? requestedQuality
         : (await settings.read()).onlineQuality || 'standard'
       // Record a copy at the level the stream route would ask at (preference clamped to the levels

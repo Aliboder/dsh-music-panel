@@ -3,6 +3,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { audioQualityLevelsOf, resolveAudioQuality } from '../../src/host/providers/sources/quality.js'
 import { createOmni } from '../../src/host/providers/sources/omni.js'
+import { registry } from '../../src/host/providers/sources/index.js'
+import { createOnlineRoutes } from '../../src/host/http/routes/online.js'
+import { nextLowerOnlineQuality } from '../../src/host/http/routes/online/stream.js'
+import { fakeReq, fakeRes } from '../helpers.mjs'
 
 test('平台列出的档位保持从低到高的顺序；列出的都不是已知档位时按未列出四档', () => {
   assert.deepEqual(audioQualityLevelsOf(['lossless', 'standard', 'high']), ['standard', 'high', 'lossless'])
@@ -58,4 +62,46 @@ test('取流、预检与写入缓存三处都用同一个夹取后的档位', as
   assert.match(read('src/host/http/routes/online/streaming.js'), /const quality = omni\.qualityFor\(provider, preferred\)/)
   assert.match(read('src/host/http/routes/online.js'), /const level = omni\.qualityFor\(provider, quality\)/)
   assert.match(read('src/host/http/routes/online/cache.js'), /const quality = omni\.qualityFor\(provider, preferred\)/)
+})
+
+test('失效地址只降到音源实际提供的下一档，最低档不重复请求', () => {
+  assert.equal(nextLowerOnlineQuality('lossless'), 'high')
+  assert.equal(nextLowerOnlineQuality('lossless', ['ultra', 'high', 'lossless']), 'ultra')
+  assert.equal(nextLowerOnlineQuality('ultra', ['ultra', 'standard']), 'standard')
+  assert.equal(nextLowerOnlineQuality('high', ['high', 'lossless']), null)
+})
+
+test('三个 HTTP 入口按音源声明处理 ultra，不支持时退到 high', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(new Uint8Array([73, 68, 51, 3]), {
+    headers: { 'content-type': 'audio/mpeg', 'content-length': '4' },
+  }))
+  const routes = createOnlineRoutes({
+    settings: { read: async () => ({ onlineQuality: 'standard' }) },
+    profileState() {}, vipInfoState() {}, vipState() {}, invalidateProviderCaches() {},
+    mediaCache: { lookup: async () => null },
+  })
+  t.after(routes.clearDesktopMedia)
+  for (const expected of ['ultra', 'high']) {
+    const provider = 'quality-' + expected
+    const requests = []
+    registry.register({
+      id: provider, kind: 'online', displayName: 'Quality Test',
+      qualityLevels: ['standard', 'high', ...(expected === 'ultra' ? ['ultra'] : []), 'lossless'],
+      async stream(id, ctx, quality) {
+        requests.push([id, quality])
+        return { url: 'https://fixture.invalid/' + id, quality }
+      },
+    })
+    t.after(() => registry.unregister(provider))
+    for (const id of ['stream-info', 'stream', 'played']) {
+      const method = id === 'played' ? 'POST' : 'GET'
+      const params = { provider, id, quality: 'ultra' }
+      const url = new URL('http://localhost/music/online/' + id + '?' + new URLSearchParams(params))
+      const res = fakeRes()
+      await routes(fakeReq(url.pathname + url.search, method, {}, method === 'POST' ? JSON.stringify(params) : ''), res,
+        { url, pathname: '/online/' + id, method, params: url.searchParams })
+      assert.equal(res.status, 200, res.body)
+    }
+    assert.deepEqual(requests, ['stream-info', 'stream', 'played'].map(id => [id, expected]))
+  }
 })

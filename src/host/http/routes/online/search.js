@@ -23,6 +23,7 @@ import { isAllowedCoverUrl } from '../../url-safety.js'
 import { readTrackMeta } from '../../../services/media/meta.js'
 import { createCacheWriter } from '../../../services/media/cache-writer.js'
 import { omni } from '../../../providers/sources/index.js'
+import { AUDIO_QUALITY_LEVELS } from '../../../providers/sources/quality.js'
 import { createFoliaLoginBridge } from '../../../providers/login/folia-session.js'
 import { createSourceAuthPort } from '../../../providers/login/source-auth.js'
 import { loginFailureOf } from '../../../services/core/login-failure.js'
@@ -145,7 +146,7 @@ export async function handleSearchRoutes(ctx, req, res, route) {
       }
       const config = await settings.read()
       const requestedQuality = (params.get('quality') || '').trim()
-      const quality = ['standard', 'high', 'lossless', 'hires'].includes(requestedQuality)
+      const quality = AUDIO_QUALITY_LEVELS.includes(requestedQuality)
         ? requestedQuality
         : config.onlineQuality || 'standard'
       try {
