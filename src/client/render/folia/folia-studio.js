@@ -42,12 +42,18 @@ function MpStudioPreview(props) {
 }
 
 function mpStudioSettings(api, prefs, mode, changeMode) {
+  function smartBeat(current) {
+    return {
+      mode: current.lyricBeatEnabled ? current.lyricBeatCachedOnly ? 'cached' : 'on' : 'off',
+      effects: current.lyricBeatEffects || {},
+    }
+  }
   var state = Object.assign({}, prefs, {
     storedCappellaEmojiPack: prefs.cappellaCustomEmojiImages || [],
     storedCappellaAvatarPack: prefs.cappellaCustomAvatarImages || [],
     visualizerMode: mode,
     visualizerBackgroundMode: prefs.bgMode,
-    smartBeat: { mode: prefs.lyricBeatEnabled ? prefs.lyricBeatCachedOnly ? 'cached' : 'on' : 'off', effects: prefs.lyricBeatEffects || {} },
+    smartBeat: smartBeat(prefs),
     lyricRenderQuality: { scale: prefs.lyricRenderScale, antialias: prefs.lyricAntialias },
     randomVisualizerModePerSong: prefs.lyricStyle === MP_RANDOM_STYLE_ID,
     randomVisualizerModes: mpStyleRandomPool(prefs.lyricStyleRandomPool),
@@ -64,22 +70,13 @@ function mpStudioSettings(api, prefs, mode, changeMode) {
       savePrefs({ lyricStyleRandomPool: next })
     },
     handleSetSmartBeat: function (patch) {
-      var result = {}
-      if (patch.mode) {
-        result.lyricBeatEnabled = patch.mode !== 'off'
-        result.lyricBeatCachedOnly = patch.mode === 'cached'
-      }
-      if (patch.effects) {
-        var effects = Object.assign({}, readPrefs().lyricBeatEffects)
-        Object.keys(patch.effects).forEach(function (key) {
-          var old = effects[key] || {}
-          var value = patch.effects[key]
-          effects[key] = Object.assign({}, old, value)
-          if (value.parts) effects[key].parts = Object.assign({}, old.parts, value.parts)
-        })
-        result.lyricBeatEffects = effects
-      }
-      savePrefs(result)
+      // 对应 Folia useVisualizerSettingsStore。连续输入可能早于下一次渲染，始终基于最新设置合并。
+      var next = mpLibraryTools().resolveSmartBeatSettings(patch, smartBeat(readPrefs()))
+      savePrefs({
+        lyricBeatEnabled: next.mode !== 'off',
+        lyricBeatCachedOnly: next.mode === 'cached',
+        lyricBeatEffects: next.effects,
+      })
     },
   })
   api.getStoredVisualizerTunings().forEach(function (def) {

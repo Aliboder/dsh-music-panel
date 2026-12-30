@@ -17,6 +17,12 @@ function normalizeAmbientLyricsPrefs(prefs) {
   prefs.chatLyricsFrameRate = mpParseChatFrameRate(prefs.chatLyricsFrameRate)
 }
 
+// 旧版首次只调强度时会缺少 on。播放舞台和样式面板在加载分包前就要读到完整设置。
+function normalizeLyricBeatEffects(effects) {
+  if (!effects || typeof effects !== 'object' || !Object.keys(effects).length) return {}
+  return mpLibraryTools().resolveSmartBeatSettings({ effects: effects }).effects
+}
+
 function readPrefs() {
   var merged = {}
   Object.keys(PREF_DEFAULTS).forEach(function (key) {
@@ -53,6 +59,7 @@ function readPrefs() {
   if (migratePrefs(merged, parsed)) dropped = true
   normalizeTuningPrefs(merged)
   merged.lyricBeatCachedOnly = merged.lyricBeatCachedOnly === true
+  merged.lyricBeatEffects = normalizeLyricBeatEffects(merged.lyricBeatEffects)
   merged.visualizerOpacity = Number.isFinite(merged.visualizerOpacity) ? Math.max(0, Math.min(1, merged.visualizerOpacity)) : 1
   merged.hideTranslationSubtitle = merged.hideTranslationSubtitle === true
   merged.subtitleFontInheritsLyrics = merged.subtitleFontInheritsLyrics !== false
@@ -128,7 +135,7 @@ function savePrefs(patch, requireStorageWrite) {
   var next = readPrefs()
   if (patch !== null && typeof patch === 'object') {
     Object.keys(patch).forEach(function (key) {
-      next[key] = patch[key]
+      next[key] = key === 'lyricBeatEffects' ? normalizeLyricBeatEffects(patch[key]) : patch[key]
     })
   }
   normalizeAmbientLyricsPrefs(next)

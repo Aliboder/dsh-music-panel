@@ -55,8 +55,8 @@ test('两个入口合并旧键、单样式渲染覆盖、背景和节拍，重�
   edit.handleSetTemperaTuning({ colorMode: 'gradient' })
   edit.handleSetCladdaghTuning({ translationScale: 1.3 })
   edit.handleSetLatentBackgroundTuning({ displayMode: 'mesh' })
-  edit.handleSetSmartBeat({ mode: 'cached', effects: { test: { on: false } } })
-  edit.handleSetSmartBeat({ effects: { test: { strength: 0.7 } } })
+  edit.handleSetSmartBeat({ mode: 'cached', effects: { 'sonnet.lensTear': { on: false } } })
+  edit.handleSetSmartBeat({ effects: { 'sonnet.lensTear': { strength: 0.7 } } })
   const next = state()
   assert.equal(next.sonnetTuning.cameraIntensity, 1.25)
   assert.equal(next.sonnetTuning.textureResolution, 2)
@@ -66,8 +66,8 @@ test('两个入口合并旧键、单样式渲染覆盖、背景和节拍，重�
   assert.equal(next.claddaghTuning.translationScale, 1.3)
   assert.equal(next.latentBackgroundTuning.displayMode, 'mesh')
   assert.equal(next.smartBeat.mode, 'cached')
-  assert.equal(next.smartBeat.effects.test.on, false)
-  assert.equal(next.smartBeat.effects.test.strength, 0.7)
+  assert.equal(next.smartBeat.effects['sonnet.lensTear'].on, false)
+  assert.equal(next.smartBeat.effects['sonnet.lensTear'].strength, 0.7)
   next.handleResetSonnetTuning()
   assert.equal(state().sonnetTuning.textureResolution, 1.5)
   assert.equal(state().sonnetTuning.render.antialias, 'global')
@@ -79,6 +79,41 @@ test('两个入口合并旧键、单样式渲染覆盖、背景和节拍，重�
   assert.equal(state().lyricFontWeight, null)
   assert.equal(state().subtitleFontInheritsLyrics, true)
   assert.equal(state().visualizerOpacity, 1)
+})
+
+test('首次调整随拍强度保留默认开启状态，连续调节不覆盖其他效果和分项', () => {
+  const { state, disk } = studio()
+  const edit = state()
+  edit.handleSetSmartBeat({ mode: 'cached' })
+  edit.handleSetSmartBeat({ effects: { 'tune.actorBeat': { strength: 1.05 } } })
+  edit.handleSetSmartBeat({ effects: { 'diorama.ripple': { on: false } } })
+  edit.handleSetSmartBeat({ effects: { 'hanabi.beatPulse': { parts: { light: 0.4 } } } })
+  edit.handleSetSmartBeat({ effects: { 'hanabi.beatPulse': { parts: { zoom: 1.2 } } } })
+  const saved = JSON.parse(disk.get('music.prefs.v2'))
+  assert.deepEqual(saved.lyricBeatEffects['tune.actorBeat'], { on: true, strength: 1.05 })
+  assert.deepEqual(saved.lyricBeatEffects['diorama.ripple'], { on: false, strength: 1 })
+  assert.deepEqual(saved.lyricBeatEffects['hanabi.beatPulse'], { on: true, strength: 1, parts: { light: 0.4, zoom: 1.2 } })
+  assert.equal(state().smartBeat.mode, 'cached')
+})
+
+test('旧档和导入的随拍设置补全缺项，保留关闭和零强度，沿用 Folia 的范围与效果键校验', () => {
+  const { state, sandbox, disk } = studio()
+  const effects = {
+    'machi.neonPulse': { strength: 0 },
+    'sonnet.lensTear': { on: false },
+    'diorama.ripple': { strength: 5 },
+    invalid: { strength: 1 },
+  }
+  const expected = {
+    'machi.neonPulse': { on: true, strength: 0 },
+    'sonnet.lensTear': { on: false, strength: 1 },
+    'diorama.ripple': { on: true, strength: 2 },
+  }
+  disk.set('music.prefs.v2', JSON.stringify({ lyricBeatEffects: effects }))
+  assert.deepEqual(JSON.parse(JSON.stringify(sandbox.readPrefs().lyricBeatEffects)), expected)
+  assert.equal(state().smartBeat.effects['machi.neonPulse'].on, true)
+  sandbox.savePrefs({ lyricBeatEffects: effects })
+  assert.deepEqual(JSON.parse(disk.get('music.prefs.v2')).lyricBeatEffects, expected)
 })
 
 test('心象仅重置面板上的渲染和笔画，群唱校验已上传的表情包', () => {

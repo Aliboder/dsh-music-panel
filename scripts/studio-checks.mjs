@@ -139,6 +139,14 @@ export async function checkStudio(page) {
     await click(studio.locator('section'), name)
     await page.waitForTimeout(200)
     await checkSegments(name)
+    if (name === '调谐') {
+      const strength = side.locator('input[type=range][min="0"][max="2"]').first()
+      await strength.press('ArrowRight')
+      await page.waitForFunction(() => panel.prefsStore.get().lyricBeatEffects['tune.actorBeat']?.strength > 1)
+      assert.equal(await page.evaluate(() => panel.prefsStore.get().lyricBeatEffects['tune.actorBeat'].on), true)
+      await strength.press('ArrowLeft')
+      await page.waitForFunction(() => panel.prefsStore.get().lyricBeatEffects['tune.actorBeat']?.strength === 1)
+    }
     if (name === '镜台') {
       const canvas = studio.locator('section [data-visualizer-style=diorama] canvas').first()
       const speed = side.locator('input[type=range][min="0.55"][max="1.85"]').first()

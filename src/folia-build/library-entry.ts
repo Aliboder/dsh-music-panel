@@ -4,6 +4,7 @@ export { sanitizeDownloadFileName } from '../../folia/src/utils/downloadFileName
 export { normalizeLocalLibraryName, cleanLocalLibraryName, splitLocalLibraryArtistNames } from '../../folia/src/utils/localLibraryNames'
 export { createLocalMetadataFillQueue } from '../../folia/src/services/localMetadataFillQueue'
 export { normalizeLyricRenderQuality, normalizeLyricRenderOverride, resolveLyricRenderQuality, resolveLyricPixelRatio } from '../../folia/src/utils/lyricRenderQuality'
+export { resolveSmartBeatSettings } from '../../folia/src/services/beatFx/smartBeatSettings'
 export { NavidromeScrobbleSessionTracker } from '../../folia/src/utils/navidromeScrobble'
 export { applyQueueBatchOperation } from '../../folia/src/utils/queueBatchOperations'
 export { buildQueueSearchIndex, evaluateQueueSearch } from '../../folia/src/components/command-palette/queueSearch'

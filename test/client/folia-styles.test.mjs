@@ -25,7 +25,13 @@ global.window = {
       globalThis.__dshMusicDef = definition
     },
   },
-  localStorage: { getItem: () => null, setItem() {} },
+  localStorage: {
+    // 旧版首次拖动只写强度，首次关掉效果只写开关。播放页启动时尚未打开设置面板。
+    getItem: key => key === 'music.prefs.v2' ? JSON.stringify({
+      lyricBeatEffects: { 'hanabi.beatBursts': { strength: 0.7 }, 'hanabi.beatPulse': { on: false } },
+    }) : null,
+    setItem() {},
+  },
   addEventListener() {},
   removeEventListener() {},
   dispatchEvent() {},
@@ -179,7 +185,9 @@ test('随机样式待解析和分包未到时不查空注册项，已显示的�
   const effects = new Function('FOLIA_BG', 'foliaStyleEntry', 'mpLookId', 'MP_BG_MODES',
     code.slice(0, code.indexOf('function foliaSongHandoff')) + '\nreturn mpStageBeatEffects')(
     internals.FOLIA_BG, id => styles.FOLIA_STYLE_ENTRIES[id], () => 'common', [])
-  const prefs = { lyricStyle: 'random', lyricBeatEffects: { 'hanabi.beatPulse': { on: false, strength: 1 } } }
+  const prefs = { lyricStyle: 'random', lyricBeatEffects: internals.prefsStore.get().lyricBeatEffects }
+  assert.deepEqual(prefs.lyricBeatEffects['hanabi.beatBursts'], { on: true, strength: 0.7 })
+  assert.deepEqual(prefs.lyricBeatEffects['hanabi.beatPulse'], { on: false, strength: 1 })
   assert.deepEqual(effects('random', prefs, true), [])
   assert.deepEqual(effects('hanabi', prefs, false).map(e => e.id), ['hanabi.beatBursts'])
   assert.equal(effects('hanabi', prefs, true).length, 2)
