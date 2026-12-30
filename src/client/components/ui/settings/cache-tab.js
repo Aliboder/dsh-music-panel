@@ -106,32 +106,27 @@ function createCacheTab(deps) {
       return postJson(API + 'online/cache', { category: category })
     }
 
-    function runClear(run) {
-      Promise.resolve().then(run).then(function () {
-        showToast(t('data.cacheCleared'))
-        refreshStorage()
-      }).catch(function (error) {
-        showToast(errorText(error))
-      })
-    }
-
     function confirmClear(titleKey, textKey, run) {
       pushLayer('confirm', {
         title: t(titleKey),
         text: t(textKey),
         onConfirm: function () {
-          runClear(run)
+          // 每个动作返回实际清理任务，确认框统一在它结束后提示和刷新一次。
+          return Promise.resolve().then(run).then(function () {
+            showToast(t('data.cacheCleared'))
+            refreshStorage()
+          }).catch(function (error) {
+            showToast(errorText(error))
+          })
         },
       })
     }
 
     function clearPlaylistsData() {
-      runClear(function () {
-        return Promise.all([clearHostCategory('favorites'), clearHostCategory('playlists')]).then(function () {
-          void loadLibrary(false)
-          void loadFavorites()
-          void loadPlaylists()
-        })
+      return Promise.all([clearHostCategory('favorites'), clearHostCategory('playlists')]).then(function () {
+        void loadLibrary(false)
+        void loadFavorites()
+        void loadPlaylists()
       })
     }
 
@@ -144,59 +139,43 @@ function createCacheTab(deps) {
     }
 
     function clearLyricsData() {
-      runClear(function () {
-        return clearHostCategory('lyrics').then(function () {
-          clearLyricClient()
-        })
-      })
+      return clearHostCategory('lyrics').then(clearLyricClient)
     }
 
     function clearCoverData() {
-      runClear(function () {
-        return clearCacheCategory('cover')
-      })
+      return clearCacheCategory('cover')
     }
 
     function clearAudioData() {
-      runClear(function () {
-        return clearCacheCategory('audio')
-      })
+      return clearCacheCategory('audio')
     }
 
     function clearProfileData() {
-      runClear(function () {
-        if (typeof clearProfileStore === 'function') clearProfileStore()
-        else clearStorageKeys(['music.profile.v1'])
-      })
+      if (typeof clearProfileStore === 'function') clearProfileStore()
+      else clearStorageKeys(['music.profile.v1'])
     }
 
     function clearBalanceData() {
-      runClear(function () {
-        if (typeof clearBalanceStore === 'function') clearBalanceStore()
-        else clearStorageKeys(['music.balance.v1'])
-      })
+      if (typeof clearBalanceStore === 'function') clearBalanceStore()
+      else clearStorageKeys(['music.balance.v1'])
     }
 
     function clearAllDetails() {
       // 用户上传的舞台素材属于设置，与可重建的封面缓存分开清理。
-      runClear(function () {
-        return Promise.all([
-          clearHostCategory('favorites'),
-          clearHostCategory('playlists'),
-          clearHostCategory('lyrics'),
-          clearCacheCategory('cover'),
-          clearCacheCategory('audio'),
-        ]).then(function () {
-          clearLyricClient()
-          clearStorageKeys(episodeKeys)
-          if (typeof clearProfileStore === 'function') clearProfileStore()
-          else clearStorageKeys(['music.profile.v1'])
-          if (typeof clearBalanceStore === 'function') clearBalanceStore()
-          else clearStorageKeys(['music.balance.v1'])
-          void loadLibrary(false)
-          void loadFavorites()
-          void loadPlaylists()
-        })
+      return Promise.all([
+        clearHostCategory('favorites'),
+        clearHostCategory('playlists'),
+        clearHostCategory('lyrics'),
+        clearCoverData(),
+        clearAudioData(),
+      ]).then(function () {
+        clearLyricClient()
+        clearStorageKeys(episodeKeys)
+        clearProfileData()
+        clearBalanceData()
+        void loadLibrary(false)
+        void loadFavorites()
+        void loadPlaylists()
       })
     }
 
@@ -305,7 +284,7 @@ function createCacheTab(deps) {
       ]),
       detailRow('visual-images', t('data.imageRow'), mpImageBytes(readPrefs()), clearButton(function () {
         confirmClear('data.imageClear', 'data.imageClearHint', function () {
-          runClear(function () { return mpClearImages(false) })
+          return mpClearImages(false)
         })
       })),
       detailRow('cover', t('data.rowCover'), coverBytes, clearButton(function () {
@@ -316,7 +295,7 @@ function createCacheTab(deps) {
       })),
       detailRow('episodes', t('data.rowEpisodes'), storageBytes(episodeKeys), clearButton(function () {
         confirmClear('data.clearEpisodesTitle', 'data.clearEpisodesText', function () {
-          runClear(function () { clearStorageKeys(episodeKeys) })
+          clearStorageKeys(episodeKeys)
         })
       })),
       detailRow('profile', t('data.rowProfile'), profileBytes, clearButton(function () {

@@ -52,6 +52,64 @@ function clientFiles(dir) {
   return out
 }
 
+// 从设置页实际生成的按钮进入确认框，异步清理保持挂起时也能观测提示和刷新。
+function storagePanel(post, window = { localStorage: { getItem: () => null, removeItem() {} } }) {
+  const buttons = new Map()
+  const notifications = [], refreshed = []
+  let confirm
+  const context = {
+    window, API: '/music/', postJson: post, getJson: async url => { refreshed.push(url); return {} },
+    showToast: message => notifications.push(message), errorText: error => error.message,
+    Button: 'button', IconButton: 'icon', SetRow: 'row', Switch: 'switch', KitSelect: 'select',
+    t: key => key, fmtBytes: String, readPrefs: () => ({}), mpImageBytes: () => 0, settingsPageHead() {},
+    mpClearImages() {}, mpClearVisualThemes() {}, player: { clearOnlineRequests() {} },
+    loadLibrary() {}, loadPlaylists() {}, loadFavorites() {},
+    h(type, props, ...children) {
+      if (props?.key?.startsWith('detail-')) {
+        const button = children.flat().find(child => child?.props?.icon === 'trash')
+        buttons.set(props.key.slice(7), button.props.onClick)
+      }
+      return { type, props, children }
+    },
+    settingsGroup(key, label, rows, foot, action) {
+      if (key === 'cacheDetails') buttons.set('all', action.props.onClick)
+    },
+    pushLayer(name, options) { assert.equal(name, 'confirm'); confirm = options.onConfirm },
+  }
+  runInNewContext(readFileSync(join(clientDir, 'components/ui/settings/cache-tab.js'), 'utf8'), context)
+  const panel = context.createCacheTab({
+    prefs: {}, library: {}, setCache() {}, setData() {}, loadConfig() {}, setStorageTick() {}, backupDialog() {},
+  })
+  panel.tab()
+  return { panel, notifications, refreshed, clear(key) { buttons.get(key)(); confirm() } }
+}
+
+test('所有存储清理操作仅在实际完成后提示一次和刷新一次，失败不报成功', async () => {
+  const settle = () => new Promise(resolve => setImmediate(resolve))
+  for (const key of ['audio', 'cover', 'lyrics', 'playlists', 'all']) {
+    for (const fail of [false, true]) {
+      const pending = Promise.withResolvers()
+      const page = storagePanel(() => pending.promise)
+      page.clear(key)
+      await settle()
+      assert.deepEqual(page.notifications, [], key + ' 未完成')
+      assert.deepEqual(page.refreshed, [], key + ' 未完成')
+      if (fail) pending.reject(new Error('fixture failed'))
+      else pending.resolve({ ok: true })
+      await settle()
+      assert.deepEqual(page.notifications, [fail ? 'fixture failed' : 'data.cacheCleared'], key)
+      assert.deepEqual(page.refreshed, fail ? [] : ['/music/online/cache', '/music/data'], key)
+    }
+  }
+  for (const key of ['episodes', 'profile', 'balance', 'visual-images']) {
+    const page = storagePanel(() => assert.fail('本地清理不必发 Host 请求'))
+    page.clear(key)
+    await settle()
+    assert.deepEqual(page.notifications, ['data.cacheCleared'], key)
+    assert.equal(page.refreshed.length, 2)
+  }
+})
+
 test('存储页按 Folia 分组，缓存详情每行都有清除动作', () => {
   const tab = cacheTabSource()
   for (const key of ['data.groupMedia', 'data.groupDetails', 'data.groupWatch', 'data.groupBackup', 'data.groupDanger']) {
