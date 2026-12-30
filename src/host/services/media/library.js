@@ -22,11 +22,15 @@ function visibleInConfig(track, view) {
   return !track.folder || track.folder.split(sep).length <= view.settings.depth
 }
 
+function trackKey(path) {
+  return process.platform === 'win32' ? path.toLowerCase() : path
+}
+
 function uniqueTracks(tracks) {
   const seen = new Set()
   const out = []
   for (const track of tracks) {
-    const key = process.platform === 'win32' ? track.path.toLowerCase() : track.path
+    const key = trackKey(track.path)
     if (seen.has(key)) continue
     seen.add(key)
     out.push(track)
@@ -142,7 +146,7 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     }
     // 挂载点突然变空时，只要还有应当显示且未被明确移除的歌曲，就保护旧索引。
     if (!result.tracks.length && previous?.tracks.some(({ track }) =>
-      visibleInConfig(track, view) && !job.removedPaths.has(track.path) && !explicitlyExcluded(track.path))) throw Error('empty')
+      visibleInConfig(track, view) && !job.removedPaths.has(trackKey(track.path)) && !explicitlyExcluded(track.path))) throw Error('empty')
     const { tracks, snapshot, changed, removed, unreadable } = result
     if (stats && changed.length) {
       const write = stats.ensure(changed.map(row => row.track.path))
@@ -164,11 +168,11 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
     catalog.set(root, state)
   }
 
-  function start(view, options) {
+  function start(view, options, removedPaths) {
     const job = {
       controller: new AbortController(),
       progress: { total: 0, processed: 0, reused: 0, removed: 0 },
-      rebuild: options.rebuild === true, removedPaths: new Set(options.removedPaths),
+      rebuild: options.rebuild === true, removedPaths,
     }
     task = job
     progress = job.progress
@@ -294,12 +298,19 @@ export function createLibrary({ getSettings, stats, dir, readMeta = readTrackMet
       return (state?.checkedConfig ?? state?.config) === view.config
     })
     const explicit = options.refresh || options.rebuild
+    let removedPaths = new Set(Array.from(options.removedPaths || [], path => trackKey(resolve(path))))
     // 文件监听/手动刷新期间的变动要在本轮结束后再核对，普通读请求复用在途任务。
     while (task && explicit) {
+      // 重叠的移除请求共享已确认移入回收站的路径，排队的复查也要认得同一批文件。
+      // 集合只属于在途扫描，不会放行后续独立扫描中的空挂载点。
+      if (removedPaths !== task.removedPaths) {
+        for (const path of removedPaths) task.removedPaths.add(path)
+        removedPaths = task.removedPaths
+      }
       await task.promise
       if (paused || configKey !== view.key) return render({ ...view, active: [] }, false)
     }
-    if (!task && (explicit || !ready || (!options.current && Date.now() - lastCheck >= CACHE_TTL_MS))) start(view, options)
+    if (!task && (explicit || !ready || (!options.current && Date.now() - lastCheck >= CACHE_TTL_MS))) start(view, options, removedPaths)
     const wait = !options.background && (explicit || !ready)
     if (wait && task) await task.promise
     if (paused || configKey !== view.key) return render({ ...view, active: [] }, false)

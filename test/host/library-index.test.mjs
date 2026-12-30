@@ -237,6 +237,47 @@ test('标签读取暂时失败时保留上次标题，重启后只重试失败�
   assert.deepEqual(parsed, [file])
 })
 
+test('两次移入回收站的刷新重叠时，最后一批移除不会把空目录误判为离线', async t => {
+  const { create, file, second } = await setup(t)
+  const lib = create()
+  assert.equal((await lib.scan()).tracks.length, 2)
+  await Promise.all([unlink(file), unlink(second)])
+  await Promise.all([
+    lib.scan({ refresh: true, removedPaths: [file] }),
+    lib.scan({ refresh: true, removedPaths: [second] }),
+  ])
+  const latest = await lib.scan({ current: true })
+  assert.deepEqual(latest.offlineRoots, [])
+  assert.deepEqual(latest.tracks, [])
+  assert.deepEqual((await create().scan({ current: true })).tracks, [])
+})
+
+test('并发刷新只确认部分移除时仍保护突然变空的挂载点', async t => {
+  const { create, root, file, second } = await setup(t)
+  const lib = create()
+  await lib.scan()
+  await Promise.all([unlink(file), unlink(second)])
+  await Promise.all([
+    lib.scan({ refresh: true, removedPaths: [file] }),
+    lib.scan({ refresh: true, removedPaths: [file] }),
+  ])
+  const latest = await lib.scan({ current: true })
+  assert.deepEqual(latest.offlineRoots, [root])
+  assert.ok(latest.tracks.some(row => row.path === second && row.unavailable))
+  // 前一轮的移除信息不能跨轮放行下一次空目录。
+  assert.deepEqual((await lib.scan({ refresh: true, removedPaths: [second] })).offlineRoots, [root])
+})
+
+test('Windows 回收站移除路径与曲库去重使用同一大小写规则', { skip: process.platform !== 'win32' }, async t => {
+  const { create, file, second } = await setup(t)
+  const lib = create()
+  await lib.scan()
+  await Promise.all([unlink(file), unlink(second)])
+  const latest = await lib.scan({ refresh: true, removedPaths: [file.toUpperCase(), second.replaceAll('\\', '/')] })
+  assert.deepEqual(latest.offlineRoots, [])
+  assert.deepEqual(latest.tracks, [])
+})
+
 test('无变化的后台校验更新进度但不使歌曲快照失效', async t => {
   const { create } = await setup(t)
   await create().scan()
