@@ -218,6 +218,43 @@ test('HTTP 成功的登录页或错误正文不会作为音频返回，下一次
   assert.equal(calls, types.length + 1)
 })
 
+test('旧地址迟到的拒绝响应不能删掉同曲目新签发的地址', async t => {
+  let calls = 0
+  const started = Promise.withResolvers(), release = Promise.withResolvers()
+  const source = await cachedRoutes(t, { lookup: async () => null }, async () => {
+    const visit = ++calls
+    return { url: 'fixture-' + visit, open: async () => {
+      if (visit > 1) return new Response('fLaC' + visit)
+      started.resolve()
+      await release.promise
+      return new Response('', { status: 429 })
+    } }
+  })
+  const old = fetch(source)
+  await started.promise
+  const renewal = await fetch(source.replace('/stream?', '/stream-info?') + '&renew=1')
+  assert.equal((await renewal.json()).ok, true)
+  assert.equal(calls, 2)
+  release.resolve()
+  assert.equal((await old).status, 429)
+  assert.equal(await (await fetch(source)).text(), 'fLaC2')
+  assert.equal(calls, 2)
+})
+
+test('旧地址失败时若续签仍在飞，后来的请求继续共用这次续签', async () => {
+  const cache = createStreamUrlCache()
+  const args = ['fixture', 'song', 'high']
+  const old = await cache.resolve(...args, async () => ({ url: 'old' }))
+  cache.drop(...args)
+  const renewing = cache.resolve(...args, async () => ({ url: 'current' }))
+  cache.drop(...args, old)
+  assert.equal(cache.resolve(...args, async () => ({ url: 'unnecessary' })), renewing)
+  const current = await renewing
+  assert.equal(cache.get(...args), current)
+  cache.drop(...args, current)
+  assert.equal(cache.get(...args), null)
+})
+
 test('按 provider / id / 音质分别缓存', () => {
   const cache = createStreamUrlCache()
   cache.remember('qq', 'abc', 'high', { url: 'a' })

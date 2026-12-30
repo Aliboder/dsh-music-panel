@@ -54,9 +54,12 @@ export function createStreamUrlCache(options = {}) {
     return request
   }
 
-  function drop(provider, id, quality) {
-    entries.delete(key(provider, id, quality))
-    pending.delete(key(provider, id, quality))
+  function drop(provider, id, quality, failed) {
+    const stamp = key(provider, id, quality)
+    // 主动续签会取消本档的旧解析。失败回报只能撤销它实际用过的那一份。
+    if (failed !== undefined && entries.get(stamp)?.stream !== failed) return
+    entries.delete(stamp)
+    if (failed === undefined) pending.delete(stamp)
   }
 
   function size() {

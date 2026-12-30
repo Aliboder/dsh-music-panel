@@ -64,6 +64,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
       const fixedQuality = hasRange || params.get('direct') === '1' || !!req.desktopTrack
       const supportsLegacyStream = !fixedQuality && omni.supportsLegacyStream(provider)
       const legacyStreamRequest = supportsLegacyStream && params.get('legacy') === '1'
+      let stream
       try {
         // 1) A copy written after a full play (Folia's rule) plays before the platform is
         // asked, as long as it was fetched at the quality the option now asks for.
@@ -76,7 +77,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
 
         // Share the preflight URL. The initiating player owns retry timing and
         // cancellation. In particular a provider refusal must never be retried here.
-        let stream = legacyStreamRequest
+        stream = legacyStreamRequest
           ? await omni.legacyStream(provider, id)
           : await resolveStreamInfo(provider, id, quality)
         if (stream === null) stream = { url: '' }
@@ -125,6 +126,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           })
         } catch (error) {
           if (res.destroyed) return true
+          streamCache?.drop(provider, id, quality, stream)
           // The platform gave an address but the request failed; a copy of another level
           // still beats silence, as in Folia's `loadOnlineSongAudioSource`.
           if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true, request, offer })) return true
@@ -133,16 +135,17 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           clearTimeout(timer)
         }
         if (upstream.status === 416) {
+          await upstream.body?.cancel().catch(() => {})
           res.writeHead(416, { 'content-range': upstream.headers.get('content-range') || '' })
           res.end()
   return true
         }
         if (!upstream.ok) {
-          streamCache.drop(provider, id, quality)
+          streamCache.drop(provider, id, quality, stream)
+          await upstream.body?.cancel().catch(() => {})
           if (upstream.status === 429) {
             const after = upstream.headers.get('retry-after')
             const ms = Number.isFinite(Number(after)) ? Number(after) * 1000 : Date.parse(after) - Date.now()
-            if (upstream.body) await upstream.body.cancel().catch(() => {})
             return err(res, 429, 'UPSTREAM_LIMIT', cdnFailureMessage(429), {
               case: 'retry-later', upstreamStatus: 429, retryAfterMs: Math.max(0, ms || 0),
             })
@@ -158,7 +161,6 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
               // Fall through to the quality ladder.
             }
             if (legacy !== null && legacy.url !== '') {
-              if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
               const retryUrl = new URL(req.url ?? '/', 'http://localhost')
               retryUrl.searchParams.set('legacy', '1')
               return getHandle()(
@@ -174,7 +176,6 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           if (!req.desktopTrack && supportsLegacyStream && upstream.status === 404) {
             const lower = nextLowerOnlineQuality(quality, omni.qualityLevels(provider))
             if (lower !== null) {
-              if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
               const retryUrl = new URL(req.url ?? '/', 'http://localhost')
               retryUrl.searchParams.set('quality', lower)
               return getHandle()(
@@ -197,7 +198,6 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           // the quality ladder, but a Range request may only re-sign the same quality.
           const nextQuality = refreshed === 0 || fixedQuality ? quality : nextLowerOnlineQuality(quality, omni.qualityLevels(provider))
           if (!alreadyDegraded && retriableCdnStatus(upstream.status) && refreshed < 2 && nextQuality !== null) {
-            if (upstream.body !== null) await upstream.body.cancel().catch(() => {})
             const retryUrl = new URL(req.url ?? '/', 'http://localhost')
             retryUrl.searchParams.set('refresh', String(refreshed + 1))
             if (nextQuality !== quality) retryUrl.searchParams.set('quality', nextQuality)
@@ -212,7 +212,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
           })
         }
         if (REJECTED_CONTENT_TYPE.test(upstream.headers.get('content-type') || '')) {
-          streamCache.drop(provider, id, quality)
+          streamCache.drop(provider, id, quality, stream)
           await upstream.body?.cancel().catch(() => {})
           if (!fixedQuality && await serveCachedAudio(req, res, provider, id, { anyQuality: true, request, offer })) return true
           return err(res, 502, 'INVALID_AUDIO_RESPONSE', '音源未返回音频数据', { case: 'refused' })
@@ -353,6 +353,7 @@ export async function handleStreamingRoutes(ctx, req, res, route) {
         }
   return true
       } catch (error) {
+        if (stream && !res.destroyed) streamCache?.drop(provider, id, quality, stream)
         if (res.headersSent || res.destroyed || res.writableEnded) {
           if (!res.destroyed && !res.writableEnded) res.destroy()
           return true
