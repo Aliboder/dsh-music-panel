@@ -3216,7 +3216,7 @@ var mseFallbackToken = -1
     setQueue: function (list) {
       // Never replace a queue that is already playing or paused mid-track.
       if (state.index >= 0) return
-      var base = list.slice()
+      var base = copyQueueRows(list)
       var queue = state.playMode === 'random' ? shuffledTable(base, null) : base.slice()
       state = playbackState.merge({ baseQueue: base, queue: queue, index: -1 })
       emit()
@@ -3248,7 +3248,8 @@ var mseFallbackToken = -1
     /** 电台续到的一批直接接在队尾（不打断正在播的这首）。 */
     appendTracks: function (list) {
       if (!Array.isArray(list) || list.length === 0) return 0
-      extendQueue(state.queue.concat(list), state.baseQueue.concat(list))
+      var rows = copyQueueRows(list, state.baseQueue)
+      extendQueue(state.queue.concat(rows), state.baseQueue.concat(rows))
       return list.length
     },
     /** 主动退出电台会话（外部没有别的出口时用；内部换队列/切模式也会自动退出）。 */
@@ -3259,7 +3260,7 @@ var mseFallbackToken = -1
     playList: function (list, at, podcastMode) {
       if (!list || list.length === 0) return
       if (!radioStarting && radioSession !== null) leaveRadio('replaced')
-      var base = list.slice()
+      var base = copyQueueRows(list)
       var mode = podcastMode ? 'sequence' : state.podcastMode && savedPodcastPlayback && !radioStarting
         ? savedPodcastPlayback.playMode : state.playMode
       var random = mode === 'random'
@@ -3271,6 +3272,7 @@ var mseFallbackToken = -1
         if (!more.length) return true
         var pending = pendingSelection && pendingSelection.replacement === change
         if (!pending && (state.queue !== change.queue || (pendingSelection && pendingSelection.replacement))) return false
+        more = copyQueueRows(more, change.baseQueue)
         change.baseQueue = change.baseQueue.concat(more)
         change.queue = change.queue.concat(random ? shuffledTable(more, null) : more)
         if (!pending) {

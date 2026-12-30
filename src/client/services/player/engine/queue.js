@@ -57,6 +57,16 @@ function cyclePlayMode(snap) {
   applyPlayMode(PLAY_MODES[(PLAY_MODES.indexOf(current) + 1) % PLAY_MODES.length])
 }
 
+/** 同一首歌可能复用曲库对象。只复制重复出现的行，让随机表和原表能一一对应。 */
+function copyQueueRows(list, previous) {
+  var seen = new Set(previous)
+  return list.map(function (row) {
+    if (row && seen.has(row)) return Object.assign({}, row)
+    seen.add(row)
+    return row
+  })
+}
+
 /** 先找同一行，旧存档的独立副本再按路径匹配。 */
 function queueIndexOf(list, track) {
   if (!Array.isArray(list) || track === null || track === undefined) return -1

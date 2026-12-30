@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "d45c169de265"
+    var CLIENT_BUILD = "ce5b15e0d377"
 
     // ── src/client/app/runtime.js
     /**
@@ -33235,6 +33235,16 @@ window.__ModuleLoader__.load({
       applyPlayMode(PLAY_MODES[(PLAY_MODES.indexOf(current) + 1) % PLAY_MODES.length])
     }
 
+    /** 同一首歌可能复用曲库对象。只复制重复出现的行，让随机表和原表能一一对应。 */
+    function copyQueueRows(list, previous) {
+      var seen = new Set(previous)
+      return list.map(function (row) {
+        if (row && seen.has(row)) return Object.assign({}, row)
+        seen.add(row)
+        return row
+      })
+    }
+
     /** 先找同一行，旧存档的独立副本再按路径匹配。 */
     function queueIndexOf(list, track) {
       if (!Array.isArray(list) || track === null || track === undefined) return -1
@@ -38567,7 +38577,7 @@ window.__ModuleLoader__.load({
         setQueue: function (list) {
           // Never replace a queue that is already playing or paused mid-track.
           if (state.index >= 0) return
-          var base = list.slice()
+          var base = copyQueueRows(list)
           var queue = state.playMode === 'random' ? shuffledTable(base, null) : base.slice()
           state = playbackState.merge({ baseQueue: base, queue: queue, index: -1 })
           emit()
@@ -38599,7 +38609,8 @@ window.__ModuleLoader__.load({
         /** 电台续到的一批直接接在队尾（不打断正在播的这首）。 */
         appendTracks: function (list) {
           if (!Array.isArray(list) || list.length === 0) return 0
-          extendQueue(state.queue.concat(list), state.baseQueue.concat(list))
+          var rows = copyQueueRows(list, state.baseQueue)
+          extendQueue(state.queue.concat(rows), state.baseQueue.concat(rows))
           return list.length
         },
         /** 主动退出电台会话（外部没有别的出口时用；内部换队列/切模式也会自动退出）。 */
@@ -38610,7 +38621,7 @@ window.__ModuleLoader__.load({
         playList: function (list, at, podcastMode) {
           if (!list || list.length === 0) return
           if (!radioStarting && radioSession !== null) leaveRadio('replaced')
-          var base = list.slice()
+          var base = copyQueueRows(list)
           var mode = podcastMode ? 'sequence' : state.podcastMode && savedPodcastPlayback && !radioStarting
             ? savedPodcastPlayback.playMode : state.playMode
           var random = mode === 'random'
@@ -38622,6 +38633,7 @@ window.__ModuleLoader__.load({
             if (!more.length) return true
             var pending = pendingSelection && pendingSelection.replacement === change
             if (!pending && (state.queue !== change.queue || (pendingSelection && pendingSelection.replacement))) return false
+            more = copyQueueRows(more, change.baseQueue)
             change.baseQueue = change.baseQueue.concat(more)
             change.queue = change.queue.concat(random ? shuffledTable(more, null) : more)
             if (!pending) {

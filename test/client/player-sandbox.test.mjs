@@ -537,6 +537,50 @@ test('只入队不播放也保存改序、单删、批量删除和随机模式�
   player.clearQueue()
 })
 
+test('同一对象在列表中出现两次，随机再还原或跨页补齐都保留选中的那一行', async () => {
+  player.clear()
+  player.attachAudio(new FakeAudio())
+  player.setPlayMode('sequence')
+  const repeat = track('same')
+  const list = [repeat, track('between'), repeat]
+  player.playList(list, 2)
+  await settle()
+  function checkRoundTrip(at) {
+    assert.equal(player.getSnapshot().index, at)
+    player.setPlayMode('random')
+    assert.equal(player.getSnapshot().index, 0)
+    player.setPlayMode('sequence')
+    assert.equal(player.getSnapshot().index, at)
+    assert.deepEqual(player.getSnapshot().queue.map(row => row.title), ['same', 'between', 'same'])
+  }
+  checkRoundTrip(2)
+  assert.equal(list[0], list[2], '不改写外部列表')
+  player.clear()
+  const append = player.playList(list.slice(0, 2), 0)
+  assert.equal(append([repeat]), true)
+  player.select(player.getSnapshot().queue, 2)
+  await settle()
+  checkRoundTrip(2)
+  player.clear()
+  player.setQueue(list)
+  player.select(list, 2)
+  await settle()
+  checkRoundTrip(2)
+  player.clear()
+  player.playList(list.slice(0, 2), 0)
+  assert.equal(player.appendTracks([repeat]), 1)
+  player.select(player.getSnapshot().queue, 2)
+  await settle()
+  const key = 'music.prefs.v2'
+  const prefs = window.localStorage.getItem(key)
+  try {
+    window.localStorage.setItem(key, JSON.stringify({ ...JSON.parse(prefs), shuffleRoundNoRepeat: true }))
+    checkRoundTrip(2)
+  } finally {
+    window.localStorage.setItem(key, prefs)
+  }
+})
+
 test('批量下一首在重复项后顺序插入，切换随机再还原保留当前项', async () => {
   player.setPlayMode('sequence')
   player.playList([track('same'), track('same'), track('last')], 1)
