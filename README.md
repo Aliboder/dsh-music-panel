@@ -5,7 +5,7 @@
 **在 DeepSeek Harness 里，把本地歌曲、在线歌单和自建音乐库放进同一个播放队列。**
 
 [![npm](https://img.shields.io/npm/v/dsh-music-panel.svg?color=237d77)](https://www.npmjs.com/package/dsh-music-panel)
-[![Release](https://img.shields.io/badge/release-0.55.3-5269c7)](https://github.com/Aliboder/dsh-music-panel/releases/latest)
+[![Release](https://img.shields.io/badge/release-0.55.4-5269c7)](https://github.com/Aliboder/dsh-music-panel/releases/latest)
 [![CI](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/Aliboder/dsh-music-panel/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--only-526070)](https://github.com/Aliboder/dsh-music-panel/blob/main/LICENSE)
 
@@ -44,7 +44,7 @@ pnpm add dsh-music-panel
 
 </details>
 
-> **[0.55.3 更新](https://github.com/Aliboder/dsh-music-panel/releases/tag/v0.55.3)**　修复关闭音效后播放纯音仍可能听到滋声的问题。更新后请完全退出并重启 DSH，原有均衡器设置会保留。
+> **[0.55.4 更新](https://github.com/Aliboder/dsh-music-panel/releases/tag/v0.55.4)**　自定义缓存使用独立子目录，修复 HiFi 静音失效、重复歌曲点播错位和多窗口播放权交接。升级后请完全退出并重启 DSH。
 
 ## 歌词舞台
 

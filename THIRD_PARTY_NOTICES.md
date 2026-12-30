@@ -137,6 +137,8 @@ The lyrics matching bundle includes the t2cn converter from opencc-js 1.4.2 (MIT
 
 ## Folia
 
+- 0.55.4 复用 Folia 的 HiFi 播放时钟、曲目驱动、状态存储和随拍设置。镜像见 `folia/src/services/hifi/`、`folia/src/stores/useHifiSettingsStore.ts` 与 `folia/src/services/beatFx/smartBeatSettings.ts`。
+
 - 歌词样式面板使用 Folia 的 VisPlayground、StudioWindow、设置控件、预览时钟、样式与背景参数、凝彩图片池归档和中英文文案。镜像见 `folia/src/`，上游提交 `770fe5c925249bd1ae43b91cf067cfd819c777ed`。预览封面使用上游 `assets/placeholder_cover.jpg` 和 `assets/placeholder_cover-2.jpg`，随插件的歌词缩略图一起提供。
 
 - 0.54.0 使用 Folia 的设置检索、面板测量、集合封面、Navidrome 曲库浏览、网格位置恢复、元数据搜索、封面处理和搜索历史实现。对应镜像位于 `folia/src/components/modal/settings/`、`folia/src/components/panelTab/`、`folia/src/library/core/`、`folia/src/library/suites/grid/shared/`、`folia/src/services/` 与 `folia/src/utils/`。插件沿用 DSH 的面板布局、导航和账号会话管理。
