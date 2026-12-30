@@ -11,11 +11,12 @@ var mpHifi = {
   itemPath: '',
   trackKey: '',
   songKey: '',
-  position: 0,
+  clock: null,
+  clockSeq: -1,
+  stateSeq: -1,
   duration: 0,
   playing: false,
   status: 'idle',
-  sampledAt: 0,
   endedKey: '',
   timer: null,
   inFlight: null,
@@ -42,11 +43,7 @@ function mpHifiActive() {
 }
 
 function mpHifiPosition() {
-  if (!mpHifi.active) return 0
-  if (mpHifi.playing && mpHifi.sampledAt > 0) {
-    return mpHifi.position + (Date.now() - mpHifi.sampledAt) / 1000
-  }
-  return mpHifi.position
+  return mpHifi.active && mpHifi.clock ? mpHifi.clock.read() : 0
 }
 
 function mpHifiDuration() {
@@ -96,9 +93,8 @@ function mpHifiStop() {
   mpHifi.itemPath = ''
   mpHifi.trackKey = ''
   mpHifi.songKey = ''
-  mpHifi.position = 0
+  mpHifi.clock = null
   mpHifi.duration = 0
-  mpHifi.sampledAt = 0
   mpHifi.endedKey = ''
   if (wasActive) {
     postJson(API + 'hifi/stop', {}).catch(function () {})
@@ -106,26 +102,42 @@ function mpHifiStop() {
   }
 }
 
-function mpHifiApplyState(state) {
-  if (!state || typeof state !== 'object') return
-  if (state.trackKey && mpHifi.trackKey && state.trackKey !== mpHifi.trackKey) return
-  mpHifi.status = String(state.status || mpHifi.status)
-  mpHifi.playing = state.status === 'playing' && state.paused !== true
-  if (isFinite(Number(state.positionSec))) {
-    mpHifi.position = Number(state.positionSec)
-    mpHifi.sampledAt = Date.now()
+function mpHifiApplyState(state, update) {
+  // Host 返回两份独立快照。状态决定播放键，时钟决定位置，缓冲时二者的 paused 可以不同。
+  var hasState = state && state.trackKey === mpHifi.trackKey &&
+    (!Number.isFinite(state.seq) || state.seq > mpHifi.stateSeq)
+  var hasClock = update && update.trackKey === mpHifi.trackKey && Number.isFinite(update.positionSec) &&
+    (!Number.isFinite(update.seq) || update.seq > mpHifi.clockSeq)
+  if (!hasState && !hasClock) return
+  var clock = mpHifi.clock
+  var wasPlaying = mpHifi.playing
+  if (hasState) {
+    if (Number.isFinite(state.seq)) mpHifi.stateSeq = state.seq
+    mpHifi.status = String(state.status || mpHifi.status)
+    mpHifi.playing = state.status === 'playing' && state.paused !== true
+    if (Number.isFinite(state.durationSec) && state.durationSec > 0) {
+      mpHifi.duration = state.durationSec
+      clock.setDuration(state.durationSec)
+    }
+    if (state.status !== 'ended') mpHifi.endedKey = ''
   }
-  if (isFinite(Number(state.durationSec)) && Number(state.durationSec) > 0) {
-    mpHifi.duration = Number(state.durationSec)
-  }
-  if (state.status === 'ended' && mpHifi.endedKey !== mpHifi.trackKey) {
+  if (hasClock && Number.isFinite(update.seq)) mpHifi.clockSeq = update.seq
+  var ended = hasState && state.status === 'ended' && mpHifi.endedKey !== mpHifi.trackKey
+  if (ended) {
     mpHifi.endedKey = mpHifi.trackKey
-    mpHifi.playing = false
-    mpHifiNotifyState()
-    if (mpHifi.handlers && typeof mpHifi.handlers.onEnded === 'function') mpHifi.handlers.onEnded()
-    return
+    clock.sync({ positionSec: mpHifi.duration || clock.read(), paused: true })
+  } else if (hasClock) {
+    var ageSec = update.paused ? 0 : mpLibraryTools().clockUpdateAgeSec(update, Date.now())
+    clock.sync({
+      positionSec: update.positionSec + ageSec,
+      paused: update.paused,
+      holdBackward: update.reason === 'tick',
+    })
+  } else if (hasState && wasPlaying !== mpHifi.playing) {
+    clock.sync({ positionSec: clock.read(), paused: !mpHifi.playing })
   }
   mpHifiNotifyState()
+  if (ended && mpHifi.handlers && typeof mpHifi.handlers.onEnded === 'function') mpHifi.handlers.onEnded()
 }
 
 function mpHifiPoll() {
@@ -134,14 +146,7 @@ function mpHifiPoll() {
   return poll
     .then(function (body) {
       if (mpHifi.inFlight !== poll) return
-      mpHifiApplyState(body.state)
-      if (mpHifi.inFlight === poll && body.clock && body.clock.trackKey === mpHifi.trackKey) {
-        mpHifi.position = Number(body.clock.positionSec) || mpHifi.position
-        mpHifi.sampledAt = Number(body.clock.sampledAtMs) || Date.now()
-        // The state snapshot's positionSec only moves when another state field
-        // changes; the clock is the value the player must follow.
-        if (mpHifi.active) mpHifiNotifyState()
-      }
+      mpHifiApplyState(body.state, body.clock)
     })
     .catch(function () {})
     .finally(function () { if (mpHifi.inFlight === poll) mpHifi.inFlight = null })
@@ -206,11 +211,12 @@ async function mpHifiLoad(item, startSec, autoplay, output) {
   mpHifi.itemPath = String(item.path)
   mpHifi.trackKey = trackKey
   mpHifi.songKey = songKey
-  mpHifi.position = Number(startSec) || 0
   mpHifi.duration = Number(item.durationSec) || 0
+  mpHifi.clock = tools.createHifiClock()
+  mpHifi.clock.sync({ positionSec: startSec, paused: true, durationSec: mpHifi.duration })
+  mpHifi.stateSeq = mpHifi.clockSeq = -1
   mpHifi.playing = false
   mpHifi.status = 'loading'
-  mpHifi.sampledAt = Date.now()
   mpHifi.endedKey = ''
   var navidrome = item.onlineProvider === 'navidrome' && typeof item.onlineId === 'string' && item.onlineId !== ''
   var navidromeUrl = ''
@@ -225,14 +231,14 @@ async function mpHifiLoad(item, startSec, autoplay, output) {
     await mpHifiConfigure(readPrefs(), output)
     if (!tools.isCurrentHifiAttempt(attempt)) return
     // Folia runHifiLoad 一律暂停载入。DSH 还要等 HTTP 返回后应用用户最后一次暂停或跳转。
-    var position = mpHifi.position
+    var position = mpHifiPosition()
     await postJson(API + 'hifi/load', {
       ...(navidrome ? { url: navidromeUrl, fileName: item.title || 'stream' } : { path: item.path }),
       trackKey: trackKey, songKey: songKey, startSec: position, paused: true, loopFile: false,
     })
     if (!tools.isCurrentHifiAttempt(attempt)) return
-    while (mpHifi.position !== position) {
-      position = mpHifi.position
+    while (mpHifiPosition() !== position) {
+      position = mpHifiPosition()
       await postJson(API + 'hifi/seek', { positionSec: position })
       if (!tools.isCurrentHifiAttempt(attempt)) return
     }
@@ -240,7 +246,7 @@ async function mpHifiLoad(item, startSec, autoplay, output) {
     mpHifiStartTimer()
     mpHifi.playing = intent.play
     mpHifi.status = intent.play ? 'playing' : 'paused'
-    mpHifi.sampledAt = Date.now()
+    mpHifi.clock.sync({ positionSec: position, paused: !intent.play })
     mpHifiNotifyState()
     if (intent.play && tools.isCurrentHifiAttempt(attempt) && mpHifi.playing) await postJson(API + 'hifi/play', {})
     return true
@@ -261,7 +267,7 @@ function mpHifiPlay() {
   }
   mpHifi.playing = true
   mpHifi.status = 'playing'
-  mpHifi.sampledAt = Date.now()
+  mpHifi.clock.sync({ positionSec: mpHifiPosition(), paused: false })
   mpHifiNotifyState()
   return postJson(API + 'hifi/play', {}).catch(function () { return null })
 }
@@ -270,10 +276,9 @@ function mpHifiPause() {
   if (!mpHifi.active) return Promise.resolve(false)
   mpHifi.inFlight = null
   if (mpHifi.loading) mpHifi.loading.play = false
-  mpHifi.position = mpHifiPosition()
+  mpHifi.clock.sync({ positionSec: mpHifiPosition(), paused: true })
   mpHifi.playing = false
   mpHifi.status = 'paused'
-  mpHifi.sampledAt = Date.now()
   mpHifiNotifyState()
   return postJson(API + 'hifi/pause', {}).catch(function () { return null })
 }
@@ -283,8 +288,7 @@ function mpHifiSeek(seconds) {
   mpHifi.inFlight = null
   var target = Math.max(0, Number(seconds) || 0)
   if (mpHifi.duration > 0) target = Math.min(target, mpHifi.duration)
-  mpHifi.position = target
-  mpHifi.sampledAt = Date.now()
+  mpHifi.clock.sync({ positionSec: target, paused: !mpHifi.playing })
   if (mpHifi.loading) return Promise.resolve(true)
   return postJson(API + 'hifi/seek', { positionSec: target }).catch(function () { return null })
 }

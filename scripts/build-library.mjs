@@ -18,6 +18,13 @@ const result = await build({
         if (!attempts || !attempts[0].includes('export const nextHifiAttempt')) throw Error('请复核 Folia HiFi 起播序号')
         return { loader: 'ts', contents: attempts[0] }
       })
+      // HTTP 与桌面推送共用时钟延迟补偿。状态和时钟由 DSH 在同一个轮询回复里合并。
+      build.onLoad({ filter: /hifiTrackDriver\.ts$/ }, async ({ path }) => {
+        const source = await readFile(path, 'utf8')
+        const age = source.match(/^const clockUpdateAgeSec = [^]*?^\};/m)
+        if (!age) throw Error('请复核 Folia HiFi 时钟延迟补偿')
+        return { loader: 'ts', contents: "import { MAX_EXTRAPOLATION_SEC } from './hifiClock'\nexport " + age[0] }
+      })
       // 直接使用 Folia 的音量曲线与配置选择器。DSH 自己管理偏好，不能初始化上游的 Zustand 存储。
       build.onLoad({ filter: /useHifiSettingsStore\.ts$/ }, async ({ path }) => {
         const source = await readFile(path, 'utf8')

@@ -3,6 +3,7 @@
  * player follows the Host's clock instead of an <audio> element.
  */
 import assert from 'node:assert/strict'
+import { loadFragment } from './helpers/fragment.mjs'
 
 function createAudioElement() {
   return {
@@ -286,4 +287,67 @@ try {
   player.clearQueue()
 }
 player.attachAudio(null)
+
+// 使用可控的单调时钟模拟断流、缓冲、位置归零和连续单曲循环。
+let now = 100000
+let reply
+let ended = 0
+const snapshots = []
+const tools = loadFragment('src/client/components/library/tools.bundle.js', { performance: { now: () => now } }).createLibraryTools()
+const engine = loadFragment('src/client/services/player/host/hifi.js', {
+  API: '', Date: { now: () => now }, mpLibraryTools: () => tools, readPrefs: () => ({}),
+  setInterval: () => 1, clearInterval() {}, hifiConfigure: async () => ({}),
+  postJson: async () => ({ ok: true }), getJson: async () => reply,
+})
+engine.mpHifiSetHandlers({ onState: snapshot => snapshots.push(snapshot), onEnded: () => ended++ })
+await engine.mpHifiLoad(song('clock'), 10, true, { volume: 0.5 })
+const trackKey = engine.mpHifi.trackKey
+function poll(seq, positionSec, options = {}) {
+  reply = {
+    state: { trackKey, seq, status: options.status || 'playing', positionSec: 53, durationSec: 100 },
+    clock: { trackKey, seq, positionSec, paused: options.paused === true, reason: options.reason || 'tick', sampledAtMs: now },
+  }
+  return engine.mpHifiPoll()
+}
+now += 8000
+assert.equal(engine.mpHifiPosition(), 11, '没有新时钟时最多向前推一秒')
+snapshots.length = 0
+await poll(1, 0, { paused: true, reason: 'seek' })
+now += 5000
+assert.equal(engine.mpHifiPosition(), 0, '缓冲中的时钟停止，0 秒不能被旧位置覆盖')
+assert.equal(engine.mpHifiPlayingNow(), true, '缓冲不改变播放意图')
+assert.deepEqual(snapshots.map(row => row.position), [0], '一轮只通知一次，不先发送旧位置')
+await poll(2, 20)
+now += 500
+await poll(3, 20.25)
+assert.equal(engine.mpHifiPosition(), 20.5, '稍晚到达的 tick 不应让歌词回跳')
+now += 4000
+await engine.mpHifiPoll()
+assert.equal(engine.mpHifiPosition(), 21.25, '重复的时钟不能续上外推窗口')
+await poll(4, 99.7)
+now += 1000
+assert.equal(engine.mpHifiPosition(), 100, '不能走过歌曲结尾')
+await poll(5, 100, { status: 'ended', paused: true })
+await engine.mpHifiPoll()
+assert.equal(ended, 1)
+await poll(6, 0, { reason: 'seek' })
+await poll(7, 100, { status: 'ended', paused: true })
+assert.equal(ended, 2, '同一首第二次播完也必须触发结束')
+reply = {
+  state: { trackKey: 'other', seq: 100, status: 'playing', durationSec: 600 },
+  clock: { trackKey: 'other', seq: 101, positionSec: 87, paused: false },
+}
+await engine.mpHifiPoll()
+assert.equal(engine.mpHifiPosition(), 100, '其他歌曲的状态和时钟都必须忽略')
+reply = {
+  state: { trackKey, seq: 8, status: 'playing', durationSec: 100 },
+  clock: { trackKey, seq: 8, positionSec: 12, paused: false, reason: 'tick', sampledAtMs: now - 350 },
+}
+await engine.mpHifiPoll()
+assert.equal(engine.mpHifiPosition(), 12.35, '使用 Host 采样时间补偿回传延迟')
+await engine.mpHifiSeek(0)
+await engine.mpHifiPoll()
+assert.equal(engine.mpHifiPosition(), 0, '已消费过的旧时钟不能覆盖手动跳转')
+engine.mpHifiStop()
+assert.equal(engine.mpHifiPosition(), 0)
 console.log('hifi-routing.test.mjs ok')

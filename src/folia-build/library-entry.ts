@@ -9,6 +9,8 @@ export { normalizeLyricRenderQuality, normalizeLyricRenderOverride, resolveLyric
 export { resolveSmartBeatSettings } from '../../folia/src/services/beatFx/smartBeatSettings'
 export { selectHifiEngineConfig } from '../../folia/src/stores/useHifiSettingsStore'
 export { nextHifiAttempt, isCurrentHifiAttempt } from '../../folia/src/services/hifi/hifiTrackStore'
+export { createHifiClock } from '../../folia/src/services/hifi/hifiClock'
+export { clockUpdateAgeSec } from '../../folia/src/services/hifi/hifiTrackDriver'
 export { resolveStoredCappellaTuning } from '../../folia/src/components/visualizer/cappella/tuning'
 export { resolveStoredDioramaTuning } from '../../folia/src/components/visualizer/diorama/tuning'
 export { normalizeLumiereTuning } from '../../folia/src/utils/lumiereTuning'
