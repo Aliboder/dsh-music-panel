@@ -195,10 +195,12 @@ export function createCacheWriter(deps) {
     }
     const existing = await mediaCache.lookup(provider, cacheId)
     if (!request.audio()) return { stored: false, reason: request.reason() }
-    if (existing !== null && existing.quality === quality && !isDistrusted(provider, id)) {
+    const cachedAt = level => existing !== null && existing.quality === level && !isDistrusted(provider, id)
+    async function reuse(level) {
       await mediaCache.touch(provider, cacheId)
-      return { stored: false, reason: 'cached', quality }
+      return { stored: false, reason: 'cached', quality: level }
     }
+    if (cachedAt(quality)) return reuse(quality)
     let stream = null
     try {
       stream = await resolveStream(provider, id, quality)
@@ -210,6 +212,11 @@ export function createCacheWriter(deps) {
       return { stored: false, reason: 'no-stream' }
     }
     if (stream.preview === true) return { stored: false, reason: 'preview' }
+    // Folia omni.getAudioSource 的 noteAudioSourceLevel：只采信平台声明区分的档位。
+    // Host 在听完时重新取址，平台这次返回的档位可能与播放时不同。
+    const listed = omni.qualityLevels?.(provider)
+    const level = listed?.includes(stream.quality) ? stream.quality : quality
+    if (cachedAt(level)) return reuse(level)
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), DOWNLOAD_TIMEOUT_MS)
     try {
@@ -240,7 +247,7 @@ export function createCacheWriter(deps) {
       const written = await mediaCache.store({
         provider,
         id: cacheId,
-        quality,
+        quality: level,
         replayGain: stream.replayGain || null,
         mime: mime || 'audio/mpeg',
         buffer,
@@ -248,7 +255,7 @@ export function createCacheWriter(deps) {
       })
       if (written === null) return { stored: false, reason: 'store-failed' }
       if (request.audio()) clearDistrusted(provider, id)
-      return { stored: true, quality }
+      return { stored: true, quality: level }
     } catch (error) {
       return { stored: false, reason: error?.name === 'AbortError' ? 'timeout' : 'download-failed' }
     } finally {

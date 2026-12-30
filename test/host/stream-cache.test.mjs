@@ -232,6 +232,40 @@ test('过短的新副本不会误删旧音频，同音质坏缓存可以自动�
   assert.equal(writer.isDistrusted('test','a'),false)
 })
 
+test('整曲下载按音源明示的实际档位保存，回退到已有档位时不重复下载', async () => {
+  for (const [listed, reported, expected] of [
+    [['standard', 'high', 'lossless'], 'high', 'high'],
+    [['high', 'ultra', 'lossless'], 'ultra', 'ultra'],
+    [['high', 'lossless'], 'other', 'lossless'],
+    [[], 'high', 'lossless'],
+  ]) {
+    let existing = null, downloads = 0
+    const writer = createCacheWriter({
+      mediaCache: {
+        lookup: async () => existing, touch: async () => {}, prune: async () => {},
+        store: async entry => (existing = entry),
+      },
+      readPlayLength: async () => 180, isAllowedCoverUrl: () => false, refererFor: () => '',
+      omni: {
+        qualityLevels: () => listed,
+        stream: async () => ({ url: 'fixture', quality: reported, open: async () => {
+          downloads++
+          return new Response(new Uint8Array(65536), { headers: { 'content-type': 'audio/mpeg', 'content-length': '65536' } })
+        } }),
+      },
+    })
+    const input = { provider: 'test', id: 'a', durationSec: 180, quality: 'lossless' }
+    const first = await writer.storePlayed(input)
+    assert.equal(first.quality, expected)
+    assert.equal(existing.quality, expected)
+    assert.equal((await writer.storePlayed(input)).reason, 'cached')
+    assert.equal(downloads, 1)
+    writer.markDistrusted('test', 'a')
+    assert.equal((await writer.storePlayed(input)).stored, true)
+    assert.equal(downloads, 2)
+  }
+})
+
 test('清空时还在取的封面可以返回给页面，但不能在清理后写回磁盘', async t => {
   const provider = 'cover-clear-fixture'
   registry.register({ id: provider, kind: 'online', displayName: 'Cover fixture' })
