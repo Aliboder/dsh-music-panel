@@ -121,6 +121,7 @@ export async function checkSwitches(page, errors) {
 
 /** 用编译后的页面检查备份入口和批量入队，全程只用本地模拟数据。 */
 export async function checkPanelControls(page) {
+  await checkQueueAudioInfo(page)
   await page.evaluate(() => {
     controlRoot.render(React.createElement(panel.SettingsSheet, { open: true, initialTab: 'cache', onClose() {} }))
   })
@@ -175,6 +176,33 @@ export async function checkPanelControls(page) {
   await checkPlayerBar(page)
   await checkQueuePanel(page)
   await checkSheetMotion(page)
+}
+
+async function checkQueueAudioInfo(page) {
+  const endpoint = '**/music/online/info?*'
+  await page.route(endpoint, route => route.fulfill({
+    json: { ok: true, cached: true, info: { codec: 'FLAC', sampleRate: 48000, bitrate: 960000 } },
+  }))
+  await page.evaluate(() => {
+    const track = { path: 'online:netease:101', title: '音质测试', onlineProvider: 'netease', onlineId: '101' }
+    const append = panel.player.playList([track], 0)
+    const { queue } = panel.player.getSnapshot()
+    window.checkAudioPage = () => [
+      panel.player.getSnapshot().queue === queue,
+      append([{ path: '/local/test.mp3', title: '下一页' }]),
+      panel.player.getSnapshot().queue.length,
+    ]
+    controlRoot.render(React.createElement(panel.NowPlaying, { open: false, favoriteSet: new Set() }))
+  })
+  await page.waitForFunction(() => document.querySelector('.mp-np-quality')?.textContent.includes('FLAC'))
+  assert.deepEqual(await page.evaluate(() => checkAudioPage()), [true, true, 2], '音质探测不能替换队列或截断分页')
+  await page.evaluate(() => {
+    controlRoot.render(null)
+    panel.player.clearQueue()
+    delete window.checkAudioPage
+  })
+  await page.unroute(endpoint)
+  console.log('在线音质回填后长歌单仍可续页')
 }
 
 // 用本机的模拟响应验证真实页面、菜单、自动刷新和分页，不读取用户的收听记录。

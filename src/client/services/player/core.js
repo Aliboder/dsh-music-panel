@@ -2947,6 +2947,16 @@ var mseFallbackToken = -1
     return result.affectedSongs.length
   }
 
+  // 纯追加不会改变已有行及其下标。保留同一队列中正在准备的跳转。
+  function extendQueue(queue, baseQueue) {
+    if (pendingSelection && !pendingSelection.replacement && pendingSelection.origin === state.queue) {
+      pendingSelection.origin = queue
+    }
+    state = playbackState.merge({ queue: queue, baseQueue: baseQueue })
+    emit()
+    sessionApi.savePlaybackState()
+  }
+
   var api = {
     subscribe: function (fn) {
       return playbackState.subscribe(fn)
@@ -2960,23 +2970,6 @@ var mseFallbackToken = -1
     getSnapshot: function () {
       // 渲染读到的 playing 是现算的：元素停了就一定是 false。
       return snapshot()
-    },
-    /** Merge probed audio facts (codec/sampleRate/bitrate) into a queued track. */
-    updateTrack: function (path, info) {
-      if (!path || !info || typeof info !== 'object') return
-      var found = false
-      var queue = state.queue.map(function (item) {
-        if (!item || item.path !== path) return item
-        found = true
-        return Object.assign({}, item, info)
-      })
-      var baseQueue = state.baseQueue.map(function (item) {
-        if (!item || item.path !== path) return item
-        return Object.assign({}, item, info)
-      })
-      if (!found) return
-      state = playbackState.merge({ queue: queue, baseQueue: baseQueue })
-      emit()
     },
     getTime: function () {
       if (mpHifiActive()) {
@@ -3197,12 +3190,7 @@ var mseFallbackToken = -1
     /** 电台续到的一批直接接在队尾（不打断正在播的这首）。 */
     appendTracks: function (list) {
       if (!Array.isArray(list) || list.length === 0) return 0
-      state = playbackState.merge({
-        queue: state.queue.concat(list),
-        baseQueue: state.baseQueue.concat(list),
-      })
-      emit()
-      sessionApi.savePlaybackState()
+      extendQueue(state.queue.concat(list), state.baseQueue.concat(list))
       return list.length
     },
     /** 主动退出电台会话（外部没有别的出口时用；内部换队列/切模式也会自动退出）。 */
@@ -3228,9 +3216,7 @@ var mseFallbackToken = -1
         change.baseQueue = change.baseQueue.concat(more)
         change.queue = change.queue.concat(random ? shuffledTable(more, null) : more)
         if (!pending) {
-          state = playbackState.merge({ baseQueue: change.baseQueue, queue: change.queue })
-          emit()
-          sessionApi.savePlaybackState()
+          extendQueue(change.queue, change.baseQueue)
           sessionApi.prefetchLyricsAround()
         }
         return true

@@ -561,6 +561,36 @@ test('在线切歌只接管最后一次成功的响应，首个请求未完成�
   assert.equal(requests.length, 3)
 })
 
+test('在线切歌等待期间补齐同一歌单不会取消切换，手动改序仍会取消并停止补页', async t => {
+  const gates = [Promise.withResolvers(), Promise.withResolvers()]
+  const { audio, requests } = podcastServer(t, 512, (n, reply) =>
+    n === 1 ? reply() : gates[n - 2].promise.then(reply))
+  const song = id => ({ ...episode(id), kind: 'song' })
+  const append = player.playList(['a', 'b'].map(song), 0)
+  await settle()
+  audio.readyState = 4
+  audio.paused = false
+  player.next()
+  await settle()
+  assert.equal(append([song('c')]), true)
+  assert.equal(requests[1].signal.aborted, false)
+  gates[0].resolve()
+  await settle()
+  assert.equal(player.getSnapshot().index, 1)
+  audio.readyState = 4
+  audio.paused = false
+  player.next()
+  await settle()
+  player.moveQueue(2, 0)
+  assert.equal(requests[2].signal.aborted, true)
+  assert.equal(append([song('d')]), false)
+  gates[1].resolve()
+  await settle()
+  const snap = player.getSnapshot()
+  assert.equal(snap.queue[snap.index].onlineId, 'b')
+  assert.deepEqual(snap.queue.map(row => row.onlineId), ['c', 'a', 'b'])
+})
+
 test('新队列准备时暂停会丢弃这次切换', async t => {
   let finish
   const { audio } = podcastServer(t, 512, (n, reply) =>

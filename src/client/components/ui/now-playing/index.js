@@ -121,14 +121,16 @@ function NowPlaying(props) {
   useNowPlayingLocalTheme(props.open, prefs.themeSource, track, cover, lyrics)
   // The player page's backdrop is Folia's shell background (src/render/styles/folia-backdrop.js);
   // the old blurred-cover/ambient layer is gone from the page.
-  // Cached online streams carry real codec/sample-rate/bitrate facts; probe the
-  // cache after playback starts and merge them into the current queue track.
+  // 音质只供这里展示。替换队列或歌曲对象会让分页、切歌和淡入误判为用户改了队列。
+  var audioInfoPair = useState(null)
+  var probe = audioInfoPair[0]
+  var audioInfo = probe && probe.track === track && probe.quality === snap.quality ? probe.info : track
   useEffect(
     function () {
+      audioInfoPair[1](null)
       if (!track || !track.onlineProvider || !track.onlineId) return undefined
       var provider = track.onlineProvider
       var id = track.onlineId
-      var path = track.path
       var cancelled = false
       var attempts = 0
       var timer = null
@@ -145,12 +147,7 @@ function NowPlaying(props) {
             if (cancelled) return
             var info = body && body.cached ? body.info : null
             if (info && (info.codec || info.sampleRate || info.bitrate)) {
-              player.updateTrack(path, {
-                codec: info.codec || '',
-                sampleRate: Number(info.sampleRate) || 0,
-                bitrate: Number(info.bitrate) || 0,
-                size: Number(info.size) || 0,
-              })
+              audioInfoPair[1]({ track: track, quality: snap.quality, info: info })
               return
             }
             if (attempts < 30) {
@@ -172,7 +169,7 @@ function NowPlaying(props) {
         if (timer !== null) clearTimeout(timer)
       }
     },
-    [trackPath, track && track.onlineProvider, track && track.onlineId],
+    [track, snap.quality],
   )
 
   // The engine is the authority on what the mode applied (Folia's replayGainAppliedDb).
@@ -539,9 +536,9 @@ function NowPlaying(props) {
           'div',
           { className: 'mp-np-quality' },
           h('span', { className: 'mp-np-quality-name' }, 'AudioTrack'),
-          track && track.codec ? h('span', null, track.codec) : null,
-          track && track.sampleRate ? h('span', null, fmtKhz(track.sampleRate)) : null,
-          track && track.bitrate ? h('span', null, fmtKbps(track.bitrate)) : null,
+          audioInfo && audioInfo.codec ? h('span', null, audioInfo.codec) : null,
+          audioInfo && audioInfo.sampleRate ? h('span', null, fmtKhz(audioInfo.sampleRate)) : null,
+          audioInfo && audioInfo.bitrate ? h('span', null, fmtKbps(audioInfo.bitrate)) : null,
           track && track.qualityHint ? h('span', null, track.qualityHint) : null,
         ),
         h(NpTransportPill, {

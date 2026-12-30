@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "6391972695da"
+    var CLIENT_BUILD = "1f3d0a72be68"
 
     // ── src/client/app/runtime.js
     /**
@@ -38274,6 +38274,16 @@ window.__ModuleLoader__.load({
         return result.affectedSongs.length
       }
 
+      // 纯追加不会改变已有行及其下标。保留同一队列中正在准备的跳转。
+      function extendQueue(queue, baseQueue) {
+        if (pendingSelection && !pendingSelection.replacement && pendingSelection.origin === state.queue) {
+          pendingSelection.origin = queue
+        }
+        state = playbackState.merge({ queue: queue, baseQueue: baseQueue })
+        emit()
+        sessionApi.savePlaybackState()
+      }
+
       var api = {
         subscribe: function (fn) {
           return playbackState.subscribe(fn)
@@ -38287,23 +38297,6 @@ window.__ModuleLoader__.load({
         getSnapshot: function () {
           // 渲染读到的 playing 是现算的：元素停了就一定是 false。
           return snapshot()
-        },
-        /** Merge probed audio facts (codec/sampleRate/bitrate) into a queued track. */
-        updateTrack: function (path, info) {
-          if (!path || !info || typeof info !== 'object') return
-          var found = false
-          var queue = state.queue.map(function (item) {
-            if (!item || item.path !== path) return item
-            found = true
-            return Object.assign({}, item, info)
-          })
-          var baseQueue = state.baseQueue.map(function (item) {
-            if (!item || item.path !== path) return item
-            return Object.assign({}, item, info)
-          })
-          if (!found) return
-          state = playbackState.merge({ queue: queue, baseQueue: baseQueue })
-          emit()
         },
         getTime: function () {
           if (mpHifiActive()) {
@@ -38524,12 +38517,7 @@ window.__ModuleLoader__.load({
         /** 电台续到的一批直接接在队尾（不打断正在播的这首）。 */
         appendTracks: function (list) {
           if (!Array.isArray(list) || list.length === 0) return 0
-          state = playbackState.merge({
-            queue: state.queue.concat(list),
-            baseQueue: state.baseQueue.concat(list),
-          })
-          emit()
-          sessionApi.savePlaybackState()
+          extendQueue(state.queue.concat(list), state.baseQueue.concat(list))
           return list.length
         },
         /** 主动退出电台会话（外部没有别的出口时用；内部换队列/切模式也会自动退出）。 */
@@ -38555,9 +38543,7 @@ window.__ModuleLoader__.load({
             change.baseQueue = change.baseQueue.concat(more)
             change.queue = change.queue.concat(random ? shuffledTable(more, null) : more)
             if (!pending) {
-              state = playbackState.merge({ baseQueue: change.baseQueue, queue: change.queue })
-              emit()
-              sessionApi.savePlaybackState()
+              extendQueue(change.queue, change.baseQueue)
               sessionApi.prefetchLyricsAround()
             }
             return true
@@ -52724,14 +52710,16 @@ window.__ModuleLoader__.load({
       useNowPlayingLocalTheme(props.open, prefs.themeSource, track, cover, lyrics)
       // The player page's backdrop is Folia's shell background (src/render/styles/folia-backdrop.js);
       // the old blurred-cover/ambient layer is gone from the page.
-      // Cached online streams carry real codec/sample-rate/bitrate facts; probe the
-      // cache after playback starts and merge them into the current queue track.
+      // 音质只供这里展示。替换队列或歌曲对象会让分页、切歌和淡入误判为用户改了队列。
+      var audioInfoPair = useState(null)
+      var probe = audioInfoPair[0]
+      var audioInfo = probe && probe.track === track && probe.quality === snap.quality ? probe.info : track
       useEffect(
         function () {
+          audioInfoPair[1](null)
           if (!track || !track.onlineProvider || !track.onlineId) return undefined
           var provider = track.onlineProvider
           var id = track.onlineId
-          var path = track.path
           var cancelled = false
           var attempts = 0
           var timer = null
@@ -52748,12 +52736,7 @@ window.__ModuleLoader__.load({
                 if (cancelled) return
                 var info = body && body.cached ? body.info : null
                 if (info && (info.codec || info.sampleRate || info.bitrate)) {
-                  player.updateTrack(path, {
-                    codec: info.codec || '',
-                    sampleRate: Number(info.sampleRate) || 0,
-                    bitrate: Number(info.bitrate) || 0,
-                    size: Number(info.size) || 0,
-                  })
+                  audioInfoPair[1]({ track: track, quality: snap.quality, info: info })
                   return
                 }
                 if (attempts < 30) {
@@ -52775,7 +52758,7 @@ window.__ModuleLoader__.load({
             if (timer !== null) clearTimeout(timer)
           }
         },
-        [trackPath, track && track.onlineProvider, track && track.onlineId],
+        [track, snap.quality],
       )
 
       // The engine is the authority on what the mode applied (Folia's replayGainAppliedDb).
@@ -53142,9 +53125,9 @@ window.__ModuleLoader__.load({
               'div',
               { className: 'mp-np-quality' },
               h('span', { className: 'mp-np-quality-name' }, 'AudioTrack'),
-              track && track.codec ? h('span', null, track.codec) : null,
-              track && track.sampleRate ? h('span', null, fmtKhz(track.sampleRate)) : null,
-              track && track.bitrate ? h('span', null, fmtKbps(track.bitrate)) : null,
+              audioInfo && audioInfo.codec ? h('span', null, audioInfo.codec) : null,
+              audioInfo && audioInfo.sampleRate ? h('span', null, fmtKhz(audioInfo.sampleRate)) : null,
+              audioInfo && audioInfo.bitrate ? h('span', null, fmtKbps(audioInfo.bitrate)) : null,
               track && track.qualityHint ? h('span', null, track.qualityHint) : null,
             ),
             h(NpTransportPill, {
