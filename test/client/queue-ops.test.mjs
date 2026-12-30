@@ -76,6 +76,14 @@ test('按歌手、专辑与序号检索，同一对象排两次也只保护正�
   assert.deepEqual(Array.from(run('end', [1]).baseQueue), [x, x, z, y])
 })
 
+test('删除时先按行匹配，再按旧存档的路径和次数补齐', () => {
+  const rows = [1, 2, 3, 4].map(id => ({ path: 'x', id }))
+  const base = [rows[0], rows[1], rows[2], rows[3], rows[3]]
+  const left = PlayerQueueOps.leftInBase(base, [{ path: 'x' }, rows[2], rows[3]])
+  assert.deepEqual(Array.from(left), [rows[1], rows[3]])
+  assert.equal(base.length, 5)
+})
+
 test('播放面板下一首播放与 Folia 一致，覆盖前移、后移、当前项和末尾', async () => {
   const { readFileSync } = await import('node:fs')
   const source = readFileSync(new URL('../../src/client/services/player/core.js', import.meta.url), 'utf8')

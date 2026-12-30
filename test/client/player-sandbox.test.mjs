@@ -193,6 +193,7 @@ test('随机模式把当前歌钉在第一位，切回顺序播放能还原', ()
   )
   player.setPlayMode('sequence')
   assert.deepEqual(player.getSnapshot().queue.map((item) => item.title), ['a', 'b', 'c', 'd'])
+  assert.equal(player.getSnapshot().index, -1, '切换模式不能替尚未播放的队列选歌')
 })
 
 test('本地曲目能走完一次真实装载（这是上一轮回归会炸的地方）', async () => {
@@ -396,6 +397,29 @@ test('单曲和批量按 Folia 规则移动已有行，保留当前行与未操�
   assert.deepEqual(titles(), ['a', 'a', 'c', 'b'])
   assert.equal(player.getSnapshot().index, 1)
   assert.equal(player.getSnapshot().queue[1], current)
+})
+
+test('随机表删除同路径的后一行，切回顺序保留前一行、来源和正在播放的位置', async () => {
+  for (const batch of [false, true]) {
+    player.clear()
+    player.attachAudio(new FakeAudio())
+    const first = { ...track('same'), sourcePlaylist: { id: 'a' } }
+    const second = { ...track('same'), sourcePlaylist: { id: 'b' } }
+    const middle = track('middle')
+    player.setPlayMode('sequence')
+    player.playList([first, middle, second], 0)
+    await settle()
+    player.setPlayMode('random')
+    const { queue } = player.getSnapshot()
+    const at = queue.indexOf(second)
+    assert.ok(at > 0)
+    if (batch) assert.equal(player.batchQueue(queue, [at], 'remove'), true)
+    else player.removeQueueAt(at)
+    player.setPlayMode('sequence')
+    const state = player.getSnapshot()
+    assert.deepEqual(state.queue, [first, middle])
+    assert.equal(state.queue[state.index], first)
+  }
 })
 
 test('批量入队不抢播，空队列、重复和不可用歌曲只写入一次', async () => {

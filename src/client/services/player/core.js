@@ -483,9 +483,8 @@ var mseFallbackToken = -1
   function restoreBaseOrder(nextMode) {
     var canonical = state.baseQueue.length > 0 ? state.baseQueue.slice() : state.queue.slice()
     var current = currentItem()
-    var at = canonical.indexOf(current)
-    if (at < 0) at = queueIndexOf(canonical, current)
-    if (at < 0 && canonical.length > 0) at = Math.min(Math.max(state.index, 0), canonical.length - 1)
+    var at = queueIndexOf(canonical, current)
+    if (current && at < 0 && canonical.length > 0) at = Math.min(Math.max(state.index, 0), canonical.length - 1)
     return {
       queue: canonical,
       index: canonical.length === 0 ? -1 : at,

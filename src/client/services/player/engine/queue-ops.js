@@ -59,17 +59,25 @@ var PlayerQueueOps = (function () {
     return indices.indexOf(index)
   }
 
-  // Use occurrence identities. Queue and baseQueue may share objects, or may have
-  // been restored independently from disk. Remove only the requested multiplicity.
+  // 与 Folia 的批量操作一样优先匹配同一对象。先用完所有精确匹配，
+  // 再按路径消化旧快照里的独立副本，避免同路径的另一行抢先被删。
   function leftInBase(base, removed) {
-    var counts = new Map()
-    removed.forEach(function (t) { counts.set(t.path, (counts.get(t.path) || 0) + 1) })
-    return base.filter(function (t) {
-      var count = counts.get(t.path) || 0
+    var refs = new Map()
+    removed.forEach(function (row) { refs.set(row, (refs.get(row) || 0) + 1) })
+    function keep(counts, key) {
+      var count = counts.get(key)
       if (!count) return true
-      counts.set(t.path, count - 1)
+      if (count === 1) counts.delete(key)
+      else counts.set(key, count - 1)
       return false
+    }
+    var left = base.filter(function (row) { return keep(refs, row) })
+    if (!refs.size) return left
+    var paths = new Map()
+    refs.forEach(function (count, row) {
+      paths.set(row.path, (paths.get(row.path) || 0) + count)
     })
+    return left.filter(function (row) { return keep(paths, row.path) })
   }
 
   function batch(state, targets, action, apply) {
