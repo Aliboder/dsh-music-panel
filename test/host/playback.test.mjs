@@ -127,3 +127,40 @@ console.log('playback.test.mjs ok')
   assert.equal((await latest.sync({queue:['old'],writer:'one',serial:3})).stale,true)
   assert.equal((await createPlayback({dir}).read()).queue.length,0)
 }
+
+{
+  const saved = createPlayback({ dir })
+  const qq = { path: 'online:qq:a', onlineProvider: 'qq', onlineId: 'a' }
+  const talk = { path: 'online:netease:podcast:1', onlineProvider: 'netease', onlineId: '1', kind: 'podcast' }
+  const music = { format: 2, queue: [qq, 'same', 'other', 'same'], index: 3, playMode: 'random',
+    baseOrder: [2, 0, 3, 1], positionSec: 33, durationSec: 210 }
+  const before = await saved.sync({ format: 2, queue: [talk], index: 0, podcastMode: true, music })
+  const progress = { progressOnly: true, revision: before.revision, positionSec: 120, durationSec: 380 }
+  await saved.dropProviderSongs('navidrome')
+  assert.equal((await saved.sync(progress)).revision, before.revision, '无关来源不使现有进度写入失效')
+  await saved.dropProviderSongs('qq')
+  const after = await createPlayback({ dir }).read()
+  assert.equal(after.podcastMode, true)
+  assert.equal(after.positionSec, 120)
+  assert.deepEqual(after.music.queue, ['same', 'other', 'same'])
+  assert.deepEqual(after.music.baseOrder, [1, 2, 0])
+  assert.equal(after.music.index, 2)
+  assert.equal(after.music.positionSec, 33)
+  assert.equal((await saved.sync(progress)).needsSnapshot, true, '旧节目进度不能覆盖已清理的版本')
+  await saved.dropProviderSongs('netease')
+  const restored = await createPlayback({ dir }).read()
+  assert.equal(restored.podcastMode, false)
+  assert.equal(restored.index, 2)
+  assert.equal(restored.positionSec, 33)
+  assert.deepEqual(restored.baseOrder, [1, 2, 0])
+
+  await saved.write({ queue: ['a', 'online:qq:1', 'b'], baseQueue: ['b', 'a', 'online:qq:1'],
+    index: 1, playMode: 'random', positionSec: 88, durationSec: 300 })
+  await saved.dropProviderSongs('qq')
+  const legacy = await createPlayback({ dir }).read()
+  assert.deepEqual(legacy.queue, ['a', 'b'])
+  assert.deepEqual(legacy.baseQueue, ['b', 'a'])
+  assert.equal(legacy.index, -1)
+  assert.equal(legacy.positionSec, 0)
+  assert.equal(legacy.durationSec, 0)
+}

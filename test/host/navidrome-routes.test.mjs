@@ -10,7 +10,11 @@
  */
 
 import assert from 'node:assert/strict'
+import { mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createRoutes } from '../../src/host/http/routes.js'
+import { createPlayback } from '../../src/host/services/playback/playback.js'
 import { registry } from '../../src/host/providers/sources/index.js'
 import { registerAdapters } from './adapter-sources.mjs'
 
@@ -197,6 +201,21 @@ test('logout accepts navidrome and clears the provider', async () => {
   await handle(fakeReq('/music/online/logout', 'POST', { 'content-type': 'application/json' }, '{"provider":"navidrome"}'), res)
   assert.equal(res.status, 200)
   assert.ok(store.cleared.includes('navidrome'), 'the stored session must be cleared')
+})
+
+test('关闭启动恢复时退出账号，也从磁盘恢复队列移除这个来源', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-logout-playback-'))
+  const saved = createPlayback({ dir })
+  const song = { path: 'online:navidrome:1', onlineProvider: 'navidrome', onlineId: '1' }
+  await saved.write({ format: 2, queue: [song, 'local'], index: 1, positionSec: 22, durationSec: 180 })
+  const route = createRoutes({ settings, library, providerStore: makeStore(), playback: createPlayback({ dir }) })
+  const res = fakeRes()
+  await route(fakeReq('/music/online/logout', 'POST', { 'content-type': 'application/json' }, '{"provider":"navidrome"}'), res)
+  assert.equal(res.status, 200)
+  const restored = await createPlayback({ dir }).read()
+  assert.deepEqual(restored.queue, ['local'])
+  assert.equal(restored.index, 0)
+  assert.equal(restored.positionSec, 22)
 })
 
 test('Navidrome reports now playing separately and counts short tracks at half duration', async () => {

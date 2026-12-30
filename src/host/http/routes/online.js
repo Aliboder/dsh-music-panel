@@ -273,6 +273,12 @@ export function createOnlineRoutes(deps) {
       if (accountReads !== undefined) await accountReads.signOut(id)
       dropStreams(id)
       invalidateProviderCaches(id)
+      try {
+        await deps.playback?.dropProviderSongs?.(id)
+      } catch (error) {
+        // 登录态已经清除，不能将存档写入失败显示成账号仍在线。
+        onlineLog?.error('退出账号后清理播放队列失败', error, { provider: id })
+      }
     },
   }
   // Folia 的会话控制器负责开始/轮询/TTL/取消；插件只提供音源 auth 端口和落盘。

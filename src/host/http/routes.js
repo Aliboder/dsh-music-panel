@@ -400,6 +400,7 @@ export function createRoutes({
   }
   const online = createOnlineRoutes({
     settings,
+    playback,
     sourceModules,
     diag,
     providerStore,

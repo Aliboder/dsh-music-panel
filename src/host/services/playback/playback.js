@@ -145,7 +145,7 @@ export function sanitizePlayback(raw, nested = false) {
   } : { baseQueue: baseQueue.length ? baseQueue : queue.slice() }
   const durationSec = Math.max(0, finiteOr(raw.durationSec, 0))
   const positionSec = clamp(Math.max(0, finiteOr(raw.positionSec, 0)), 0, durationSec > 0 ? durationSec : Number.MAX_SAFE_INTEGER)
-  const index = queue.length === 0 || (compact && raw.index === -1)
+  const index = queue.length === 0 || raw.index === -1
     ? -1
     : clamp(Math.floor(finiteOr(raw.index, 0)), 0, queue.length - 1)
   const playMode = playModeOf(raw)
@@ -162,6 +162,34 @@ export function sanitizePlayback(raw, nested = false) {
     playMode,
     updatedAt: Math.max(0, Math.round(finiteOr(raw.updatedAt, 0))),
   }
+}
+
+// 退出账号时窗口可能没开启恢复，磁盘队列也要像 Folia dropProviderSongs 一样移除旧来源。
+// 用行号重排随机表，重复路径仍各自保留原位置。未涉及该来源时不换版本。
+function withoutProvider(state, provider) {
+  if (!state || !provider) return state
+  const prefix = 'online:' + provider + ':'
+  const keep = row => row.onlineProvider ? row.onlineProvider !== provider
+    : !(typeof row === 'string' ? row : row.path).startsWith(prefix)
+  const remap = []
+  const queue = []
+  state.queue.forEach((row, i) => {
+    if (!keep(row)) return
+    remap[i] = queue.length
+    queue.push(row)
+  })
+  const baseQueue = state.baseQueue?.filter(keep)
+  const music = withoutProvider(state.music, provider)
+  if (queue.length === state.queue.length && baseQueue?.length === state.baseQueue?.length && music === state.music) return state
+  if (state.podcastMode && !queue.length && music) return music
+  const index = remap[state.index] ?? -1
+  const next = { ...state, queue, index }
+  if (index < 0) next.positionSec = next.durationSec = 0
+  if (baseQueue) next.baseQueue = baseQueue
+  if (state.baseOrder) next.baseOrder = state.baseOrder.map(i => remap[i]).filter(Number.isInteger)
+  if (music) next.music = music
+  if (!queue.length) next.podcastMode = false
+  return next
 }
 
 /**
@@ -208,8 +236,13 @@ export function createPlayback({ dir }) {
 
   return {
     file,
-    read,
+    read: () => enqueue(read),
     write: raw => enqueue(() => write(raw)),
+    dropProviderSongs: provider => enqueue(async () => {
+      const current = await read()
+      const next = withoutProvider(current, provider)
+      if (next !== current) await write(next)
+    }),
     // 同一版本可只写索引与进度，清空或换队列会让旧版本失效。
     sync: raw => enqueue(async () => {
       if (typeof raw.writer === 'string' && raw.writer.length <= 80 && Number.isSafeInteger(raw.serial)) {
