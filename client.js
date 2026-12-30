@@ -9,7 +9,7 @@ window.__ModuleLoader__.load({
   factory: function (require) {
     'use strict'
     var APP_VERSION = "0.55.3"
-    var CLIENT_BUILD = "7c94f1e2041f"
+    var CLIENT_BUILD = "957a1460dec5"
 
     // ── src/client/app/runtime.js
     /**
@@ -33610,9 +33610,12 @@ window.__ModuleLoader__.load({
       }
 
       function setPlaybackState() {
-        if (!available() || typeof navigator.mediaSession.setPlaybackState !== 'function') return
+        if (!available()) return
         try {
-          navigator.mediaSession.setPlaybackState(deps.getState().playing === true ? 'playing' : 'paused')
+          // Folia src/hooks/useMediaSessionBridge.ts。没有当前曲目时退出系统播放状态。
+          navigator.mediaSession.playbackState = deps.currentItem()
+            ? (deps.getState().playing === true ? 'playing' : 'paused')
+            : 'none'
         } catch (error) {
           /* 尽力而为 */
         }

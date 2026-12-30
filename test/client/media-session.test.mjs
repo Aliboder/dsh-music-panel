@@ -11,10 +11,9 @@ import assert from 'node:assert/strict'
 const mediaSession = {
   metadata: null,
   positions: [],
-  playbackStates: [],
+  playbackState: 'none',
   handlers: {},
   setPositionState(state) { this.positions.push(state) },
-  setPlaybackState(state) { this.playbackStates.push(state) },
   setActionHandler(action, handler) { this.handlers[action] = handler },
 }
 Object.defineProperty(navigator, 'mediaSession', { value: mediaSession, configurable: true })
@@ -101,7 +100,13 @@ audio.currentSrc = 'http://localhost/music/stream?path=D%3A%2Fmusic%2Fa.flac'
 player.attachAudio(audio)
 player.playList([{ path: 'D:/music/a.flac', title: '本地歌', artist: '本地歌手', album: '本地专辑', durationSec: 203 }], 0)
 audio.fire('loadedmetadata')
+assert.equal(mediaSession.playbackState, 'paused', '已选曲但尚未开始')
+audio.paused = false
 audio.fire('playing')
+assert.equal(mediaSession.playbackState, 'playing')
+audio.paused = true
+audio.fire('pause')
+assert.equal(mediaSession.playbackState, 'paused')
 
 assert.ok(mediaSession.metadata !== null, '本地曲目必须发布 metadata')
 assert.equal(mediaSession.metadata.title, '本地歌')
@@ -130,6 +135,7 @@ assert.ok(Array.isArray(mediaSession.metadata.artwork), '在线歌的 artwork �
 
 audio.src = audio.currentSrc
 player.clearQueue()
+assert.equal(mediaSession.playbackState, 'none')
 assert.equal(mediaSession.metadata, null, '清空播放队列时立即撤下系统卡片')
 assert.equal(audio.src, '', '清空播放队列后不能继续占用旧媒体源')
 audio.fire('timeupdate')
@@ -143,5 +149,6 @@ audio.duration = 120
 audio.fire('loadedmetadata')
 assert.equal(mediaSession.metadata.title, '唯一可用')
 player.removeQueueAt(0)
+assert.equal(mediaSession.playbackState, 'none')
 assert.equal(mediaSession.metadata, null, '只剩不可播放的行时，不保留已删除歌曲的卡片')
 console.log('media-session.test ok')

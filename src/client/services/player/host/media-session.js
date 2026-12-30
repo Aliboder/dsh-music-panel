@@ -108,9 +108,12 @@ function createMediaSession(deps) {
   }
 
   function setPlaybackState() {
-    if (!available() || typeof navigator.mediaSession.setPlaybackState !== 'function') return
+    if (!available()) return
     try {
-      navigator.mediaSession.setPlaybackState(deps.getState().playing === true ? 'playing' : 'paused')
+      // Folia src/hooks/useMediaSessionBridge.ts。没有当前曲目时退出系统播放状态。
+      navigator.mediaSession.playbackState = deps.currentItem()
+        ? (deps.getState().playing === true ? 'playing' : 'paused')
+        : 'none'
     } catch (error) {
       /* 尽力而为 */
     }

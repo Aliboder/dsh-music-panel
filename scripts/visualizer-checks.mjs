@@ -195,12 +195,14 @@ async function checkQueueAudioInfo(page) {
     controlRoot.render(React.createElement(panel.NowPlaying, { open: false, favoriteSet: new Set() }))
   })
   await page.waitForFunction(() => document.querySelector('.mp-np-quality')?.textContent.includes('FLAC'))
+  assert.equal(await page.evaluate(() => navigator.mediaSession.playbackState), 'paused')
   assert.deepEqual(await page.evaluate(() => checkAudioPage()), [true, true, 2], '音质探测不能替换队列或截断分页')
   await page.evaluate(() => {
     controlRoot.render(null)
     panel.player.clearQueue()
     delete window.checkAudioPage
   })
+  assert.equal(await page.evaluate(() => navigator.mediaSession.playbackState), 'none')
   await page.unroute(endpoint)
   console.log('在线音质回填后长歌单仍可续页')
 }
